@@ -1,0 +1,31 @@
+---
+title: "HĐ1 — Lập kế hoạch sản xuất & bóc tách nhu cầu vật tư (MRP)"
+---
+flowchart TD
+  S((Bắt đầu)):::mo --> A1["Chọn tổ sản xuất, thành phẩm<br/>và số lượng cần làm"]:::qd
+  A1 --> A2{"Chế độ bóc tách?"}:::qd
+  A2 -- "Chỉ cấp 1" --> B1["Bóc tách 1 cấp:<br/>con trực tiếp, kể cả bán thành phẩm"]:::ht
+  A2 -- "Nổ hết" --> B2["Bóc tách đệ quy tới NVL gốc<br/>(BOM đang hiệu lực, chống vòng lặp)"]:::ht
+  B1 --> B3["Cần = SL cha × định mức × (1 + hao hụt%)<br/>Cộng dồn vật tư dùng chung"]:::ht
+  B2 --> B3
+  B3 --> B4["Làm tròn MỘT lần theo ĐVT<br/>(Cái/Bộ làm tròn lên, Met/Kg giữ số lẻ)"]:::ht
+  B4 --> B5["Đã cam kết = Σ nhu cầu CÙNG CẤP<br/>của các kế hoạch đang mở"]:::ht
+  B5 --> B6["Tồn khả dụng = tồn kho − đã cam kết<br/>Cần mua = max(0, cần − tồn khả dụng)"]:::ht
+  B6 --> A3["Xem bảng nhu cầu vật tư,<br/>điều chỉnh nếu cần"]:::qd
+  A3 --> A4{"Lưu nháp hay gửi duyệt?"}:::qd
+  A4 -- "Lưu nháp" --> C1["Lưu kế hoạch: ĐANG LẬP<br/>+ tự bóc tách nhu cầu cả 2 cấp"]:::ht
+  A4 -- "Gửi duyệt" --> C2["Lưu kế hoạch: CHỜ DUYỆT<br/>+ tự bóc tách nhu cầu cả 2 cấp"]:::ht
+  C1 --> A1
+  C2 --> D1{"Quản trị xem xét:<br/>duyệt?"}:::ad
+  D1 -- "Không" --> D2["Huỷ kế hoạch: ĐÃ HUỶ"]:::ad
+  D1 -- "Có" --> D3["ĐÃ DUYỆT — vật tư của kế hoạch<br/>được giữ chỗ cho các KH sau"]:::ad
+  D3 --> D4["Phát lệnh sản xuất<br/>(xem HĐ2)"]:::qd
+  D2 --> E((Kết thúc)):::mo
+  D4 --> E
+
+  classDef qd fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tk fill:#ffedd5,stroke:#ea580c,color:#0f172a
+  classDef qc fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef ad fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff

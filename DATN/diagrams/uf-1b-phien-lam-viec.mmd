@@ -1,0 +1,24 @@
+---
+title: "Luồng 1b — Duy trì phiên làm việc & đăng xuất (US-CH-01 AC5)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Đã đăng nhập]):::mo --> M1["Trang chính — menu theo vai trò"]:::mh
+  M1 --> M2["Chọn chức năng / thao tác"]:::tv
+  M2 --> D5{"Trang thuộc<br/>vai trò của mình?"}:::qd
+  D5 -- "Không" --> E5["Trang 'Không có quyền truy cập'"]:::loi
+  E5 --> M1
+  D5 -- "Có" --> D6{"Máy chủ trả 401?<br/>(token hết hạn / tài khoản vừa bị khoá)"}:::qd
+  D6 -- "Có" --> E6["Tự đăng xuất: xoá phiên đã lưu"]:::loi
+  E6 --> X1([KẾT THÚC<br/>Về màn hình Đăng nhập — Luồng 1a]):::mo
+  D6 -- "Không" --> H1["Hiển thị / lưu dữ liệu"]:::ht
+  H1 --> D7{"Bấm 'Đăng xuất'?"}:::qd
+  D7 -- "Chưa" --> M2
+  D7 -- "Có" --> O1["Xoá phiên đã lưu"]:::ht
+  O1 --> X2([KẾT THÚC<br/>Về màn hình Đăng nhập]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a

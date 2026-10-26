@@ -1,0 +1,75 @@
+---
+title: ERD phân hệ Định mức BOM & Kế hoạch sản xuất
+---
+erDiagram
+  DinhMucBOM {
+    INT Id PK "Khoá chính, tự tăng"
+    INT thanhPhamId FK "Thành phẩm / bán thành phẩm được định…"
+    DATETIME2 ngayHieuLuc "Ngày BOM bắt đầu hiệu lực"
+    NVARCHAR(20) trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  DinhMucBOM_ChiTiet {
+    INT Id PK "Khoá chính, tự tăng"
+    INT bomId FK "BOM chứa dòng này"
+    INT vatTuId FK "Vật tư"
+    DECIMAL soLuong "Số lượng"
+    DECIMAL haoHut_PhanTram "Tỷ lệ hao hụt (%)"
+  }
+  KeHoachSanXuat {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(30) maKeHoach UK "Mã kế hoạch"
+    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    DATETIME2 ngayLap "Ngày lập"
+    INT nguoiLap FK "Người lập"
+    INT nguoiDuyet FK "Người duyệt"
+    DATETIME2 ngayDuyet "Ngày duyệt"
+    NVARCHAR(20) trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  KHSX_ThanhPham {
+    INT Id PK "Khoá chính, tự tăng"
+    INT keHoachId FK "Kế hoạch sản xuất"
+    INT thanhPhamId FK "Thành phẩm / bán thành phẩm được định…"
+    DECIMAL soLuongSanXuat "Số lượng cần sản xuất"
+  }
+  KHSX_VatTu {
+    INT Id PK "Khoá chính, tự tăng"
+    INT keHoachId FK "Kế hoạch sản xuất"
+    INT vatTuId FK "Vật tư"
+    DECIMAL tongCanThiet "Tổng nhu cầu (đã làm tròn theo ĐVT)"
+    DECIMAL tonKhoHienTai "Tồn vật lý lúc lập"
+    DECIMAL daCamKet "Đã cam kết cho KH khác đang mở"
+    DECIMAL tonKhaDung "Tồn khả dụng = tồn − đã cam kết (có t…"
+    DECIMAL canMuaThem
+  }
+  KHSX_NhuCau {
+    INT keHoachId PK, FK "Kế hoạch sản xuất"
+    NVARCHAR(10) cap PK "Cấp bóc tách: CAP_1 / NVL_GOC"
+    INT vatTuId PK, FK "Vật tư"
+    DECIMAL tongCanThiet "Tổng nhu cầu (đã làm tròn theo ĐVT)"
+  }
+  HangHoa {
+    INT Id PK
+    NVARCHAR(50) maHangHoa UK
+    NVARCHAR(300) tenHangHoa
+  }
+  NguoiDung {
+    INT Id PK
+    NVARCHAR(20) maNhanVien UK
+    NVARCHAR(100) hoTen
+    NVARCHAR(100) email UK
+  }
+  HangHoa ||--o{ DinhMucBOM : "thanhPhamId"
+  DinhMucBOM ||--o{ DinhMucBOM_ChiTiet : "bomId"
+  HangHoa ||--o{ DinhMucBOM_ChiTiet : "vatTuId"
+  NguoiDung ||--o{ KeHoachSanXuat : "nguoiLap"
+  NguoiDung |o--o{ KeHoachSanXuat : "nguoiDuyet"
+  KeHoachSanXuat ||--o{ KHSX_NhuCau : "keHoachId"
+  HangHoa ||--o{ KHSX_NhuCau : "vatTuId"
+  KeHoachSanXuat ||--o{ KHSX_ThanhPham : "keHoachId"
+  HangHoa ||--o{ KHSX_ThanhPham : "thanhPhamId"
+  KeHoachSanXuat ||--o{ KHSX_VatTu : "keHoachId"
+  HangHoa ||--o{ KHSX_VatTu : "vatTuId"

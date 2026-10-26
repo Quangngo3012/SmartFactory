@@ -1,0 +1,119 @@
+---
+title: ERD phân hệ Kho, Nhập – Xuất & Phiếu đề nghị
+---
+erDiagram
+  PhieuNhapXuat {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(30) maPhieu UK "Mã phiếu (tự sinh)"
+    NVARCHAR(30) loaiPhieu "Loại phiếu"
+    INT nguoiThucHien FK "Người thực hiện"
+    DATETIME2 ngayThucHien "Ngày thực hiện"
+    NVARCHAR(1000) phieuThamChieu "Tham chiếu tự do (mã chứng từ, link) …"
+    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    NVARCHAR(200) doiTac "Tên đối tác (chuỗi tự do) (tên đối tá…"
+    NVARCHAR(20) trangThai "Trạng thái"
+    NVARCHAR(1000) ghiChu "Ghi chú"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  PhieuNhapXuat_ChiTiet {
+    INT Id PK "Khoá chính, tự tăng"
+    INT phieuId FK "Phiếu chứa dòng này"
+    INT hangHoaId FK "Hàng hoá"
+    DECIMAL soLuong "Số lượng (theo ĐƠN VỊ TỒN (số ghi vào…"
+    DECIMAL donGia "Đơn giá theo đơn vị tồn (theo đơn vị …"
+    DECIMAL soLuongMua "Số lượng theo đơn vị mua"
+    NVARCHAR(30) donViMua "Đơn vị mua"
+    DECIMAL donGiaMua "Đơn giá theo đơn vị mua"
+    NVARCHAR(200) quyCachLo "Quy cách lô / NCC"
+  }
+  TonKho {
+    INT Id PK "Khoá chính, tự tăng"
+    INT hangHoaId FK, UK "Hàng hoá (1 dòng / mặt hàng)"
+    DECIMAL soLuong "Số lượng (tồn THƯỜNG)"
+    DECIMAL donGiaBinhQuan
+    DECIMAL giaTriTon "≈ soLuong × donGiaBinhQuan"
+    DECIMAL soLuongCachLy "tồn CÁCH LY"
+    DECIMAL giaTriCachLy
+    NVARCHAR(100) viTri "Vị trí kho"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  TheKho {
+    INT Id PK "Khoá chính, tự tăng"
+    INT hangHoaId FK "Hàng hoá"
+    INT phieuId FK "Phiếu chứa dòng này"
+    NVARCHAR(10) loaiGiaoDich "NHAP / XUAT"
+    NVARCHAR(10) loaiTon "Ô tồn: THUONG / CACH_LY"
+    DECIMAL soLuongGiaoDich "Số lượng giao dịch (luôn dương)"
+    DECIMAL tonTruoc "tồn CỦA Ô loaiTon trước giao dịch"
+    DECIMAL tonSau
+    DECIMAL donGiaVon
+    DECIMAL thanhTienVon "= soLuongGiaoDich × donGiaVon"
+    NVARCHAR(1000) phieuThamChieu "Tham chiếu tự do (mã chứng từ, link)"
+    NVARCHAR(1000) dienGiai "Diễn giải"
+    INT nguoiThucHien FK "Người thực hiện"
+    DATETIME2 ngayGiaoDich "Ngày giao dịch"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  PhieuDeNghi {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(30) maPhieu UK "Mã phiếu (tự sinh)"
+    NVARCHAR(20) loaiPhieu "Loại phiếu"
+    INT phieuXuatGocId FK
+    INT phieuTraLaiId FK
+    DATETIME2 ngay "Ngày lập phiếu"
+    NVARCHAR(100) nguoiDeNghi "Người đề nghị"
+    NVARCHAR(100) boPhan "Bộ phận đề nghị"
+    NVARCHAR(150) khoXuat "Kho xuất"
+    NVARCHAR(150) khoNhap "Kho nhập (điều chuyển) (XUAT_DIEU_CHU…"
+    NVARCHAR(1000) lyDo "Lý do"
+    NVARCHAR(150) phuongTienVC "Phương tiện vận chuyển (XUAT_DIEU_CHU…"
+    NVARCHAR(100) benChiuPhiVC "Bên chịu phí vận chuyển (XUAT_DIEU_CH…"
+    NVARCHAR(30) maSoThue "Mã số thuế (XUAT_BAN)"
+    NVARCHAR(30) soDienThoai "Số điện thoại (XUAT_BAN)"
+    NVARCHAR(20) trangThai "Trạng thái"
+    INT nguoiTao FK "Người tạo phiếu"
+    INT nguoiDuyet FK "Người duyệt"
+    DATETIME2 ngayDuyet "Ngày duyệt"
+    NVARCHAR(1000) ghiChu "Ghi chú"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  PhieuDeNghi_ChiTiet {
+    INT Id PK "Khoá chính, tự tăng"
+    INT phieuId FK "Phiếu chứa dòng này"
+    INT hangHoaId FK "Hàng hoá"
+    NVARCHAR(50) maHang "Mã hàng (lưu lại lúc lập phiếu) (snap…"
+    NVARCHAR(300) tenHang "Tên hàng (lưu lại lúc lập phiếu)"
+    NVARCHAR(30) dvt "Đơn vị tính (lưu lại lúc lập phiếu)"
+    DECIMAL slCan "Số lượng đề nghị"
+    DECIMAL thucXuat "Số lượng thực xuất/nhập (0 = dùng slC…"
+    DECIMAL donGia "Đơn giá theo đơn vị tồn"
+    NVARCHAR(500) ghiChu "Ghi chú"
+  }
+  HangHoa {
+    INT Id PK
+    NVARCHAR(50) maHangHoa UK
+    NVARCHAR(300) tenHangHoa
+  }
+  NguoiDung {
+    INT Id PK
+    NVARCHAR(20) maNhanVien UK
+    NVARCHAR(100) hoTen
+    NVARCHAR(100) email UK
+  }
+  PhieuDeNghi |o--o{ PhieuDeNghi : "phieuXuatGocId"
+  PhieuDeNghi |o--o{ PhieuDeNghi : "phieuTraLaiId"
+  NguoiDung ||--o{ PhieuDeNghi : "nguoiTao"
+  NguoiDung |o--o{ PhieuDeNghi : "nguoiDuyet"
+  PhieuDeNghi ||--o{ PhieuDeNghi_ChiTiet : "phieuId"
+  HangHoa |o--o{ PhieuDeNghi_ChiTiet : "hangHoaId"
+  NguoiDung ||--o{ PhieuNhapXuat : "nguoiThucHien"
+  PhieuNhapXuat ||--o{ PhieuNhapXuat_ChiTiet : "phieuId"
+  HangHoa ||--o{ PhieuNhapXuat_ChiTiet : "hangHoaId"
+  HangHoa ||--o| TonKho : "hangHoaId"
+  HangHoa ||--o{ TheKho : "hangHoaId"
+  PhieuNhapXuat ||--o{ TheKho : "phieuId"
+  NguoiDung ||--o{ TheKho : "nguoiThucHien"

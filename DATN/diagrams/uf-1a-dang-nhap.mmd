@@ -1,0 +1,30 @@
+---
+title: "Luồng 1a — Đăng nhập (US-CH-01)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Mở ứng dụng]):::mo --> D0{"Trình duyệt đã lưu<br/>phiên đăng nhập?"}:::qd
+  D0 -- "Có" --> X0([KẾT THÚC<br/>Vào thẳng Trang chính — xem Luồng 1b]):::mo
+  D0 -- "Chưa" --> L1["Màn hình Đăng nhập"]:::mh
+  L1 --> L2["Nhập Email & Mật khẩu"]:::tv
+  L2 --> L3["Nhấn nút 'Đăng nhập'"]:::tv
+  L3 --> D1{"Ô nhập hợp lệ?<br/>(đủ 2 ô, email có @)"}:::qd
+  D1 -- "Sai" --> E1["Báo lỗi ngay dưới ô nhập"]:::loi
+  E1 --> L2
+  D1 -- "Đúng" --> D2{"Quá 100 lần thử<br/>trong 15 phút?"}:::qd
+  D2 -- "Có" --> E2["Báo 'Đăng nhập quá nhiều lần,<br/>vui lòng thử lại sau'"]:::loi
+  E2 --> X1([KẾT THÚC<br/>Chờ 15 phút]):::mo
+  D2 -- "Không" --> D3{"Email tồn tại và<br/>mật khẩu khớp bản băm bcrypt?"}:::qd
+  D3 -- "Sai" --> E3["Báo 'Email hoặc mật khẩu không hợp lệ'<br/>(không nói rõ sai ô nào)"]:::loi
+  E3 --> L2
+  D3 -- "Đúng" --> D4{"Tài khoản<br/>đang bị khoá?"}:::qd
+  D4 -- "Có" --> E4["Báo 'Tài khoản của bạn đã bị khóa'"]:::loi
+  E4 --> X2([KẾT THÚC<br/>Liên hệ Quản trị]):::mo
+  D4 -- "Không" --> T1["Lưu token + họ tên + vai trò<br/>vào trình duyệt"]:::ht
+  T1 --> X3([KẾT THÚC<br/>Trang chính — menu theo vai trò]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a

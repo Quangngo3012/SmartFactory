@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1530" height="826" viewBox="0 0 1530 826" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="mui" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/></marker></defs>
+<rect width="1530" height="826" fill="#ffffff"/>
+<text x="765" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Biểu đồ use-case tổng quát</text>
+<rect x="210" y="65" width="1110" height="658" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+<text x="765" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">Hệ thống quản lý sản xuất &amp; kho</text>
+<polyline points="117,277.26666666666665 236,298 534,298 731.5999754523075,464.2348999836872" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+<line x1="117" y1="531.6666666666666" x2="635.0868147533589" y2="500.2190102155883" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1423,363.8333333333333 1294,271.5 996,271.5 794.5970864511544,464.03886035513744" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+<line x1="1423" y1="614.1111111111111" x2="867.2768470036048" y2="511.2619764126901" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="277.26666666666665" x2="333.1082146225898" y2="165.7720305653604" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="277.26666666666665" x2="267.2354668775818" y2="259.1786154306593" stroke="#334155" stroke-width="1.3"/>
+<polyline points="117,277.26666666666665 236,304 534,304 726.120188363169,166.77129402630788" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+<line x1="1423" y1="363.8333333333333" x2="836.8520266591545" y2="163.5512624020262" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="277.26666666666665" x2="301.91834458129654" y2="328.14221122062537" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="531.6666666666666" x2="302.56813329738213" y2="479.9660922156547" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="531.6666666666666" x2="266.4246757068449" y2="549.1367158164719" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="531.6666666666666" x2="332.8081111320227" y2="642.2549027193947" stroke="#334155" stroke-width="1.3"/>
+<polyline points="117,531.6666666666666 236,510 534,510 731.5999754523075,343.7651000163127" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+<polyline points="117,531.6666666666666 236,516 534,516 723.3514096501827,641.414570028043" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+<line x1="1423" y1="363.8333333333333" x2="1179.6560154599692" y2="167.02815638818848" stroke="#334155" stroke-width="1.3"/>
+<line x1="1423" y1="363.8333333333333" x2="892.7844522711682" y2="325.0206957209644" stroke="#334155" stroke-width="1.3"/>
+<line x1="1423" y1="363.8333333333333" x2="1257.0190950232334" y2="387.8149868701443" stroke="#334155" stroke-width="1.3"/>
+<line x1="1423" y1="363.8333333333333" x2="821.7389222583341" y2="642.6856720731992" stroke="#334155" stroke-width="1.3"/>
+<line x1="1423" y1="614.1111111111111" x2="1244.393922043363" y2="649.3754606357229" stroke="#334155" stroke-width="1.3"/>
+<polyline points="1423,614.1111111111111 1294,536.5 996,536.5 812.3470543339919,641.8420575789874" fill="none" stroke="#334155" stroke-width="1.3" stroke-linejoin="round"/>
+<ellipse cx="765" cy="492.3333333333333" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="765" y="497.3333333333333" text-anchor="middle" font-size="15" fill="#0f172a">Đăng nhập, đổi mật khẩu</text>
+<ellipse cx="385" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="135" text-anchor="middle" font-size="15" fill="#0f172a">Quản lý người dùng &amp; phân</text>
+<text x="385" y="153" text-anchor="middle" font-size="15" fill="#0f172a">quyền</text>
+<ellipse cx="385" cy="245" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="241" text-anchor="middle" font-size="15" fill="#0f172a">Cấu hình hệ thống (công ty, kho,</text>
+<text x="385" y="259" text-anchor="middle" font-size="15" fill="#0f172a">tổ SX)</text>
+<ellipse cx="765" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="765" y="144" text-anchor="middle" font-size="15" fill="#0f172a">Quản lý hàng hoá &amp; đối tác</text>
+<ellipse cx="385" cy="457" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="462" text-anchor="middle" font-size="15" fill="#0f172a">Quản lý định mức BOM đa cấp</text>
+<ellipse cx="385" cy="563" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="559" text-anchor="middle" font-size="15" fill="#0f172a">Lập kế hoạch &amp; bóc tách nhu cầu</text>
+<text x="385" y="577" text-anchor="middle" font-size="15" fill="#0f172a">vật tư</text>
+<ellipse cx="385" cy="351" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="356" text-anchor="middle" font-size="15" fill="#0f172a">Duyệt kế hoạch sản xuất</text>
+<ellipse cx="385" cy="669" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="665" text-anchor="middle" font-size="15" fill="#0f172a">Phát lệnh &amp; theo dõi tiến độ sản</text>
+<text x="385" y="683" text-anchor="middle" font-size="15" fill="#0f172a">xuất</text>
+<ellipse cx="1145" cy="669" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1145" y="674" text-anchor="middle" font-size="15" fill="#0f172a">Kiểm tra chất lượng (QC)</text>
+<ellipse cx="1145" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1145" y="144" text-anchor="middle" font-size="15" fill="#0f172a">Nhập / xuất kho</text>
+<ellipse cx="765" cy="315.66666666666663" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="765" y="311.66666666666663" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu đề nghị xuất / nhập /</text>
+<text x="765" y="329.66666666666663" text-anchor="middle" font-size="15" fill="#0f172a">trả lại</text>
+<ellipse cx="1145" cy="404" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="1145" y="409" text-anchor="middle" font-size="15" fill="#0f172a">Duyệt &amp; hoàn tất phiếu đề nghị</text>
+<ellipse cx="765" cy="669" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="765" y="665" text-anchor="middle" font-size="15" fill="#0f172a">Tra cứu tồn kho, báo cáo nhập –</text>
+<text x="765" y="683" text-anchor="middle" font-size="15" fill="#0f172a">xuất – tồn</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="95" cy="239.26666666666665" r="12" fill="#fff"/><line x1="95" y1="251.26666666666665" x2="95" y2="285.26666666666665"/><line x1="75" y1="263.26666666666665" x2="115" y2="263.26666666666665"/><line x1="95" y1="285.26666666666665" x2="79" y2="311.26666666666665"/><line x1="95" y1="285.26666666666665" x2="111" y2="311.26666666666665"/></g>
+<text x="95" y="333.26666666666665" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Quản trị hệ thống</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="95" cy="493.66666666666663" r="12" fill="#fff"/><line x1="95" y1="505.66666666666663" x2="95" y2="539.6666666666666"/><line x1="75" y1="517.6666666666666" x2="115" y2="517.6666666666666"/><line x1="95" y1="539.6666666666666" x2="79" y2="565.6666666666666"/><line x1="95" y1="539.6666666666666" x2="111" y2="565.6666666666666"/></g>
+<text x="95" y="587.6666666666666" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Quản đốc</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="1445" cy="325.8333333333333" r="12" fill="#fff"/><line x1="1445" y1="337.8333333333333" x2="1445" y2="371.8333333333333"/><line x1="1425" y1="349.8333333333333" x2="1465" y2="349.8333333333333"/><line x1="1445" y1="371.8333333333333" x2="1429" y2="397.8333333333333"/><line x1="1445" y1="371.8333333333333" x2="1461" y2="397.8333333333333"/></g>
+<text x="1445" y="419.8333333333333" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Thủ kho</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="1445" cy="576.1111111111111" r="12" fill="#fff"/><line x1="1445" y1="588.1111111111111" x2="1445" y2="622.1111111111111"/><line x1="1425" y1="600.1111111111111" x2="1465" y2="600.1111111111111"/><line x1="1445" y1="622.1111111111111" x2="1429" y2="648.1111111111111"/><line x1="1445" y1="622.1111111111111" x2="1461" y2="648.1111111111111"/></g>
+<text x="1445" y="670.1111111111111" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Nhân viên QA/QC</text>
+<text x="60" y="778" font-size="13" font-style="italic" fill="#475569">Ghi chú: Quản trị hệ thống được thực hiện mọi chức năng của các tác nhân khác (không vẽ để sơ đồ gọn).</text>
+</svg>

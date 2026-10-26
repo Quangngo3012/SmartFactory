@@ -1,0 +1,13 @@
+# Phụ thuộc & build
+node_modules/
+dist/
+# Bí mật — KHÔNG commit (chuỗi kết nối CSDL, JWT_SECRET)
+.env
+.env.*
+!.env.example
+# Log & dữ liệu sao lưu
+logs/
+*.log
+backend/seeder/backups/
+# File tạm Office
+~$*

@@ -1,0 +1,77 @@
+---
+title: ERD phân hệ Danh mục & Người dùng
+---
+erDiagram
+  NguoiDung {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(20) maNhanVien UK "Mã nhân viên (đăng nhập hiển thị)"
+    NVARCHAR(100) hoTen "Họ và tên"
+    NVARCHAR(100) email UK "Email"
+    NVARCHAR(255) matKhau "Mật khẩu (bcrypt hash (60 ký tự))"
+    NVARCHAR(20) vaiTro "Vai trò phân quyền"
+    NVARCHAR(20) trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  HangHoa {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(50) maHangHoa UK "Mã hàng hoá"
+    NVARCHAR(300) tenHangHoa "Tên hàng hoá"
+    NVARCHAR(20) loaiHangHoa "Loại: vật tư / bán thành phẩm / thành…"
+    NVARCHAR(30) donViTinh "Đơn vị tính tồn kho (đơn vị TỒN KHO (…"
+    NVARCHAR(300) quyCach "Quy cách"
+    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    DECIMAL tonToiThieu "Mức tồn tối thiểu để cảnh báo"
+    DECIMAL giaVon "Giá vốn định mức (giá vốn ĐỊNH MỨC)"
+    NVARCHAR(30) donViMua "Đơn vị mua"
+    NVARCHAR(20) kieuQuyDoi "Kiểu quy đổi đơn vị mua"
+    DECIMAL heSoQuyDoi "Hệ số quy đổi (CO_DINH) (chỉ dùng khi…"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  Kho {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(20) maKho UK "Mã kho (ứng dụng tự UPPER)"
+    NVARCHAR(150) tenKho "Tên kho"
+    NVARCHAR(255) diaChi "Địa chỉ"
+    NVARCHAR(255) moTa "Mô tả"
+    BIT trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  DoiTac {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(50) maDoiTac UK "Mã đối tác"
+    NVARCHAR(200) tenDoiTac "Tên đối tác"
+    NVARCHAR(20) loaiDoiTac "Loại: nhà cung cấp / đại lý / khách lẻ"
+    NVARCHAR(30) soDienThoai "Số điện thoại"
+    NVARCHAR(255) diaChi "Địa chỉ"
+    NVARCHAR(100) email "Email"
+    NVARCHAR(500) ghiChu "Ghi chú"
+    BIT trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  ToSanXuat {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(20) maTo UK "Mã tổ sản xuất"
+    NVARCHAR(150) tenTo "Tên tổ sản xuất"
+    NVARCHAR(255) moTa "Mô tả"
+    BIT trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  CauHinhHeThong {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(200) tenCongTy "Tên công ty (in trên phiếu)"
+    NVARCHAR(30) maSoThue "Mã số thuế"
+    NVARCHAR(255) diaChi "Địa chỉ"
+    NVARCHAR(30) soDienThoai "Số điện thoại"
+    NVARCHAR(100) email "Email"
+    NVARCHAR(150) website "Website"
+    NVARCHAR(MAX) logo "Logo (URL hoặc base64) (URL hoặc data…"
+    INT nguoiCapNhat FK "Người cập nhật gần nhất"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  NguoiDung |o--o{ CauHinhHeThong : "nguoiCapNhat"

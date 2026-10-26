@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sơ đồ M0 — xuất ảnh</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 16px; background: #fff; color: #0f172a; }
+  h1 { font-size: 18px; } .loi { color: #b91c1c; } .ok { color: #15803d; }
+  section { border: 1px solid #cbd5e1; margin: 16px 0; padding: 8px; }
+  section h2 { font-size: 14px; margin: 0 0 8px; }
+  section svg { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<h1>Sơ đồ M0 — tự vẽ và lưu SVG + PNG vào <code>DATN/diagrams/out/</code></h1>
+<div id="trangThai">Đang vẽ…</div>
+<div id="kq"></div>
+<script src="usecase.js"></script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+import elkLayouts from 'https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs';
+mermaid.registerLayoutLoaders(elkLayouts);
+
+// Sơ đồ nhiều nút, nhiều cạnh → bố cục ELK đi dây gọn hơn dagre mặc định
+const DUNG_ELK = ['erd-0-tong-quat'];
+
+const CAU_HINH = {
+  startOnLoad: false,
+  theme: 'base',
+  // Nhãn dạng <text> (không dùng HTML) để vẽ được lên canvas xuất PNG
+  htmlLabels: false,
+  flowchart: { htmlLabels: false, curve: 'basis', nodeSpacing: 40, rankSpacing: 45, padding: 12, wrappingWidth: 360 },
+  er: { layoutDirection: 'TB', minEntityWidth: 120, entityPadding: 12, useMaxWidth: false },
+  themeVariables: {
+    fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '15px',
+    primaryColor: '#dbeafe', primaryBorderColor: '#2563eb', lineColor: '#334155', primaryTextColor: '#0f172a',
+  },
+};
+mermaid.initialize(CAU_HINH);
+
+const ketQua = [];
+const luu = (ten, body) => fetch('/save?name=' + encodeURIComponent(ten), { method: 'POST', body });
+
+// SVG → PNG (nền trắng, phóng 2 lần cho nét khi in)
+async function sangPNG(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+  const svg = doc.documentElement;
+  const vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+  const w = vb.length === 4 ? vb[2] : parseFloat(svg.getAttribute('width'));
+  const h = vb.length === 4 ? vb[3] : parseFloat(svg.getAttribute('height'));
+  svg.setAttribute('width', w); svg.setAttribute('height', h); svg.removeAttribute('style');
+  const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await img.decode();
+  const s = 2, cv = document.createElement('canvas');
+  cv.width = Math.ceil(w * s); cv.height = Math.ceil(h * s);
+  const g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, 0, 0, cv.width, cv.height);
+  return { png: cv.toDataURL('image/png'), w: Math.round(w), h: Math.round(h) };
+}
+
+async function xuLy(ten, svgText) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2>${ten}</h2>`;
+  document.getElementById('kq').appendChild(sec);
+  try {
+    if (!svgText.includes('xmlns=')) svgText = svgText.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    sec.insertAdjacentHTML('beforeend', svgText);
+    await luu(ten + '.svg', svgText);
+    const { png, w, h } = await sangPNG(svgText);
+    await luu(ten + '.png', png);
+    ketQua.push({ ten, ok: true, w, h });
+    sec.querySelector('h2').insertAdjacentHTML('beforeend', ` <span class="ok">✓ ${w}×${h}</span>`);
+  } catch (e) {
+    ketQua.push({ ten, ok: false, loi: String(e && e.message || e) });
+    sec.querySelector('h2').insertAdjacentHTML('beforeend', ` <span class="loi">✗ ${e && e.message || e}</span>`);
+  }
+}
+
+const dsMmd = await (await fetch('/list')).json();
+for (const f of dsMmd) {
+  const ten = f.replace(/\.mmd$/, '');
+  try {
+    mermaid.initialize(DUNG_ELK.includes(ten) ? { ...CAU_HINH, layout: 'elk' } : CAU_HINH);
+    const { svg } = await mermaid.render('m_' + ten.replace(/\W/g, '_'), await (await fetch(f)).text());
+    await xuLy(ten, svg);
+  } catch (e) {
+    ketQua.push({ ten, ok: false, loi: 'Mermaid: ' + String(e && e.message || e) });
+  }
+}
+for (const spec of window.UC_SPECS) await xuLy(spec.name, window.veUseCase(spec));
+
+await luu('_ket-qua.json', JSON.stringify(ketQua, null, 2));
+const hong = ketQua.filter((k) => !k.ok).length;
+document.getElementById('trangThai').innerHTML = hong
+  ? `<b class="loi">Xong, ${hong} sơ đồ lỗi</b>` : `<b class="ok">Xong ${ketQua.length} sơ đồ</b>`;
+document.title = 'XONG';
+</script>
+</body>
+</html>

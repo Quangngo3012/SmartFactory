@@ -1,0 +1,142 @@
+# Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-10-26)
+
+> Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc QLSX-SQL) tự nạp `DATN/SYSTEM-PROMPT.md`;
+> nghiệp vụ đầy đủ ở `DATN/SRS.md`.
+
+---
+
+## 1. Mục tiêu dự án
+
+**Đồ án tốt nghiệp CNTT – ĐH Lạc Hồng (năm học 2025–2026)**
+- Sinh viên: **Ngô Quang**
+- GVHD: **Nguyễn Minh Phúc**
+- Tên đề tài: **"Xây dựng ứng dụng Web quản lý sản xuất và kho cho Doanh Nghiệp"**
+  (triển khai thực tế tại Công ty TNHH Gia Thái DOCTORLOAN — xưởng lưng ghế composite, đệm PU, túi simili)
+- Nền tảng: dùng chính hệ thống **QLSX Xưởng GT** đang chạy thật (MongoDB) → **chuyển sang SQL Server**:
+  giữ Node.js/Express 5 + React 19, thay Mongoose bằng **Sequelize ORM**, mảng lồng → bảng con + khoá ngoại.
+- Kế hoạch 15 tuần (theo thuyết minh): T1–2 khảo sát + thuyết minh · T3–4 phân tích thiết kế, CSDL ·
+  T5–6 dựng nền + đăng nhập/phân quyền · T7 danh mục · T8–9 BOM/KHSX/MRP · T10 lệnh SX + QC ·
+  T11–12 kho, giá vốn, phiếu đề nghị, báo cáo · T13 kiểm thử, triển khai · T14–15 báo cáo, slide, bảo vệ.
+  → **Đúng / trước kế hoạch**: xong toàn bộ hồ sơ phân tích T3–4 (B1–B5 + SRS + system prompt); kế tiếp là code (T5–6).
+
+## 2. Vị trí thư mục (QUAN TRỌNG)
+
+| Thư mục | Vai trò |
+|---|---|
+| `D:\2. MYDATA\QLSX\QLSX-SQL\` | **Bản ĐỒ ÁN** — làm mọi việc đồ án ở đây. Có git (`main`, **chưa có commit nào**). |
+| `D:\2. MYDATA\QLSX\Xưởng GT\` | **App THẬT xưởng đang dùng** (MongoDB Atlas, backend cổng **5001**, frontend 5173). Chỉ sửa khi vá lỗi app thật. |
+| `Xưởng GT\DATN\` | Bản tài liệu cũ — README có ghi chú ⛔ "không sửa ở đây". Nội dung SQL giống bản mới. |
+| `D:\1. HỌC\TỐT NGHIỆP\` | Biểu mẫu trường: M02 (trình bày báo cáo, báo cáo tiến độ), M03 (thuyết minh), bìa chính/phụ, danh mục hình/từ viết tắt, template slide .pptx, PDF báo cáo tham khảo |
+
+`QLSX-SQL` = copy `backend`, `frontend`, `DATN`, `docs`, `CLAUDE.md` từ app thật; **cố ý KHÔNG copy `backend/.env`**
+(chứa chuỗi kết nối MongoDB Atlas của xưởng) → bản đồ án không thể ghi vào dữ liệu thật.
+
+## 3. Đã hoàn thành
+
+### 3.1 Thủ tục
+- **Thuyết minh đề tài M03** — `DATN/M03_Thuyết minh đề tài_QLSX Gia Thái.docx` + `.pdf`, dựng theo mẫu Word của
+  trường với nội dung từ PDF SV tự soạn. 5 trang; mục 6 sang trang mới để bảng kế hoạch + chữ ký nằm trọn trang 4.
+  **Còn:** ghi ngày, ký, xin chữ ký thầy Phúc, scan nộp; cập nhật Google Sheet lớp "PTUD_M4_Tổng hợp thuyết minh đề tài"
+  (link trong mẫu M03). Chính tả gợi ý: "Doanh Nghiệp" → "doanh nghiệp" (đang giữ như PDF của SV).
+
+### 3.2 Thiết kế CSDL SQL Server — `DATN/sql/` + `DATN/DATABASE.md`
+- Máy dev: **SQL Server 2019 Express** `.\SQLEXPRESS`, database **`QLSX_XuongGT`** (collation Vietnamese_CI_AS).
+- `schema.sql` v3: **24 bảng (23 nghiệp vụ + `DanhMucMa`) · 37 FK · 46 CHECK**, đối chiếu đủ từng model Mongoose.
+  v3 (2026-10-18) thêm S1 sinh mã bằng SEQUENCE (`sp_SinhMa`, `sp_DongBoSequence`), S2 cột đơn giá phiếu đề nghị, S3 `fn_VongLapBOM`.
+  Đưa quy tắc nghiệp vụ xuống CSDL: tồn không âm; thẻ kho liên hoàn (`tonSau = tonTruoc ± SL`); 1 BOM hiệu lực /
+  thành phẩm (filtered unique index); cấu hình singleton (`Id = 1`); QC chỉ ĐẦU RA mới gắn lệnh SX; phiếu trả lại
+  bắt buộc phiếu gốc + lý do; `soLuongLoi = sửa + huỷ + trả NCC`…
+- `bom_mrp.sql`: bóc tách BOM đa cấp bằng **CTE đệ quy** (`fn_BocTachBOM`, `fn_LamTronTheoDVT`, `fn_DaCamKet`,
+  `fn_NhuCauVatTu`) — bản SQL của `khsxController.js`, có chống vòng lặp.
+- `sample_data.sql`: dữ liệu mẫu trích từ dữ liệu thật (lưng ghế 90/135, BOM 2 cấp) + kịch bản tồn khả dụng
+  (KH2 phải mua 88 kg keo).
+- `test_schema.sql`: **36/36 ca kiểm thử đạt** (tự ROLLBACK; ca 27–36 cho S1–S3).
+- Chạy: `sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -d QLSX_XuongGT -i <file>` theo thứ tự
+  schema → bom_mrp → sample_data → test_schema.
+
+### 3.3 M0 – Phân tích thiết kế (xong 2026-10-06)
+- `DATN/M0-phan-tich-thiet-ke.md`: khảo sát hiện trạng, yêu cầu chức năng/phi chức năng, 4 tác nhân,
+  **ma trận phân quyền** (lấy từ `backend/routes`), 14 use case UC01–UC14, đặc tả chi tiết **UC01 Đăng nhập,
+  UC07 Lập KH & MRP, UC10 Nghiệm thu QC, UC13 Hoàn tất phiếu đề nghị**.
+- `DATN/M0-tu-dien-du-lieu.md`: từ điển dữ liệu 23 bảng (sinh tự động).
+- **16 sơ đồ** ảnh PNG/SVG trong `DATN/diagrams/out/` (sẵn chèn Word):
+  - ERD: `erd-0-tong-quat` (bố cục ELK, chỉ tên bảng) + `erd-1..4` theo phân hệ (đủ cột)
+  - Use-case: `uc-0-tong-quat` + `uc-1..4` (Quản trị, Quản đốc, Thủ kho, QA/QC)
+  - Hoạt động: `hd-1..5` (KH/MRP, lệnh SX/QC, phiếu đề nghị, nhập mua/giá vốn, hàng lỗi trả lại)
+  - Kiến trúc: `kt-kien-truc`
+  - Xuất lại: `node DATN/diagrams/gen-erd.mjs` (ERD + từ điển, đọc từ CSDL) rồi `node DATN/diagrams/server.mjs`
+    → mở http://localhost:5600 (preview server tên `diagrams` trong `.claude/launch.json`; cần Internet).
+    Hướng dẫn: `DATN/diagrams/README.md`.
+
+### 3.4 Hồ sơ theo khung "6 bước" của GVHD (2026-10-12 → 10-26)
+- `B1` ý tưởng + 7 chỉ số K1–K7 + khả thi · `B2` actor – behavior · `B3` **23 story / 107 AC** · `B4` 4 user flow (`diagrams/uf-*`) ·
+  `B5` **6 module / 32 chức năng I-P-O** + ma trận truy vết + thay đổi CSDL S1–S4.
+- **B6 Khâu 2 — `SRS.md`** (2026-10-26): **sinh tự động**, không sửa tay — sửa `srs/00-mo-dau.md` hoặc B1–B5 rồi chạy
+  `node DATN/srs/build-srs.mjs`. Script rà soát 13 tiêu chí (truy vết story ↔ chức năng ↔ API ↔ route thật ↔ bảng CSDL, thông báo lỗi
+  AC có trong đặc tả, số liệu CSDL…) — hiện **0 lỗi, 0 cảnh báo**; đã thử cố tình làm sai, script bắt được.
+  Phần 0 của SRS (viết tay): quyết định **D1–D11**, **10 xung đột đã xử lý X1–X10**, mặc định tạm **Q1–Q4, S4**, Definition of Done.
+- **B6 Khâu 3 — `SYSTEM-PROMPT.md`**: vai trò, tech stack + schema cố định, quy tắc code, quy trình 1 module, ranh giới an toàn.
+  `CLAUDE.md` của QLSX-SQL viết lại để **nạp file này** (`@DATN/SYSTEM-PROMPT.md`); mô tả MongoDB cũ → `docs/CLAUDE-ban-goc-mongodb.md`.
+- Quyết định đáng nhớ: **D4** JSON trả `id` (bỏ `_id`), giữ đường dẫn API, sửa giao diện theo từng module · **D5** cổng **5002 / 5175** ·
+  **Q1** phát lệnh KHÔNG giải phóng giữ chỗ — kế hoạch giữ `DA_DUYET` tới khi lệnh `HOAN_THANH`.
+- Rà soát phát hiện: app thật **không có API sửa tài khoản** (`PUT /api/auth/users/:id`) → không đổi được vai trò; bản đồ án thêm mới (F1.4 🔧).
+
+### 3.5 Sửa lỗi trên app THẬT (`Xưởng GT`) trong các phiên trước
+- Backend chuyển cổng **5000 → 5001** (5000 bị camera PC-NVR `Challenge.exe` chiếm).
+- **Lỗi tồn khả dụng lệch cấp** (đã sửa + test 51/51 unit, 16/16 integration): server tự bóc tách 2 cấp
+  `nhuCauCap1` / `nhuCauNVLGoc` mỗi lần lưu kế hoạch; `daCamKet` + tab Tổng hợp chỉ cộng bảng cùng cấp;
+  đã backfill 4 KH đang mở (`seeder/backfillNhuCauHaiCap.js`). Bản SQL có bảng tương ứng `KHSX_NhuCau`.
+- Xoá 4 dòng nhập trùng ở BOM "Phôi đệm sơ sinh" (backup `backend/seeder/backups/`). BOM "Túi simili Combo gối"
+  trùng dòng là **cố ý** — không xoá; khi chuyển SQL thì gộp cộng dồn.
+
+## 4. Quy tắc / quyết định đã thống nhất
+
+- **Model người dùng tên `NguoiDung`** (không phải User). 4 vai trò: `ADMIN`, `THU_KHO`, `QUAN_DOC`, `QA_QC`.
+- **Tồn khả dụng** = tồn − đã cam kết (KH `CHO_DUYET` + `DA_DUYET`), cộng **cùng cấp** bóc tách;
+  `cần mua = max(0, cần − khả dụng)`; **làm tròn theo ĐVT đúng một lần ở cuối**, không làm tròn trong đệ quy.
+- **Giá vốn bình quân gia quyền liên hoàn** (`utils/giaVon.js`): đơn giá 4 số lẻ, tiền 2 số lẻ;
+  `NHAP_MUA` bắt buộc đơn giá > 0; xuất không đổi đơn giá BQ.
+- **Kho có 2 ô tồn**: thường (`soLuong`) và cách ly (`soLuongCachLy`); 2 đường ghi kho
+  (`phieuNhapXuatController.createPhieu` và `utils/khoService.ghiBienDongKho`) — sửa logic kho phải vá cả hai.
+- **Lệnh SX chỉ HOÀN THÀNH khi QC kết luận** (`đạt + huỷ ≥ đã làm`); "sửa lại" là trạng thái tạm.
+- Kiểu dữ liệu SQL: số lượng/đơn giá `DECIMAL(18,4)`, tiền `DECIMAL(18,2)`, chuỗi `NVARCHAR`;
+  `createdAt`/`updatedAt` khớp mặc định Sequelize.
+- Script dữ liệu theo quy ước `seeder/`: chạy thử mặc định, `--apply` mới ghi, sao lưu trước khi sửa dữ liệu thật.
+- **Trung thực học thuật**: nhiều code do AI viết → mỗi module phải kèm giải thích "vì sao" để SV bảo vệ được.
+
+### Bẫy kỹ thuật đã gặp
+- `sqlcmd` cần `-f 65001` (UTF-8) và script phải `SET QUOTED_IDENTIFIER ON` (có filtered index).
+- **SQL Server 2019 bản gốc (15.0.2000.5) inline scalar UDF sai** (`ROUND(2.1,4)` ra 2.0) → hàm dùng
+  `WITH INLINE = OFF`; nên cài Cumulative Update mới nhất (SV tự cài).
+- Chú thích T-SQL chứa `/*` lồng (vd `models/*.js`) làm hỏng script.
+- Viết file qua heredoc Bash bị **mất dấu `\`** (đường dẫn Windows, regex) → dùng Edit/Write hoặc `String.fromCharCode(92)`.
+- Mermaid: bảng lồng trong khung Word không lặp tiêu đề khi sang trang; sơ đồ nhiều nút dùng bố cục ELK;
+  nhãn phải `htmlLabels:false` để xuất PNG.
+
+## 5. Dở dang & bước tiếp theo
+
+### Phát hiện chưa xử lý
+1. ⚠️ **3 lỗi có thật ở app THẬT `Xưởng GT`** (B3 mục "Khác biệt" #1–3) — kiểm lại 2026-10-26: **cả 3 vẫn còn**:
+   - `routes/phieuDeNghiRoutes.js` chỉ có `protect`, 0 `authorizeRoles` → QA/QC gọi thẳng API **duyệt / hoàn tất phiếu (trừ kho thật)** được.
+     Quyền đúng: tạo/sửa = ADMIN, THU_KHO, QUAN_DOC; duyệt/từ chối/hoàn tất = ADMIN, THU_KHO. (Đã có chip task "Add role checks to request-slip API routes".)
+   - `validators/khsxValidators.js` cho `trangThai: 'DA_DUYET'` → Quản đốc **tự duyệt** kế hoạch của mình qua API.
+   - `utils/dongBoQC.js` cộng cả phiếu QC nháp `CHO_KIEM_TRA` → lệnh có thể tự *Hoàn thành* khi QC chưa kết luận.
+2. Git `QLSX-SQL` **chưa có commit đầu tiên** — nên tạo commit mốc trước khi sửa code.
+3. Thuyết minh: ký, scan, nộp, cập nhật Google Sheet lớp (việc của SV).
+4. Hạn chế đã biết (ghi trong `DATABASE.md` mục 5): `phieuThamChieu`/`doiTac` của phiếu kho vẫn là chuỗi tự do
+   → chưa trừ được phần đã xuất thực tế cho từng KH; float → DECIMAL khi migrate có thể lệch 0,0001 ở thẻ kho.
+
+### Việc tiếp theo theo kế hoạch (thứ tự đề xuất)
+1. **M1 – Dựng nền bản SQL** (tuần 5–6) — B6 Khâu 4 bắt đầu từ đây, làm đúng `SYSTEM-PROMPT.md` mục 6:
+   - `npm install` trong `backend`/`frontend`; cài `sequelize` 6 + `tedious`.
+   - **SV tự tạo login SQL riêng** chỉ có quyền trên `QLSX_XuongGT` (+ `QLSX_XuongGT_Test`) — SRS D2.
+   - `backend/.env` MỚI (+ `.env.example`), backend **5002**, frontend **5175** (SRS D5); thêm 2 cấu hình vào `.claude/launch.json`.
+   - `config/db.js`, middleware lỗi tập trung; model Sequelize + associations khớp `schema.sql` (khoá `id` ↔ cột `Id`);
+     **không** `sync`. Bộ test `node:test` chạy trên `QLSX_XuongGT_Test` (SRS D11).
+2. **M2 – Đăng nhập & phân quyền** trên SQL: chuyển `authController`, `authMiddleware`; chặn quyền phiếu đề nghị ở backend.
+3. Chuyển lần lượt **M3 → M6**: controller Mongoose → Sequelize (aggregation → JOIN/GROUP BY, transaction Sequelize);
+   giữ nguyên frontend nếu được (giữ định dạng response, đổi `_id` → `Id` cẩn thận).
+4. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+5. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+6. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+   trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

@@ -1,0 +1,1535 @@
+# Đặc tả yêu cầu phần mềm (SRS) — Hệ thống quản lý sản xuất & kho Xưởng GT
+
+| | |
+|---|---|
+| **Đề tài** | Xây dựng ứng dụng Web quản lý sản xuất và kho cho Doanh Nghiệp — triển khai thực tế tại Công ty TNHH Gia Thái (DOCTORLOAN) |
+| **Sinh viên** | Ngô Quang — Trường Đại học Lạc Hồng |
+| **GVHD** | Nguyễn Minh Phúc |
+| **Phiên bản** | 1.0 — 26/10/2026 |
+| **Vị trí trong quy trình** | Khung *"6 bước triển khai dự án phần mềm"* của GVHD — **Bước 6, Khâu 2**: nối kết quả Bước 1–5 thành một file Markdown, rà soát xung đột logic |
+| **Đọc kèm** | `SYSTEM-PROMPT.md` (Khâu 3 — vai trò, tech stack, schema cố định cho AI lập trình) |
+
+> ⚙️ **File này được sinh tự động** bởi `srs/build-srs.mjs` từ `srs/00-mo-dau.md` + `B1`…`B5` + sơ đồ `diagrams/uf-*.mmd`
+> + `sql/schema.sql`. **Không sửa tay** — sửa file nguồn rồi chạy `node DATN/srs/build-srs.mjs`.
+> Mỗi lần chạy, script rà soát lại 13 tiêu chí nhất quán (Phụ lục A).
+
+## Mục lục
+
+- Phần 0 — Giới thiệu, quyết định chung và kết quả rà soát
+- Bước 1 — Định hình ý tưởng & đánh giá tính khả thi
+- Bước 2 — Tác nhân (Actor) & Hành vi (Behavior)
+- Bước 3 — User Stories & Acceptance Criteria
+- Bước 4 — Sơ đồ luồng người dùng (User Flow)
+- Bước 5 — Thiết kế module & đặc tả chức năng Input – Processing – Output
+- Phụ lục A — Kết quả rà soát tự động
+- Phụ lục B — Khung CSDL (đọc từ `sql/schema.sql`)
+
+## Phần 0 — Giới thiệu, quyết định chung và kết quả rà soát
+
+### 0.1 Mục đích và người đọc
+
+Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một nguồn duy nhất** để:
+
+| Người đọc | Dùng để |
+|---|---|
+| GVHD | Duyệt phạm vi, yêu cầu, thiết kế trước khi sinh viên code |
+| Sinh viên | Căn cứ kiểm thử nghiệm thu (đối chiếu từng AC) và viết báo cáo |
+| AI lập trình (Claude Code) | Ngữ cảnh đầy đủ để code **từng module** mà không tự đoán nghiệp vụ — đọc kèm `SYSTEM-PROMPT.md` |
+
+**Phạm vi:** bản đồ án chuyển hệ thống QLSX đang chạy thật tại xưởng (Node.js + MongoDB) sang **SQL Server**, giữ Node.js/Express + React.
+23 user story / 107 tiêu chí chấp nhận / 32 chức năng / 6 module. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
+
+### 0.2 Cách đọc và thứ tự ưu tiên khi các phần lệch nhau
+
+| Phần | Trả lời câu hỏi | Dùng khi |
+|---|---|---|
+| Phần 1 — Bước 1 | Làm gì, vì sao, đo thành công bằng gì (K1–K7) | Chốt phạm vi, nghiệm thu cuối |
+| Phần 2 — Bước 2 | Ai dùng, ai được làm gì | Phân quyền từng API |
+| Phần 3 — Bước 3 | Người dùng thấy hệ thống phản hồi thế nào (AC Given–When–Then) | Viết ca kiểm thử, nghiệm thu |
+| Phần 4 — Bước 4 | Màn hình, thao tác, vòng lặp lỗi | Làm giao diện |
+| Phần 5 — Bước 5 | API, quy tắc xử lý, bảng CSDL (I-P-O) | Làm backend |
+| Phụ lục A, B | Kết quả rà soát tự động · khung 24 bảng | Kiểm tra trước khi code |
+
+**Khi hai phần nói khác nhau**, căn cứ theo thứ tự:
+
+1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 36/36 ca).
+2. **AC ở Phần 3** — hành vi người dùng thấy được, kể cả câu thông báo nguyên văn.
+3. **Phần 5** — cách hiện thực.
+4. Phần 1, 2, 4.
+
+Gặp chỗ lệch thì **không tự chọn một bên**: ghi vào mục 0.4, sửa file nguồn, chạy lại `build-srs.mjs`.
+
+### 0.3 Quyết định kỹ thuật đã chốt (áp dụng cho mọi module)
+
+| # | Quyết định | Lý do |
+|---|---|---|
+| D1 | CSDL **SQL Server 2019 Express** `.\SQLEXPRESS`, database `QLSX_XuongGT`. Cấu trúc do `sql/*.sql` quản lý — **không dùng `sequelize.sync()`** hay migration tự sinh | Ràng buộc CHECK, chỉ mục lọc, hàm, thủ tục viết tay chính xác hơn; ORM tự sinh sẽ bỏ sót hoặc ghi đè |
+| D2 | ORM **Sequelize 6** + driver **`tedious`**. Kết nối bằng **login SQL riêng** chỉ có quyền trên `QLSX_XuongGT` | `tedious` không đăng nhập bằng tài khoản Windows đang chạy; login riêng đúng nguyên tắc quyền tối thiểu |
+| D3 | Logic tập hợp nặng nằm ở CSDL: bóc tách BOM, đã cam kết, kiểm vòng lặp = hàm trong `sql/bom_mrp.sql`; sinh mã chứng từ = `sp_SinhMa`. Node gọi bằng `sequelize.query` **có tham số** | Một chỗ duy nhất chứa thuật toán, đã kiểm thử bằng SQL; CTE đệ quy nhanh hơn nhiều vòng truy vấn từ Node |
+| D4 | Khoá chính `INT IDENTITY`; JSON trả về khoá tên **`id`** (bỏ `_id` của MongoDB); khoá ngoại tên `<doiTuong>Id`. **Đường dẫn API giữ nguyên** bản đang chạy; **tên trường JSON theo Phần 5**. Giao diện React được sửa theo từng module ở bước UI — chỉ sửa phần gọi API và tên trường, giữ bố cục / CSS | Giữ `_id` trong hệ quan hệ là vay mượn khó giải thích khi bảo vệ; quy trình của GVHD vốn làm UI ngay sau API của từng module |
+| D5 | Bản đồ án chạy **backend cổng 5002**, **frontend cổng 5175**. `backend/.env` viết mới (không copy từ app thật), có `backend/.env.example` (sẽ tạo) để commit | 5001 / 5173 là app thật của xưởng (chạy song song được); 5000 bị phần mềm camera chiếm. Không bao giờ chạm MongoDB Atlas của xưởng |
+| D6 | Thư mục backend: `models/` (model Sequelize thay dần model Mongoose), `services/` sẽ tạo cho nghiệp vụ dùng chung: `services/mrpService.js`, `services/khoService.js`, `services/giaVon.js`, `services/dongBoQC.js`, `services/hangTraLai.js`; `config/db.js` sẽ tạo. `controllers/`, `routes/`, `validators/`, `middleware/` giữ tên file. Code Mongoose của module nào được xoá khi module đó chuyển xong | Tách nghiệp vụ dùng chung khỏi controller (B5 mục 1.2–1.3); chuyển dần từng module, luôn có bản chạy được |
+| D7 | Thao tác đụng nhiều bảng = **một** `sequelize.transaction()`. Đọc tồn kho để ghi dùng `WITH (UPDLOCK, ROWLOCK)`. Hạn mức (trả lại, xuất bù) **kiểm lại bên trong transaction** | Hai người thao tác cùng lúc không trừ trùng một lượng tồn (US-TK-05 AC6) |
+| D8 | **Một điểm ghi kho** `ghiBienDongKho()` (F5.0) và **một công thức giá vốn** `tinhGiaVon()` | Bản đang chạy có hai đường ghi kho — sửa một quên một là lệch số lượng với giá trị tồn |
+| D9 | Số lượng, đơn giá `DECIMAL(18,4)`; tiền `DECIMAL(18,2)`. Lượng vật tư **làm tròn theo ĐVT đúng một lần ở cuối** (`fn_LamTronTheoDVT`) | Làm tròn trong đệ quy làm phồng nhu cầu (US-QD-02 AC3) |
+| D10 | JWT hạn **30 ngày** như bản đang chạy; `protect` đọc lại tài khoản **mỗi request** nên khoá tài khoản có hiệu lực ngay. bcrypt salt 10; Helmet; CORS theo danh sách; giới hạn đăng nhập 100 lần / 15 phút; **phân quyền ở backend mọi route**; ẩn chi tiết lỗi khi `NODE_ENV=production` | Phần mềm nội bộ, một xưởng. Access token 2 giờ + refresh token (như ví dụ của GVHD) để ở hướng phát triển |
+| D11 | Kiểm thử bằng `node:test` + `supertest` trên CSDL riêng **`QLSX_XuongGT_Test`**, tạo lại từ `sql/*.sql` trước mỗi lần chạy. Mỗi AC có ≥ 1 ca kiểm thử **mang mã AC** trong tên (vd `US-TK-01 AC1`) | Truy vết thẳng AC → ca kiểm thử → đo được K1 |
+
+### 0.4 Kết quả rà soát xung đột logic
+
+Rà soát bằng tay khi gộp + 13 tiêu chí tự động (Phụ lục A). Các chỗ lệch tìm được và cách đã xử lý:
+
+| # | Phát hiện | Ở đâu | Đã xử lý |
+|---|---|---|---|
+| X1 | Số bảng ghi **23**, thực tế **24** (23 nghiệp vụ + `DanhMucMa` thêm ở schema v3 để sinh mã) | B1, tổng kết cũ | Sửa B1; R12 tự kiểm từ nay |
+| X2 | B5 tự ghép `'LS-' + NEXT VALUE FOR seq_Lenh`, nhưng schema đặt tên `seq_LS` và đã có thủ tục `sp_SinhMa` | B5 mục 0, F3.3, F4.1, S1 | B5: backend **chỉ gọi `sp_SinhMa`** (D3) |
+| X3 | `PUT /api/auth/users/:id` (sửa tài khoản, đổi vai trò) có trong B3 / B5 nhưng **bản đang chạy không có** — chỉ tạo / khoá / xoá. Ngược lại `DELETE /api/auth/users/:id` có ở code mà B5 chưa ghi | F1.4, F1.5 | F1.4 đánh dấu API mới 🔧; F1.5 bổ sung xoá |
+| X4 | US-AD-01 AC4 đòi thông báo 403 *"Chỉ Admin mới có quyền…"* nhưng F1.6 chỉ mô tả `authorizeRoles` (thông báo khác) | F1.6 | Bổ sung middleware `admin` vào F1.6 |
+| X5 | US-TK-05 AC5 có thông báo *"…chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"*, Output của F5.2 không có | F5.2 | Bổ sung vào Output |
+| X6 | Các API xem / sửa / xoá theo `:id` của kho, tổ, đối tác, BOM, lệnh có ở code, B5 ghi gộp hoặc bỏ sót | F2.3, F3.1, F4.1, F4.3 | Ghi tường minh từng API + quyền |
+| X7 | Phần 5 dùng `id`, `thanhPhamId`, `soLuong`…; giao diện React đang dùng `_id` (107 chỗ / 12 file) và tên trường của MongoDB | Phần 5 ↔ `frontend/src` | Quyết định **D4** |
+| X8 | Bản đang chạy: phát lệnh → kế hoạch `HOAN_THANH` ngay → vật tư thôi giữ chỗ dù chưa xuất kho — trái nguyên tắc "đã cam kết thiên về an toàn" | F3.4, F4.1 | Quyết định tạm **Q1** (mục 0.5), đã sửa F3.4, F4.1, F4.3, F4.5 |
+| X9 | Bản đang chạy có hai đường ghi kho | B5 mục 1.2 | Đã hợp nhất ở F5.0 (D8) |
+| X10 | Route có ở bản đang chạy nhưng không thuộc story nào | `backend/routes` | Bảng dưới |
+
+**X10 — route ngoài 23 story:**
+
+| Route | Quyết định |
+|---|---|
+| `GET /api/dashboard` | Trang chủ sau đăng nhập (số mặt hàng, dưới tồn tối thiểu, top 10 tồn, giá trị tồn). Không có story riêng → làm **cuối MOD-6** nếu còn thời gian (B1 mục 2.2); trong lúc chưa có, trang chủ chỉ hiện lời chào + lối tắt theo vai trò |
+| `GET /api/khsx/tong-hop-vat-tu` | Tab "Tổng hợp vật tư" toàn xưởng (có trong ma trận phân quyền M0). Mở rộng của MOD-3, dùng lại `KHSX_NhuCau` → làm sau F3.5 nếu còn thời gian, **không tính vào K1** |
+| `GET /api/hanghoa/:id/giachanh` | Ước tính giá thành theo BOM × giá vốn định mức — thuộc hệ tính giá thành (chưa làm ở bản đang chạy) → **ngoài phạm vi**, hướng phát triển |
+| `POST /api/bom/import` · `POST /api/tonkho/init` · `POST /api/tonkho/import-bulk` | Công cụ nạp dữ liệu ban đầu từ Excel. **Không làm thành API**: nạp tồn qua API riêng là đường ghi kho thứ hai (trái D8). Thay bằng script chuyển dữ liệu; tồn đầu kỳ ghi thành phiếu nhập qua F5.0 |
+
+### 0.5 Câu hỏi mở — phương án mặc định tạm
+
+Câu hỏi ở cuối Bước 3 chưa có trả lời của xưởng / GVHD. Để code không bị chặn, dùng **mặc định tạm** dưới đây;
+trả lời khác thì sửa đúng các chỗ ở cột cuối.
+
+| # | Câu hỏi | Mặc định tạm | Nếu đổi, sửa ở |
+|---|---|---|---|
+| Q1 | Phát lệnh có giải phóng vật tư đã giữ chỗ không? | **Không.** Kế hoạch giữ `DA_DUYET` (vật tư vẫn giữ chỗ) tới khi lệnh của nó `HOAN_THANH`; mỗi kế hoạch một lệnh còn hiệu lực. Thà tạm báo thiếu (phần đã xuất vẫn bị giữ chỗ tới khi lệnh xong) còn hơn hứa trùng một lượng vật tư cho hai kế hoạch. Cách chính xác hơn — giữ chỗ tới khi **phiếu xuất NVL của lệnh** hoàn tất — cần nối phiếu đề nghị với lệnh (thêm khoá ngoại `lenhSanXuatId`) → hướng phát triển | F3.4, F4.1, F4.3, F4.5 |
+| Q2 | Có cho làm vượt số yêu cầu không? | **Không** — báo lỗi rõ ràng | F4.2 bước 2, US-QD-05 AC5 |
+| Q3 | Ai được lập phiếu đề nghị? Tổ trưởng có tài khoản không? | Quản trị, Quản đốc, Thủ kho; tổ trưởng **không** có tài khoản, Quản đốc lập thay | F5.2 dòng Quyền |
+| Q4 | Thiếu thời gian thì giữ gì? | Giữ trọn 2 luồng: US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03 và US-TK-01 → TK-02 → TK-04 | B1 mục 2.2 |
+| S4 | Kho, tổ sản xuất lưu chuỗi tên hay khoá ngoại? *(chờ GVHD)* | Giữ **chuỗi** như schema hiện tại; backend tự đếm số phiếu đang dùng trước khi xoá, chỉ cho chuyển *ngừng sử dụng* | B5 mục 8 S4, F2.3 |
+
+### 0.6 Thứ tự hiện thực và tiêu chí "xong" (Khâu 4)
+
+**Thứ tự** (theo phụ thuộc, B5 mục 7):
+`M1 nền` (kết nối SQL, model, xử lý lỗi tập trung) → **MOD-1** → **MOD-2** → **MOD-5** (F5.0, F5.1) → **MOD-3** → **MOD-4** (F4.1–F4.5)
+→ **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**.
+
+Mỗi module đi đúng 3 lệnh của GVHD: **CSDL** (model khớp bảng có sẵn) → **API** → **giao diện**.
+
+**Một module được coi là xong khi:**
+
+1. Mọi API của module chạy trên SQL Server, đúng quyền — gọi thẳng API bằng vai trò sai nhận 403.
+2. Mỗi AC của các story thuộc module có ≥ 1 ca kiểm thử tự động mang mã AC, **tất cả đạt**.
+3. Giao diện của module chạy với API mới.
+4. Code của module không còn dùng Mongoose.
+5. Có mục *"Giải thích để phản biện"* (vì sao thiết kế như vậy) trong chương `M<n>` tương ứng.
+6. `node DATN/srs/build-srs.mjs` không báo lỗi; `TASKS.md` được cập nhật.
+
+### 0.7 Thuật ngữ và viết tắt
+
+| Thuật ngữ | Nghĩa |
+|---|---|
+| AC | Acceptance Criteria — tiêu chí chấp nhận, viết dạng Given – When – Then |
+| BOM | Bill of Materials — định mức vật tư: một sản phẩm cần những vật tư nào, bao nhiêu, hao hụt bao nhiêu % |
+| NVL · BTP · TP | Nguyên vật liệu · bán thành phẩm · thành phẩm |
+| MRP | Material Requirements Planning — bóc tách nhu cầu vật tư từ kế hoạch sản xuất theo BOM |
+| Chỉ cấp 1 / Nổ hết | Bóc tách dừng ở thành phần trực tiếp / đi tới NVL gốc qua mọi cấp BOM |
+| KHSX · Lệnh SX | Kế hoạch sản xuất (cần duyệt, giữ chỗ vật tư) · lệnh giao tổ sản xuất làm |
+| QC (QA/QC) | Kiểm tra chất lượng: đầu vào, hàng xuất kho, đầu ra (nghiệm thu lệnh), hàng trả lại |
+| Phiếu đề nghị (PDN) | Phiếu xin xuất / nhập kho, phải duyệt rồi mới ghi kho. Mã: PDNX xuất NVL · PDDC điều chuyển · PDXB xuất bán · PDNN nhập NVL · PDTL trả lại NVL lỗi |
+| PCL | Phiếu giải phóng cách ly — chuyển hàng QC đạt từ tồn cách ly về tồn thường |
+| Tồn thường · tồn cách ly | Hai ô tồn của một mặt hàng: hàng dùng được · hàng lỗi đang chờ QC (không xuất được, không tính tồn khả dụng) |
+| Đã cam kết | Tổng nhu cầu của các kế hoạch *Chờ duyệt* + *Đã duyệt*, cộng **cùng cấp** bóc tách |
+| Tồn khả dụng | Tồn thường − đã cam kết (có thể âm) |
+| Cần mua thêm | max(0, cần − tồn khả dụng) |
+| Giá vốn bình quân gia quyền liên hoàn | Mỗi lần nhập tính lại đơn giá bình quân = tổng giá trị tồn / tổng số lượng; xuất theo đơn giá đang có |
+| Giá vốn định mức | Giá nhập tay / import CSV (`HangHoa.giaVon`), dùng ước tính — khác giá vốn thực tế ở `TonKho` |
+| Thẻ kho | Nhật ký từng biến động kho: tồn trước, số lượng, tồn sau, đơn giá vốn |
+| NXT | Báo cáo nhập – xuất – tồn theo kỳ |
+| ĐVT đếm / ĐVT đo | Cái, Bộ… (làm tròn lên) / Met, Kg, Lít… (giữ số lẻ) |
+| I-P-O | Input – Processing – Output: cách đặc tả một chức năng ở Bước 5 |
+| Transaction · rollback | Nhóm thao tác CSDL thành công hết hoặc huỷ hết |
+| CTE đệ quy | Câu truy vấn SQL tự gọi lại chính nó — dùng duyệt BOM nhiều cấp |
+| SEQUENCE | Bộ đếm của SQL Server, cấp số không bao giờ trùng — dùng sinh mã chứng từ |
+| 🔧 | Hành vi bản đồ án **sửa** so với bản đang chạy ở xưởng |
+
+---
+
+## Bước 1 — Định hình ý tưởng & đánh giá tính khả thi
+
+> Theo khung *"6 bước triển khai dự án phần mềm"* của GVHD. Nội dung khớp thuyết minh M03 đã nộp
+> (`M03_Thuyết minh đề tài_QLSX Gia Thái.docx`), bổ sung **chỉ số định lượng** và **đánh giá khả thi 3 góc**.
+
+### 1. Bốn thành tố của ý tưởng
+
+#### 1.1 Mô tả ý tưởng
+Ứng dụng web quản lý **sản xuất và kho** cho xưởng của Công ty TNHH Gia Thái (DOCTORLOAN), thay cho Excel và giấy tờ.
+Hệ thống trả lời được 3 câu hỏi hằng ngày của xưởng:
+
+1. **Đủ vật tư để sản xuất không?** — tính từ định mức BOM đa cấp, trừ phần vật tư đã "hứa" cho kế hoạch khác.
+2. **Lệnh sản xuất đã thật sự xong chưa?** — chỉ xong khi QC kết luận hết hàng làm ra, không phải khi tổ báo đủ số.
+3. **Kho còn gì, trị giá bao nhiêu?** — tồn kho tức thời, giá vốn bình quân gia quyền, hàng lỗi tách riêng ở khu cách ly.
+
+**Vấn đề đang gặp** (khảo sát tại xưởng — chi tiết ở `M0-phan-tich-thiet-ke.md` mục 1):
+
+| Vấn đề | Hậu quả |
+|---|---|
+| Định mức NVL nằm rời rạc trong nhiều file Excel | Không cộng được nhu cầu khi nhiều đơn chạy song song |
+| Tồn kho cập nhật trễ | Cùng một lượng vật tư bị hứa cho nhiều kế hoạch — tới lúc xuất mới biết thiếu |
+| Hàng lỗi trả lại nhập chung với hàng tốt | Không biết lô nào lỗi, xuất nhầm hàng lỗi cho tổ khác |
+| Phiếu nhập không ghi đơn giá | Không tính được giá trị tồn kho, giá thành |
+| QC tách rời lệnh sản xuất | Làm 30, QC đạt 25, sổ sách vẫn ghi xong 30 |
+
+#### 1.2 Mục tiêu chung
+Số hoá toàn bộ quy trình **kế hoạch → sản xuất → kiểm tra chất lượng → kho** trên **một nguồn dữ liệu duy nhất**,
+có ràng buộc toàn vẹn ở cơ sở dữ liệu, để số liệu sản xuất và kho luôn khớp nhau và truy vết được tới từng phiếu.
+
+#### 1.3 Mục tiêu chi tiết
+1. Khảo sát, phân tích quy trình thực tế; đặc tả bằng **User Story + tiêu chí chấp nhận** (Bước 3).
+2. Thiết kế **CSDL quan hệ chuẩn hoá trên SQL Server**: khoá ngoại, ràng buộc CHECK, giao dịch (transaction).
+3. Cài đặt 2 thuật toán nghiệp vụ cốt lõi:
+   - **Bóc tách nhu cầu vật tư (MRP)** theo BOM đa cấp, có hao hụt, theo **tồn khả dụng** (tồn − đã cam kết);
+   - **Giá vốn bình quân gia quyền liên hoàn** cho mọi biến động kho.
+4. Khép kín vòng **lệnh sản xuất ↔ nghiệm thu QC**, và vòng **hàng lỗi trả lại → cách ly → QC → xuất bù**.
+5. Phân quyền **4 vai trò** kiểm ở **backend** (không chỉ ẩn menu).
+
+#### 1.4 Kết quả mong đợi (đo được)
+
+| # | Chỉ số | Mục tiêu | Cách đo (ở M8) |
+|---|---|---|---|
+| K1 | Chức năng | **23 user story / 107 AC** đạt; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
+| K2 | Đúng số liệu bóc tách | Khớp **100 %** với tính tay trên bộ dữ liệu mẫu (BOM 3 cấp, vật tư dùng chung) | Ca kiểm thử US-QD-02 AC1–AC3 |
+| K3 | Đúng giá vốn | Sai lệch **0 đ** so với tính tay; xuất hết tồn → giá trị tồn **= 0** | Ca kiểm thử US-TK-01, TK-02 |
+| K4 | Toàn vẹn kho | Với mọi mã hàng: **tồn kho = tồn sau của dòng thẻ kho cuối cùng**; không mã nào tồn âm | Câu SQL đối chiếu chạy trên toàn CSDL |
+| K5 | Ràng buộc CSDL | Mọi dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | `sql/test_schema.sql` — hiện **36/36** đạt |
+| K6 | Hiệu năng | Bóc tách 1 kế hoạch **< 3 giây**; mở danh sách 1.000 phiếu **< 2 giây** | Đo trên dữ liệu thật quy mô dưới đây |
+| K7 | Bảo mật | **0** chức năng gọi được bằng vai trò sai (thử thẳng API, bỏ qua giao diện) | Ma trận phân quyền M0 mục 4.1 × từng API |
+
+**Quy mô dữ liệu thật của xưởng** (khảo sát bản đang chạy, 2026-08-24): 830 mã hàng hoá · 480 mã còn tồn ·
+379 phiếu nhập mua / 1.180 dòng hàng · khoảng 1.000 phiếu nhập – xuất. → Đây là cỡ dữ liệu để đo K6.
+
+**Sản phẩm bàn giao:** mã nguồn (Git) · script tạo CSDL + dữ liệu mẫu · hồ sơ phân tích 6 bước (`B1`–`B5`, `SRS.md`) ·
+báo cáo kiểm thử · hướng dẫn cài đặt · báo cáo tốt nghiệp + slide.
+
+---
+
+### 2. Đánh giá tính khả thi
+
+#### 2.1 Khả thi kỹ thuật — ✅ Cao
+
+| Câu hỏi của GVHD | Đánh giá |
+|---|---|
+| Công nghệ có đáp ứng bài toán? | Bài toán là **CRUD + giao dịch + truy vấn tổng hợp** — đúng thế mạnh của CSDL quan hệ. BOM đa cấp giải bằng **CTE đệ quy** của SQL Server (đã viết và chạy được: `sql/bom_mrp.sql`). |
+| Thư viện, framework đủ tài liệu, ổn định? | Node.js, Express, React, SQL Server, Sequelize đều phổ biến nhiều năm, tài liệu chính thức đầy đủ. |
+| Có rủi ro "spike công nghệ" không? | **Đã giảm phần lớn**: nghiệp vụ đã chạy thật trên bản MongoDB của xưởng; schema SQL 24 bảng (23 nghiệp vụ + 1 danh mục mã chứng từ) đã viết, 36/36 ca kiểm thử ràng buộc đạt. |
+
+**Rủi ro kỹ thuật còn lại và cách xử lý:**
+
+| Rủi ro | Mức | Phòng ngừa |
+|---|---|---|
+| Sequelize kết nối SQL Server: driver mặc định (`tedious`) không hỗ trợ đăng nhập Windows | Thấp | Tạo login SQL riêng chỉ có quyền trên CSDL đồ án — đúng nguyên tắc quyền tối thiểu |
+| Chuyển truy vấn tổng hợp (aggregation MongoDB) sang `JOIN` / `GROUP BY` — nhất là báo cáo NXT | Trung bình | Viết bằng SQL thuần trước, đối chiếu kết quả với bản MongoDB trên cùng dữ liệu |
+| SQL Server 2019 bản gốc có lỗi với hàm vô hướng inline | Thấp | Đã gặp và xử lý: khai báo `WITH INLINE = OFF` |
+| Transaction lồng nhau khi hoàn tất phiếu sinh nhiều phiếu kho | Trung bình | Một transaction duy nhất cho mỗi thao tác người dùng, kiểm lại hạn mức **bên trong** transaction |
+
+#### 2.2 Khả thi thời gian — ⚠️ Vừa đủ, phải ưu tiên
+
+**Khung thời gian:** 15 tuần (học phần tốt nghiệp, năm học 2025–2026).
+
+| Tuần | Công việc | Trạng thái |
+|---|---|---|
+| 1 – 2 | Khảo sát, thuyết minh đề tài | ✅ Xong |
+| 3 – 4 | Hồ sơ phân tích 6 bước: B1–B5, ERD, schema SQL, `SRS.md` | ✅ Xong (B1–B5, ERD, schema v3, `SRS.md` + system prompt) |
+| 5 – 6 | Nền dự án + kết nối SQL + đăng nhập, phân quyền (M1, M2) | ⬜ |
+| 7 – 8 | Danh mục + BOM + kế hoạch + bóc tách (M3, M4) | ⬜ |
+| 9 – 10 | Lệnh sản xuất + QC + kho, giá vốn, phiếu đề nghị (M5, M6) | ⬜ |
+| 11 | Báo cáo NXT, dashboard; **dự phòng** sửa lỗi | ⬜ |
+| 12 – 13 | Kiểm thử đối chiếu AC (K1–K7), hoàn thiện giao diện | ⬜ |
+| 14 – 15 | Báo cáo tốt nghiệp, slide, luyện phản biện | ⬜ |
+
+- **Dự phòng:** tuần 11 và một phần tuần 12–13 (~15 % tổng thời gian) cho gỡ lỗi và kiểm thử hồi quy.
+- **Nếu chậm tiến độ:** cắt theo thứ tự ưu tiên — giữ trọn 2 luồng
+  *kế hoạch → lệnh → nghiệm thu QC* và *nhập mua → xuất kho → phiếu đề nghị*; các phần
+  *hàng lỗi trả lại*, *dashboard*, *AI (M7)* chuyển thành hướng phát triển.
+
+#### 2.3 Khả thi nguồn lực — ✅ Đủ
+
+| Nguồn lực | Hiện trạng |
+|---|---|
+| **Nhân lực** | 1 sinh viên (Ngô Quang) làm toàn bộ. Điểm mạnh: **là người trong nghề**, hiểu nghiệp vụ xưởng, đã tự xây và vận hành bản MongoDB. Điểm yếu: một người vừa phân tích, vừa code, vừa kiểm thử → bù bằng khung 6 bước (AC rõ ràng thì kiểm thử nhanh) |
+| **Người dùng thật để lấy yêu cầu / nghiệm thu** | Có — Quản đốc, Thủ kho, QC của xưởng Gia Thái |
+| **Máy chủ / CSDL** | Máy cá nhân: SQL Server 2019 **Express** (miễn phí), Node.js — **0 đồng**. Không cần thuê máy chủ cho đồ án |
+| **Dịch vụ bên thứ ba có phí** | Không có. Hệ thống không phụ thuộc API ngoài (không SMS, không cổng thanh toán, không OCR) |
+| **Công cụ AI hỗ trợ lập trình** | Claude Code — dùng ở Bước 6 theo đúng quy trình GVHD: AI viết từng module theo `SRS.md`, **sinh viên kiểm soát kiến trúc và đối chiếu AC** |
+| **Hướng dẫn chuyên môn** | GVHD Nguyễn Minh Phúc |
+
+> **Lưu ý trung thực học thuật:** phần lớn mã nguồn có sự hỗ trợ của AI. Sinh viên chịu trách nhiệm
+> hiểu và giải thích được mọi quyết định thiết kế — mỗi module sẽ kèm phần *"giải thích để phản biện"* (M9).
+
+### 3. Kết luận
+Đề tài **khả thi**: kỹ thuật đã được kiểm chứng một phần (schema + thuật toán chạy được), chi phí bằng 0,
+có người dùng thật. Rủi ro chính là **thời gian cho một người** → xử lý bằng thứ tự ưu tiên rõ ràng ở mục 2.2.
+
+---
+
+## Bước 2 — Tác nhân (Actor) & Hành vi (Behavior)
+
+> Theo khung *"6 bước triển khai dự án phần mềm"* của GVHD. Phân quyền lấy từ **code thật** (`backend/routes/*.js`),
+> chi tiết từng API ở `M0-phan-tich-thiet-ke.md` mục 4.1. Mỗi hành vi ở đây là nguồn của một hoặc nhiều User Story ở Bước 3.
+
+### 1. Bảng Actor – Behavior
+
+| STT | Actor | Loại | Hành vi chính | Story |
+|:-:|---|---|---|---|
+| 1 | **Quản trị hệ thống** (`ADMIN`) | Primary | Tạo tài khoản, gán vai trò, khoá / mở khoá tài khoản · **Duyệt / huỷ kế hoạch sản xuất** · Thêm / sửa / xoá hàng hoá, **import giá vốn** từ CSV · Khai báo kho, tổ sản xuất, thông tin công ty · *Được làm mọi việc của 3 vai trò còn lại* | US-AD-01…05 |
+| 2 | **Quản đốc** (`QUAN_DOC`) | Primary | Khai báo **định mức BOM** đa cấp · **Bóc tách** nhu cầu vật tư · Lập, sửa, **gửi duyệt** kế hoạch · **Phát lệnh** sản xuất · Cập nhật **tiến độ** · Lập phiếu đề nghị **xuất NVL** / **trả lại** NVL lỗi | US-QD-01…06 |
+| 3 | **Thủ kho** (`THU_KHO`) | Primary | Lập phiếu **nhập mua** (bắt buộc đơn giá) và **xuất kho** · **Duyệt / từ chối / hoàn tất** phiếu đề nghị · Nhận hàng trả lại vào **khu cách ly**, **xuất bù** · Quản lý đối tác · In phiếu A4 | US-TK-01…05 |
+| 4 | **Nhân viên QA/QC** (`QA_QC`) | Primary | Kiểm **đầu vào** (toàn bộ / xác suất) · Kiểm **hàng xuất kho** cho sản xuất · **Nghiệm thu lệnh** sản xuất (đạt / sửa lại / huỷ) · **Xử lý hàng trả lại** (đạt / sửa lại / trả NCC / huỷ) | US-QC-01…04 |
+| — | *Mọi vai trò* | Primary | Đăng nhập, đổi mật khẩu · Xem tồn kho, thẻ kho, báo cáo nhập – xuất – tồn | US-CH-01…03 |
+| 5 | **Cơ sở dữ liệu SQL Server** | Secondary System | Tự chặn dữ liệu sai bằng **khoá ngoại + 46 ràng buộc CHECK** (tồn không âm, tồn sau = tồn trước ± số lượng, phiếu QC gắn lệnh phải là đầu ra…) · **Huỷ toàn bộ** (rollback) khi một bước trong giao dịch kho thất bại | (ràng buộc trong mọi story ghi kho) |
+| 6 | **Dịch vụ AI** *(chỉ khi làm M7)* | Secondary System | Nhận câu hỏi tra cứu tồn kho / gợi ý đặt mua, trả lời dựa trên dữ liệu hệ thống cung cấp | — (ngoài phạm vi chính) |
+
+**Về tác nhân hệ thống (Secondary):** hệ thống **không phụ thuộc dịch vụ bên thứ ba** nào — không gửi SMS / email OTP
+(tài khoản do Quản trị cấp, không tự đăng ký), không cổng thanh toán, không OCR. SQL Server được liệt kê là tác nhân
+hệ thống vì nó **chủ động từ chối** dữ liệu sai bằng ràng buộc riêng, độc lập với backend — lớp bảo vệ thứ hai.
+
+### 2. Người liên quan không trực tiếp dùng hệ thống (Offstage)
+
+Không phải Actor (không đăng nhập), nhưng dữ liệu của họ đi qua hệ thống — cần biết để không bỏ sót luồng:
+
+| Người liên quan | Liên quan thế nào | Ai nhập thay |
+|---|---|---|
+| **Tổ sản xuất / tổ trưởng** | Nhận lệnh, làm hàng, phát hiện NVL lỗi | Quản đốc nhập tiến độ, lập phiếu trả lại *(câu hỏi mở 3 ở Bước 3: có cần tài khoản riêng?)* |
+| **Nhà cung cấp** | Bán NVL, nhận lại hàng lỗi | Thủ kho (phiếu nhập mua), QC (chọn NCC khi trả hàng) |
+| **Kế toán** | Cung cấp đơn giá để khởi tạo giá vốn | Quản trị import file CSV |
+| **Ban giám đốc** | Xem báo cáo, giá trị tồn kho | Quản trị / Thủ kho xuất báo cáo |
+
+### 3. Phân định quyền: việc gì bắt buộc phải là Quản trị?
+
+Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay đổi cam kết hoặc dữ liệu nền phải qua người khác.
+
+| Hành vi | Ai được làm | Vì sao không để người thường làm |
+|---|---|---|
+| Tạo / khoá tài khoản, gán vai trò | **Chỉ Quản trị** | Gán vai trò = cấp quyền; tự cấp quyền là lỗ hổng |
+| Duyệt kế hoạch sản xuất | **Chỉ Quản trị** | Duyệt = giữ chỗ vật tư; Quản đốc lập rồi tự duyệt thì mất kiểm soát *(bản đang chạy có lỗ hổng này — Bước 3, khác biệt #1)* |
+| Thêm / sửa / xoá hàng hoá, import giá vốn | **Chỉ Quản trị** | Danh mục và giá vốn dùng chung cho mọi phiếu, BOM, báo cáo |
+| Xoá BOM, xoá lệnh sản xuất | **Chỉ Quản trị** | Xoá làm mất căn cứ tính nhu cầu / truy vết |
+| Khai báo kho, tổ sản xuất, cấu hình công ty | **Chỉ Quản trị** | Dữ liệu nền |
+| Duyệt / từ chối / **hoàn tất** phiếu đề nghị | Thủ kho, Quản trị | Hoàn tất = trừ / cộng kho thật; người lập phiếu (Quản đốc) không tự xuất cho mình *(bản đang chạy chưa chặn ở backend — khác biệt #2)* |
+| Nhập / xuất kho trực tiếp | Thủ kho, Quản trị | Người giữ kho chịu trách nhiệm số lượng |
+| Kết luận QC | QA/QC, Quản trị | QC độc lập với người sản xuất |
+| Lập BOM, kế hoạch, phát lệnh, tiến độ | Quản đốc, Quản trị | Nghiệp vụ của người điều hành sản xuất |
+| Xem tồn kho, báo cáo, danh mục | Mọi vai trò | Chỉ đọc |
+
+> Quyền được kiểm ở **backend** cho mọi API (sai vai trò → 403), giao diện chỉ ẩn menu cho gọn —
+> ẩn menu **không** phải là bảo mật. Đây là tiêu chí K7 ở Bước 1.
+
+---
+
+## Bước 3 — User Stories & Acceptance Criteria
+
+> Theo khung *"6 bước triển khai dự án phần mềm"* của GVHD: mỗi tác nhân **3–5 story**, mỗi story **100% có AC**
+> dạng **Given – When – Then**, tối thiểu 1 luồng chuẩn (happy) + 1 luồng lỗi (error).
+>
+> **Trạng thái:** ✅ Đủ 4 tác nhân + nhóm story dùng chung — chờ GVHD duyệt.
+
+### Quy ước
+
+- **Mã story:** `US-<nhóm>-<số>` — `CH` dùng chung mọi tác nhân, `AD` Quản trị, `QD` Quản đốc, `TK` Thủ kho, `QC` QA/QC.
+- **Truy vết:** mỗi story ghi use case (bảng 4.2 trong `M0-phan-tich-thiet-ke.md`) và API → để Bước 5 (I-P-O) và kiểm thử đối chiếu được.
+- **Nguồn AC:** lấy từ code đang chạy thật (`backend/controllers`, `validators`, `routes`, `utils`), câu thông báo lỗi giữ nguyên văn.
+- **🔧 Khác bản đang chạy:** AC đánh dấu này là hành vi **bản đồ án sẽ sửa cho đúng** — bản MongoDB hiện tại chưa làm
+  hoặc làm sai. Gom ở mục *"Khác biệt so với bản đang chạy"* cuối file để trình bày khi bảo vệ.
+- **403 / 401:** gọi API khi chưa đăng nhập → 401; đăng nhập nhưng sai vai trò → 403
+  *"Quyền truy cập bị từ chối. Chỉ vai trò … mới được phép."* Áp dụng cho **mọi** story, không nhắc lại từng chỗ.
+
+### Tổng hợp
+
+| Tác nhân | Story riêng | + Dùng chung | Tổng | Số AC |
+|---|:-:|:-:|:-:|:-:|
+| Quản trị (`ADMIN`) | 5 | 3 | 8 | 20 + 12 |
+| Quản đốc (`QUAN_DOC`) | 6 | 3 | 9 | 32 + 12 |
+| Thủ kho (`THU_KHO`) | 5 | 3 | 8 | 24 + 12 |
+| QA/QC (`QA_QC`) | 4 | 3 | 7 | 19 + 12 |
+| **Cộng (không đếm trùng)** | **20** | **3** | **23** | **107** (46 happy · 61 error) |
+
+> Kiểm tra tự động: cả 23 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
+
+> Quản trị được làm mọi chức năng của các vai trò khác; bảng chỉ đếm story **riêng** của từng vai trò.
+
+---
+
+### Nhóm dùng chung (mọi tác nhân)
+
+#### US-CH-01 · Đăng nhập
+*Use case: UC01 · API: `POST /api/auth/login`*
+
+> **Là** nhân viên của xưởng, **tôi muốn** đăng nhập bằng email và mật khẩu,
+> **để** chỉ thấy và chỉ làm được đúng những chức năng của vai trò mình.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** tài khoản *thukho@giathai.vn* đang *Hoạt động*; **When** nhập đúng email + mật khẩu, bấm **Đăng nhập**; **Then** hệ thống cấp token phiên làm việc, chuyển vào trang chính, thanh menu chỉ hiện các mục của vai trò *Thủ kho*. |
+| AC2 | Error | **Given** màn hình đăng nhập; **When** nhập sai mật khẩu **hoặc** email không tồn tại; **Then** cùng một thông báo *"Email hoặc mật khẩu không hợp lệ"* — không tiết lộ email có tồn tại hay không. |
+| AC3 | Error | **Given** tài khoản đã bị Quản trị khoá; **When** nhập đúng email + mật khẩu; **Then** từ chối: *"Tài khoản của bạn đã bị khóa"*. |
+| AC4 | Error | **Given** cùng một máy gửi quá 100 lần đăng nhập trong 15 phút; **When** gửi lần tiếp theo; **Then** hệ thống tạm chặn, báo *"Đăng nhập quá nhiều lần, vui lòng thử lại sau."* 🔧 *(bản đang chạy ghi không dấu)*. |
+| AC5 | Error | **Given** người dùng đang trong phiên làm việc, token hết hạn hoặc tài khoản vừa bị khoá; **When** thao tác bất kỳ gọi tới máy chủ; **Then** máy chủ trả 401, giao diện **tự đăng xuất** và đưa về trang đăng nhập (không để trang trắng). |
+
+#### US-CH-02 · Đổi mật khẩu và cập nhật họ tên
+*Use case: UC01 · API: `PUT /api/auth/doi-mat-khau`, `PUT /api/auth/profile`*
+
+> **Là** nhân viên, **tôi muốn** tự đổi mật khẩu của mình,
+> **để** không phải dùng mãi mật khẩu do Quản trị cấp ban đầu.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** đã đăng nhập; **When** nhập đúng mật khẩu cũ và mật khẩu mới ≥ 6 ký tự; **Then** báo *"Đổi mật khẩu thành công"*, mật khẩu mới được **băm bcrypt** trước khi lưu. |
+| AC2 | Error | **Given** đã đăng nhập; **When** mật khẩu cũ sai; **Then** báo *"Mật khẩu cũ không đúng"*, không đổi. |
+| AC3 | Error | **Given** đã đăng nhập; **When** mật khẩu mới < 6 ký tự, hoặc để trống ô nào; **Then** báo *"Mật khẩu mới phải có ít nhất 6 ký tự"* / *"Vui lòng nhập mật khẩu cũ và mật khẩu mới"*. |
+
+#### US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn
+*Use case: UC14 · API: `GET /api/tonkho`, `GET /api/tonkho/lichsu`, `GET /api/tonkho/baocao`*
+
+> **Là** nhân viên bất kỳ, **tôi muốn** xem tồn kho hiện tại, lịch sử biến động của từng mã và báo cáo nhập – xuất – tồn theo kỳ,
+> **để** trả lời ngay câu "còn bao nhiêu, đi đâu rồi" mà không phải hỏi thủ kho.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** mã *VT-001* có 4 giao dịch trong tháng; **When** mở thẻ kho của *VT-001*; **Then** hiện đủ 4 dòng theo thời gian, mỗi dòng có tồn trước, số giao dịch, tồn sau, phiếu tham chiếu, người thực hiện — **tồn sau dòng trước = tồn trước dòng sau**. |
+| AC2 | Happy | **Given** kỳ 01/09 – 30/09; **When** xem báo cáo NXT; **Then** mỗi mã có tồn đầu + nhập − xuất = tồn cuối; **hàng ở khu cách ly không bị tính vào** tồn đầu / cuối kỳ. |
+| AC3 | Happy | **Given** mã có hàng cách ly; **When** xem tồn kho; **Then** hiện tách **tồn thường** (xuất được) và **tồn cách ly** (không xuất được). |
+| AC4 | Error 🔧 | **Given** màn hình báo cáo; **When** chọn *từ ngày* sau *đến ngày*, hoặc ngày sai định dạng; **Then** báo *"Khoảng thời gian không hợp lệ"*, không chạy truy vấn. |
+
+---
+
+### Tác nhân: Quản trị hệ thống (`ADMIN`)
+
+#### US-AD-01 · Tạo tài khoản và gán vai trò
+*Use case: UC02 · API: `POST /api/auth/register`, `PUT /api/auth/users/:id`*
+
+> **Là** Quản trị, **tôi muốn** tạo tài khoản cho từng nhân viên và gán đúng một vai trò,
+> **để** mỗi người chỉ làm được phần việc của mình (xưởng không cho tự đăng ký).
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** email *qc2@giathai.vn* chưa có trong hệ thống; **When** Quản trị nhập họ tên, email, mật khẩu ban đầu ≥ 6 ký tự, chọn vai trò *QA/QC*, bấm **Tạo**; **Then** tài khoản được tạo trạng thái *Hoạt động*, mật khẩu lưu dạng băm, danh sách tài khoản **không bao giờ** trả về mật khẩu. |
+| AC2 | Error | **Given** email đã có người dùng; **When** tạo tài khoản trùng email; **Then** báo *"Email đã tồn tại"*. |
+| AC3 | Error | **Given** form tạo tài khoản; **When** email sai định dạng, họ tên trống hoặc mật khẩu < 6 ký tự; **Then** báo lỗi dữ liệu, không tạo. |
+| AC4 | Error | **Given** người đăng nhập là *Thủ kho*; **When** gọi chức năng tạo tài khoản; **Then** 403 *"Chỉ Admin mới có quyền thực hiện hành động này"*. |
+
+#### US-AD-02 · Khoá / mở khoá tài khoản
+*Use case: UC02 · API: `PUT /api/auth/users/:id/status`*
+
+> **Là** Quản trị, **tôi muốn** khoá ngay tài khoản của nhân viên nghỉ việc,
+> **để** người đó không còn truy cập dữ liệu xưởng — nhưng vẫn giữ lịch sử họ đã làm.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** tài khoản *A* đang *Hoạt động*; **When** Quản trị bấm **Khoá**; **Then** báo *"Đã Khóa tài khoản thành công"*; từ request kế tiếp, mọi thao tác của *A* đều bị từ chối 401 (kể cả token cũ chưa hết hạn), các phiếu *A* đã lập vẫn giữ nguyên tên người lập. |
+| AC2 | Happy | **Given** *A* đang bị khoá; **When** bấm **Mở khoá**; **Then** *A* đăng nhập lại được bình thường. |
+| AC3 | Error | **Given** Quản trị đang đăng nhập; **When** tự khoá tài khoản của chính mình; **Then** từ chối: *"Bạn không thể tự khóa tài khoản của chính mình"* (tránh khoá mất quản trị viên cuối cùng). |
+
+#### US-AD-03 · Duyệt / từ chối kế hoạch sản xuất
+*Use case: UC08 · API: `PATCH /api/khsx/:id/status`*
+
+> **Là** Quản trị, **tôi muốn** xem nhu cầu vật tư của kế hoạch rồi duyệt hoặc từ chối,
+> **để** chỉ kế hoạch được chấp thuận mới giữ chỗ vật tư và được phát lệnh.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** kế hoạch `KHSX-012` *Chờ duyệt*; **When** Quản trị bấm **Duyệt**; **Then** trạng thái *Đã duyệt*, ghi người duyệt + ngày duyệt; vật tư của kế hoạch tiếp tục bị giữ chỗ khi các kế hoạch sau bóc tách. |
+| AC2 | Happy | **Given** kế hoạch *Chờ duyệt*; **When** Quản trị bấm **Huỷ**; **Then** trạng thái *Đã huỷ* và vật tư **thôi bị giữ chỗ** ngay (kế hoạch khác bóc tách lại sẽ thấy tồn khả dụng tăng). |
+| AC3 | Error | **Given** người đăng nhập là *Quản đốc*; **When** gọi chức năng duyệt (kể cả gọi thẳng API); **Then** 403. |
+| AC4 | Error 🔧 | **Given** kế hoạch đã *Hoàn thành* hoặc *Đã huỷ*; **When** Quản trị đổi sang *Đã duyệt*; **Then** từ chối: *"Không chuyển được từ trạng thái Hoàn thành sang Đã duyệt"* — chỉ cho đi theo sơ đồ trạng thái. |
+
+#### US-AD-04 · Quản lý hàng hoá và nhập giá vốn định mức
+*Use case: UC04 · API: `POST/PUT/DELETE /api/hanghoa`, `POST /api/hanghoa/import-gia`*
+
+> **Là** Quản trị, **tôi muốn** quản lý danh mục hàng hoá và nhập giá vốn định mức hàng loạt từ file CSV,
+> **để** mọi phiếu, BOM, báo giá đều dùng chung một danh mục chuẩn.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** mã *VT-999* chưa có; **When** Quản trị nhập mã, tên, loại (Vật tư / Bán thành phẩm / Thành phẩm), ĐVT (Cái / Bộ / Met / Khác…), bấm **Lưu**; **Then** hàng hoá được tạo. |
+| AC2 | Happy | **Given** file CSV 480 dòng `maHangHoa, giaVon`, trong đó 3 mã không tồn tại; **When** chọn **Import giá vốn**; **Then** báo *"Đã cập nhật 477 mã hàng."* và liệt kê 3 mã không tìm thấy. |
+| AC3 | Error | **Given** mã *VT-001* đã có; **When** tạo hàng hoá mới mã *VT-001*; **Then** báo *"Mã hàng hoá đã tồn tại"*. |
+| AC4 | Error | **Given** *VT-001* đang nằm trong một BOM, hoặc đang còn tồn kho; **When** bấm **Xoá**; **Then** từ chối: *"Không thể xóa: hàng hoá đang được dùng trong BOM"* / *"Không thể xóa: hàng hoá đang có tồn kho. Hãy xuất hết tồn kho trước."* |
+| AC5 | Error 🔧 | **Given** file CSV có dòng giá âm hoặc chữ (*"abc"*); **When** import; **Then** các dòng đó được **liệt kê là lỗi** kèm số dòng — không âm thầm bỏ qua; file có dấu phẩy trong ngoặc kép vẫn đọc đúng cột. |
+
+#### US-AD-05 · Cấu hình danh mục kho, tổ sản xuất và thông tin công ty
+*Use case: UC03 · API: `/api/kho`, `/api/tosanxuat`, `PUT /api/cauhinh`*
+
+> **Là** Quản trị, **tôi muốn** tự khai báo danh sách kho, tổ sản xuất và thông tin công ty,
+> **để** các ô chọn trên phiếu và phần đầu phiếu in luôn đúng, không phải nhờ lập trình viên sửa code.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** chưa có kho *KHO-TP*; **When** Quản trị thêm kho *KHO-TP – Kho Thành Phẩm*; **Then** kho này xuất hiện ngay trong ô chọn *Kho xuất / Kho nhập* của phiếu đề nghị. |
+| AC2 | Happy | **Given** công ty đổi địa chỉ; **When** Quản trị sửa thông tin công ty và lưu; **Then** mọi phiếu in sau đó dùng địa chỉ mới ở phần đầu phiếu. |
+| AC3 | Error | **Given** mã kho / mã tổ đã có; **When** tạo trùng; **Then** báo *"Mã kho đã tồn tại"* / *"Mã tổ đã tồn tại"*. |
+| AC4 | Error 🔧 | **Given** kho *KHO-TP* đã có phiếu dùng tới; **When** Quản trị bấm **Xoá**; **Then** từ chối và gợi ý **ngừng sử dụng** thay vì xoá (giữ lịch sử phiếu cũ). |
+
+---
+
+### Tác nhân: Quản đốc (`QUAN_DOC`)
+
+#### US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp
+*Use case: UC06 · API: `POST /api/bom`*
+
+> **Là** Quản đốc, **tôi muốn** khai báo mỗi thành phẩm / bán thành phẩm cần những vật tư nào, bao nhiêu, hao hụt bao nhiêu %,
+> **để** hệ thống tự tính được nhu cầu vật tư khi lập kế hoạch thay vì tra file Excel.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** thành phẩm *Lưng ghế A* chưa có BOM; **When** Quản đốc chọn *Lưng ghế A*, thêm 2 dòng vật tư (số lượng > 0, hao hụt 0–100 %) rồi bấm **Lưu**; **Then** hệ thống tạo BOM trạng thái *Đang sử dụng* và báo lưu thành công. |
+| AC2 | Happy | **Given** *Lưng ghế A* đã có BOM; **When** Quản đốc sửa danh sách vật tư và bấm **Lưu**; **Then** BOM cũ được **thay thế** (mỗi sản phẩm chỉ có một BOM đang dùng), không sinh BOM thứ hai. |
+| AC3 | Error | **Given** Quản đốc ở màn hình BOM; **When** chọn một mặt hàng loại *Vật tư* làm sản phẩm; **Then** hệ thống từ chối với thông báo *"Sản phẩm không hợp lệ (phải là Thành phẩm hoặc Bán thành phẩm)"*, không lưu gì. |
+| AC4 | Error | **Given** đang nhập dòng vật tư; **When** nhập số lượng ≤ 0, hoặc hao hụt < 0 / > 100, hoặc không có dòng nào; **Then** hệ thống báo lỗi dữ liệu và không lưu. |
+| AC5 | Error 🔧 | **Given** *Bán thành phẩm B* là thành phần của *Lưng ghế A*; **When** Quản đốc khai báo BOM của *B* có chứa *A* (hoặc chứa chính *B*); **Then** hệ thống từ chối: *"Định mức tạo vòng lặp: A → B → A"*. |
+
+#### US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng
+*Use case: UC07 · API: `POST /api/khsx/boc-tach`*
+
+> **Là** Quản đốc, **tôi muốn** nhập thành phẩm và số lượng định sản xuất để hệ thống tính ra tổng vật tư cần, tồn còn dùng được và lượng phải mua thêm,
+> **để** biết trước có đủ vật tư hay không, kể cả khi nhiều kế hoạch chạy song song cùng dùng chung vật tư.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** vật tư *Vải simili* tồn kho 100 m, và một kế hoạch khác đang chờ duyệt / đã duyệt đã giữ chỗ 60 m; **When** Quản đốc chọn thành phẩm cần tổng 70 m vải và bấm **Bóc tách**; **Then** dòng *Vải simili* hiển thị: cần **70** · tồn **100** · đã cam kết **60** · khả dụng **40** · cần mua **30**. |
+| AC2 | Happy | **Given** BOM có 2 cấp (thành phẩm → bán thành phẩm → NVL); **When** chọn chế độ *Chỉ cấp 1*; **Then** bảng chỉ dừng ở bán thành phẩm. **When** chọn *Nổ hết*; **Then** bảng đi tới NVL gốc, vật tư dùng chung ở nhiều nhánh được **cộng dồn** thành một dòng. |
+| AC3 | Happy | **Given** 3 thành phẩm khác nhau, mỗi cái cần 0,4 m vải và 0,4 cái nẹp; **When** bóc tách; **Then** vải = **1,2 m** (ĐVT đo lường giữ số lẻ), nẹp = **2 cái** (ĐVT đếm làm tròn **lên một lần ở cuối**, không phải 3). |
+| AC4 | Happy | **Given** kết quả có cả dòng đủ và dòng thiếu; **When** bảng hiển thị; **Then** các dòng **thiếu nhiều nhất xếp lên đầu**. |
+| AC5 | Error | **Given** Quản đốc chưa chọn thành phẩm nào; **When** bấm **Bóc tách**; **Then** hệ thống báo *"Vui lòng chọn ít nhất một thành phẩm để sản xuất"*. Số lượng không phải số nguyên dương → báo lỗi dữ liệu. |
+| AC6 | Error | **Given** dữ liệu BOM cũ lỡ có vòng lặp (A → B → A); **When** bóc tách; **Then** hệ thống **dừng nhánh lặp**, vẫn trả kết quả các nhánh còn lại, ghi cảnh báo vào log — không treo máy chủ. |
+
+#### US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất
+*Use case: UC07 · API: `POST /api/khsx`, `PUT /api/khsx/:id`, `DELETE /api/khsx/:id`*
+
+> **Là** Quản đốc, **tôi muốn** lưu nháp rồi gửi kế hoạch sản xuất cho Quản trị duyệt,
+> **để** vật tư của kế hoạch được giữ chỗ, không bị kế hoạch khác "hứa" trùng.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** đã bóc tách xong; **When** Quản đốc chọn tổ sản xuất và bấm **Gửi duyệt**; **Then** hệ thống cấp mã tự động `KHSX-xxx`, trạng thái *Chờ duyệt*, và **tự bóc tách lại cả hai cấp** ở máy chủ để làm số giữ chỗ (không dùng bảng do trình duyệt gửi lên). |
+| AC2 | Happy | **Given** kế hoạch đang *Đang lập* hoặc *Chờ duyệt*; **When** Quản đốc sửa số lượng rồi lưu; **Then** nhu cầu vật tư được tính lại theo số mới. |
+| AC3 | Error | **Given** đã bóc tách; **When** bấm lưu mà chưa chọn tổ sản xuất; **Then** báo *"Vui lòng chọn tổ sản xuất"*, không lưu. |
+| AC4 | Error | **Given** kế hoạch đã *Đã duyệt* hoặc *Hoàn thành*; **When** Quản đốc sửa hoặc xoá; **Then** từ chối: *"Không thể sửa kế hoạch đã duyệt hoặc hoàn thành"* / *"Không thể xóa kế hoạch đã duyệt hoặc hoàn thành"*. |
+| AC5 | Error 🔧 | **Given** Quản đốc đăng nhập; **When** gửi kế hoạch với trạng thái *Đã duyệt* (qua lưu mới hoặc sửa — kể cả gọi thẳng API, bỏ qua giao diện); **Then** hệ thống từ chối **403**: chỉ Quản trị được duyệt. |
+| AC6 | Error 🔧 | **Given** đã từng xoá một kế hoạch; **When** lập kế hoạch mới; **Then** mã mới **không trùng** mã đã cấp, lưu thành công. |
+
+#### US-QD-04 · Phát lệnh sản xuất
+*Use case: UC09 · API: `POST /api/lenhsx`*
+
+> **Là** Quản đốc, **tôi muốn** phát lệnh sản xuất cho tổ từ kế hoạch đã duyệt,
+> **để** tổ sản xuất biết phải làm gì, bao nhiêu, hạn khi nào.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** kế hoạch `KHSX-012` đã được duyệt; **When** Quản đốc chọn kế hoạch, tổ sản xuất, ngày yêu cầu và bấm **Phát lệnh**; **Then** hệ thống tạo lệnh `LS-xxxx` trạng thái *Chưa thực hiện*, sản phẩm và số lượng lấy theo kế hoạch, ghi người phát lệnh. |
+| AC2 | Happy | **Given** đơn gấp không qua kế hoạch; **When** Quản đốc tự nhập sản phẩm + số lượng và phát lệnh; **Then** lệnh được tạo, không gắn kế hoạch. |
+| AC3 | Error | **Given** màn hình phát lệnh; **When** bấm **Phát lệnh** mà chưa có sản phẩm nào; **Then** báo *"Cần có ít nhất một sản phẩm"*. |
+| AC4 | Error 🔧 | **Given** kế hoạch còn *Đang lập* / *Chờ duyệt*; **When** Quản đốc phát lệnh từ kế hoạch đó; **Then** từ chối: *"Chỉ phát lệnh từ kế hoạch đã duyệt"*. |
+
+#### US-QD-05 · Cập nhật tiến độ sản xuất
+*Use case: UC09 · API: `PATCH /api/lenhsx/:id/tiendo`, `PATCH /api/lenhsx/:id/trangthai`*
+
+> **Là** Quản đốc, **tôi muốn** ghi số lượng tổ đã làm được của từng lệnh,
+> **để** theo dõi tiến độ và báo cho QC biết khi nào có hàng để nghiệm thu.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** lệnh yêu cầu 30 cái, trạng thái *Chưa thực hiện*; **When** Quản đốc nhập đã làm 12; **Then** lệnh chuyển *Đang thực hiện*. |
+| AC2 | Happy | **Given** lệnh đang thực hiện; **When** nhập đã làm đủ 30; **Then** lệnh chuyển **Chờ QC** — **không** tự hoàn thành; lệnh chỉ hoàn thành khi QC kết luận đủ (đạt + huỷ ≥ đã làm). |
+| AC3 | Error | **Given** lệnh *Chờ QC*, QC mới kết luận 20/30; **When** Quản đốc tự bấm **Hoàn thành**; **Then** từ chối: *"Chưa thể hoàn thành: còn hàng chưa có kết luận QC. Hãy nhập phiếu kiểm định đầu ra cho lệnh này."* |
+| AC4 | Error | **Given** lệnh đã *Hoàn thành* hoặc *Đã huỷ*; **When** cập nhật tiến độ; **Then** báo *"Không thể cập nhật lệnh đã hoàn thành hoặc bị hủy"*. |
+| AC5 | Error 🔧 | **Given** lệnh yêu cầu 30; **When** nhập đã làm là số âm hoặc lớn hơn 30; **Then** báo *"Số lượng đã làm phải từ 0 đến số lượng yêu cầu"*, không lưu (bản đang chạy **âm thầm cắt về 30**, người dùng không biết). |
+
+#### US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi
+*Use case: UC12 · API: `POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`*
+
+> **Là** Quản đốc, **tôi muốn** lập phiếu đề nghị xuất NVL cho tổ, và khi tổ phát hiện NVL lỗi thì lập phiếu trả lại gắn với đúng phiếu đã xuất,
+> **để** kho biết xuất gì cho ai, và hàng lỗi không bị nhập lẫn vào hàng tốt.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** tổ *May 1* cần 50 m vải; **When** Quản đốc lập phiếu *Xuất NVL*, chọn bộ phận, kho xuất, thêm dòng hàng, bấm **Lưu**; **Then** phiếu có mã `PDNX-xxxx`, trạng thái *Chờ duyệt*, chưa động tới tồn kho. |
+| AC2 | Happy | **Given** phiếu `PDNX-0012` đã xuất 50 m vải (*Hoàn thành*); **When** lập phiếu *Trả lại SX* chọn phiếu gốc `PDNX-0012`, trả 8 m, ghi lý do *"Vải loang màu"*; **Then** phiếu `PDTL-xxxx` *Chờ duyệt* được tạo, nối với phiếu gốc. |
+| AC3 | Error | **Given** màn hình lập phiếu; **When** lưu phiếu không có dòng hàng nào; **Then** báo *"Danh sách hàng không được để trống"*. |
+| AC4 | Error | **Given** phiếu trả lại; **When** để trống lý do; **Then** báo *"Phiếu trả lại phải ghi lý do / mô tả lỗi"*. |
+| AC5 | Error | **Given** `PDNX-0012` đã xuất 50 m, đã/đang trả 45 m; **When** lập phiếu trả thêm 8 m; **Then** từ chối: *"[VT-001] Vải simili: trả 8 vượt số còn trả được 5 (đã xuất 50, đã/đang trả 45)"*. |
+| AC6 | Error | **Given** phiếu gốc chưa hoàn tất xuất kho; **When** lập phiếu trả lại từ phiếu đó; **Then** báo *"Phiếu PDNX-0012 chưa hoàn tất xuất kho — chưa có hàng để trả lại"*. |
+
+---
+
+### Tác nhân: Thủ kho (`THU_KHO`)
+
+#### US-TK-01 · Nhập mua có đơn giá — tính giá vốn bình quân
+*Use case: UC11 · API: `POST /api/phieunhapxuat` (loại `NHAP_MUA`)*
+
+> **Là** Thủ kho, **tôi muốn** lập phiếu nhập mua ghi rõ số lượng và đơn giá từng dòng,
+> **để** hệ thống tự cộng tồn và tính lại **giá vốn bình quân gia quyền** — có giá vốn thì mới tính được giá thành.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** *VT-001* đang tồn 100 cái, giá vốn bình quân 10.000 đ (giá trị 1.000.000 đ); **When** nhập mua 50 cái giá 13.000 đ; **Then** tồn = **150**, giá trị = **1.650.000 đ**, giá vốn bình quân = **11.000 đ**; thẻ kho ghi 1 dòng *Nhập* tồn trước 100 → tồn sau 150, đơn giá vốn 13.000. |
+| AC2 | Happy | **Given** phiếu có 3 dòng hàng; **When** bấm **Lưu**; **Then** cả 3 dòng cùng được ghi trong **một giao dịch** (transaction) — tồn kho, thẻ kho và phiếu khớp nhau; mã phiếu tự sinh. |
+| AC3 | Error | **Given** phiếu nhập mua; **When** một dòng để đơn giá 0 hoặc trống; **Then** báo *"Phiếu nhập mua bắt buộc nhập đơn giá lớn hơn 0"*, không ghi dòng nào. |
+| AC4 | Error | **Given** phiếu; **When** số lượng ≤ 0 hoặc danh sách hàng trống; **Then** báo *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"*. |
+
+#### US-TK-02 · Xuất kho trực tiếp
+*Use case: UC11 · API: `POST /api/phieunhapxuat` (loại `XUAT_SAN_XUAT`, `XUAT_BAN`, `KHAC`)*
+
+> **Là** Thủ kho, **tôi muốn** lập phiếu xuất kho và hệ thống tự trừ tồn theo giá vốn hiện hành,
+> **để** tồn kho trên máy luôn khớp với hàng thật trên kệ.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** *VT-001* tồn 150 cái, giá vốn bình quân 11.000 đ; **When** xuất 30 cái; **Then** tồn = **120**, giá trị = **1.320.000 đ**, giá vốn bình quân **giữ nguyên 11.000 đ**; thẻ kho ghi dòng *Xuất* thành tiền 330.000 đ. |
+| AC2 | Happy | **Given** tồn còn 120; **When** xuất hết 120; **Then** tồn = 0 và giá trị tồn = **0 đ tròn** (không đọng số lẻ do làm tròn). |
+| AC3 | Error | **Given** phiếu xuất 3 dòng, dòng thứ 2 *VT-002* chỉ còn 5 mà cần 8; **When** bấm **Lưu**; **Then** báo *"Hàng hoá [VT-002] … không đủ tồn kho (Hiện có: 5, Cần: 8)"* và **huỷ toàn bộ** — dòng 1 cũng không bị trừ. |
+| AC4 | Error | **Given** Thủ kho lập phiếu; **When** chọn loại phiếu do hệ thống tự sinh (*Nhập trả lại*, *Giải phóng cách ly*, *Xuất huỷ*, *Xuất trả NCC*); **Then** báo *"Loại phiếu không hợp lệ"* — các loại này chỉ sinh ra từ phiếu đề nghị / phiếu QC. |
+
+#### US-TK-03 · Duyệt / từ chối phiếu đề nghị
+*Use case: UC13 · API: `PUT /api/phieudenghi/:id/duyet`, `PUT /api/phieudenghi/:id/tuchoi`*
+
+> **Là** Thủ kho, **tôi muốn** xem phiếu đề nghị, ghi số thực xuất từng dòng rồi duyệt, hoặc từ chối kèm lý do,
+> **để** chỉ xuất đúng lượng kho thực có và có người chịu trách nhiệm cho mỗi phiếu.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** `PDNX-0015` *Chờ duyệt* đề nghị 50 m vải, kho chỉ cắt được 45 m; **When** Thủ kho ghi thực xuất 45 rồi bấm **Duyệt**; **Then** phiếu *Đã duyệt*, ghi người duyệt + ngày duyệt; **tồn kho chưa đổi** (chỉ đổi khi hoàn tất). |
+| AC2 | Happy | **Given** phiếu *Chờ duyệt*; **When** bấm **Từ chối**, ghi lý do; **Then** phiếu *Từ chối*, không bao giờ động tới kho, không tính vào hạn mức trả lại / xuất bù. |
+| AC3 | Error | **Given** phiếu đã *Đã duyệt* hoặc *Hoàn thành*; **When** bấm **Duyệt** lần nữa; **Then** báo *"Phiếu không ở trạng thái chờ duyệt"*. |
+| AC4 | Error | **Given** phiếu đã *Hoàn thành*; **When** bấm **Từ chối**; **Then** báo *"Không thể từ chối phiếu đã hoàn thành"*. |
+| AC5 | Error 🔧 | **Given** người đăng nhập là *QA/QC* hoặc *Quản đốc*; **When** gọi chức năng duyệt / từ chối / hoàn tất (kể cả gọi thẳng API); **Then** 403. |
+
+#### US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho
+*Use case: UC13 · API: `PUT /api/phieudenghi/:id/hoantat`*
+
+> **Là** Thủ kho, **tôi muốn** bấm *Hoàn tất* sau khi giao hàng để hệ thống tự trừ / cộng kho và in phiếu A4,
+> **để** không phải lập thêm phiếu kho bằng tay cho mỗi phiếu đề nghị.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** `PDNX-0015` *Đã duyệt*, thực xuất 45 m; **When** bấm **Hoàn tất**; **Then** trong **một transaction**: trừ 45 m theo giá vốn bình quân, ghi thẻ kho, tự sinh phiếu kho tham chiếu `PDNX-0015` → phiếu *Hoàn thành*, in được A4 (đầu phiếu lấy từ cấu hình công ty, ≥ 10 dòng, 4 ô ký). |
+| AC2 | Happy | **Given** dòng chưa ghi thực xuất (= 0); **When** hoàn tất; **Then** dùng **số đề nghị** của dòng đó. |
+| AC3 | Error | **Given** phiếu 3 dòng, dòng 3 thiếu tồn; **When** hoàn tất; **Then** báo *"Hàng [VT-003] … không đủ tồn (Hiện có: …, Cần: …)"*, **rollback toàn bộ**, phiếu vẫn *Đã duyệt*. |
+| AC4 | Error | **Given** phiếu *Chờ duyệt* / đã *Hoàn thành*; **When** hoàn tất; **Then** báo *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Phiếu đã hoàn tất"* — bấm hai lần không trừ kho hai lần. |
+| AC5 | Error 🔧 | **Given** phiếu đã *Đã duyệt*; **When** người lập sửa số lượng; **Then** từ chối: *"Chỉ sửa được phiếu đang chờ duyệt"* (bản đang chạy cho sửa cả phiếu đã duyệt → số đã duyệt bị thay mà không ai duyệt lại). |
+
+#### US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù
+*Use case: UC12, UC13 · API: `PUT /api/phieudenghi/:id/hoantat` (loại `TRA_LAI_SX`), `POST /api/phieudenghi` (xuất bù), `GET /api/phieudenghi/:id/theo-doi`*
+
+> **Là** Thủ kho, **tôi muốn** nhận NVL lỗi tổ trả lại vào **khu cách ly** (tách khỏi hàng tốt) rồi xuất bù hàng tốt cho tổ,
+> **để** tổ không phải chờ QC mới có hàng làm tiếp, mà hàng lỗi cũng không bị xuất nhầm.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** `PDTL-0003` trả 8 m vải từ `PDNX-0012` (xuất lúc giá 11.000 đ) đã duyệt; **When** hoàn tất; **Then** **tồn cách ly** +8 m theo **đúng giá lúc xuất gốc** 11.000 đ, tồn thường **không đổi**, giá vốn bình quân của tồn thường **không bị pha**. |
+| AC2 | Happy | **Given** `PDTL-0003` đã hoàn tất; **When** lập phiếu xuất bù 8 m gắn `PDTL-0003`; **Then** được lập ngay, **không cần chờ QC** kết luận. |
+| AC3 | Happy | **Given** mở theo dõi `PDTL-0003`; **When** xem; **Then** thấy đã trả / đã xuất bù / QC đạt – huỷ – trả NCC / còn chờ QC và các phiếu kho sinh ra. |
+| AC4 | Error | **Given** `PDTL-0003` đã trả 8, đã xuất bù 5; **When** lập phiếu xuất bù thêm 4; **Then** từ chối: *"[VT-001] Vải simili: xuất bù 4 vượt số còn bù được 3 (đã trả 8, đã/đang bù 5)"*. |
+| AC5 | Error | **Given** `PDTL-0003` chưa hoàn tất; **When** lập phiếu xuất bù; **Then** báo *"Phiếu PDTL-0003 chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"*. |
+| AC6 | Error | **Given** hai phiếu trả lại cùng phiếu gốc được duyệt song song, tổng vượt số đã xuất; **When** hoàn tất phiếu thứ hai; **Then** hạn mức được **kiểm lại ngay trong transaction** → từ chối phiếu thứ hai. |
+
+---
+
+### Tác nhân: Nhân viên QA/QC (`QA_QC`)
+
+#### US-QC-01 · Kiểm tra chất lượng đầu vào
+*Use case: UC10 · API: `POST /api/qaqc` (loại `DAU_VAO`)*
+
+> **Là** nhân viên QC, **tôi muốn** ghi kết quả kiểm NVL nhập về theo hình thức kiểm toàn bộ hoặc kiểm xác suất,
+> **để** có số liệu đánh giá nhà cung cấp và biết lô nào chỉ được kiểm mẫu.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** lô 500 cái nẹp vừa nhập; **When** QC chọn *Kiểm xác suất*, cỡ lô 500, kiểm mẫu 50: đạt 48, sửa lại 0, huỷ 2, kết luận *Duyệt một phần*; **Then** phiếu được lưu, số lỗi tự tính = 2 (không nhập tay). |
+| AC2 | Happy | **Given** phiếu mới lập, chưa kiểm xong; **When** lưu với kết quả *Chờ kiểm tra*; **Then** được phép để trống số đạt / lỗi. |
+| AC3 | Error | **Given** phiếu kết luận *Đạt*; **When** dòng có kiểm 50 mà đạt 45 + sửa lại 0 + huỷ 2; **Then** báo *"Dòng 1: đạt (45) + sửa lại (0) + huỷ (2) phải bằng số kiểm tra (50)"*. |
+| AC4 | Error | **Given** kiểm xác suất; **When** cỡ lô 30 < số mẫu 50; **Then** báo *"Dòng 1: cỡ lô (30) phải lớn hơn hoặc bằng số mẫu kiểm (50)"*. |
+| AC5 | Error | **Given** phiếu *đầu vào*; **When** gắn một lệnh sản xuất; **Then** báo *"Chỉ phiếu kiểm ĐẦU RA mới gắn được với lệnh sản xuất"* (CSDL cũng chặn bằng ràng buộc CHECK). |
+
+#### US-QC-02 · Kiểm hàng xuất kho cho sản xuất
+*Use case: UC10 · API: `POST /api/qaqc` (loại `XUAT_KHO`)*
+
+> **Là** nhân viên QC, **tôi muốn** kiểm xác suất NVL trước khi giao cho tổ, gắn với đúng phiếu đề nghị xuất,
+> **để** sau này đối chiếu được tỷ lệ lỗi lọt qua kiểm xác suất với số hàng tổ trả lại.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** `PDNX-0015` đã duyệt; **When** QC lập phiếu *Kiểm hàng xuất kho* chọn `PDNX-0015`, kiểm mẫu 10/45 m, kết luận *Đạt*; **Then** phiếu được lưu, gắn `PDNX-0015`; **tồn kho không đổi** (phiếu này không động kho). |
+| AC2 | Error | **Given** phiếu *Kiểm hàng xuất kho*; **When** không chọn phiếu đề nghị nào; **Then** báo *"Phiếu kiểm hàng xuất kho phải chọn phiếu Xuất NVL"*. |
+| AC3 | Error | **Given** chọn một phiếu không phải loại Xuất NVL, hoặc phiếu còn *Chờ duyệt*; **When** lưu; **Then** báo *"Phiếu được kiểm phải là phiếu Xuất NVL"* / *"Phiếu PDNX-0016 chưa được duyệt xuất"*. |
+
+#### US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)
+*Use case: UC10 · API: `POST /api/qaqc`, `PUT /api/qaqc/:id` (loại `DAU_RA`)*
+
+> **Là** nhân viên QC, **tôi muốn** ghi kết quả kiểm thành phẩm của từng lệnh: đạt, trả tổ sửa lại, hay huỷ,
+> **để** lệnh chỉ được đóng khi toàn bộ hàng đã có kết luận cuối — không phải cứ tổ báo đủ số là xong.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** lệnh `LS-0020` đã làm 30, *Chờ QC*; **When** QC lập phiếu đầu ra gắn `LS-0020`: đạt 25, sửa lại 3, huỷ 2, kết luận *Duyệt một phần*; **Then** lệnh ghi đạt 25 / huỷ 2 / sửa lại 3, **vẫn Chờ QC** vì 25 + 2 < 30. |
+| AC2 | Happy | **Given** tiếp AC1, tổ sửa xong 3 cái; **When** QC lập phiếu kiểm lại 3: đạt 3, kết luận *Đạt*; **Then** lệnh đạt 28 + huỷ 2 = 30 → **tự chuyển Hoàn thành**. Hàng sửa lại được kiểm hai lần nhưng **chỉ tính một lần** vào đạt / huỷ. |
+| AC3 | Error | **Given** phiếu kết luận; **When** đạt + sửa lại + huỷ ≠ số kiểm tra; **Then** báo *"Dòng 1: đạt (…) + sửa lại (…) + huỷ (…) phải bằng số kiểm tra (…)"*. |
+| AC4 | Error | **Given** lệnh không tồn tại; **When** gắn vào phiếu; **Then** báo *"Không tìm thấy lệnh sản xuất được tham chiếu"*. |
+| AC5 | Error 🔧 | **Given** QC lưu nháp phiếu (*Chờ kiểm tra*) đã gõ sẵn đạt 30; **When** lưu; **Then** lệnh **không đổi** — chỉ phiếu **đã kết luận** mới được cộng vào lệnh (bản đang chạy cộng cả phiếu nháp → lệnh có thể tự đóng khi QC chưa kết luận). |
+
+#### US-QC-04 · Xử lý NVL lỗi trả lại
+*Use case: UC10 · API: `POST /api/qaqc`, `PUT /api/qaqc/:id` (loại `HANG_TRA_LAI`)*
+
+> **Là** nhân viên QC, **tôi muốn** kết luận hàng trong khu cách ly theo 4 hướng: đạt (dùng lại), sửa lại, trả nhà cung cấp, huỷ,
+> **để** kho tự xử lý đúng: hàng đạt về lại tồn thường, hàng hỏng ra khỏi kho có chứng từ.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** `PDTL-0003` đã nhập 8 m vào cách ly; **When** QC kết luận: đạt 3, trả NCC 4 (chọn nhà cung cấp *Cty Vải ABC*), huỷ 1; **Then** trong **một transaction** hệ thống sinh 3 phiếu kho: *Giải phóng cách ly* (`PCL-xxxx`, 3 m về tồn thường), *Xuất trả NCC* 4 m, *Xuất huỷ* 1 m; tồn cách ly về 0; phiếu QC bị **khoá**. |
+| AC2 | Happy | **Given** QC chưa chắc chắn; **When** dồn hết vào *sửa lại*; **Then** **không sinh phiếu kho nào**, hàng vẫn nằm cách ly, chờ phiếu kiểm lại (mặc định giao diện chọn hướng này để lỡ bấm lưu cũng không xả hàng lỗi). |
+| AC3 | Error | **Given** có số lượng *trả NCC*; **When** lưu mà chưa chọn nhà cung cấp; **Then** báo *"Có hàng trả nhà cung cấp — phải chọn nhà cung cấp"*. |
+| AC4 | Error | **Given** `PDTL-0003` còn chờ QC 5 m; **When** QC kiểm 6 m; **Then** báo *"[VT-001] Vải simili: kiểm 6 vượt số đang chờ xử lý 5"*. |
+| AC5 | Error | **Given** phiếu QC đã ghi kho; **When** sửa số lượng; **Then** báo *"Phiếu đã ghi kho (đã sinh phiếu nhập/xuất) — chỉ sửa được ghi chú. Sai sót thì lập phiếu kho điều chỉnh."* |
+| AC6 | Error | **Given** phiếu kiểm *đầu vào* / *đầu ra*; **When** ghi số *trả NCC*; **Then** báo *"Dòng 1: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp"*. |
+
+---
+
+### Khác biệt so với bản đang chạy (phát hiện khi viết AC)
+
+| # | Story | Bản đang chạy (MongoDB) | Bản đồ án (SQL Server) |
+|---|---|---|---|
+| 1 | US-QD-03 AC5 | ⚠️ **Lỗ hổng phân quyền:** `POST /api/khsx` nhận `trangThai: 'DA_DUYET'` (validator cho phép), `PUT /api/khsx/:id` gán thẳng `trangThai` từ body → Quản đốc **tự duyệt** kế hoạch của mình bằng cách gọi API, dù giao diện chỉ hiện nút Duyệt cho Admin | Quản đốc chỉ gửi được `DANG_LAP` / `CHO_DUYET`; duyệt chỉ qua route của Admin |
+| 2 | US-TK-03 AC5 | ⚠️ **Lỗ hổng phân quyền:** route phiếu đề nghị chỉ kiểm *đã đăng nhập* → QA/QC gọi thẳng API duyệt / hoàn tất được (đã ghi ở M0 mục 4.1) | `authorizeRoles('ADMIN','THU_KHO')` cho duyệt / từ chối / hoàn tất |
+| 3 | US-QC-03 AC5 | ⚠️ `dongBoKetQuaQC` cộng **mọi** phiếu đầu ra, kể cả phiếu nháp *Chờ kiểm tra* → lệnh có thể tự *Hoàn thành* khi QC chưa kết luận | Chỉ cộng phiếu `ketQua` ∈ {DAT, KHONG_DAT, DUYET_MOT_PHAN} |
+| 4 | US-TK-04 AC5 | Sửa được phiếu đề nghị đã duyệt (chỉ chặn *Hoàn thành*) → số đã duyệt bị thay mà không ai duyệt lại | Chỉ sửa khi *Chờ duyệt* |
+| 5 | US-QD-03 AC6, US-QD-04, US-QD-06 | Mã phiếu / kế hoạch / lệnh sinh bằng `đếm số bản ghi + 1` → xoá một bản ghi rồi tạo mới sẽ **trùng mã** → lỗi 500 | Sinh mã từ `IDENTITY` / `SEQUENCE` của SQL Server |
+| 6 | US-AD-03 AC4 | Đổi trạng thái kế hoạch không kiểm trạng thái hiện tại (đi ngược được: *Hoàn thành* → *Đã duyệt*) | Chỉ cho chuyển theo sơ đồ trạng thái |
+| 7 | US-QD-01 AC5 | Lưu BOM không kiểm vòng lặp; chỉ phát hiện lúc bóc tách (ghi log) | Kiểm vòng lặp lúc lưu bằng CTE đệ quy (đã có trong `sql/bom_mrp.sql`) |
+| 8 | US-QD-04 AC4 | Phát lệnh không kiểm kế hoạch đã duyệt | Chặn ở backend |
+| 9 | US-QD-05 AC5 | Số đã làm vượt yêu cầu bị cắt âm thầm; số âm không bị chặn ở backend (CSDL SQL có `CHECK >= 0`) | Báo lỗi rõ ràng |
+| 10 | US-AD-04 AC5 | Import giá vốn bỏ qua dòng lỗi không báo; parser CSV tách bằng dấu phẩy thô, lệch cột khi có ngoặc kép | Báo từng dòng lỗi; parser CSV đúng chuẩn |
+| 11 | US-AD-05 AC4 | Xoá kho / tổ không kiểm đang được dùng | Chặn bằng khoá ngoại; cho *ngừng sử dụng* (`trangThai`) |
+| 12 | US-CH-03 AC4 | Báo cáo NXT không kiểm khoảng ngày | Kiểm *từ ngày ≤ đến ngày* |
+| 13 | US-CH-01 AC4 | Thông báo chặn đăng nhập viết không dấu | Viết có dấu |
+| 14 | US-TK-04 (phát hiện ở Bước 5) | Phiếu đề nghị **nhập NVL** hoàn tất thành phiếu nhập mua **đơn giá 0**, kế thừa giá bình quân — trái quy tắc nhập mua bắt buộc đơn giá | Thêm ô đơn giá cho phiếu nhập NVL, Thủ kho điền khi duyệt (B5 — F5.3, S2) |
+
+> Mục 1–3 là lỗi **có thật ở app xưởng đang dùng** — đã báo riêng để vá trong thư mục `Xưởng GT`, không phụ thuộc đồ án.
+
+### Câu hỏi mở (cần hỏi xưởng / GVHD)
+
+> **Trong khi chờ trả lời**, `SRS.md` (Phần 0, mục 0.5) chốt **phương án mặc định tạm** cho từng câu để code không bị chặn —
+> trả lời khác thì sửa đúng chỗ được chỉ ra ở đó.
+
+1. **Phát lệnh có "giải phóng" vật tư đã giữ chỗ không?** Code hiện tại: phát lệnh từ kế hoạch → kế hoạch chuyển ngay *Hoàn thành*
+   → vật tư thôi bị giữ chỗ, dù **chưa xuất kho**. Kế hoạch khác lập lúc đó sẽ thấy tồn khả dụng cao hơn thực tế.
+   Phương án: giữ chỗ tới khi phiếu xuất NVL của lệnh hoàn tất.
+2. **Có cho làm vượt số yêu cầu không?** (US-QD-05 AC5) — nếu xưởng hay làm dư để bù hàng lỗi thì nên cho vượt và ghi nhận, thay vì chặn.
+3. **Ai được lập phiếu đề nghị?** Hiện Quản trị, Quản đốc, Thủ kho đều lập được. Tổ trưởng có cần tài khoản riêng không, hay Quản đốc lập thay?
+4. **Phạm vi đồ án:** 23 story / 107 AC là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
+   **US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03** (kế hoạch → lệnh → nghiệm thu) và **US-TK-01 → TK-02 → TK-04** (kho + giá vốn).
+
+---
+
+## Bước 4 — Sơ đồ luồng người dùng (User Flow)
+
+> Theo khung *"6 bước triển khai dự án phần mềm"* của GVHD: tối thiểu **2 luồng** — (1) đăng nhập / xác thực,
+> (2) chức năng cốt lõi — vẽ đúng 4 ký hiệu, có **điểm rẽ nhánh** và **vòng lặp lỗi**.
+> Nguồn Mermaid ở `diagrams/uf-*.mmd`, ảnh ở `diagrams/out/uf-*.png` (cách xuất lại: `diagrams/README.md`).
+
+### Ký hiệu
+
+| Ký hiệu | Ý nghĩa | Trong sơ đồ |
+|---|---|---|
+| **Hình oval** | Bắt đầu / Kết thúc | Nền đen chữ trắng |
+| **Hình chữ nhật** | Màn hình / tác vụ | Xanh nhạt = **màn hình**; trắng viền xanh = **người dùng thao tác**; xám = **hệ thống xử lý**; đỏ nhạt = **báo lỗi** |
+| **Hình thoi** | Điểm quyết định (Đúng / Sai) | Vàng |
+| **Mũi tên** | Hướng đi | Có nhãn ở nhánh rẽ |
+
+Mọi ô **báo lỗi** đều có mũi tên **quay lại bước nhập** (vòng lặp lỗi) hoặc dẫn tới một điểm kết thúc rõ ràng —
+không có nhánh nào làm hệ thống "đứng im".
+
+### Danh sách luồng
+
+| Hình | Luồng | Story | Vòng lặp lỗi | File |
+|---|---|---|---|---|
+| UF1a | **Đăng nhập** *(luồng bắt buộc 1)* | US-CH-01 AC1–AC4 | Sai định dạng → nhập lại · Sai email/mật khẩu → nhập lại | `out/uf-1a-dang-nhap.png` |
+| UF1b | Duy trì phiên làm việc & đăng xuất | US-CH-01 AC5 | Vào trang sai vai trò → về trang chính · Gặp 401 → tự đăng xuất về UF1a | `out/uf-1b-phien-lam-viec.png` |
+| UF2 | **Lập kế hoạch sản xuất & bóc tách vật tư** *(luồng cốt lõi 2)* | US-QD-02, QD-03, AD-03 | Chưa chọn thành phẩm → chọn lại · Chưa chọn tổ → chọn lại · Quản trị trả về → sửa lại | `out/uf-2-ke-hoach-san-xuat.png` |
+| UF3 | Nghiệm thu lệnh sản xuất qua QC | US-QD-05, QC-03 | Số đã làm sai → nhập lại · Tổng QC lệch → nhập lại · Còn hàng sửa lại → kiểm lại | `out/uf-3-nghiem-thu-qc.png` |
+
+#### Vì sao luồng 1 không có "Đăng ký / OTP" như ví dụ của GVHD?
+Phần mềm dùng **nội bộ xưởng**: tài khoản do **Quản trị cấp** và gán vai trò (US-AD-01), nhân viên không tự đăng ký.
+Vì vậy luồng xác thực tập trung vào những rủi ro thật của hệ thống nội bộ: **sai mật khẩu**, **dò mật khẩu**
+(chặn sau 100 lần / 15 phút), **tài khoản đã khoá** (nhân viên nghỉ việc) và **phiên hết hạn / bị khoá giữa chừng** (UF1b).
+
+#### Vì sao chọn "Lập kế hoạch & bóc tách" làm luồng cốt lõi?
+Đây là chức năng **chỉ hệ thống này có** và là lý do xưởng cần phần mềm: Excel không làm được bóc tách BOM đa cấp
+theo **tồn khả dụng** (trừ phần đã hứa cho kế hoạch khác). Luồng đi qua **2 tác nhân** (Quản đốc lập → Quản trị duyệt),
+thể hiện nguyên tắc *người lập không tự duyệt* ở Bước 2.
+
+### Quan hệ với sơ đồ hoạt động HĐ1–HĐ5 (M0)
+
+| | User Flow (Bước 4) | Sơ đồ hoạt động HĐ1–HĐ5 (M0 mục 6) |
+|---|---|---|
+| Góc nhìn | **Người dùng**: thấy màn hình nào, bấm gì, gặp lỗi gì | **Nghiệp vụ**: ai làm bước nào, dữ liệu đi đâu |
+| Mức chi tiết | Thông báo lỗi nguyên văn, vòng lặp nhập lại | Giao dịch (transaction), commit / rollback, giá vốn |
+| Dùng cho | Thiết kế giao diện, kiểm thử theo AC | Thiết kế backend, CSDL |
+
+Hai bộ sơ đồ **bổ sung** cho nhau. Các luồng nghiệp vụ còn lại (phiếu đề nghị, nhập mua & giá vốn, hàng lỗi trả lại)
+đã có ở HĐ3–HĐ5, không vẽ lại dạng user flow để tránh trùng lặp.
+
+### Mã nguồn sơ đồ luồng (Mermaid — đọc trực tiếp được, không cần ảnh)
+
+#### Luồng 1a — Đăng nhập (US-CH-01)
+
+```mermaid
+---
+title: "Luồng 1a — Đăng nhập (US-CH-01)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Mở ứng dụng]):::mo --> D0{"Trình duyệt đã lưu<br/>phiên đăng nhập?"}:::qd
+  D0 -- "Có" --> X0([KẾT THÚC<br/>Vào thẳng Trang chính — xem Luồng 1b]):::mo
+  D0 -- "Chưa" --> L1["Màn hình Đăng nhập"]:::mh
+  L1 --> L2["Nhập Email & Mật khẩu"]:::tv
+  L2 --> L3["Nhấn nút 'Đăng nhập'"]:::tv
+  L3 --> D1{"Ô nhập hợp lệ?<br/>(đủ 2 ô, email có @)"}:::qd
+  D1 -- "Sai" --> E1["Báo lỗi ngay dưới ô nhập"]:::loi
+  E1 --> L2
+  D1 -- "Đúng" --> D2{"Quá 100 lần thử<br/>trong 15 phút?"}:::qd
+  D2 -- "Có" --> E2["Báo 'Đăng nhập quá nhiều lần,<br/>vui lòng thử lại sau'"]:::loi
+  E2 --> X1([KẾT THÚC<br/>Chờ 15 phút]):::mo
+  D2 -- "Không" --> D3{"Email tồn tại và<br/>mật khẩu khớp bản băm bcrypt?"}:::qd
+  D3 -- "Sai" --> E3["Báo 'Email hoặc mật khẩu không hợp lệ'<br/>(không nói rõ sai ô nào)"]:::loi
+  E3 --> L2
+  D3 -- "Đúng" --> D4{"Tài khoản<br/>đang bị khoá?"}:::qd
+  D4 -- "Có" --> E4["Báo 'Tài khoản của bạn đã bị khóa'"]:::loi
+  E4 --> X2([KẾT THÚC<br/>Liên hệ Quản trị]):::mo
+  D4 -- "Không" --> T1["Lưu token + họ tên + vai trò<br/>vào trình duyệt"]:::ht
+  T1 --> X3([KẾT THÚC<br/>Trang chính — menu theo vai trò]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+```
+
+#### Luồng 1b — Duy trì phiên làm việc & đăng xuất (US-CH-01 AC5)
+
+```mermaid
+---
+title: "Luồng 1b — Duy trì phiên làm việc & đăng xuất (US-CH-01 AC5)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Đã đăng nhập]):::mo --> M1["Trang chính — menu theo vai trò"]:::mh
+  M1 --> M2["Chọn chức năng / thao tác"]:::tv
+  M2 --> D5{"Trang thuộc<br/>vai trò của mình?"}:::qd
+  D5 -- "Không" --> E5["Trang 'Không có quyền truy cập'"]:::loi
+  E5 --> M1
+  D5 -- "Có" --> D6{"Máy chủ trả 401?<br/>(token hết hạn / tài khoản vừa bị khoá)"}:::qd
+  D6 -- "Có" --> E6["Tự đăng xuất: xoá phiên đã lưu"]:::loi
+  E6 --> X1([KẾT THÚC<br/>Về màn hình Đăng nhập — Luồng 1a]):::mo
+  D6 -- "Không" --> H1["Hiển thị / lưu dữ liệu"]:::ht
+  H1 --> D7{"Bấm 'Đăng xuất'?"}:::qd
+  D7 -- "Chưa" --> M2
+  D7 -- "Có" --> O1["Xoá phiên đã lưu"]:::ht
+  O1 --> X2([KẾT THÚC<br/>Về màn hình Đăng nhập]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+```
+
+#### Luồng 2 — Lập kế hoạch sản xuất & bóc tách vật tư (US-QD-02, QD-03, AD-03)
+
+```mermaid
+---
+title: "Luồng 2 — Lập kế hoạch sản xuất & bóc tách vật tư (US-QD-02, QD-03, AD-03)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Quản đốc mở Sản xuất → Kế hoạch]):::mo --> A1["Màn hình Lập kế hoạch"]:::mh
+  A1 --> A2["Chọn thành phẩm + số lượng<br/>(thêm nhiều dòng)"]:::tv
+  A2 --> A3["Chọn chế độ: 'Chỉ cấp 1' / 'Nổ hết tới NVL'"]:::tv
+  A3 --> A4["Nhấn 'Bóc tách Vật Tư'"]:::tv
+  A4 --> D1{"Có ít nhất 1 thành phẩm,<br/>số lượng nguyên dương?"}:::qd
+  D1 -- "Sai" --> E1["Báo 'Vui lòng chọn ít nhất một<br/>thành phẩm để sản xuất'"]:::loi
+  E1 --> A2
+  D1 -- "Đúng" --> H1["Hệ thống bóc tách BOM đệ quy,<br/>cộng hao hụt, gộp vật tư dùng chung,<br/>làm tròn MỘT LẦN theo ĐVT"]:::ht
+  H1 --> H2["Tính đã cam kết (KH đang mở, cùng cấp)<br/>khả dụng = tồn − đã cam kết<br/>cần mua = max(0, cần − khả dụng)"]:::ht
+  H2 --> A5["Bảng vật tư: dòng thiếu xếp đầu"]:::mh
+  A5 --> D2{"Quản đốc chấp nhận<br/>kết quả?"}:::qd
+  D2 -- "Sửa lại số lượng" --> A2
+  D2 -- "Chấp nhận" --> A6["Chọn tổ sản xuất, nhấn 'Lưu kế hoạch'"]:::tv
+  A6 --> D3{"Đã chọn<br/>tổ sản xuất?"}:::qd
+  D3 -- "Chưa" --> E3["Báo 'Vui lòng chọn tổ sản xuất'"]:::loi
+  E3 --> A6
+  D3 -- "Rồi" --> H3["Cấp mã KHSX-xxx, trạng thái CHỜ DUYỆT<br/>Máy chủ tự bóc tách lại CẢ HAI CẤP để giữ chỗ"]:::ht
+  H3 --> B1["Quản trị mở danh sách kế hoạch chờ duyệt"]:::mh
+  B1 --> D4{"Quản trị<br/>duyệt?"}:::qd
+  D4 -- "Huỷ" --> B2["Trạng thái ĐÃ HUỶ<br/>vật tư thôi bị giữ chỗ"]:::loi
+  B2 --> X1([KẾT THÚC]):::mo
+  D4 -- "Cần sửa" --> B3["Quản đốc sửa kế hoạch<br/>(chỉ khi chưa duyệt)"]:::tv
+  B3 --> A2
+  D4 -- "Duyệt" --> B4["Trạng thái ĐÃ DUYỆT<br/>ghi người duyệt + ngày duyệt"]:::ht
+  B4 --> X2([KẾT THÚC<br/>Sẵn sàng phát lệnh sản xuất]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+```
+
+#### Luồng 3 — Nghiệm thu lệnh sản xuất qua QC (US-QD-05, QC-03)
+
+```mermaid
+---
+title: "Luồng 3 — Nghiệm thu lệnh sản xuất qua QC (US-QD-05, QC-03)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Lệnh LS-xxxx: CHƯA THỰC HIỆN]):::mo --> A1["Quản đốc mở lệnh, nhập số đã làm"]:::tv
+  A1 --> D1{"0 ≤ số đã làm<br/>≤ số yêu cầu?"}:::qd
+  D1 -- "Sai" --> E1["Báo 'Số lượng đã làm phải từ 0<br/>đến số lượng yêu cầu'"]:::loi
+  E1 --> A1
+  D1 -- "Đúng" --> D2{"Làm đủ số<br/>yêu cầu?"}:::qd
+  D2 -- "Chưa" --> H1["Lệnh: ĐANG THỰC HIỆN"]:::ht
+  H1 --> A1
+  D2 -- "Đủ" --> H2["Lệnh: CHỜ QC<br/>(không tự hoàn thành)"]:::ht
+  H2 --> Q1["QC lập phiếu kiểm ĐẦU RA, gắn lệnh"]:::mh
+  Q1 --> Q2["Nhập từng dòng: đạt / sửa lại / huỷ,<br/>chọn kết luận phiếu"]:::tv
+  Q2 --> D3{"đạt + sửa lại + huỷ<br/>= số kiểm tra?"}:::qd
+  D3 -- "Sai" --> E3["Báo 'Dòng n: đạt + sửa lại + huỷ<br/>phải bằng số kiểm tra'"]:::loi
+  E3 --> Q2
+  D3 -- "Đúng" --> H3["Cộng đạt / huỷ của các phiếu ĐÃ KẾT LUẬN<br/>vào lệnh (hàng sửa lại chỉ tính một lần)"]:::ht
+  H3 --> D4{"đạt + huỷ<br/>≥ số đã làm?"}:::qd
+  D4 -- "Chưa — còn hàng sửa lại" --> R1["Tổ sửa hàng, QC lập phiếu KIỂM LẠI"]:::tv
+  R1 --> Q2
+  D4 -- "Đủ" --> H4["Lệnh: HOÀN THÀNH"]:::ht
+  H4 --> X1([KẾT THÚC]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+```
+
+
+---
+
+## Bước 5 — Thiết kế module & đặc tả chức năng Input – Processing – Output
+
+> Theo khung *"6 bước triển khai dự án phần mềm"* của GVHD: (1) gom User Stories theo đối tượng dữ liệu thành module,
+> (2) mỗi chức năng ghi rõ **Input → Processing → Output**, (3) module độc lập cao, phụ thuộc thấp.
+>
+> Đặc tả này là **bản thiết kế cho bản đồ án (SQL Server)** — đã gồm các chỗ sửa 🔧 phát hiện ở Bước 3.
+> Tên bảng / cột theo `sql/schema.sql`; API giữ nguyên đường dẫn của bản đang chạy để tái dùng giao diện React.
+
+---
+
+### 0. Quy ước chung cho mọi chức năng
+
+| Mục | Quy ước |
+|---|---|
+| Định dạng | JSON, UTF-8. Ngày giờ ISO 8601. Khoá chính là **số nguyên** (`INT IDENTITY`) thay cho ObjectId của MongoDB |
+| Xác thực | Mọi API (trừ đăng nhập) cần header `Authorization: Bearer <JWT>`. Middleware **`protect`**: giải mã JWT → đọc `NguoiDung` từ CSDL **mỗi request** → chặn nếu không tồn tại hoặc `trangThai = 'TamKhoa'` |
+| Phân quyền | Middleware **`authorizeRoles(...vaiTro)`** đặt ở **từng route** — dòng "Quyền" của mỗi chức năng dưới đây là danh sách truyền vào |
+| Kiểm dữ liệu | `express-validator` kiểm kiểu / khoảng giá trị **trước** controller; quy tắc nghiệp vụ kiểm trong controller; **ràng buộc CHECK / FK của CSDL là lớp chặn cuối** |
+| Truy vấn | **Luôn tham số hoá** (Sequelize / `@param`) — không nối chuỗi SQL → chống SQL Injection. Từ khoá tìm kiếm escape ký tự `%`, `_`, `[` trước khi đưa vào `LIKE` |
+| Sinh mã chứng từ | Dùng **`SEQUENCE`** của SQL Server, mỗi loại một sequence (`seq_KHSX`, `seq_LS`, `seq_PDNX`…, khai báo ở bảng `DanhMucMa`). Backend **chỉ gọi** `EXEC dbo.sp_SinhMa @loai, @ma OUTPUT` **bên trong transaction lưu chứng từ**, không tự ghép `NEXT VALUE FOR` → không bao giờ trùng, kể cả sau khi xoá 🔧 |
+| Giao dịch | Thao tác đụng nhiều bảng chạy trong **một transaction** (`sequelize.transaction()`); lỗi ở bất kỳ bước nào → **rollback toàn bộ** |
+| Phân trang | Có `?page=` → trả `{ data, total, page, pages }`; không có → trả mảng |
+
+**Mã phản hồi dùng thống nhất**
+
+| Mã | Khi nào | Thân phản hồi |
+|---|---|---|
+| 200 OK | Đọc / sửa / thao tác thành công | dữ liệu |
+| 201 Created | Tạo mới thành công | bản ghi vừa tạo |
+| 400 Bad Request | Dữ liệu sai, vi phạm quy tắc nghiệp vụ, trùng mã | `{ message }` — câu tiếng Việt đọc được cho người dùng |
+| 401 Unauthorized | Chưa đăng nhập, token hỏng / hết hạn, tài khoản bị khoá | `{ message }` → giao diện **tự đăng xuất** |
+| 403 Forbidden | Đúng người nhưng sai vai trò | `{ message: "Quyền truy cập bị từ chối. Chỉ vai trò … mới được phép." }` |
+| 404 Not Found | Không có bản ghi theo `id` | `{ message }` |
+| 429 Too Many Requests | Quá giới hạn đăng nhập | `{ message }` |
+| 500 Internal Server Error | Lỗi ngoài dự kiến | `{ message }` — **không** kèm chi tiết lỗi khi `NODE_ENV=production`; chi tiết ghi vào log (Winston) |
+
+---
+
+### 1. Kiến trúc module
+
+#### 1.1 Gom story thành module
+
+| Module | Đối tượng dữ liệu (bảng) | Story | Số chức năng |
+|---|---|---|:-:|
+| **MOD-1 Xác thực & Người dùng** | `NguoiDung` | US-CH-01, CH-02, AD-01, AD-02 | 6 |
+| **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05 | 5 |
+| **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03 | 5 |
+| **MOD-4 Sản xuất & Chất lượng** | `LenhSanXuat`, `LenhSX_SanPham`, `KiemTraChatLuong`, `QC_ChiTiet`, `QC_PhieuKhoSinhRa` | US-QD-04, QD-05, QC-01…04 | 6 |
+| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06 | 7 |
+| **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` | US-CH-03 | 3 |
+| | | **23 story** | **32** |
+
+#### 1.2 Phụ thuộc giữa module (Low Coupling)
+
+```
+            MOD-1 Xác thực  ◄──────── mọi module (qua middleware protect / authorizeRoles)
+                 │
+            MOD-2 Danh mục  ◄──────── MOD-3, MOD-4, MOD-5 (chỉ ĐỌC HangHoa / Kho / ToSanXuat / DoiTac)
+                 │
+   MOD-3 BOM & KH ──đọc TonKho──►  MOD-5 Kho
+        │                              ▲
+        ▼ (keHoachId)                  │ GỌI F5.0 ghiBienDongKho()  — điểm ghi kho DUY NHẤT
+   MOD-4 Sản xuất & QC ────────────────┘   (chỉ F4.6 QC hàng trả lại)
+                                       │
+   MOD-6 Báo cáo ──────chỉ ĐỌC─────────┘
+```
+
+**Quy tắc giữ phụ thuộc thấp:**
+1. **Chỉ MOD-5 được ghi `TonKho` / `TheKho`**, và chỉ qua **một hàm** `F5.0 ghiBienDongKho()`. Module khác muốn động kho phải gọi hàm này
+   — *bản đang chạy có hai đường ghi kho riêng (CLAUDE.md mục 8), đây là chỗ hợp nhất lại* 🔧.
+2. **Chỉ một hàm** `tinhGiaVon()` chứa công thức bình quân gia quyền → sửa công thức chỉ sửa một chỗ.
+3. MOD-3 chỉ **đọc** `TonKho` để tính khả dụng, không bao giờ ghi.
+4. Lệnh sản xuất (MOD-4) chỉ đổi trạng thái kế hoạch (MOD-3) qua trạng thái hợp lệ của sơ đồ — không sửa nội dung kế hoạch.
+5. MOD-6 **chỉ đọc**; không có API ghi.
+
+#### 1.3 Ánh xạ mã nguồn
+
+| Module | Route | Controller | Dịch vụ dùng chung |
+|---|---|---|---|
+| MOD-1 | `routes/authRoutes.js` | `authController.js` | `middleware/authMiddleware.js` |
+| MOD-2 | `hangHoaRoutes`, `khoRoutes`, `toSanXuatRoutes`, `doiTacRoutes`, `cauHinhRoutes` | cùng tên | — |
+| MOD-3 | `bomRoutes`, `khsxRoutes` | `bomController`, `khsxController` | `services/mrpService.js` (bóc tách, đã cam kết) — gọi hàm SQL `fn_BocTachBOM`, `fn_DaCamKet` |
+| MOD-4 | `lenhSanXuatRoutes`, `qaqcRoutes` | `lenhSanXuatController`, `qaqcController` | `services/dongBoQC.js`, `services/hangTraLai.js` |
+| MOD-5 | `phieuNhapXuatRoutes`, `phieuDeNghiRoutes` | `phieuNhapXuatController`, `phieuDeNghiController` | **`services/khoService.js`** (F5.0), `services/giaVon.js` |
+| MOD-6 | `tonKhoRoutes`, `dashboardRoutes` | `tonKhoController`, `dashboardController` | — |
+
+---
+
+### MOD-1 · Xác thực & Người dùng
+
+#### F1.1 Đăng nhập
+`POST /api/auth/login` · Quyền: công khai, giới hạn **100 lần / 15 phút / địa chỉ IP** · Story: US-CH-01
+
+- **Input:** `{ email, matKhau }` — email đúng định dạng; mật khẩu 6–128 ký tự.
+- **Processing:**
+  1. Kiểm định dạng (validator) → sai thì 400.
+  2. `SELECT … FROM NguoiDung WHERE email = @email`.
+  3. Không có dòng **hoặc** `bcrypt.compare(matKhau, matKhau_bam)` sai → 401 với **cùng một** thông báo (không lộ email có tồn tại).
+  4. `trangThai = 'TamKhoa'` → 401 *"Tài khoản của bạn đã bị khóa"*. *(Kiểm sau bước so mật khẩu → người lạ không dò được email nào bị khoá.)*
+  5. Ký JWT chứa `{ id }`, hạn **30 ngày**, khoá `JWT_SECRET` trong `.env`.
+- **Output:** `200 { id, maNhanVien, hoTen, email, vaiTro, token }` · `400` · `401` *"Email hoặc mật khẩu không hợp lệ"* / *"Tài khoản của bạn đã bị khóa"* · `429` *"Đăng nhập quá nhiều lần, vui lòng thử lại sau."*
+
+#### F1.2 Đổi mật khẩu & cập nhật họ tên
+`PUT /api/auth/doi-mat-khau`, `PUT /api/auth/profile` · Quyền: mọi người đã đăng nhập (chỉ sửa **chính mình**, `id` lấy từ token) · Story: US-CH-02
+
+- **Input:** `{ matKhauCu, matKhauMoi }` · hoặc `{ hoTen }` (1–100 ký tự).
+- **Processing:**
+  1. Thiếu ô nào → 400. `matKhauMoi` < 6 ký tự → 400.
+  2. Đọc bản băm hiện tại theo `req.user.id`; `bcrypt.compare(matKhauCu)` sai → 400.
+  3. Băm `matKhauMoi` bằng **bcrypt, salt 10** → `UPDATE NguoiDung SET matKhau = @bam, updatedAt = SYSDATETIME()`.
+- **Output:** `200 { message: "Đổi mật khẩu thành công" }` · `200 { hoTen }` · `400` *"Mật khẩu cũ không đúng"* / *"Mật khẩu mới phải có ít nhất 6 ký tự"* / *"Vui lòng nhập mật khẩu cũ và mật khẩu mới"*
+
+#### F1.3 Tạo tài khoản
+`POST /api/auth/register` · Quyền: `ADMIN` · Story: US-AD-01
+
+- **Input:** `{ hoTen, email, matKhau, vaiTro }` — `vaiTro` ∈ `ADMIN | THU_KHO | QUAN_DOC | QA_QC`.
+- **Processing:**
+  1. Kiểm định dạng → 400.
+  2. Email đã có → 400 *"Email đã tồn tại"* (CSDL còn chặn bằng `UQ_NguoiDung_email`).
+  3. Băm mật khẩu (bcrypt, salt 10).
+  4. `INSERT NguoiDung` → lấy `Id` vừa sinh → `maNhanVien = 'NV' + Id` (3 chữ số) 🔧 *(bản đang chạy lấp "số trống nhỏ nhất" → mã của người đã xoá bị cấp lại cho người mới, rối lịch sử)*.
+- **Output:** `201 { id, maNhanVien, hoTen, email, vaiTro }` — **không bao giờ trả `matKhau`** · `400` · `403` *"Chỉ Admin mới có quyền thực hiện hành động này"*
+
+#### F1.4 Danh sách & sửa tài khoản
+`GET /api/auth/users`, `PUT /api/auth/users/:id` 🔧 · Quyền: `ADMIN` · Story: US-AD-01
+
+- *API sửa là **API mới**: bản đang chạy chỉ có tạo / khoá / xoá tài khoản → Quản trị không đổi được vai trò, không đặt lại được mật khẩu
+  (phát hiện nhờ rà soát tự động R9, `srs/build-srs.mjs`).*
+- **Input:** sửa: `{ hoTen?, email?, vaiTro?, matKhau? }` (mật khẩu chỉ khi Quản trị đặt lại).
+- **Processing:** danh sách `SELECT` **bỏ cột `matKhau`**, sắp theo `maNhanVien`. Sửa: email mới trùng người khác → 400; có `matKhau` → băm lại.
+  Quản trị **không tự hạ vai trò của chính mình** (tránh mất quản trị viên cuối cùng) 🔧.
+- **Output:** `200 [ … ]` / `200 { … }` · `400` · `404` *"Không tìm thấy người dùng"*
+
+#### F1.5 Khoá / mở khoá tài khoản
+`PUT /api/auth/users/:id/status`, `DELETE /api/auth/users/:id` · Quyền: `ADMIN` · Story: US-AD-02
+
+- **Input:** `:id` (số nguyên).
+- **Processing:**
+  1. Không có tài khoản → 404.
+  2. `:id` trùng người đang đăng nhập → 400.
+  3. Đảo `trangThai`: `HoatDong` ⇄ `TamKhoa`.
+  4. **Không xoá** tài khoản: phiếu, thẻ kho đã ghi vẫn trỏ khoá ngoại tới người này. Xoá vĩnh viễn chỉ cho phép khi tài khoản **chưa có chứng từ nào**; còn lại CSDL chặn bằng FK → báo *"Tài khoản đã có chứng từ — hãy khoá thay vì xoá"* 🔧.
+  5. Vì `protect` đọc lại `NguoiDung` mỗi request, token cũ của người bị khoá **mất hiệu lực ngay** ở request kế tiếp.
+- **Output:** `200 { message: "Đã Khóa tài khoản thành công" | "Đã Mở khóa tài khoản thành công", trangThai }` · `400` *"Bạn không thể tự khóa tài khoản của chính mình"* · `404`
+  · Xoá: `200 { message: "Đã xóa tài khoản vĩnh viễn" }` · `400` *"Không thể tự xóa tài khoản của chính mình"* / *"Tài khoản đã có chứng từ — hãy khoá thay vì xoá"*
+
+#### F1.6 Middleware bảo vệ & phân quyền *(dùng chung, không phải API)*
+`protect`, `authorizeRoles(...vaiTro)`, `admin` · Story: US-CH-01 AC5, mọi AC 403
+
+- **Input:** header `Authorization`.
+- **Processing:** không có header → 401 *"…không có token"*; `jwt.verify` lỗi / hết hạn → 401 *"…token hỏng"*; đọc người dùng theo `id`, không có hoặc `TamKhoa` → 401;
+  gắn `req.user`. `authorizeRoles`: `req.user.vaiTro` không thuộc danh sách → 403 *"Quyền truy cập bị từ chối. Chỉ vai trò … mới được phép."*;
+  `admin` (dùng cho các route chỉ Quản trị như F1.3) → 403 *"Chỉ Admin mới có quyền thực hiện hành động này"*.
+- **Output:** cho đi tiếp (`next()`) · `401` · `403`. Phía giao diện: bộ chặn `fetch` toàn cục gặp 401 (trừ chính API đăng nhập) → xoá phiên → về trang đăng nhập (sơ đồ UF1b).
+
+---
+
+### MOD-2 · Danh mục
+
+#### F2.1 Quản lý hàng hoá
+`GET/POST /api/hanghoa`, `PUT/DELETE /api/hanghoa/:id` · Quyền: xem — mọi vai trò; thêm / sửa / xoá — `ADMIN` · Story: US-AD-04
+
+- **Input:** `{ maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach?, toSanXuat?, tonToiThieu?, giaVon?, donViMua?, kieuQuyDoi?, heSoQuyDoi? }`
+  — `loaiHangHoa` ∈ `VAT_TU | BAN_THANH_PHAM | THANH_PHAM`; `kieuQuyDoi` ∈ `KHONG | CO_DINH | BIEN_THIEN`; số ≥ 0.
+  Danh sách: `?page=&keyword=&loaiHangHoa=`.
+- **Processing:**
+  - Tạo: mã trùng → 400 (CSDL: `UQ_HangHoa_ma`).
+  - Tìm kiếm: `WHERE maHangHoa LIKE @kw OR tenHangHoa LIKE @kw` (từ khoá đã escape), phân trang `OFFSET … FETCH NEXT …`.
+  - Xoá: đang nằm trong `DinhMucBOM` / `DinhMucBOM_ChiTiet` → 400; `TonKho.soLuong + soLuongCachLy > 0` → 400;
+    đã có `TheKho` / phiếu → CSDL chặn bằng FK → 400 *"Mặt hàng đã có chứng từ, không xoá được"* 🔧.
+- **Output:** `200 { data, total, page, pages }` · `201` · `200` · `200 { message: "Đã xoá hàng hoá" }` · `400` *"Mã hàng hoá đã tồn tại"* / *"Không thể xóa: hàng hoá đang được dùng trong BOM"* / *"Không thể xóa: hàng hoá đang có tồn kho. Hãy xuất hết tồn kho trước."* · `404`
+
+#### F2.2 Import giá vốn định mức từ CSV
+`POST /api/hanghoa/import-gia` · Quyền: `ADMIN` · Story: US-AD-04 AC2, AC5
+
+- **Input:** `{ items: [{ maHangHoa, giaVon }] }` — giao diện đọc file CSV bằng **parser đúng chuẩn RFC 4180** (hiểu ngoặc kép, dấu phẩy trong ô) 🔧, gửi kèm số dòng gốc.
+- **Processing:**
+  1. `items` rỗng / không phải mảng → 400.
+  2. Từng dòng: `maHangHoa` trống, hoặc `giaVon` không phải số, hoặc < 0 → đưa vào `dongLoi` kèm số dòng và lý do 🔧 *(bản đang chạy bỏ qua âm thầm)*.
+  3. Dòng hợp lệ: `UPDATE HangHoa SET giaVon = @gia WHERE maHangHoa = @ma`; 0 dòng bị ảnh hưởng → đưa vào `notFound`.
+  4. Toàn bộ trong **một transaction** — file lỗi giữa chừng không để lại nửa vời.
+- **Output:** `200 { message: "Đã cập nhật N mã hàng.", updated, notFound: [ma…], dongLoi: [{ dong, ma, lyDo }] }` · `400`
+
+#### F2.3 Danh mục kho, tổ sản xuất, đối tác
+`GET/POST /api/kho`, `PUT/DELETE /api/kho/:id`, `GET/POST /api/tosanxuat`, `PUT/DELETE /api/tosanxuat/:id`, `GET/POST /api/doitac`, `PUT/DELETE /api/doitac/:id` · Quyền: xem — mọi vai trò; kho, tổ — `ADMIN`; đối tác thêm / sửa — `ADMIN, THU_KHO`, xoá — `ADMIN` · Story: US-AD-05
+
+- **Input:** kho `{ maKho, tenKho, diaChi?, moTa?, trangThai? }` · tổ `{ maTo, tenTo, moTa?, trangThai? }` · đối tác `{ maDoiTac, tenDoiTac, loaiDoiTac, soDienThoai?, diaChi?, email?, ghiChu?, trangThai? }`, `loaiDoiTac` ∈ `NCC | DAI_LY | KHACH_LE`.
+- **Processing:** mã kho tự viết HOA; mã trùng → 400. Ô chọn trên phiếu chỉ lấy dòng `trangThai = 1`.
+  **Xoá:** nếu đã được tham chiếu (phiếu, kế hoạch, lệnh, QC) → từ chối, gợi ý đặt `trangThai = 0` (*ngừng sử dụng*) 🔧.
+- **Output:** `200 / 201` · `400` *"Mã kho đã tồn tại"* / *"Mã tổ đã tồn tại"* / *"Mã đối tác đã tồn tại"* / *"… đang được sử dụng, hãy chuyển sang Ngừng sử dụng"* · `404`
+
+#### F2.4 Cấu hình thông tin công ty
+`GET /api/cauhinh` (mọi vai trò) · `PUT /api/cauhinh` (`ADMIN`) · Story: US-AD-05 AC2
+
+- **Input:** `{ tenCongTy, maSoThue, diaChi, soDienThoai, email, website, logo }` — `logo` là URL hoặc ảnh base64 (thân request tối đa 1 MB).
+- **Processing:** bảng **chỉ có 1 dòng** (`CK_CauHinh_singleton`: `Id = 1`). GET: chưa có dòng → `INSERT` giá trị mặc định rồi trả về. PUT: `UPDATE … WHERE Id = 1`, ghi `nguoiCapNhat`.
+- **Output:** `200 { …cấu hình }` · `400` (quá 1 MB / sai định dạng)
+
+#### F2.5 Thông tin hệ thống
+`GET /api/cauhinh/system-info` · Quyền: `ADMIN` · Story: US-AD-05
+
+- **Input:** —
+- **Processing:** đọc phiên bản ứng dụng, trạng thái kết nối CSDL (`SELECT 1`), số bản ghi các bảng chính.
+- **Output:** `200 { phienBan, csdl: { ketNoi, phienBanSQLServer }, soLieu: { hangHoa, phieu, … } }`
+
+---
+
+### MOD-3 · BOM & Kế hoạch sản xuất (MRP)
+
+#### F3.1 Lưu định mức BOM
+`GET /api/bom(/:id)`, `POST /api/bom`, `DELETE /api/bom/:id` · Quyền: xem — mọi vai trò; lưu — `ADMIN, QUAN_DOC`; xoá — `ADMIN` · Story: US-QD-01
+
+- **Input:** `{ thanhPhamId, danhSachVatTu: [{ vatTuId, soLuong, haoHut_PhanTram }] }` — ≥ 1 dòng; `soLuong` > 0; hao hụt 0–100.
+- **Processing:**
+  1. `thanhPhamId` không tồn tại, hoặc `loaiHangHoa = 'VAT_TU'` → 400.
+  2. Một vật tư xuất hiện 2 lần trong danh sách → gộp hoặc báo lỗi 🔧.
+  3. **Kiểm vòng lặp** 🔧: dùng CTE đệ quy đi **xuôi** từ từng `vatTuId` qua các BOM đang hiệu lực; nếu gặp lại `thanhPhamId` (hoặc `vatTuId = thanhPhamId`) → 400 kèm đường đi.
+  4. Transaction: có BOM `DANG_SU_DUNG` của sản phẩm này → xoá các dòng `DinhMucBOM_ChiTiet` cũ và chèn mới; chưa có → `INSERT DinhMucBOM` + chi tiết.
+     Chỉ mục duy nhất có điều kiện `UX_BOM_MotBanHieuLuc` bảo đảm **mỗi sản phẩm chỉ một BOM đang dùng**.
+  5. Xoá: `DELETE DinhMucBOM` — dòng chi tiết xoá theo `ON DELETE CASCADE`. Kế hoạch đã lập **không bị ảnh hưởng** vì nhu cầu
+     của nó đã lưu sẵn trong `KHSX_NhuCau` (ảnh chụp lúc lập).
+- **Output:** `201 { …bom }` (tạo mới) · `200` (thay thế) · `400` *"Sản phẩm không hợp lệ (phải là Thành phẩm hoặc Bán thành phẩm)"* / *"Định mức tạo vòng lặp: A → B → A"* / lỗi dữ liệu
+
+#### F3.2 Bóc tách nhu cầu vật tư
+`POST /api/khsx/boc-tach` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-02
+
+- **Input:** `{ danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot: true|false, boQuaKeHoachId? }` — ≥ 1 dòng, `soLuong` nguyên ≥ 1.
+- **Processing** (hàm SQL trong `sql/bom_mrp.sql`, Node chỉ gọi và trả kết quả):
+  1. **Bóc tách** `fn_BocTachBOM(@ds, @chiCapMot)` — CTE đệ quy: mỗi cấp nhân `soLuong × (1 + haoHut/100)`; `chiCapMot = 1` dừng ở cấp 1;
+     chống vòng lặp bằng cột đường đi đã ghé (nhánh lặp bị cắt, ghi cảnh báo — US-QD-02 AC6).
+  2. **Cộng dồn** vật tư dùng chung ở nhiều nhánh (`GROUP BY vatTuId`), rồi **làm tròn MỘT lần** `fn_LamTronTheoDVT`:
+     ĐVT đếm (Cái, Bộ…) làm tròn **lên**; ĐVT đo (Met, Kg, Lít…) giữ 4 số lẻ. *Không làm tròn trong đệ quy.*
+  3. **Đã cam kết** `fn_DaCamKet(@boQuaKeHoachId, @chiCapMot)` = Σ `KHSX_NhuCau.tongCanThiet` của các kế hoạch `CHO_DUYET` + `DA_DUYET`,
+     **chỉ cộng cùng cấp** (`CAP_1` hoặc `NVL_GOC`), bỏ qua chính kế hoạch đang sửa.
+  4. Với mỗi vật tư: `tonVatLy = TonKho.soLuong` (chỉ tồn **thường**, không tính cách ly);
+     `tonKhaDung = tonVatLy − daCamKet` (có thể âm); `canMuaThem = max(0, tongCanThiet − tonKhaDung)`.
+  5. Sắp `canMuaThem` giảm dần.
+- **Output:** `200 { bangVatTuCanThiet: [{ vatTu: { id, ma, ten, dvt }, tongCanThiet, tonVatLy, daCamKet, tonKhaDung, canMuaThem }] }` · `400` *"Vui lòng chọn ít nhất một thành phẩm để sản xuất"*
+- **Ví dụ kiểm thử (US-QD-02 AC1):** cần 70 · tồn 100 · đã cam kết 60 → khả dụng 40 · cần mua **30**.
+
+#### F3.3 Lưu / sửa kế hoạch sản xuất
+`POST /api/khsx`, `PUT /api/khsx/:id` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-03
+
+- **Input:** `{ toSanXuat, danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot, trangThai }` — `trangThai` ∈ **`DANG_LAP | CHO_DUYET`** 🔧.
+- **Processing:**
+  1. Thiếu `toSanXuat` → 400. `trangThai` khác 2 giá trị trên → **403** *(duyệt chỉ qua F3.4)* 🔧.
+  2. Sửa: kế hoạch không ở `DANG_LAP` / `CHO_DUYET` → 400.
+  3. **Không tin bảng do trình duyệt gửi lên:** máy chủ tự chạy lại F3.2 ở **cả hai cấp**.
+  4. Transaction:
+     - `INSERT KeHoachSanXuat` với `maKeHoach` lấy từ `sp_SinhMa 'KHSX'`, `nguoiLap = req.user.id` (sửa: `UPDATE`).
+     - Xoá rồi chèn lại `KHSX_ThanhPham`, `KHSX_VatTu` (bảng **hiển thị** theo chế độ người lập chọn), `KHSX_NhuCau` (**2 cấp** — nguồn duy nhất để tính đã cam kết).
+- **Output:** `201 { …keHoach }` · `200` · `400` *"Vui lòng chọn tổ sản xuất"* / *"Không thể sửa kế hoạch đã duyệt hoặc hoàn thành"* · `403` · `404` *"Không tìm thấy kế hoạch sản xuất"*
+
+#### F3.4 Duyệt / huỷ kế hoạch — máy trạng thái
+`PATCH /api/khsx/:id/status` · Quyền: `ADMIN` · Story: US-AD-03
+
+- **Input:** `{ trangThai }`.
+- **Processing:** chỉ cho phép các bước chuyển 🔧:
+
+  | Từ | Sang được |
+  |---|---|
+  | `DANG_LAP` | `CHO_DUYET`, `DA_HUY` |
+  | `CHO_DUYET` | `DA_DUYET`, `DANG_LAP` (trả về sửa), `DA_HUY` |
+  | `DA_DUYET` | `HOAN_THANH` (**hệ thống tự chuyển** khi lệnh sản xuất của kế hoạch `HOAN_THANH` — quyết định tạm **Q1**, Phần 0), `DA_HUY` |
+  | `HOAN_THANH`, `DA_HUY` | — (trạng thái cuối) |
+
+  Sang `DA_DUYET` → ghi `nguoiDuyet`, `ngayDuyet`. Sang `CHO_DUYET` / `DA_DUYET` → bảo đảm có `KHSX_NhuCau` 2 cấp.
+  Sang `DA_HUY` → kế hoạch tự rời khỏi `fn_DaCamKet` (vật tư thôi bị giữ chỗ — không cần xoá dòng nào).
+- **Output:** `200 { …keHoach }` · `400` *"Không chuyển được từ trạng thái X sang Y"* · `403` · `404`
+
+#### F3.5 Xoá kế hoạch
+`DELETE /api/khsx/:id` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-03 AC4
+
+- **Input:** `:id`.
+- **Processing:** trạng thái `DA_DUYET` / `HOAN_THANH` → 400. Đã có lệnh sản xuất trỏ tới (`LenhSanXuat.keHoachId`) → CSDL chặn FK → 400.
+  Còn lại: `DELETE KeHoachSanXuat` — các bảng con xoá theo `ON DELETE CASCADE`. Mã đã cấp **không tái sử dụng** (sequence).
+- **Output:** `200 { message: "Đã xóa kế hoạch sản xuất thành công" }` · `400` *"Không thể xóa kế hoạch đã duyệt hoặc hoàn thành"* · `404`
+
+---
+
+### MOD-4 · Sản xuất & Kiểm tra chất lượng
+
+#### F4.1 Phát lệnh sản xuất
+`GET /api/lenhsx(/:id)`, `POST /api/lenhsx` · Quyền: xem danh sách — mọi vai trò; xem chi tiết — `ADMIN, QUAN_DOC, THU_KHO`; phát lệnh — `ADMIN, QUAN_DOC` · Story: US-QD-04
+
+- **Input:** `{ keHoachId?, toSanXuat, ngayYeuCau?, ghiChu?, danhSachSanPham: [{ sanPhamId, soLuongYeuCau }] }` — ≥ 1 dòng, `soLuongYeuCau` ≥ 1.
+- **Processing:**
+  1. Danh sách rỗng → 400.
+  2. Có `keHoachId`: kế hoạch phải `DA_DUYET`, nếu không → 400 🔧. Kế hoạch đã có lệnh chưa huỷ → 400 (mỗi kế hoạch một lệnh còn hiệu lực).
+  3. Transaction: `INSERT LenhSanXuat` (`maLenh` lấy từ `sp_SinhMa 'LS'`, `trangThai = 'CHUA_THUC_HIEN'`, `nguoiPhatLenh`) + `LenhSX_SanPham`.
+     Kế hoạch **giữ nguyên `DA_DUYET`** → vật tư vẫn được giữ chỗ cho tới khi lệnh hoàn thành (quyết định tạm **Q1**, Phần 0) 🔧.
+- **Output:** `201 { …lenh, danhSachSanPham }` · `400` *"Cần có ít nhất một sản phẩm"* / *"Chỉ phát lệnh từ kế hoạch đã duyệt"* / *"Kế hoạch đã được phát lệnh"* · `404`
+
+#### F4.2 Cập nhật tiến độ
+`PATCH /api/lenhsx/:id/tiendo` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-05 AC1, AC2, AC4, AC5
+
+- **Input:** `{ capNhat: [{ sanPhamId, soLuongDaLam }] }`.
+- **Processing:**
+  1. Mảng rỗng → 400. Lệnh `HOAN_THANH` / `DA_HUY` → 400.
+  2. `soLuongDaLam` < 0 hoặc > `soLuongYeuCau` → 400 🔧 *(bản đang chạy cắt âm thầm)*.
+  3. `UPDATE LenhSX_SanPham SET soLuongDaLam`.
+  4. Tính trạng thái: mọi dòng `daLam ≥ yeuCau` → **`CHO_QC`** (không bao giờ tự `HOAN_THANH`); có dòng `daLam > 0` → `DANG_THUC_HIEN`.
+- **Output:** `200 { …lenh }` · `400` *"Số lượng đã làm phải từ 0 đến số lượng yêu cầu"* / *"Không thể cập nhật lệnh đã hoàn thành hoặc bị hủy"* · `404`
+
+#### F4.3 Đổi trạng thái lệnh bằng tay
+`PATCH /api/lenhsx/:id/trangthai`, `DELETE /api/lenhsx/:id` · Quyền: đổi trạng thái — `ADMIN, QUAN_DOC`; xoá — `ADMIN` · Story: US-QD-05 AC3
+
+- **Input:** `{ trangThai }`.
+- **Processing:** giá trị ngoài 5 trạng thái → 400. Sang `HOAN_THANH`: còn dòng `soLuongDat + soLuongHuy < soLuongDaLam` → 400 — **chốt chặn để vòng QC không bị vô hiệu bằng một cú bấm**.
+  Lệnh sang `HOAN_THANH` mà có `keHoachId` → kế hoạch sang `HOAN_THANH` trong cùng transaction (Q1).
+  Xoá: chỉ khi lệnh `CHUA_THUC_HIEN` / `DA_HUY`; dòng sản phẩm xoá theo `ON DELETE CASCADE`.
+- **Output:** `200` · `400` *"Chưa thể hoàn thành: còn hàng chưa có kết luận QC. Hãy nhập phiếu kiểm định đầu ra cho lệnh này."* / *"Trạng thái không hợp lệ"* / *"Chỉ xóa được lệnh chưa thực hiện hoặc đã hủy"* · `404`
+
+#### F4.4 Lập / sửa phiếu kiểm tra chất lượng (đầu vào, xuất kho, đầu ra)
+`POST /api/qaqc`, `PUT /api/qaqc/:id`, `GET /api/qaqc` · Quyền: `ADMIN, QA_QC` · Story: US-QC-01, QC-02, QC-03
+
+- **Input:** `{ loaiKiemDinh, hinhThucKiem, ketQua, phieuThamChieu?, lenhSanXuatId?, phieuDeNghiId?, ghiChu?, danhSachKiemTra: [{ hangHoaId, soLuongLo, soLuongKiemTra, soLuongDat, soLuongSuaLai, soLuongHuy, loaiLoi? }] }`
+  — `loaiKiemDinh` ∈ `DAU_VAO | XUAT_KHO | DAU_RA` (loại `HANG_TRA_LAI` xem F4.6); `hinhThucKiem` ∈ `TOAN_BO | XAC_SUAT`;
+  `ketQua` ∈ `DAT | KHONG_DAT | DUYET_MOT_PHAN | CHO_KIEM_TRA`; số lượng nguyên ≥ 0, `soLuongKiemTra` ≥ 1.
+- **Processing:**
+  1. Danh sách rỗng → 400. Có `lenhSanXuatId` mà loại khác `DAU_RA` → 400 (CSDL: `CK_QC_lenhChiDauRa`). Lệnh không tồn tại → 400.
+  2. `XUAT_KHO`: bắt buộc `phieuDeNghiId` (CSDL: `CK_QC_xuatKhoCanPDN`), phiếu phải là `XUAT_NVL` và đã `DA_DUYET` trở đi.
+  3. Từng dòng: `XAC_SUAT` → `soLuongLo ≥ soLuongKiemTra`; `TOAN_BO` → `soLuongLo = soLuongKiemTra`.
+  4. Phiếu **đã kết luận** (`ketQua ≠ CHO_KIEM_TRA`): `dat + suaLai + huy = soLuongKiemTra` — phiếu nháp được để trống.
+  5. Máy chủ tự tính `soLuongLoi = suaLai + huy` (CSDL: `CK_QCCT_soLuongLoi` — không cho nhập tay lệch).
+  6. Transaction: `INSERT/UPDATE KiemTraChatLuong` (`maKiemTra` từ sequence) + `QC_ChiTiet`; nếu gắn lệnh → gọi **F4.5** trong cùng transaction.
+  7. `DAU_VAO`, `XUAT_KHO`: **không động kho**.
+- **Output:** `201 / 200 { …phieu }` · `400` *"Dòng n: đạt (…) + sửa lại (…) + huỷ (…) phải bằng số kiểm tra (…)"* / *"Dòng n: cỡ lô (…) phải lớn hơn hoặc bằng số mẫu kiểm (…)"* / *"Chỉ phiếu kiểm ĐẦU RA mới gắn được với lệnh sản xuất"* / *"Phiếu kiểm hàng xuất kho phải chọn phiếu Xuất NVL"* / *"Phiếu được kiểm phải là phiếu Xuất NVL"* / *"Phiếu … chưa được duyệt xuất"* / *"Không tìm thấy lệnh sản xuất được tham chiếu"* · `404`
+
+#### F4.5 Đồng bộ kết quả QC vào lệnh *(dịch vụ nội bộ — không có API)*
+`dongBoKetQuaQC(lenhId, transaction)` · Story: US-QC-03 AC1, AC2, AC5
+
+- **Input:** `lenhId`.
+- **Processing:**
+  1. Lệnh `DA_HUY` → giữ nguyên.
+  2. Cộng `soLuongDat`, `soLuongHuy`, `soLuongSuaLai` theo `hangHoaId` từ `QC_ChiTiet` của các phiếu `DAU_RA` gắn lệnh **có `ketQua` ∈ DAT / KHONG_DAT / DUYET_MOT_PHAN** — **bỏ phiếu nháp** 🔧.
+  3. Mỗi dòng sản phẩm: `soLuongDat = min(Σđạt, daLam)`; `soLuongHuy = min(Σhuỷ, daLam − đạt)` (không để QC vượt số đã làm).
+  4. Trạng thái: làm đủ **và** `đạt + huỷ ≥ đã làm` ở mọi dòng → `HOAN_THANH`; làm đủ → `CHO_QC`; có tiến độ → `DANG_THUC_HIEN`; còn lại → `CHUA_THUC_HIEN`.
+     Lệnh vừa sang `HOAN_THANH` và có `keHoachId` → kế hoạch sang `HOAN_THANH`, vật tư thôi giữ chỗ (Q1).
+- **Output:** lệnh đã cập nhật (trả cho F4.4 / F4.6).
+- **Vì sao "sửa lại" không cộng vào kết quả cuối:** một sản phẩm sửa lại được kiểm nhiều lần qua nhiều phiếu, nhưng chỉ có **2 kết cục cuối — đạt hoặc huỷ**, và chỉ được tính một lần ở lần kiểm cuối → không đếm trùng.
+
+#### F4.6 Xử lý hàng NVL trả lại
+`POST /api/qaqc`, `PUT /api/qaqc/:id` với `loaiKiemDinh = 'HANG_TRA_LAI'` · Quyền: `ADMIN, QA_QC` · Story: US-QC-04
+
+- **Input:** như F4.4, cộng `phieuDeNghiId` (phiếu `PDTL`), `nhaCungCapId?`, mỗi dòng thêm `soLuongTraNCC`. Bắt buộc `hinhThucKiem = 'TOAN_BO'` (CSDL: `CK_QC_traLaiToanBo`).
+- **Processing — một transaction, khoá phiếu sau khi ghi kho:**
+  1. Sửa phiếu đã `daGhiKho = 1` → 400 (chỉ được sửa ghi chú).
+  2. Phiếu `PDTL` phải tồn tại, đúng loại `TRA_LAI_SX`, đã `HOAN_THANH` (hàng đã vào cách ly).
+  3. Mỗi mặt hàng phải có trong phiếu `PDTL`; `soLuongKiemTra ≤ choQC`, với
+     `choQC = đã trả − Σ(đạt + huỷ + trả NCC)` của các phiếu QC đã kết luận khác.
+  4. Có `soLuongTraNCC > 0` mà không chọn NCC → 400. `soLuongTraNCC` chỉ hợp lệ ở loại này (CSDL: `CK_QC_nccChiTraLai`).
+  5. Phiếu **đã kết luận** → gọi **F5.0** cho từng hướng xử lý, sinh phiếu kho:
+     - đạt → `GIAI_PHONG_CACH_LY` (mã `PCL-xxxx`): **xuất ô cách ly + nhập ô thường**, giá theo giá trị đang nằm trong cách ly;
+     - trả NCC → `XUAT_TRA_NCC` (xuất ô cách ly);
+     - huỷ → `XUAT_HUY` (xuất ô cách ly);
+     - sửa lại → **không sinh phiếu**, hàng vẫn nằm cách ly chờ phiếu kiểm lại.
+  6. Ghi `QC_PhieuKhoSinhRa`, đặt `daGhiKho = 1`, commit.
+- **Output:** `201 / 200 { …phieu, phieuKhoSinhRa: [maPhieu…] }` · `400` *"Có hàng trả nhà cung cấp — phải chọn nhà cung cấp"* / *"[ma] ten: kiểm X vượt số đang chờ xử lý Y"* / *"Phiếu PDTL-… chưa hoàn tất — hàng chưa vào khu cách ly"* / *"Phiếu đã ghi kho (đã sinh phiếu nhập/xuất) — chỉ sửa được ghi chú. Sai sót thì lập phiếu kho điều chỉnh."* / *"Dòng n: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp"*
+
+---
+
+### MOD-5 · Kho & Phiếu đề nghị
+
+#### F5.0 Ghi một biến động kho *(dịch vụ lõi — điểm ghi kho DUY NHẤT)*
+`ghiBienDongKho({ hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap?, phieuId, nguoiThucHien, dienGiai }, transaction)` · Dùng bởi F4.6, F5.1, F5.5
+
+- **Input:** như trên; `loaiTon` ∈ `THUONG | CACH_LY`; `soLuong` > 0.
+- **Processing** (luôn chạy **bên trong transaction của người gọi**):
+  1. `SELECT … FROM TonKho WITH (UPDLOCK, ROWLOCK) WHERE hangHoaId = @id` — **khoá dòng tồn kho** tới khi transaction kết thúc,
+     để hai phiếu xuất cùng lúc không cùng đọc một "tồn trước" rồi cùng trừ. Chưa có dòng → `INSERT` dòng 0.
+  2. Lấy ô theo `loaiTon`: thường (`soLuong`, `giaTriTon`, `donGiaBinhQuan`) hoặc cách ly (`soLuongCachLy`, `giaTriCachLy`).
+  3. Xuất mà `tonTruoc < soLuong` → **ném lỗi** → người gọi rollback toàn bộ.
+  4. Tính giá vốn bằng **`tinhGiaVon()`** — công thức duy nhất trong hệ thống:
+     - **Nhập:** `donGiaVon = donGiaNhap > 0 ? donGiaNhap : donGiaBinhQuan hiện hành`;
+       `giaTriSau = giaTriTruoc + soLuong × donGiaVon`; `donGiaBinhQuan = giaTriSau / tonSau`.
+     - **Xuất:** `donGiaVon = donGiaBinhQuan hiện hành` (không đổi sau khi xuất); `giaTriSau = giaTriTruoc − soLuong × donGiaVon`;
+       **`tonSau = 0` ⇒ `giaTriSau = 0`** (không để đọng số lẻ do làm tròn).
+     - Làm tròn: đơn giá 4 số lẻ, tiền 2 số lẻ. Ô **cách ly** giữ giá lúc nhập vào, **không pha** vào bình quân của ô thường.
+  5. `UPDATE TonKho` + `INSERT TheKho (loaiGiaoDich, loaiTon, soLuongGiaoDich, tonTruoc, tonSau, donGiaVon, thanhTienVon, …)`.
+     CSDL tự kiểm lần cuối: `CK_TonKho_khongAm` (tồn không âm), `CK_TheKho_lienHoan` (`tonSau = tonTruoc ± soLuong`).
+- **Output:** `{ dongTheKho }` hoặc lỗi *"Hàng [ma] ten không đủ tồn{ cách ly} (Hiện có: X, Cần: Y)"*.
+- **Ví dụ kiểm thử (US-TK-01, TK-02):** tồn 100 × 10.000 → nhập 50 × 13.000 → **150 / 1.650.000 đ / BQ 11.000** → xuất 30 → **120 / 1.320.000 đ / BQ 11.000** → xuất hết → **0 / 0 đ**.
+
+#### F5.1 Lập phiếu nhập / xuất kho trực tiếp
+`POST /api/phieunhapxuat`, `GET /api/phieunhapxuat(/:id)` · Quyền: tạo — `ADMIN, THU_KHO`; xem — `ADMIN, THU_KHO, QUAN_DOC` · Story: US-TK-01, TK-02
+
+- **Input:** `{ loaiPhieu, ngayThucHien?, phieuThamChieu?, toSanXuat?, doiTac?, ghiChu?, danhSachHang: [{ hangHoaId, soLuong, donGia?, soLuongMua?, donViMua?, donGiaMua?, quyCachLo? }] }`
+  — `loaiPhieu` ∈ `NHAP_MUA | NHAP_SAN_XUAT | XUAT_SAN_XUAT | XUAT_BAN | KHAC` (4 loại còn lại **chỉ hệ thống sinh**);
+  `soLuong` > 0 tính theo **đơn vị tồn**; `NHAP_MUA` bắt buộc `donGia` > 0.
+- **Processing:**
+  1. Kiểm validator → 400 (`loaiPhieu` ngoài danh sách → *"Loại phiếu không hợp lệ"*).
+  2. **Quy đổi đơn vị mua** (chỉ `NHAP_MUA`, hàng có `kieuQuyDoi ≠ KHONG`, có `soLuongMua`):
+     đơn giá cơ sở = `soLuongMua × donGiaMua / soLuong` — **máy chủ tự tính**, không tin số trình duyệt gửi. Ví dụ: mua 2 cuộn × 1.500.000 đ, đo được 98 m → 30.612,2449 đ/m.
+  3. Transaction: `INSERT PhieuNhapXuat` (`maPhieu` = `PN-xxxx` / `PX-xxxx` từ sequence, `trangThai = 'HOAN_THANH'`) + `PhieuNhapXuat_ChiTiet`;
+     mỗi dòng gọi **F5.0** (`loaiTon = 'THUONG'`). Một dòng lỗi → rollback cả phiếu.
+- **Output:** `201 { …phieu, danhSachHang }` · `400` *"Phiếu nhập mua bắt buộc nhập đơn giá lớn hơn 0"* / *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"* / *"Hàng [ma] … không đủ tồn (Hiện có: X, Cần: Y)"* · `404`
+
+#### F5.2 Lập / sửa phiếu đề nghị
+`POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `GET /api/phieudenghi(/:id)` · Quyền: `ADMIN, THU_KHO, QUAN_DOC` 🔧 (QA_QC chỉ **đọc** để chọn phiếu khi kiểm) · Story: US-QD-06, TK-05 AC2, AC4, AC5
+
+- **Input:** `{ loaiPhieu, ngay?, nguoiDeNghi, boPhan, khoXuat, lyDo, ghiChu?, khoNhap?, phuongTienVC?, benChiuPhiVC?, maSoThue?, soDienThoai?, phieuXuatGocId?, phieuTraLaiId?, danhSachHang: [{ hangHoaId, slCan, ghiChu? }] }`
+  — `loaiPhieu` ∈ `XUAT_NVL | XUAT_DIEU_CHUYEN | XUAT_BAN | NHAP_NVL | TRA_LAI_SX`. Lọc danh sách: `?loaiPhieu=&trangThai=&fromDate=&toDate=&keyword=`.
+- **Processing:**
+  1. Thiếu loại / danh sách rỗng → 400. `TRA_LAI_SX` thiếu `lyDo` hoặc `phieuXuatGocId` → 400 (CSDL: `CK_PDN_traLaiBatBuoc`).
+  2. Chụp **snapshot** `maHang`, `tenHang`, `dvt` từ `HangHoa` vào dòng (phiếu in sau này không đổi khi danh mục đổi tên).
+  3. **Hạn mức trả lại** (`TRA_LAI_SX`): phiếu gốc phải `XUAT_NVL` đã `HOAN_THANH`; mỗi mã:
+     `số trả ≤ còn trả được = đã xuất − Σ trả (đã hoàn tất + đang chờ, trừ phiếu bị từ chối)`.
+  4. **Hạn mức xuất bù** (`XUAT_NVL` có `phieuTraLaiId`): phiếu trả lại phải đã `HOAN_THANH`; mỗi mã:
+     `số bù ≤ còn bù được = đã trả − Σ xuất bù (đã hoàn tất + đang chờ)` — **không chờ QC**.
+  5. Tạo: `maPhieu` theo loại — `PDNX`, `PDDC`, `PDXB`, `PDNN`, `PDTL` + số từ sequence riêng; `trangThai = 'CHO_DUYET'`; **không động kho**.
+  6. Sửa: chỉ khi `CHO_DUYET` 🔧; `phieuXuatGocId`, `phieuTraLaiId` **không sửa được** (muốn đổi → từ chối, lập phiếu mới); kiểm lại hạn mức.
+- **Output:** `201 / 200 { …phieu }` · `400` *"Danh sách hàng không được để trống"* / *"Phiếu trả lại phải ghi lý do / mô tả lỗi"* / *"[ma] ten: trả X vượt số còn trả được Y (đã xuất …, đã/đang trả …)"* / *"Phiếu … chưa hoàn tất xuất kho — chưa có hàng để trả lại"* / *"[ma] ten: xuất bù X vượt số còn bù được Y (đã trả …, đã/đang bù …)"* / *"Phiếu … chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"* / *"Chỉ sửa được phiếu đang chờ duyệt"* · `404`
+
+#### F5.3 Duyệt phiếu đề nghị
+`PUT /api/phieudenghi/:id/duyet` · Quyền: `ADMIN, THU_KHO` 🔧 · Story: US-TK-03 AC1, AC3, AC5
+
+- **Input:** `{ danhSachHang: [{ thucXuat, donGia? }] }` — theo thứ tự dòng của phiếu; `thucXuat` ≥ 0; `donGia` > 0 bắt buộc với phiếu `NHAP_NVL` 🔧.
+- **Processing:** phiếu không `CHO_DUYET` → 400. `NHAP_NVL` có dòng thiếu đơn giá → 400. Ghi `thucXuat` (và `donGia`) từng dòng; **kiểm lại hạn mức** (F5.2 bước 3–4) với số thực xuất;
+  `trangThai = 'DA_DUYET'`, `nguoiDuyet`, `ngayDuyet`. **Tồn kho chưa đổi.**
+- **Output:** `200 { …phieu }` · `400` *"Phiếu không ở trạng thái chờ duyệt"* / lỗi hạn mức · `403` · `404`
+
+#### F5.4 Từ chối phiếu đề nghị
+`PUT /api/phieudenghi/:id/tuchoi` · Quyền: `ADMIN, THU_KHO` 🔧 · Story: US-TK-03 AC2, AC4
+
+- **Input:** `{ ghiChu? }` (lý do).
+- **Processing:** phiếu `HOAN_THANH` → 400; còn lại → `TU_CHOI`. Phiếu bị từ chối **không còn tính** vào hạn mức trả lại / xuất bù.
+- **Output:** `200 { …phieu }` · `400` *"Không thể từ chối phiếu đã hoàn thành"* · `403` · `404`
+
+#### F5.5 Hoàn tất phiếu đề nghị — ghi kho
+`PUT /api/phieudenghi/:id/hoantat` · Quyền: `ADMIN, THU_KHO` 🔧 · Story: US-TK-04, TK-05 AC1, AC6
+
+- **Input:** `:id`.
+- **Processing — một transaction:**
+  1. Đọc phiếu **có khoá** (`UPDLOCK`) → bấm hai lần cùng lúc thì lần sau phải chờ, rồi thấy `HOAN_THANH`.
+  2. Đã `HOAN_THANH` → 400; không phải `DA_DUYET` → 400.
+  3. **Kiểm lại hạn mức NGAY TRONG transaction** — từ lúc duyệt tới giờ có thể phiếu khác đã hoàn tất trước (US-TK-05 AC6).
+  4. Số lượng mỗi dòng = `thucXuat > 0 ? thucXuat : slCan`; dòng chưa chọn hàng hoá / số ≤ 0 → lỗi.
+  5. Ánh xạ loại phiếu → loại phiếu kho:
+
+     | Phiếu đề nghị | Phiếu kho sinh ra | Ô tồn | Đơn giá |
+     |---|---|---|---|
+     | `XUAT_NVL` | `XUAT_SAN_XUAT` | thường | bình quân hiện hành |
+     | `XUAT_DIEU_CHUYEN` | `KHAC` | thường | bình quân hiện hành |
+     | `XUAT_BAN` | `XUAT_BAN` | thường | bình quân hiện hành |
+     | `NHAP_NVL` | `NHAP_MUA` 🔧 | thường | **có ô đơn giá trên phiếu đề nghị** — bắt buộc > 0 như mọi phiếu nhập mua |
+     | `TRA_LAI_SX` | `NHAP_TRA_LAI` | **cách ly** | **đúng giá lúc xuất ở phiếu gốc** |
+
+     🔧 Bản đang chạy sinh `NHAP_MUA` **với đơn giá 0** (phiếu đề nghị không có ô đơn giá) rồi cho kế thừa giá bình quân —
+     trái quy tắc *"nhập mua bắt buộc đơn giá > 0"* và làm giá vốn không phản ánh giá mua thật. Bản đồ án thêm cột
+     `donGia` vào `PhieuDeNghi_ChiTiet` (chỉ bắt buộc với `NHAP_NVL`), Thủ kho điền khi duyệt (F5.3).
+
+  6. `INSERT PhieuNhapXuat` (`phieuThamChieu = maPhieu đề nghị`) + chi tiết; mỗi dòng gọi **F5.0**.
+  7. `UPDATE PhieuDeNghi SET trangThai = 'HOAN_THANH'`; commit. Bất kỳ dòng nào thiếu tồn → rollback, phiếu **vẫn `DA_DUYET`**.
+- **Output:** `200 { …phieu, phieuKho: { maPhieu } }` · `400` *"Phiếu đã hoàn tất"* / *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Hàng [ma] … không đủ tồn (Hiện có: X, Cần: Y)"* / lỗi hạn mức · `403` · `404`
+- Sau đó giao diện in phiếu A4: đầu phiếu lấy từ F2.4, tối thiểu 10 dòng, 4 ô ký.
+
+#### F5.6 Theo dõi phiếu xuất / phiếu trả lại
+`GET /api/phieudenghi/:id/theo-doi` · Quyền: `ADMIN, THU_KHO, QUAN_DOC, QA_QC` · Story: US-TK-05 AC3
+
+- **Input:** `:id`.
+- **Processing:**
+  - Phiếu `XUAT_NVL`: theo mã — đã xuất, đã trả, đang trả, **còn trả được**; danh sách phiếu QC `XUAT_KHO` và phiếu trả lại.
+  - Phiếu `TRA_LAI_SX`: theo mã — đã trả, đã / đang xuất bù, **còn bù được**, QC đạt / huỷ / trả NCC, **chờ QC**; danh sách phiếu QC và phiếu kho sinh ra.
+  - Phiếu trả lại chưa hoàn tất → `choQC = 0`, `conXuatBu = 0` (hàng chưa vào cách ly).
+- **Output:** `200 { theoHang: [ … ], phieuLienQuan: [ … ] }` · `404`
+
+---
+
+### MOD-6 · Báo cáo *(chỉ đọc)*
+
+#### F6.1 Tồn kho hiện tại
+`GET /api/tonkho` · Quyền: mọi vai trò · Story: US-CH-03 AC3
+
+- **Input:** `?keyword=&loaiHangHoa=&page=`.
+- **Processing:** `HangHoa LEFT JOIN TonKho`; trả **tách** tồn thường và tồn cách ly; đánh dấu dòng `soLuong < tonToiThieu` (khi `tonToiThieu > 0`).
+- **Output:** `200 { data: [{ maHangHoa, tenHangHoa, dvt, soLuong, donGiaBinhQuan, giaTriTon, soLuongCachLy, giaTriCachLy, duoiToiThieu }], total, page, pages }`
+
+#### F6.2 Thẻ kho một mặt hàng
+`GET /api/tonkho/lichsu?maHangHoa=` · Quyền: mọi vai trò · Story: US-CH-03 AC1
+
+- **Input:** `maHangHoa`, `?fromDate=&toDate=`.
+- **Processing:** `TheKho JOIN PhieuNhapXuat JOIN NguoiDung WHERE hangHoaId = @id ORDER BY ngayGiaoDich, Id`.
+  Tính liên hoàn đã được CSDL bảo đảm khi ghi (`CK_TheKho_lienHoan`) → **tồn sau dòng trước = tồn trước dòng sau** trong cùng ô tồn.
+- **Output:** `200 { hangHoa, tonThuong, tonCachLy, lichSu: [{ ngay, maPhieu, loaiGiaoDich, loaiTon, tonTruoc, soLuong, tonSau, donGiaVon, thanhTienVon, dienGiai, nguoiThucHien }] }` · `404` *"Không tìm thấy mã hàng hoá"*
+
+#### F6.3 Báo cáo nhập – xuất – tồn theo kỳ
+`GET /api/tonkho/baocao?fromDate=&toDate=` · Quyền: mọi vai trò · Story: US-CH-03 AC2, AC4
+
+- **Input:** `fromDate`, `toDate` (YYYY-MM-DD); mặc định từ đầu tới hôm nay.
+- **Processing:**
+  1. Ngày sai định dạng hoặc `fromDate > toDate` → 400 🔧.
+  2. **Một câu SQL** thay cho aggregation pipeline của MongoDB, **chỉ lấy `loaiTon = 'THUONG'`** (hàng cách ly không phải tồn dùng được):
+     ```sql
+     SELECT hh.maHangHoa, hh.tenHangHoa,
+            SUM(CASE WHEN tk.ngayGiaoDich <  @tu THEN IIF(tk.loaiGiaoDich='NHAP', 1, -1) * tk.soLuongGiaoDich ELSE 0 END) AS tonDau,
+            SUM(CASE WHEN tk.ngayGiaoDich >= @tu AND tk.loaiGiaoDich='NHAP' THEN tk.soLuongGiaoDich ELSE 0 END)     AS nhap,
+            SUM(CASE WHEN tk.ngayGiaoDich >= @tu AND tk.loaiGiaoDich='XUAT' THEN tk.soLuongGiaoDich ELSE 0 END)     AS xuat
+     FROM   HangHoa hh LEFT JOIN TheKho tk
+            ON tk.hangHoaId = hh.Id AND tk.loaiTon = 'THUONG' AND tk.ngayGiaoDich < DATEADD(DAY, 1, @den)
+     GROUP BY hh.Id, hh.maHangHoa, hh.tenHangHoa;
+     -- tonCuoi = tonDau + nhap − xuat
+     ```
+  3. Kiểm chéo: với kỳ kết thúc hôm nay, `tonCuoi` phải bằng `TonKho.soLuong` (chỉ số **K4** ở Bước 1).
+- **Output:** `200 [{ maHangHoa, tenHangHoa, dvt, tonDau, nhap, xuat, tonCuoi }]` · `400` *"Khoảng thời gian không hợp lệ"*. Giao diện cho **xuất CSV** (UTF-8 có BOM để Excel đọc đúng tiếng Việt).
+
+> Dashboard (`GET /api/dashboard`: số mặt hàng, số dưới tồn tối thiểu, top 10 tồn kho, giá trị tồn) thuộc MOD-6 nhưng không có story riêng —
+> làm sau cùng nếu còn thời gian (Bước 1, mục 2.2).
+
+---
+
+### 7. Ma trận truy vết Story → Chức năng
+
+Mọi story của Bước 3 đều có chức năng hiện thực — dùng bảng này khi kiểm thử (M8) để biết chạy AC nào trên API nào.
+
+| Story | Chức năng | | Story | Chức năng |
+|---|---|---|---|---|
+| US-CH-01 | F1.1, F1.6 | | US-QD-04 | F4.1 |
+| US-CH-02 | F1.2 | | US-QD-05 | F4.2, F4.3 |
+| US-CH-03 | F6.1, F6.2, F6.3 | | US-QD-06 | F5.2 |
+| US-AD-01 | F1.3, F1.4 | | US-TK-01 | F5.1, F5.0 |
+| US-AD-02 | F1.5, F1.6 | | US-TK-02 | F5.1, F5.0 |
+| US-AD-03 | F3.4 | | US-TK-03 | F5.3, F5.4 |
+| US-AD-04 | F2.1, F2.2 | | US-TK-04 | F5.5, F5.0 |
+| US-AD-05 | F2.3, F2.4, F2.5 | | US-TK-05 | F5.2, F5.5, F5.6 |
+| US-QD-01 | F3.1 | | US-QC-01 | F4.4 |
+| US-QD-02 | F3.2 | | US-QC-02 | F4.4 |
+| US-QD-03 | F3.3, F3.5 | | US-QC-03 | F4.4, F4.5 |
+| | | | US-QC-04 | F4.6, F5.0 |
+
+**Thứ tự hiện thực (Bước 6)** — theo phụ thuộc, module sau chỉ cần module trước:
+`MOD-1 → MOD-2 → MOD-5 (F5.0, F5.1) → MOD-3 → MOD-4 (F4.1–F4.5) → MOD-5 (F5.2–F5.6) → MOD-4 (F4.6) → MOD-6`.
+F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đã vào cách ly.
+
+---
+
+### 8. Thay đổi CSDL phát sinh khi đặc tả
+
+> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`, 36/36 ca kiểm thử đạt. S4 chờ GVHD.
+> Backend gọi: `EXEC dbo.sp_SinhMa @loai, @ma OUTPUT` (S1) · `SELECT duongDi FROM dbo.fn_VongLapBOM(@thanhPhamId, @vatTuId)` (S3).
+
+| # | Thay đổi | Vì sao | Chức năng |
+|---|---|---|---|
+| S1 | Tạo `SEQUENCE` cho từng loại mã: `seq_KHSX`, `seq_LS`, `seq_QC`, `seq_PN`, `seq_PX`, `seq_PCL`, `seq_PDNX`, `seq_PDDC`, `seq_PDXB`, `seq_PDNN`, `seq_PDTL` | Mã không trùng kể cả sau khi xoá; an toàn khi hai người tạo cùng lúc | F3.3, F4.1, F4.4, F5.1, F5.2, F5.5 |
+| S2 | Thêm cột `donGia DECIMAL(18,4) NOT NULL DEFAULT 0` + `CHECK (donGia >= 0)` vào `PhieuDeNghi_ChiTiet` | Phiếu đề nghị nhập NVL phải mang giá mua thật | F5.3, F5.5 |
+| S3 | Hàm / thủ tục kiểm vòng lặp BOM khi lưu (CTE đệ quy đi xuôi từ vật tư) | Chặn vòng lặp ngay lúc nhập thay vì lúc bóc tách | F3.1 |
+| S4 | FK tới `NguoiDung`, `HangHoa` giữ mặc định **NO ACTION** (đã đúng) → CSDL tự chặn xoá khi đã có chứng từ. Riêng **kho và tổ sản xuất** hiện được lưu dạng **chuỗi tên** (`PhieuDeNghi.khoXuat`, `KeHoachSanXuat.toSanXuat`…) chứ không phải FK → backend phải tự `SELECT COUNT(*)` kiểm đang dùng trước khi xoá; đổi tên kho / tổ sẽ **không** cập nhật phiếu cũ | Khoá / ngừng sử dụng thay vì xoá. Chuyển hẳn sang FK `khoId`, `toSanXuatId` là hướng đúng nhưng tốn công chuyển dữ liệu — **để GVHD quyết** | F1.5, F2.1, F2.3 |
+
+Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
+
+---
+
+## Phụ lục A — Kết quả rà soát tự động
+
+> Sinh bởi `srs/build-srs.mjs` khi ghép tài liệu. ❌ LỖI = phải sửa trước khi code · ⚠️ CẢNH BÁO = đã xem xét, cách xử lý ở **Phần 0 mục 0.4**.
+
+| Mục kiểm tra | Kết quả | Chi tiết |
+|---|:-:|---|
+| R1. Mỗi story có cả AC happy lẫn AC error | ✅ ĐẠT | 23/23 story đủ cả hai loại |
+| R2. Số story / AC khai báo khớp số đếm | ✅ ĐẠT | 23 story · 107 AC (46 happy · 61 error) |
+| R3. Mọi story đều có chức năng hiện thực (ma trận truy vết) | ✅ ĐẠT | 23/23 story được truy vết |
+| R4. Chức năng (F) đặc tả đủ và không thừa | ✅ ĐẠT | 32 chức năng, tất cả đều được dùng |
+| R5. Ghi chú "Story:" trong chức năng khớp ma trận | ✅ ĐẠT |  |
+| R6. Use case dẫn chiếu tồn tại | ✅ ĐẠT | 14 use case trong M0 |
+| R7. Bảng CSDL của các module khớp schema.sql | ✅ ĐẠT | 24 bảng (23 nghiệp vụ + DanhMucMa) |
+| R8. API nêu trong story có đặc tả I-P-O | ✅ ĐẠT |  |
+| R9. API trong SRS có route ở bản đang chạy, hoặc được đánh dấu 🔧 là API mới | ✅ ĐẠT | 52 API giữ nguyên đường dẫn; API mới: F1.4: PUT /api/auth/users/:p |
+| R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 6 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
+| R11. Thông báo lỗi trong AC có ở đầu ra của chức năng | ✅ ĐẠT |  |
+| R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 37 FK · 46 CHECK · 36 ca kiểm thử |
+| R13. File được dẫn chiếu tồn tại hoặc đã khai báo "sẽ tạo" | ✅ ĐẠT |  |
+
+
+---
+
+## Phụ lục B — Khung CSDL (đọc từ `sql/schema.sql`)
+
+> 24 bảng · 37 khoá ngoại · 46 ràng buộc CHECK. Kiểu dữ liệu, ràng buộc và chú thích từng cột: `sql/schema.sql` (nguồn duy nhất) và `M0-tu-dien-du-lieu.md`.
+
+| Bảng | Số cột | Tham chiếu tới (FK) |
+|---|:-:|---|
+| `NguoiDung` | 9 | — |
+| `HangHoa` | 14 | — |
+| `Kho` | 8 | — |
+| `DoiTac` | 11 | — |
+| `ToSanXuat` | 7 | — |
+| `CauHinhHeThong` | 11 | NguoiDung |
+| `DinhMucBOM` | 6 | HangHoa |
+| `DinhMucBOM_ChiTiet` | 5 | DinhMucBOM, HangHoa |
+| `KeHoachSanXuat` | 10 | NguoiDung |
+| `KHSX_ThanhPham` | 4 | KeHoachSanXuat, HangHoa |
+| `KHSX_VatTu` | 8 | KeHoachSanXuat, HangHoa |
+| `KHSX_NhuCau` | 4 | KeHoachSanXuat, HangHoa |
+| `LenhSanXuat` | 11 | KeHoachSanXuat, NguoiDung |
+| `LenhSX_SanPham` | 8 | LenhSanXuat, HangHoa |
+| `PhieuNhapXuat` | 12 | NguoiDung |
+| `PhieuNhapXuat_ChiTiet` | 9 | PhieuNhapXuat, HangHoa |
+| `TonKho` | 10 | HangHoa |
+| `TheKho` | 16 | HangHoa, PhieuNhapXuat, NguoiDung |
+| `PhieuDeNghi` | 22 | PhieuDeNghi, NguoiDung |
+| `PhieuDeNghi_ChiTiet` | 10 | PhieuDeNghi, HangHoa |
+| `KiemTraChatLuong` | 14 | NguoiDung, LenhSanXuat, PhieuDeNghi, DoiTac |
+| `QC_ChiTiet` | 11 | KiemTraChatLuong, HangHoa |
+| `QC_PhieuKhoSinhRa` | 2 | KiemTraChatLuong, PhieuNhapXuat |
+| `DanhMucMa` | 6 | — |

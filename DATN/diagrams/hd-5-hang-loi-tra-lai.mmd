@@ -1,0 +1,33 @@
+---
+title: "HĐ5 — NVL lỗi trả lại → tồn cách ly → QC xử lý → xuất bù"
+---
+flowchart TD
+  S((Bắt đầu)):::mo --> A1["Tổ SX phát hiện NVL lỗi<br/>trong lô đã được xuất"]:::qd
+  A1 --> A2["Lập phiếu TRẢ LẠI (PDTL): chọn phiếu xuất gốc,<br/>bắt buộc ghi lý do"]:::qd
+  A2 --> B1{"SL trả ≤ đã xuất − đã trả?"}:::ht
+  B1 -- "Không" --> B2["Chặn: vượt hạn mức trả lại"]:::ht
+  B1 -- "Có" --> B3["Thủ kho duyệt & hoàn tất"]:::tk
+  B3 --> B4["Nhập vào TỒN CÁCH LY<br/>(không xuất được, không tính tồn khả dụng)"]:::ht
+  B4 --> F{{"Hai nhánh song song"}}:::ht
+  F --> X1["Lập phiếu XUẤT BÙ<br/>(≤ số đã trả, không chờ QC)"]:::qd
+  X1 --> X2["Xuất bù từ tồn thường"]:::tk
+  F --> Q1["QC kiểm TOÀN BỘ hàng trả lại"]:::qc
+  Q1 --> Q2{"Kết luận?"}:::qc
+  Q2 -- "Đạt" --> R1["Giải phóng cách ly<br/>→ về tồn thường"]:::ht
+  Q2 -- "Sửa lại" --> R2["Vẫn nằm cách ly,<br/>lập phiếu QC kiểm lại"]:::qc
+  Q2 -- "Trả NCC" --> R3["Xuất trả nhà cung cấp<br/>(bắt buộc chọn NCC)"]:::ht
+  Q2 -- "Huỷ" --> R4["Xuất huỷ"]:::ht
+  R2 --> Q1
+  R1 --> L["Khoá phiếu QC (đã ghi kho) —<br/>sai số thì lập phiếu điều chỉnh"]:::ht
+  R3 --> L
+  R4 --> L
+  B2 --> E((Kết thúc)):::mo
+  X2 --> E
+  L --> E
+
+  classDef qd fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tk fill:#ffedd5,stroke:#ea580c,color:#0f172a
+  classDef qc fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef ad fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff

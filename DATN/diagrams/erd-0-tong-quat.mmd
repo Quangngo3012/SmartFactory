@@ -1,0 +1,37 @@
+---
+title: Sơ đồ quan hệ tổng quát — 24 bảng (cột chi tiết xem ERD từng phân hệ)
+---
+erDiagram
+  direction LR
+  HangHoa ||--o{ DinhMucBOM : "thanhPhamId"
+  DinhMucBOM ||--o{ DinhMucBOM_ChiTiet : "bomId"
+  HangHoa ||--o{ DinhMucBOM_ChiTiet : "vatTuId"
+  LenhSanXuat |o--o{ KiemTraChatLuong : "lenhSanXuatId"
+  PhieuDeNghi |o--o{ KiemTraChatLuong : "phieuDeNghiId"
+  DoiTac |o--o{ KiemTraChatLuong : "nhaCungCapId"
+  KeHoachSanXuat ||--o{ KHSX_NhuCau : "keHoachId"
+  HangHoa ||--o{ KHSX_NhuCau : "vatTuId"
+  KeHoachSanXuat ||--o{ KHSX_ThanhPham : "keHoachId"
+  HangHoa ||--o{ KHSX_ThanhPham : "thanhPhamId"
+  KeHoachSanXuat ||--o{ KHSX_VatTu : "keHoachId"
+  HangHoa ||--o{ KHSX_VatTu : "vatTuId"
+  KeHoachSanXuat |o--o{ LenhSanXuat : "keHoachId"
+  LenhSanXuat ||--o{ LenhSX_SanPham : "lenhId"
+  HangHoa ||--o{ LenhSX_SanPham : "sanPhamId"
+  PhieuDeNghi |o--o{ PhieuDeNghi : "phieuXuatGocId"
+  PhieuDeNghi ||--o{ PhieuDeNghi_ChiTiet : "phieuId"
+  HangHoa |o--o{ PhieuDeNghi_ChiTiet : "hangHoaId"
+  PhieuNhapXuat ||--o{ PhieuNhapXuat_ChiTiet : "phieuId"
+  HangHoa ||--o{ PhieuNhapXuat_ChiTiet : "hangHoaId"
+  KiemTraChatLuong ||--o{ QC_ChiTiet : "kiemTraId"
+  HangHoa ||--o{ QC_ChiTiet : "hangHoaId"
+  KiemTraChatLuong ||--o{ QC_PhieuKhoSinhRa : "kiemTraId"
+  PhieuNhapXuat ||--o{ QC_PhieuKhoSinhRa : "phieuNhapXuatId"
+  HangHoa ||--o| TonKho : "hangHoaId"
+  HangHoa ||--o{ TheKho : "hangHoaId"
+  PhieuNhapXuat ||--o{ TheKho : "phieuId"
+  CauHinhHeThong
+  DanhMucMa
+  Kho
+  NguoiDung
+  ToSanXuat

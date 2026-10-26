@@ -1,0 +1,29 @@
+---
+title: "HĐ3 — Phiếu đề nghị xuất kho (tạo → duyệt → hoàn tất)"
+---
+flowchart TD
+  S((Bắt đầu)):::mo --> A1["Lập phiếu đề nghị: loại phiếu, bộ phận,<br/>kho xuất, danh sách hàng + số lượng cần"]:::qd
+  A1 --> A2["Lưu phiếu: CHỜ DUYỆT<br/>Mã tự sinh (PDNX / PDDC / PDXB / PDNN)"]:::ht
+  A2 --> B1{"Thủ kho xem xét:<br/>đồng ý?"}:::tk
+  B1 -- "Không" --> B2["Từ chối: TỪ CHỐI"]:::tk
+  B1 -- "Có" --> B3["Điền số thực xuất từng dòng<br/>Trạng thái: ĐÃ DUYỆT"]:::tk
+  B3 --> B4["Giao hàng, bấm Hoàn tất"]:::tk
+  B4 --> C1["BẮT ĐẦU GIAO DỊCH (transaction)"]:::ht
+  C1 --> C2["Với từng dòng: số lượng = thực xuất,<br/>nếu 0 thì lấy số lượng cần"]:::ht
+  C2 --> C3{"Đủ tồn kho?"}:::ht
+  C3 -- "Không" --> C4["HUỶ GIAO DỊCH (rollback)<br/>báo thiếu hàng, phiếu giữ nguyên"]:::ht
+  C3 -- "Đủ" --> C5["Trừ tồn theo giá vốn bình quân,<br/>ghi thẻ kho (tồn trước / tồn sau)"]:::ht
+  C5 --> C6{"Còn dòng?"}:::ht
+  C6 -- "Còn" --> C2
+  C6 -- "Hết" --> C7["Sinh phiếu xuất kho, XÁC NHẬN GIAO DỊCH (commit)<br/>Phiếu: HOÀN THÀNH"]:::ht
+  C7 --> D1["In phiếu A4 có 4 ô ký tên"]:::tk
+  B2 --> E((Kết thúc)):::mo
+  C4 --> E
+  D1 --> E
+
+  classDef qd fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tk fill:#ffedd5,stroke:#ea580c,color:#0f172a
+  classDef qc fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef ad fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff

@@ -1,0 +1,101 @@
+---
+title: ERD phân hệ Lệnh sản xuất & Kiểm tra chất lượng
+---
+erDiagram
+  LenhSanXuat {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(30) maLenh UK "Mã lệnh sản xuất"
+    INT keHoachId FK "Kế hoạch sản xuất"
+    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    DATETIME2 ngayPhatLenh "Ngày phát lệnh"
+    DATETIME2 ngayYeuCau "Ngày yêu cầu hoàn thành"
+    INT nguoiPhatLenh FK "Người phát lệnh"
+    NVARCHAR(1000) ghiChu "Ghi chú"
+    NVARCHAR(20) trangThai "Trạng thái"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  LenhSX_SanPham {
+    INT Id PK "Khoá chính, tự tăng"
+    INT lenhId FK "Lệnh sản xuất"
+    INT sanPhamId FK "Sản phẩm cần làm"
+    DECIMAL soLuongYeuCau "Số lượng yêu cầu"
+    DECIMAL soLuongDaLam "tổ SX tự khai"
+    DECIMAL soLuongDat "Số lượng đạt (QC kết luận cuối)"
+    DECIMAL soLuongHuy "Số lượng huỷ (QC kết luận cuối)"
+    DECIMAL soLuongSuaLai "Số lượng trả về sửa lại (QC kết luận …"
+  }
+  KiemTraChatLuong {
+    INT Id PK "Khoá chính, tự tăng"
+    NVARCHAR(30) maKiemTra UK "Mã phiếu kiểm tra"
+    NVARCHAR(20) loaiKiemDinh "Loại kiểm định"
+    NVARCHAR(10) hinhThucKiem "Kiểm toàn bộ / xác suất"
+    INT nguoiKiem FK "Người kiểm"
+    NVARCHAR(1000) phieuThamChieu "Tham chiếu tự do (mã chứng từ, link)"
+    INT lenhSanXuatId FK "Lệnh SX được nghiệm thu (chỉ ĐẦU RA)"
+    INT phieuDeNghiId FK "Phiếu đề nghị được kiểm"
+    INT nhaCungCapId FK "Nhà cung cấp (khi trả NCC)"
+    NVARCHAR(20) ketQua "Kết luận kiểm tra"
+    BIT daGhiKho "Đã sinh phiếu kho → khoá phiếu (true …"
+    NVARCHAR(1000) ghiChu "Ghi chú"
+    DATETIME2 createdAt "Thời điểm tạo bản ghi"
+    DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+  }
+  QC_ChiTiet {
+    INT Id PK "Khoá chính, tự tăng"
+    INT kiemTraId FK "Phiếu kiểm tra"
+    INT hangHoaId FK "Hàng hoá"
+    DECIMAL soLuongLo "Cỡ lô (khi kiểm xác suất) (cỡ lô (kiể…"
+    DECIMAL soLuongKiemTra "Số lượng kiểm (cỡ mẫu nếu XAC_SUAT)"
+    DECIMAL soLuongDat "Số lượng đạt"
+    DECIMAL soLuongSuaLai "Số lượng trả về sửa lại (kết luận TẠM)"
+    DECIMAL soLuongHuy "Số lượng huỷ (kết luận cuối)"
+    DECIMAL soLuongTraNCC "Số lượng trả nhà cung cấp (kết luận c…"
+    DECIMAL soLuongLoi "Tổng lỗi = sửa lại + huỷ + trả NCC"
+    NVARCHAR(300) loaiLoi "Mô tả loại lỗi"
+  }
+  QC_PhieuKhoSinhRa {
+    INT kiemTraId PK, FK "Phiếu kiểm tra"
+    INT phieuNhapXuatId PK, FK "Phiếu kho do QC sinh ra"
+  }
+  KeHoachSanXuat {
+    INT Id PK
+    NVARCHAR(30) maKeHoach UK
+  }
+  HangHoa {
+    INT Id PK
+    NVARCHAR(50) maHangHoa UK
+    NVARCHAR(300) tenHangHoa
+  }
+  NguoiDung {
+    INT Id PK
+    NVARCHAR(20) maNhanVien UK
+    NVARCHAR(100) hoTen
+    NVARCHAR(100) email UK
+  }
+  PhieuDeNghi {
+    INT Id PK
+    NVARCHAR(30) maPhieu UK
+    NVARCHAR(30) maSoThue
+  }
+  DoiTac {
+    INT Id PK
+    NVARCHAR(50) maDoiTac UK
+    NVARCHAR(200) tenDoiTac
+  }
+  PhieuNhapXuat {
+    INT Id PK
+    NVARCHAR(30) maPhieu UK
+  }
+  NguoiDung ||--o{ KiemTraChatLuong : "nguoiKiem"
+  LenhSanXuat |o--o{ KiemTraChatLuong : "lenhSanXuatId"
+  PhieuDeNghi |o--o{ KiemTraChatLuong : "phieuDeNghiId"
+  DoiTac |o--o{ KiemTraChatLuong : "nhaCungCapId"
+  KeHoachSanXuat |o--o{ LenhSanXuat : "keHoachId"
+  NguoiDung ||--o{ LenhSanXuat : "nguoiPhatLenh"
+  LenhSanXuat ||--o{ LenhSX_SanPham : "lenhId"
+  HangHoa ||--o{ LenhSX_SanPham : "sanPhamId"
+  KiemTraChatLuong ||--o{ QC_ChiTiet : "kiemTraId"
+  HangHoa ||--o{ QC_ChiTiet : "hangHoaId"
+  KiemTraChatLuong ||--o{ QC_PhieuKhoSinhRa : "kiemTraId"
+  PhieuNhapXuat ||--o{ QC_PhieuKhoSinhRa : "phieuNhapXuatId"

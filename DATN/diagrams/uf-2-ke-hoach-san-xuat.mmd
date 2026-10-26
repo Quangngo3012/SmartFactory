@@ -1,0 +1,36 @@
+---
+title: "Luồng 2 — Lập kế hoạch sản xuất & bóc tách vật tư (US-QD-02, QD-03, AD-03)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Quản đốc mở Sản xuất → Kế hoạch]):::mo --> A1["Màn hình Lập kế hoạch"]:::mh
+  A1 --> A2["Chọn thành phẩm + số lượng<br/>(thêm nhiều dòng)"]:::tv
+  A2 --> A3["Chọn chế độ: 'Chỉ cấp 1' / 'Nổ hết tới NVL'"]:::tv
+  A3 --> A4["Nhấn 'Bóc tách Vật Tư'"]:::tv
+  A4 --> D1{"Có ít nhất 1 thành phẩm,<br/>số lượng nguyên dương?"}:::qd
+  D1 -- "Sai" --> E1["Báo 'Vui lòng chọn ít nhất một<br/>thành phẩm để sản xuất'"]:::loi
+  E1 --> A2
+  D1 -- "Đúng" --> H1["Hệ thống bóc tách BOM đệ quy,<br/>cộng hao hụt, gộp vật tư dùng chung,<br/>làm tròn MỘT LẦN theo ĐVT"]:::ht
+  H1 --> H2["Tính đã cam kết (KH đang mở, cùng cấp)<br/>khả dụng = tồn − đã cam kết<br/>cần mua = max(0, cần − khả dụng)"]:::ht
+  H2 --> A5["Bảng vật tư: dòng thiếu xếp đầu"]:::mh
+  A5 --> D2{"Quản đốc chấp nhận<br/>kết quả?"}:::qd
+  D2 -- "Sửa lại số lượng" --> A2
+  D2 -- "Chấp nhận" --> A6["Chọn tổ sản xuất, nhấn 'Lưu kế hoạch'"]:::tv
+  A6 --> D3{"Đã chọn<br/>tổ sản xuất?"}:::qd
+  D3 -- "Chưa" --> E3["Báo 'Vui lòng chọn tổ sản xuất'"]:::loi
+  E3 --> A6
+  D3 -- "Rồi" --> H3["Cấp mã KHSX-xxx, trạng thái CHỜ DUYỆT<br/>Máy chủ tự bóc tách lại CẢ HAI CẤP để giữ chỗ"]:::ht
+  H3 --> B1["Quản trị mở danh sách kế hoạch chờ duyệt"]:::mh
+  B1 --> D4{"Quản trị<br/>duyệt?"}:::qd
+  D4 -- "Huỷ" --> B2["Trạng thái ĐÃ HUỶ<br/>vật tư thôi bị giữ chỗ"]:::loi
+  B2 --> X1([KẾT THÚC]):::mo
+  D4 -- "Cần sửa" --> B3["Quản đốc sửa kế hoạch<br/>(chỉ khi chưa duyệt)"]:::tv
+  B3 --> A2
+  D4 -- "Duyệt" --> B4["Trạng thái ĐÃ DUYỆT<br/>ghi người duyệt + ngày duyệt"]:::ht
+  B4 --> X2([KẾT THÚC<br/>Sẵn sàng phát lệnh sản xuất]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a

@@ -1,0 +1,39 @@
+---
+title: "Kiến trúc hệ thống — client–server 3 lớp (bản đồ án: SQL Server)"
+---
+flowchart TB
+  %% Nối giữa các NHÓM (không nối nút ra ngoài nhóm) để Mermaid giữ hướng LR bên trong từng lớp
+  subgraph C["Lớp trình bày — Trình duyệt"]
+    direction LR
+    U(["Người dùng<br/>4 vai trò"]):::ng
+    R["React 19 SPA (Vite)<br/>React Router 7 · Lucide"]:::fe
+    AC["AuthContext<br/>lưu JWT, tự đăng xuất khi 401"]:::fe
+    U --> R --> AC
+  end
+
+  subgraph S["Lớp nghiệp vụ — Node.js + Express 5 (REST API)"]
+    direction LR
+    MW["Middleware<br/>Helmet · CORS · rate-limit<br/>protect (JWT) · authorizeRoles<br/>validator"]:::be
+    RT["Routes<br/>/api/..."]:::be
+    CT["Controllers<br/>danh mục · BOM · KHSX<br/>lệnh SX · QC · kho"]:::be
+    SV["Services nghiệp vụ<br/>bóc tách MRP · giá vốn BQ<br/>ghi kho · hàng trả lại<br/>đồng bộ QC"]:::be
+    ORM["Sequelize ORM<br/>models · associations<br/>transactions"]:::be
+    LG["Winston<br/>logger"]:::be
+    MW --> RT --> CT --> SV --> ORM
+    CT -.-> LG
+  end
+
+  subgraph D["Lớp dữ liệu — SQL Server 2019"]
+    direction LR
+    DB[("QLSX_XuongGT<br/>23 bảng · 37 FK · 45 CHECK")]:::db
+    FN["Hàm SQL<br/>bóc tách BOM (CTE đệ quy)<br/>tồn khả dụng"]:::db
+    DB --- FN
+  end
+
+  C == "HTTPS / JSON · Authorization: Bearer JWT" ==> S
+  S == "Truy vấn tham số hoá (chống SQL Injection) · transaction" ==> D
+
+  classDef ng fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef fe fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef be fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef db fill:#ffedd5,stroke:#ea580c,color:#0f172a

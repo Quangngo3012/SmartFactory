@@ -1,0 +1,89 @@
+# TASKS — Danh sách công việc (checklist)
+
+> Đánh dấu `[x]` khi hoàn thành. Nhóm theo module.
+
+## Thủ tục
+- [x] Thuyết minh đề tài theo mẫu M03 (`M03_Thuyết minh đề tài_QLSX Gia Thái.docx`) — xong theo PDF của SV (GVHD Nguyễn Minh Phúc); còn ký, scan, cập nhật Google Sheet của lớp
+
+## Khung 6 bước của GVHD (`6 bước triển khai dự án phần mềm.pdf`) — làm xong 1–5 rồi mới code
+- [x] B1 — Ý tưởng 4 thành tố + 7 chỉ số đo được (K1–K7) + khả thi 3 góc (`B1-y-tuong-kha-thi.md`)
+- [x] B2 — Bảng Actor – Behavior, Primary / Secondary, phân định quyền Admin (`B2-actor-behavior.md`)
+- [x] B3 — User Stories + AC Given-When-Then (`B3-user-stories.md`) — 23 story / 107 AC, chờ GVHD duyệt
+  - [x] Dùng chung 3 · Quản trị 5 · Quản đốc 6 · Thủ kho 5 · QA/QC 4
+  - [ ] Hỏi xưởng / GVHD 4 câu hỏi mở cuối file
+- [x] B4 — User Flow 4 sơ đồ: đăng nhập, phiên làm việc, lập kế hoạch & bóc tách, nghiệm thu QC (`B4-user-flow.md`, `diagrams/out/uf-*.png`)
+- [x] B5 — 6 module / 32 chức năng I-P-O + ma trận truy vết + 4 thay đổi CSDL S1–S4 (`B5-module-ipo.md`)
+- [ ] B6 — Vibe Coding có kiểm soát
+  - [x] Khâu 2 (2026-10-26): gộp B1–B5 → `SRS.md`, sinh tự động bằng `srs/build-srs.mjs` + rà soát 13 tiêu chí (0 lỗi, 0 cảnh báo);
+        10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
+  - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
+        (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC  ← **việc tiếp theo: M1 nền**
+  - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
+
+## Nền tảng / chuyển SQL
+- [x] Chốt hệ CSDL: **SQL Server** (máy dev: SQL Server 2019 Express `.\SQLEXPRESS`, CSDL `QLSX_XuongGT`)
+- [x] Viết `schema.sql` v2 — 23 bảng, 37 FK, 45 CHECK, đối chiếu đủ model (2026-10-05)
+- [x] Bóc tách BOM / MRP bằng CTE đệ quy (`sql/bom_mrp.sql`)
+- [x] Dữ liệu mẫu + 26 ca kiểm thử ràng buộc, 26/26 đạt (`sql/sample_data.sql`, `sql/test_schema.sql`)
+- [x] Schema v3 (2026-10-18): S1 SEQUENCE sinh mã, S2 đơn giá phiếu đề nghị, S3 `fn_VongLapBOM` — 36/36 test đạt
+- [ ] S4 kho / tổ sản xuất đang là chuỗi tên, chưa phải FK — **chờ GVHD quyết**
+- [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
+- [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
+- [ ] Cài Sequelize, cấu hình kết nối (cổng 5002 / 5175, login SQL riêng — SRS D2, D5)  ← **việc tiếp theo**
+- [ ] Định nghĩa model ↔ bảng + association
+- [ ] (Tuỳ chọn) script migrate dữ liệu Mongo → SQL
+
+## M0 — Phân tích & thiết kế
+- [x] Sơ đồ use-case tổng quát + theo tác nhân (5 sơ đồ) + ma trận phân quyền
+- [x] ERD / mô hình quan hệ (tổng quát + 4 phân hệ)
+- [x] Sơ đồ luồng nghiệp vụ chính — 5 sơ đồ hoạt động HĐ1–HĐ5
+- [x] Sơ đồ kiến trúc hệ thống
+- [x] Đặc tả use-case quan trọng: UC01, UC07, UC10, UC13 (`M0-phan-tich-thiet-ke.md`)
+
+## M1 — Nền tảng dự án
+- [ ] Cấu trúc thư mục backend/frontend
+- [ ] Kết nối SQL + biến môi trường
+- [ ] Seed dữ liệu mẫu
+- [ ] Xử lý lỗi tập trung, logging
+
+## M2 — Xác thực & phân quyền
+- [ ] Đăng nhập JWT + băm mật khẩu bcrypt
+- [ ] Middleware phân quyền theo vai trò
+- [ ] Đổi mật khẩu, khoá/mở tài khoản
+
+## M3 — Danh mục
+- [ ] CRUD Hàng hoá (+ import giá vốn)
+- [ ] CRUD Đối tác, Kho, Tổ sản xuất
+- [ ] Cấu hình công ty (header phiếu in)
+
+## M4 — BOM & Kế hoạch sản xuất
+- [ ] CRUD định mức BOM (đa cấp)
+- [ ] Bóc tách nhu cầu vật tư (recursive)
+- [ ] Tồn khả dụng = tồn − đã cam kết
+- [ ] Kế hoạch: lập → duyệt → tổng hợp nhu cầu
+
+## M5 — Lệnh sản xuất & QC
+- [ ] Phát lệnh, cập nhật tiến độ
+- [ ] Phiếu QC đầu vào/đầu ra
+- [ ] Vòng nghiệm thu: CHO_QC → HOAN_THANH khi QC kết luận
+
+## M6 — Kho, Nhập–Xuất & Báo cáo
+- [ ] Phiếu nhập/xuất + transaction cập nhật TonKho/TheKho
+- [ ] Giá vốn bình quân gia quyền liên hoàn
+- [ ] Tồn cách ly (hàng lỗi trả lại)
+- [ ] Phiếu đề nghị (xuất/nhập/điều chuyển/trả lại)
+- [ ] Báo cáo NXT theo kỳ + Dashboard KPI
+
+## M7 — AI (tuỳ chọn)
+- [ ] Chọn 1 tính năng khả thi (chatbot tra cứu / gợi ý đặt mua / dự báo tồn)
+
+## M8 — Kiểm thử & triển khai
+- [ ] Test các nghiệp vụ chính (đối chiếu số liệu)
+- [ ] Hoàn thiện UI, xử lý lỗi biên
+- [ ] Đóng gói + hướng dẫn cài đặt
+
+## M9 — Báo cáo & bảo vệ
+- [ ] Viết thuyết minh (theo M0–M8)
+- [ ] Làm slide
+- [ ] Chuẩn bị câu hỏi phản biện + đáp án

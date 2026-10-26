@@ -1,0 +1,30 @@
+---
+title: "Luồng 3 — Nghiệm thu lệnh sản xuất qua QC (US-QD-05, QC-03)"
+---
+flowchart TD
+  S([BẮT ĐẦU<br/>Lệnh LS-xxxx: CHƯA THỰC HIỆN]):::mo --> A1["Quản đốc mở lệnh, nhập số đã làm"]:::tv
+  A1 --> D1{"0 ≤ số đã làm<br/>≤ số yêu cầu?"}:::qd
+  D1 -- "Sai" --> E1["Báo 'Số lượng đã làm phải từ 0<br/>đến số lượng yêu cầu'"]:::loi
+  E1 --> A1
+  D1 -- "Đúng" --> D2{"Làm đủ số<br/>yêu cầu?"}:::qd
+  D2 -- "Chưa" --> H1["Lệnh: ĐANG THỰC HIỆN"]:::ht
+  H1 --> A1
+  D2 -- "Đủ" --> H2["Lệnh: CHỜ QC<br/>(không tự hoàn thành)"]:::ht
+  H2 --> Q1["QC lập phiếu kiểm ĐẦU RA, gắn lệnh"]:::mh
+  Q1 --> Q2["Nhập từng dòng: đạt / sửa lại / huỷ,<br/>chọn kết luận phiếu"]:::tv
+  Q2 --> D3{"đạt + sửa lại + huỷ<br/>= số kiểm tra?"}:::qd
+  D3 -- "Sai" --> E3["Báo 'Dòng n: đạt + sửa lại + huỷ<br/>phải bằng số kiểm tra'"]:::loi
+  E3 --> Q2
+  D3 -- "Đúng" --> H3["Cộng đạt / huỷ của các phiếu ĐÃ KẾT LUẬN<br/>vào lệnh (hàng sửa lại chỉ tính một lần)"]:::ht
+  H3 --> D4{"đạt + huỷ<br/>≥ số đã làm?"}:::qd
+  D4 -- "Chưa — còn hàng sửa lại" --> R1["Tổ sửa hàng, QC lập phiếu KIỂM LẠI"]:::tv
+  R1 --> Q2
+  D4 -- "Đủ" --> H4["Lệnh: HOÀN THÀNH"]:::ht
+  H4 --> X1([KẾT THÚC]):::mo
+
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
+  classDef mh fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tv fill:#ffffff,stroke:#2563eb,color:#0f172a
+  classDef qd fill:#fef9c3,stroke:#ca8a04,color:#0f172a
+  classDef loi fill:#fee2e2,stroke:#dc2626,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a

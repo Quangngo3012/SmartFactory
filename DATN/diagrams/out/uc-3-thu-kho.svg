@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="852" viewBox="0 0 940 852" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="mui" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/></marker></defs>
+<rect width="940" height="852" fill="#ffffff"/>
+<text x="470" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Use-case tác nhân Thủ kho</text>
+<rect x="210" y="65" width="690" height="702" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+<text x="555" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">Hệ thống quản lý sản xuất &amp; kho</text>
+<line x1="117" y1="430" x2="329.2625273363888" y2="329.41290682193517" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="278.6374608151651" y2="402.8593815795432" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="358.79990075146895" y2="167.4486152288154" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="349.1486627785927" y2="248.95869208684374" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="271.4323607171142" y2="451.3208856213926" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="326.207777073973" y2="522.8944980291149" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="347.8280089252796" y2="603.1210066939598" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="430" x2="358.08830508013" y2="684.582053498794" stroke="#334155" stroke-width="1.3"/>
+<line x1="590" y1="139" x2="520" y2="139" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
+<text x="569" y="132" text-anchor="middle" font-size="13" font-style="italic" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«extend»</text>
+<line x1="474.79081505353554" y1="242.65543186585268" x2="635.2091849464645" y2="281.3445681341473" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
+<text x="522.9163260214142" y="247.26217274634107" text-anchor="middle" font-size="13" font-style="italic" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«include»</text>
+<line x1="520" y1="303" x2="590" y2="303" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
+<text x="541" y="296" text-anchor="middle" font-size="13" font-style="italic" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«include»</text>
+<line x1="474.79081505353554" y1="363.3445681341473" x2="635.2091849464645" y2="324.6554318658527" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
+<text x="522.9163260214142" y="344.7378272536589" text-anchor="middle" font-size="13" font-style="italic" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«include»</text>
+<ellipse cx="385" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="144" text-anchor="middle" font-size="15" fill="#0f172a">Duyệt phiếu đề nghị</text>
+<ellipse cx="725" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="725" y="144" text-anchor="middle" font-size="15" fill="#0f172a">Từ chối phiếu đề nghị</text>
+<ellipse cx="385" cy="221" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="226" text-anchor="middle" font-size="15" fill="#0f172a">Hoàn tất phiếu đề nghị</text>
+<ellipse cx="385" cy="303" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="308" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu nhập mua (có đơn giá)</text>
+<ellipse cx="385" cy="385" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="390" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu xuất kho</text>
+<ellipse cx="725" cy="303" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="725" y="308" text-anchor="middle" font-size="15" fill="#0f172a">Cập nhật tồn kho &amp; thẻ kho</text>
+<ellipse cx="385" cy="467" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="472" text-anchor="middle" font-size="15" fill="#0f172a">Quản lý đối tác</text>
+<ellipse cx="385" cy="549" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="554" text-anchor="middle" font-size="15" fill="#0f172a">Xem thẻ kho, lịch sử nhập – xuất</text>
+<ellipse cx="385" cy="631" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="627" text-anchor="middle" font-size="15" fill="#0f172a">Báo cáo nhập – xuất – tồn theo</text>
+<text x="385" y="645" text-anchor="middle" font-size="15" fill="#0f172a">kỳ</text>
+<ellipse cx="385" cy="713" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="718" text-anchor="middle" font-size="15" fill="#0f172a">In phiếu A4</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="95" cy="392" r="12" fill="#fff"/><line x1="95" y1="404" x2="95" y2="438"/><line x1="75" y1="416" x2="115" y2="416"/><line x1="95" y1="438" x2="79" y2="464"/><line x1="95" y1="438" x2="111" y2="464"/></g>
+<text x="95" y="486" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Thủ kho</text>
+</svg>

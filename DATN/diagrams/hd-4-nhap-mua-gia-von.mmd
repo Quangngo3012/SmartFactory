@@ -1,0 +1,25 @@
+---
+title: "HĐ4 — Nhập mua & tính giá vốn bình quân gia quyền liên hoàn"
+---
+flowchart TD
+  S((Bắt đầu)):::mo --> A1["Lập phiếu NHẬP MUA: nhà cung cấp,<br/>hàng hoá, số lượng, đơn giá"]:::tk
+  A1 --> A2{"Mua theo đơn vị khác<br/>đơn vị tồn? (Cuộn → Met)"}:::tk
+  A2 -- "Có" --> A3["Quy đổi: SL tồn = SL mua × hệ số<br/>Đơn giá tồn = đơn giá mua ÷ hệ số"]:::ht
+  A2 -- "Không" --> B1
+  A3 --> B1{"Mọi dòng có đơn giá > 0?"}:::ht
+  B1 -- "Không" --> B2["Từ chối phiếu:<br/>không có giá thì không tính được giá vốn"]:::ht
+  B1 -- "Có" --> C1["BẮT ĐẦU GIAO DỊCH"]:::ht
+  C1 --> C2["Đơn giá BQ mới = (Giá trị tồn cũ + SL nhập × Đơn giá)<br/>÷ (Tồn cũ + SL nhập)"]:::ht
+  C2 --> C3["Cập nhật tồn kho: số lượng, giá trị tồn,<br/>đơn giá bình quân"]:::ht
+  C3 --> C4["Ghi thẻ kho NHẬP: tồn trước, tồn sau,<br/>đơn giá vốn, thành tiền"]:::ht
+  C4 --> C5["XÁC NHẬN GIAO DỊCH"]:::ht
+  C5 --> D1["Các lần XUẤT sau: xuất theo đơn giá BQ hiện hành<br/>(xuất không làm đổi đơn giá BQ; hết tồn → giá trị = 0)"]:::ht
+  B2 --> E((Kết thúc)):::mo
+  D1 --> E
+
+  classDef qd fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tk fill:#ffedd5,stroke:#ea580c,color:#0f172a
+  classDef qc fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef ad fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff

@@ -1,0 +1,122 @@
+[
+  {
+    "ten": "erd-0-tong-quat",
+    "ok": true,
+    "w": 1503,
+    "h": 1672
+  },
+  {
+    "ten": "erd-1-danh-muc",
+    "ok": true,
+    "w": 3351,
+    "h": 1035
+  },
+  {
+    "ten": "erd-2-bom-ke-hoach",
+    "ok": true,
+    "w": 2887,
+    "h": 1362
+  },
+  {
+    "ten": "erd-3-lenh-sx-qc",
+    "ok": true,
+    "w": 2652,
+    "h": 1787
+  },
+  {
+    "ten": "erd-4-kho",
+    "ok": true,
+    "w": 2990,
+    "h": 1819
+  },
+  {
+    "ten": "hd-1-ke-hoach-mrp",
+    "ok": true,
+    "w": 781,
+    "h": 2011
+  },
+  {
+    "ten": "hd-2-lenh-sx-qc",
+    "ok": true,
+    "w": 477,
+    "h": 1486
+  },
+  {
+    "ten": "hd-3-phieu-de-nghi",
+    "ok": true,
+    "w": 837,
+    "h": 1782
+  },
+  {
+    "ten": "hd-4-nhap-mua-gia-von",
+    "ok": true,
+    "w": 781,
+    "h": 1611
+  },
+  {
+    "ten": "hd-5-hang-loi-tra-lai",
+    "ok": true,
+    "w": 1327,
+    "h": 1473
+  },
+  {
+    "ten": "kt-kien-truc",
+    "ok": true,
+    "w": 1353,
+    "h": 756
+  },
+  {
+    "ten": "uf-1a-dang-nhap",
+    "ok": true,
+    "w": 1283,
+    "h": 1864
+  },
+  {
+    "ten": "uf-1b-phien-lam-viec",
+    "ok": true,
+    "w": 856,
+    "h": 1391
+  },
+  {
+    "ten": "uf-2-ke-hoach-san-xuat",
+    "ok": true,
+    "w": 1531,
+    "h": 2213
+  },
+  {
+    "ten": "uf-3-nghiem-thu-qc",
+    "ok": true,
+    "w": 914,
+    "h": 1623
+  },
+  {
+    "ten": "uc-0-tong-quat",
+    "ok": true,
+    "w": 1530,
+    "h": 826
+  },
+  {
+    "ten": "uc-1-quan-tri",
+    "ok": true,
+    "w": 600,
+    "h": 1098
+  },
+  {
+    "ten": "uc-2-quan-doc",
+    "ok": true,
+    "w": 940,
+    "h": 934
+  },
+  {
+    "ten": "uc-3-thu-kho",
+    "ok": true,
+    "w": 940,
+    "h": 852
+  },
+  {
+    "ten": "uc-4-qa-qc",
+    "ok": true,
+    "w": 940,
+    "h": 688
+  }
+]

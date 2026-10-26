@@ -1,0 +1,24 @@
+---
+title: "HĐ2 — Lệnh sản xuất & vòng nghiệm thu chất lượng"
+---
+flowchart TD
+  S((Bắt đầu)):::mo --> A1["Phát lệnh sản xuất (gắn kế hoạch đã duyệt nếu có)<br/>Trạng thái: CHƯA THỰC HIỆN"]:::qd
+  A1 --> A2["Tổ SX báo số lượng đã làm<br/>Trạng thái: ĐANG THỰC HIỆN"]:::qd
+  A2 --> B1{"Đã làm đủ số yêu cầu?"}:::ht
+  B1 -- "Chưa" --> A2
+  B1 -- "Đủ" --> B2["Lệnh chuyển CHỜ QC<br/>(không bao giờ tự HOÀN THÀNH)"]:::ht
+  B2 --> C1["Lập phiếu kiểm tra ĐẦU RA<br/>gắn với lệnh sản xuất"]:::qc
+  C1 --> C2["Kết luận từng dòng:<br/>đạt + sửa lại + huỷ = số kiểm tra"]:::qc
+  C2 --> D1["Đồng bộ kết quả QC vào lệnh:<br/>cộng số đạt, số huỷ"]:::ht
+  D1 --> D2{"(Đạt + Huỷ) ≥ Đã làm?"}:::ht
+  D2 -- "Có" --> D3["Lệnh HOÀN THÀNH"]:::ht
+  D2 -- "Chưa — còn hàng sửa lại" --> D4["Trả hàng về tổ SX làm lại"]:::qd
+  D4 --> C1
+  D3 --> E((Kết thúc)):::mo
+
+  classDef qd fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef tk fill:#ffedd5,stroke:#ea580c,color:#0f172a
+  classDef qc fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef ad fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  classDef ht fill:#f1f5f9,stroke:#475569,color:#0f172a
+  classDef mo fill:#0f172a,stroke:#0f172a,color:#ffffff
