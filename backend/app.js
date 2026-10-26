@@ -8,6 +8,7 @@ import sequelize from './config/db.js';
 import './models/index.js';
 import logger from './utils/logger.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
@@ -41,7 +42,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 // ---- Các module đã chuyển sang SQL Server — gắn dần theo thứ tự SRS Phần 0 mục 0.6 ----
-// app.use('/api/auth', authRoutes);              ← MOD-1
+app.use('/api/auth', authRoutes); // MOD-1 · Xác thực & Người dùng
 
 app.use(notFound);
 app.use(errorHandler);

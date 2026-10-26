@@ -1059,7 +1059,7 @@ flowchart TD
 - **Input:** sửa: `{ hoTen?, email?, vaiTro?, matKhau? }` (mật khẩu chỉ khi Quản trị đặt lại).
 - **Processing:** danh sách `SELECT` **bỏ cột `matKhau`**, sắp theo `maNhanVien`. Sửa: email mới trùng người khác → 400; có `matKhau` → băm lại.
   Quản trị **không tự hạ vai trò của chính mình** (tránh mất quản trị viên cuối cùng) 🔧.
-- **Output:** `200 [ … ]` / `200 { … }` · `400` · `404` *"Không tìm thấy người dùng"*
+- **Output:** `200 [ … ]` / `200 { … }` · `400` *"Email đã tồn tại"* / *"Bạn không thể tự hạ vai trò của chính mình"* · `404` *"Không tìm thấy người dùng"*
 
 #### F1.5 Khoá / mở khoá tài khoản
 `PUT /api/auth/users/:id/status`, `DELETE /api/auth/users/:id` · Quyền: `ADMIN` · Story: US-AD-02
@@ -1496,7 +1496,7 @@ Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
 | R8. API nêu trong story có đặc tả I-P-O | ✅ ĐẠT |  |
 | R9. API trong SRS có route ở bản đang chạy, hoặc được đánh dấu 🔧 là API mới | ✅ ĐẠT | 52 API giữ nguyên đường dẫn; API mới: F1.4: PUT /api/auth/users/:p |
 | R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 6 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
-| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 0/60 API — MOD-1: 0/8 · MOD-2: 0/20 · MOD-3: 0/9 · MOD-4: 0/9 · MOD-5: 0/11 · MOD-6: 0/3 |
+| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 8/60 API — MOD-1: 8/8 · MOD-2: 0/20 · MOD-3: 0/9 · MOD-4: 0/9 · MOD-5: 0/11 · MOD-6: 0/3 |
 | R11. Thông báo lỗi trong AC có ở đầu ra của chức năng | ✅ ĐẠT |  |
 | R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 37 FK · 46 CHECK · 36 ca kiểm thử |
 | R13. File được dẫn chiếu tồn tại hoặc đã khai báo "sẽ tạo" | ✅ ĐẠT |  |

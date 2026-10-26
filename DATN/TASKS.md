@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 nền xong code (26/10), tiếp **MOD-1**
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), tiếp **MOD-2 Danh mục**
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -32,7 +32,7 @@
 - [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
 - [x] Login SQL `qlsx_app` + `backend/.env` (SV chạy `npm run db:login`, 26/10) — `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; backend chạy thật cổng 5002
-- [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (MOD-1: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
+- [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (đã có: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
 - [ ] (Tuỳ chọn) script migrate dữ liệu Mongo → SQL
 
 ## M0 — Phân tích & thiết kế
@@ -48,10 +48,12 @@
 - [x] Seed dữ liệu mẫu — `npm run db:test` tạo lại `QLSX_XuongGT_Test` từ `sql/*.sql`; 36/36 ca ràng buộc qua `chay-sql.ps1`
 - [x] Xử lý lỗi tập trung, logging — `errorMiddleware.js` + `tests/loi.test.js` 6/6
 
-## M2 — Xác thực & phân quyền
-- [ ] Đăng nhập JWT + băm mật khẩu bcrypt
-- [ ] Middleware phân quyền theo vai trò
-- [ ] Đổi mật khẩu, khoá/mở tài khoản
+## M2 — Xác thực & phân quyền (SRS MOD-1 — chi tiết: `M2-xac-thuc-phan-quyen.md`) ✅ 26/10
+- [x] Đăng nhập JWT + băm mật khẩu bcrypt (chống dò email, giới hạn 100 lần / 15 phút)
+- [x] Middleware phân quyền theo vai trò (`protect` đọc lại tài khoản mỗi request, `admin`, `authorizeRoles`)
+- [x] Đổi mật khẩu, khoá/mở tài khoản, xoá (chặn khi đã có chứng từ) + API mới sửa tài khoản / đổi vai trò
+- [x] 28 ca kiểm thử mang mã AC — cả bộ 48/48; giao diện Đăng nhập + Nhân sự chạy với API mới
+- [x] 4 tài khoản demo trong `sample_data.sql` (mật khẩu demo ghi trong chú thích file)
 
 ## M3 — Danh mục
 - [ ] CRUD Hàng hoá (+ import giá vốn)

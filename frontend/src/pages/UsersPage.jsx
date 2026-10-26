@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { UserPlus, Users, Lock, Shield, Package, CheckCircle, Layers, Unlock, Trash2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { UserPlus, Users, Lock, Shield, Package, CheckCircle, Layers, Unlock, Trash2, Pencil, X } from 'lucide-react';
 import { API_BASE_URL } from '../services/api';
+
+const VAI_TRO_OPTIONS = [
+  ['THU_KHO', 'Thủ Kho (Quản lý Tồn kho)'],
+  ['QUAN_DOC', 'Quản Đốc (Sản xuất)'],
+  ['QA_QC', 'QA/QC (Kiểm định)'],
+  ['ADMIN', 'Admin (Toàn quyền)'],
+];
+const inputStyle = { width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' };
 
 const UsersPage = () => {
   const [users, setUsers] = useState([]);
@@ -12,8 +21,10 @@ const UsersPage = () => {
     matKhau: '',
     vaiTro: 'THU_KHO'
   });
+  const [editForm, setEditForm] = useState(null); // { id, maNhanVien, hoTen, email, vaiTro, matKhau }
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const idCuaToi = JSON.parse(localStorage.getItem('userInfo'))?.id;
 
   useEffect(() => {
     fetchUsers();
@@ -29,7 +40,8 @@ const UsersPage = () => {
         }
       });
       const data = await res.json();
-      setUsers(data);
+      if (res.ok) setUsers(data);
+      else setError(data.message || 'Không tải được danh sách tài khoản');
     } catch (error) {
       console.error('Lỗi khi lấy danh sách nhân viên:', error);
     } finally {
@@ -66,8 +78,34 @@ const UsersPage = () => {
     }
   };
 
+  // F1.4 — sửa tài khoản: đổi họ tên, email, vai trò; ô mật khẩu để trống = giữ mật khẩu cũ
+  const handleUpdate = async (e) => {
+    e.preventDefault();
+    try {
+      setError('');
+      setSuccess('');
+      const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+      const { id, hoTen, email, vaiTro, matKhau } = editForm;
+      const res = await fetch(`${API_BASE_URL}/api/auth/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
+        body: JSON.stringify({ hoTen, email, vaiTro, ...(matKhau ? { matKhau } : {}) }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSuccess(`Đã cập nhật tài khoản ${data.maNhanVien}${matKhau ? ' (đã đặt lại mật khẩu)' : ''}`);
+        setEditForm(null);
+        fetchUsers();
+      } else {
+        setError(data.message || 'Lỗi khi cập nhật tài khoản');
+      }
+    } catch (err) {
+      setError('Lỗi kết nối máy chủ');
+    }
+  };
+
   const handleDelete = async (id) => {
-    if (!window.confirm('Bạn có chắc chắn muốn XÓA VĨNH VIỄN nhân viên này? Mã nhân viên sẽ được tự động lấp vào cho người mới nếu bị trống.')) return;
+    if (!window.confirm('Bạn có chắc chắn muốn XÓA VĨNH VIỄN nhân viên này? Chỉ xoá được tài khoản chưa lập chứng từ nào — nếu đã có, hãy KHOÁ thay vì xoá.')) return;
     try {
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
       const res = await fetch(`${API_BASE_URL}/api/auth/users/${id}`, {
@@ -147,15 +185,12 @@ const UsersPage = () => {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Mật khẩu khởi tạo</label>
-              <input type="password" required value={formData.matKhau} onChange={e => setFormData({...formData, matKhau: e.target.value})} style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' }} />
+              <input type="password" required minLength={6} maxLength={128} placeholder="Tối thiểu 6 ký tự" value={formData.matKhau} onChange={e => setFormData({...formData, matKhau: e.target.value})} style={inputStyle} />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Vai trò (Quyền hạn)</label>
-              <select value={formData.vaiTro} onChange={e => setFormData({...formData, vaiTro: e.target.value})} style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: '#1e293b', border: '1px solid var(--glass-border)', color: 'white' }}>
-                <option value="THU_KHO">Thủ Kho (Quản lý Tồn kho)</option>
-                <option value="QUAN_DOC">Quản Đốc (Sản xuất)</option>
-                <option value="QA_QC">QA/QC (Kiểm định)</option>
-                <option value="ADMIN">Admin (Toàn quyền)</option>
+              <select value={formData.vaiTro} onChange={e => setFormData({...formData, vaiTro: e.target.value})} style={{ ...inputStyle, background: '#1e293b' }}>
+                {VAI_TRO_OPTIONS.map(([v, nhan]) => <option key={v} value={v}>{nhan}</option>)}
               </select>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end' }}>
@@ -184,10 +219,11 @@ const UsersPage = () => {
               ) : (
                 users.map(u => {
                   const badge = getRoleBadge(u.vaiTro);
+                  const laToi = u.id === idCuaToi;
                   return (
-                    <tr key={u._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="table-row-hover">
+                    <tr key={u.id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="table-row-hover">
                       <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>{u.maNhanVien}</td>
-                      <td style={{ padding: '1rem 1.5rem' }}>{u.hoTen}</td>
+                      <td style={{ padding: '1rem 1.5rem' }}>{u.hoTen}{laToi && <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}> (bạn)</span>}</td>
                       <td style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>{u.email}</td>
                       <td style={{ padding: '1rem 1.5rem' }}>
                         <span style={{ background: badge.bg, color: badge.color, padding: '0.25rem 0.75rem', borderRadius: '99px', fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
@@ -201,21 +237,33 @@ const UsersPage = () => {
                           <span style={{ color: '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><Lock size={14} /> Tạm khóa</span>
                         )}
                       </td>
-                      <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
-                        <button 
-                          onClick={() => handleToggleStatus(u._id)}
-                          style={{ background: 'transparent', border: 'none', color: u.trangThai === 'HoatDong' ? '#f59e0b' : '#10b981', cursor: 'pointer', padding: '0.5rem', marginRight: '0.5rem' }}
-                          title={u.trangThai === 'HoatDong' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+                      <td style={{ padding: '1rem 1.5rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        <button
+                          onClick={() => setEditForm({ id: u.id, maNhanVien: u.maNhanVien, hoTen: u.hoTen, email: u.email, vaiTro: u.vaiTro, matKhau: '' })}
+                          style={{ background: 'transparent', border: 'none', color: 'var(--accent-primary)', cursor: 'pointer', padding: '0.5rem', marginRight: '0.5rem' }}
+                          title="Sửa tài khoản / đặt lại mật khẩu"
                         >
-                          {u.trangThai === 'HoatDong' ? <Lock size={18} /> : <Unlock size={18} />}
+                          <Pencil size={18} />
                         </button>
-                        <button 
-                          onClick={() => handleDelete(u._id)}
-                          style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.5rem' }}
-                          title="Xóa vĩnh viễn"
-                        >
-                          <Trash2 size={18} />
-                        </button>
+                        {/* Không tự khoá / tự xoá chính mình — backend cũng chặn (US-AD-02 AC3) */}
+                        {!laToi && (
+                          <>
+                            <button
+                              onClick={() => handleToggleStatus(u.id)}
+                              style={{ background: 'transparent', border: 'none', color: u.trangThai === 'HoatDong' ? '#f59e0b' : '#10b981', cursor: 'pointer', padding: '0.5rem', marginRight: '0.5rem' }}
+                              title={u.trangThai === 'HoatDong' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+                            >
+                              {u.trangThai === 'HoatDong' ? <Lock size={18} /> : <Unlock size={18} />}
+                            </button>
+                            <button
+                              onClick={() => handleDelete(u.id)}
+                              style={{ background: 'transparent', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.5rem' }}
+                              title="Xóa vĩnh viễn"
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          </>
+                        )}
                       </td>
                     </tr>
                   )
@@ -225,6 +273,44 @@ const UsersPage = () => {
           </table>
         </div>
       </div>
+      {editForm && createPortal(
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}
+             onClick={() => setEditForm(null)}>
+          <div className="glass-panel" style={{ width: '100%', maxWidth: '480px', padding: '1.5rem', borderRadius: '12px', background: 'var(--bg-secondary)' }}
+               onClick={e => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Sửa tài khoản {editForm.maNhanVien}</h3>
+              <button onClick={() => setEditForm(null)} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={20} /></button>
+            </div>
+            <form onSubmit={handleUpdate} style={{ display: 'grid', gap: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Họ Tên</label>
+                <input type="text" required maxLength={100} value={editForm.hoTen} onChange={e => setEditForm({ ...editForm, hoTen: e.target.value })} style={inputStyle} />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Email đăng nhập</label>
+                <input type="email" required maxLength={100} value={editForm.email} onChange={e => setEditForm({ ...editForm, email: e.target.value })} style={inputStyle} />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Vai trò</label>
+                <select value={editForm.vaiTro} disabled={editForm.id === idCuaToi} onChange={e => setEditForm({ ...editForm, vaiTro: e.target.value })} style={{ ...inputStyle, background: '#1e293b' }}>
+                  {VAI_TRO_OPTIONS.map(([v, nhan]) => <option key={v} value={v}>{nhan}</option>)}
+                </select>
+                {editForm.id === idCuaToi && <small style={{ color: 'var(--text-secondary)' }}>Không tự đổi vai trò của chính mình (tránh mất quyền Quản trị).</small>}
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Đặt lại mật khẩu</label>
+                <input type="password" minLength={6} maxLength={128} placeholder="Để trống = giữ mật khẩu cũ" value={editForm.matKhau} onChange={e => setEditForm({ ...editForm, matKhau: e.target.value })} style={inputStyle} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+                <button type="button" className="btn" onClick={() => setEditForm(null)} style={{ background: 'rgba(255,255,255,0.1)' }}>Huỷ</button>
+                <button type="submit" className="btn">Lưu thay đổi</button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
       <style>{`
         .table-row-hover:hover { background: rgba(255, 255, 255, 0.03); }
       `}</style>

@@ -136,12 +136,16 @@
    Login `qlsx_app` đã tạo (SV chạy `npm run db:login`); `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; commit `14baa7f`.
    Chạy thử trong Claude Code: preview `datn-backend-sql` / `datn-frontend-sql` (khai báo trong `Xưởng GT/.claude/launch.json`
    vì phiên mở từ thư mục đó — trình xem trước chỉ đọc launch.json của thư mục gốc phiên, `cwd` phải là đường dẫn tương đối nên dùng `npm --prefix`).
-   Tiếp theo: **MOD-1** (model `NguoiDung`, F1.1–F1.6, `Login.jsx`, `UsersPage.jsx`). Tài khoản mẫu trong `sample_data.sql`
-   đang có mật khẩu giả → MOD-1 phải thay bằng hash bcrypt thật của mật khẩu demo.
-2. **M2 – Đăng nhập & phân quyền** trên SQL: chuyển `authController`, `authMiddleware`; chặn quyền phiếu đề nghị ở backend.
-3. Chuyển lần lượt **M3 → M6**: controller Mongoose → Sequelize (aggregation → JOIN/GROUP BY, transaction Sequelize);
-   giữ nguyên frontend nếu được (giữ định dạng response, đổi `_id` → `Id` cẩn thận).
-4. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-5. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-6. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+2. **MOD-1 Xác thực & Người dùng** — ✅ xong 26/10 (chi tiết + AC → ca kiểm thử + 10 câu phản biện: `M2-xac-thuc-phan-quyen.md`):
+   8/8 API trên SQL, 28 ca mang mã AC (cả bộ **48/48**), API mới sửa tài khoản / đổi vai trò + form trên `UsersPage.jsx`.
+   4 tài khoản demo `*@demo.local` trong `sample_data.sql` (mật khẩu demo ghi trong chú thích file). Sau khi thử trên giao diện,
+   nạp lại dữ liệu mẫu: `powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT sample_data.sql`.
+3. **Tiếp theo: MOD-2 Danh mục** (F2.1–F2.5: hàng hoá + import giá vốn CSV, kho, tổ sản xuất, đối tác, cấu hình công ty) —
+   trang `HangHoaPage.jsx`, `CatalogPage.jsx`, `SettingsPage.jsx` (tab công ty / kho). Làm đúng `SYSTEM-PROMPT.md` mục 6, bắt đầu bằng bước kế hoạch.
+4. Sau đó theo SRS mục 0.6: **MOD-5** (F5.0 ghi kho, F5.1 phiếu nhập / xuất) → **MOD-3** → **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6)
+   → **MOD-4** (F4.6) → **MOD-6**. Mỗi module: CSDL → API → kiểm thử theo AC → giao diện (`_id` → `id`, tên trường theo B5).
+   Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 8/60).
+5. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+6. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+7. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

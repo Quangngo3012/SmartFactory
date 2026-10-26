@@ -33,13 +33,15 @@ DELETE dbo.DinhMucBOM_ChiTiet;  DELETE dbo.DinhMucBOM;
 DELETE dbo.CauHinhHeThong;      DELETE dbo.ToSanXuat;         DELETE dbo.DoiTac;
 DELETE dbo.Kho;                 DELETE dbo.HangHoa;           DELETE dbo.NguoiDung;
 
-/* ---------- Người dùng (matKhau là chuỗi giả, không đăng nhập được) ---------- */
+/* ---------- Người dùng — 4 tài khoản demo, mỗi vai trò một ----------
+   Mật khẩu demo của cả 4 tài khoản: Demo@2026  (hash bcrypt, salt 10 — giống cách backend băm).
+   CHỈ dùng trên máy dev / CSDL kiểm thử; triển khai thật thì Quản trị đổi mật khẩu ngay (US-CH-02). */
 SET IDENTITY_INSERT dbo.NguoiDung ON;
 INSERT dbo.NguoiDung (Id, maNhanVien, hoTen, email, matKhau, vaiTro) VALUES
- (1, 'NV001', N'Quản trị hệ thống', 'admin@demo.local',   'bcrypt-hash-demo', 'ADMIN'),
- (2, 'NV002', N'Thủ kho Dĩ An',     'thukho@demo.local',  'bcrypt-hash-demo', 'THU_KHO'),
- (3, 'NV003', N'Quản đốc xưởng',    'quandoc@demo.local', 'bcrypt-hash-demo', 'QUAN_DOC'),
- (4, 'NV004', N'Nhân viên QC',      'qc@demo.local',      'bcrypt-hash-demo', 'QA_QC');
+ (1, 'NV001', N'Quản trị hệ thống', 'admin@demo.local',   '$2b$10$WtMe65F2NMTShEQfxIoJQ.UPmH/ccvErFr2.5BHy2lQcldBJuW9DS', 'ADMIN'),
+ (2, 'NV002', N'Thủ kho Dĩ An',     'thukho@demo.local',  '$2b$10$WtMe65F2NMTShEQfxIoJQ.UPmH/ccvErFr2.5BHy2lQcldBJuW9DS', 'THU_KHO'),
+ (3, 'NV003', N'Quản đốc xưởng',    'quandoc@demo.local', '$2b$10$WtMe65F2NMTShEQfxIoJQ.UPmH/ccvErFr2.5BHy2lQcldBJuW9DS', 'QUAN_DOC'),
+ (4, 'NV004', N'Nhân viên QC',      'qc@demo.local',      '$2b$10$WtMe65F2NMTShEQfxIoJQ.UPmH/ccvErFr2.5BHy2lQcldBJuW9DS', 'QA_QC');
 SET IDENTITY_INSERT dbo.NguoiDung OFF;
 
 INSERT dbo.CauHinhHeThong (nguoiCapNhat) VALUES (1);   -- Id mặc định = 1, tên công ty mặc định

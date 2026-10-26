@@ -129,7 +129,7 @@
 - **Input:** sửa: `{ hoTen?, email?, vaiTro?, matKhau? }` (mật khẩu chỉ khi Quản trị đặt lại).
 - **Processing:** danh sách `SELECT` **bỏ cột `matKhau`**, sắp theo `maNhanVien`. Sửa: email mới trùng người khác → 400; có `matKhau` → băm lại.
   Quản trị **không tự hạ vai trò của chính mình** (tránh mất quản trị viên cuối cùng) 🔧.
-- **Output:** `200 [ … ]` / `200 { … }` · `400` · `404` *"Không tìm thấy người dùng"*
+- **Output:** `200 [ … ]` / `200 { … }` · `400` *"Email đã tồn tại"* / *"Bạn không thể tự hạ vai trò của chính mình"* · `404` *"Không tìm thấy người dùng"*
 
 ### F1.5 Khoá / mở khoá tài khoản
 `PUT /api/auth/users/:id/status`, `DELETE /api/auth/users/:id` · Quyền: `ADMIN` · Story: US-AD-02
