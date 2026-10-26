@@ -11,7 +11,7 @@
 
 > ⚙️ **File này được sinh tự động** bởi `srs/build-srs.mjs` từ `srs/00-mo-dau.md` + `B1`…`B5` + sơ đồ `diagrams/uf-*.mmd`
 > + `sql/schema.sql`. **Không sửa tay** — sửa file nguồn rồi chạy `node DATN/srs/build-srs.mjs`.
-> Mỗi lần chạy, script rà soát lại 13 tiêu chí nhất quán (Phụ lục A).
+> Mỗi lần chạy, script rà soát lại 13 tiêu chí nhất quán + đếm tiến độ hiện thực API (Phụ lục A).
 
 ## Mục lục
 
@@ -67,13 +67,13 @@ Gặp chỗ lệch thì **không tự chọn một bên**: ghi vào mục 0.4, s
 | D2 | ORM **Sequelize 6** + driver **`tedious`**. Kết nối bằng **login SQL riêng** chỉ có quyền trên `QLSX_XuongGT` | `tedious` không đăng nhập bằng tài khoản Windows đang chạy; login riêng đúng nguyên tắc quyền tối thiểu |
 | D3 | Logic tập hợp nặng nằm ở CSDL: bóc tách BOM, đã cam kết, kiểm vòng lặp = hàm trong `sql/bom_mrp.sql`; sinh mã chứng từ = `sp_SinhMa`. Node gọi bằng `sequelize.query` **có tham số** | Một chỗ duy nhất chứa thuật toán, đã kiểm thử bằng SQL; CTE đệ quy nhanh hơn nhiều vòng truy vấn từ Node |
 | D4 | Khoá chính `INT IDENTITY`; JSON trả về khoá tên **`id`** (bỏ `_id` của MongoDB); khoá ngoại tên `<doiTuong>Id`. **Đường dẫn API giữ nguyên** bản đang chạy; **tên trường JSON theo Phần 5**. Giao diện React được sửa theo từng module ở bước UI — chỉ sửa phần gọi API và tên trường, giữ bố cục / CSS | Giữ `_id` trong hệ quan hệ là vay mượn khó giải thích khi bảo vệ; quy trình của GVHD vốn làm UI ngay sau API của từng module |
-| D5 | Bản đồ án chạy **backend cổng 5002**, **frontend cổng 5175**. `backend/.env` viết mới (không copy từ app thật), có `backend/.env.example` (sẽ tạo) để commit | 5001 / 5173 là app thật của xưởng (chạy song song được); 5000 bị phần mềm camera chiếm. Không bao giờ chạm MongoDB Atlas của xưởng |
-| D6 | Thư mục backend: `models/` (model Sequelize thay dần model Mongoose), `services/` sẽ tạo cho nghiệp vụ dùng chung: `services/mrpService.js`, `services/khoService.js`, `services/giaVon.js`, `services/dongBoQC.js`, `services/hangTraLai.js`; `config/db.js` sẽ tạo. `controllers/`, `routes/`, `validators/`, `middleware/` giữ tên file. Code Mongoose của module nào được xoá khi module đó chuyển xong | Tách nghiệp vụ dùng chung khỏi controller (B5 mục 1.2–1.3); chuyển dần từng module, luôn có bản chạy được |
+| D5 | Bản đồ án chạy **backend cổng 5002**, **frontend cổng 5175**; kết nối SQL Server qua **TCP cổng tĩnh 1433** (không cần dịch vụ SQL Browser). `backend/.env` viết mới (không copy từ app thật) bằng `npm run db:login`; `backend/.env.example` để commit | 5001 / 5173 là app thật của xưởng (chạy song song được); 5000 bị phần mềm camera chiếm. Không bao giờ chạm MongoDB Atlas của xưởng |
+| D6 | Thư mục backend: `app.js` (ứng dụng Express) + `server.js` (khởi động), `config/db.js`, `models/` (model Sequelize, thêm theo từng module), `services/` sẽ tạo cho nghiệp vụ dùng chung: `services/mrpService.js`, `services/khoService.js`, `services/giaVon.js`, `services/dongBoQC.js`, `services/hangTraLai.js`. `controllers/`, `routes/`, `validators/`, `middleware/` giữ tên file của bản gốc. Code Mongoose gốc chuyển nguyên vào `backend/_mongo/` (chỉ tham khảo, không chạy) — module nào chuyển xong thì xoá phần tương ứng ở đó | Code mới nằm đúng chỗ chuẩn, không lẫn với code cũ; tách nghiệp vụ dùng chung khỏi controller (B5 mục 1.2–1.3); luôn có một bản chạy được với các module đã chuyển |
 | D7 | Thao tác đụng nhiều bảng = **một** `sequelize.transaction()`. Đọc tồn kho để ghi dùng `WITH (UPDLOCK, ROWLOCK)`. Hạn mức (trả lại, xuất bù) **kiểm lại bên trong transaction** | Hai người thao tác cùng lúc không trừ trùng một lượng tồn (US-TK-05 AC6) |
 | D8 | **Một điểm ghi kho** `ghiBienDongKho()` (F5.0) và **một công thức giá vốn** `tinhGiaVon()` | Bản đang chạy có hai đường ghi kho — sửa một quên một là lệch số lượng với giá trị tồn |
 | D9 | Số lượng, đơn giá `DECIMAL(18,4)`; tiền `DECIMAL(18,2)`. Lượng vật tư **làm tròn theo ĐVT đúng một lần ở cuối** (`fn_LamTronTheoDVT`) | Làm tròn trong đệ quy làm phồng nhu cầu (US-QD-02 AC3) |
 | D10 | JWT hạn **30 ngày** như bản đang chạy; `protect` đọc lại tài khoản **mỗi request** nên khoá tài khoản có hiệu lực ngay. bcrypt salt 10; Helmet; CORS theo danh sách; giới hạn đăng nhập 100 lần / 15 phút; **phân quyền ở backend mọi route**; ẩn chi tiết lỗi khi `NODE_ENV=production` | Phần mềm nội bộ, một xưởng. Access token 2 giờ + refresh token (như ví dụ của GVHD) để ở hướng phát triển |
-| D11 | Kiểm thử bằng `node:test` + `supertest` trên CSDL riêng **`QLSX_XuongGT_Test`**, tạo lại từ `sql/*.sql` trước mỗi lần chạy. Mỗi AC có ≥ 1 ca kiểm thử **mang mã AC** trong tên (vd `US-TK-01 AC1`) | Truy vết thẳng AC → ca kiểm thử → đo được K1 |
+| D11 | Kiểm thử bằng `node:test` + `supertest` trên CSDL riêng **`QLSX_XuongGT_Test`**, `npm test` tự tạo lại nó từ `sql/*.sql` (bằng `sql/chay-sql.ps1`) trước mỗi lần chạy; `config/db.js` từ chối chạy kiểm thử trên CSDL không mang đuôi `_Test`. Mỗi AC có ≥ 1 ca kiểm thử **mang mã AC** trong tên (vd `US-TK-01 AC1`) | Truy vết thẳng AC → ca kiểm thử → đo được K1; mỗi lần chạy đều bắt đầu từ cùng một dữ liệu nên kết quả lặp lại được |
 
 ### 0.4 Kết quả rà soát xung đột logic
 
@@ -1496,6 +1496,7 @@ Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
 | R8. API nêu trong story có đặc tả I-P-O | ✅ ĐẠT |  |
 | R9. API trong SRS có route ở bản đang chạy, hoặc được đánh dấu 🔧 là API mới | ✅ ĐẠT | 52 API giữ nguyên đường dẫn; API mới: F1.4: PUT /api/auth/users/:p |
 | R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 6 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
+| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 0/60 API — MOD-1: 0/8 · MOD-2: 0/20 · MOD-3: 0/9 · MOD-4: 0/9 · MOD-5: 0/11 · MOD-6: 0/3 |
 | R11. Thông báo lỗi trong AC có ở đầu ra của chức năng | ✅ ĐẠT |  |
 | R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 37 FK · 46 CHECK · 36 ca kiểm thử |
 | R13. File được dẫn chiếu tồn tại hoặc đã khai báo "sẽ tạo" | ✅ ĐẠT |  |

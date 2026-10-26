@@ -2,7 +2,7 @@
 // Khi deploy lên cloud, chỉ cần đổi VITE_API_URL trong file .env
 // Ví dụ: VITE_API_URL=https://smartfactory-api.onrender.com
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 
 /**
  * Helper function để tạo headers chuẩn với token xác thực

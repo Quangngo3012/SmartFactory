@@ -1,0 +1,49 @@
+// Ứng dụng Express — tách khỏi server.js để kiểm thử (supertest) dùng được mà không mở cổng mạng.
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { QueryTypes } from 'sequelize';
+import sequelize from './config/db.js';
+import './models/index.js';
+import logger from './utils/logger.js';
+import { notFound, errorHandler } from './middleware/errorMiddleware.js';
+
+const app = express();
+
+app.use(helmet());
+
+const nguonDuocPhep = (process.env.CORS_ORIGINS || 'http://localhost:5175')
+  .split(',').map((o) => o.trim()).filter(Boolean);
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || nguonDuocPhep.includes(origin)) return cb(null, true);
+    const loi = new Error('Nguồn gọi API không được phép (CORS)');
+    loi.status = 403;
+    return cb(loi);
+  },
+  credentials: true,
+  optionsSuccessStatus: 204,
+}));
+
+app.use(express.json({ limit: '1mb' })); // 1 MB đủ cho logo base64 (F2.4), chặn thân request quá lớn
+if (process.env.NODE_ENV === 'development') app.use(morgan('dev'));
+
+// Kiểm tra sống: máy chủ chạy + CSDL trả lời. Không lộ phiên bản / cấu hình (xem F2.5 cho Quản trị).
+app.get('/api/health', async (req, res) => {
+  try {
+    await sequelize.query('SELECT 1 AS ok', { type: QueryTypes.SELECT });
+    res.json({ trangThai: 'ok', csdl: 'ok' });
+  } catch (err) {
+    logger.error(`Health check: ${err.message}`);
+    res.status(503).json({ trangThai: 'loi', csdl: 'khong_ket_noi', message: 'Không kết nối được cơ sở dữ liệu' });
+  }
+});
+
+// ---- Các module đã chuyển sang SQL Server — gắn dần theo thứ tự SRS Phần 0 mục 0.6 ----
+// app.use('/api/auth', authRoutes);              ← MOD-1
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

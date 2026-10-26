@@ -1,44 +1,36 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "",
+  "name": "qlsx-backend-sql",
+  "version": "2.0.0",
+  "description": "Backend QLSX Xưởng GT — bản đồ án SQL Server (Express 5 + Sequelize)",
   "main": "server.js",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "seed:excel": "node seeder/importExcelFull.js",
-    "seed:history": "node seeder/importExcelHistory.js",
-    "seed:adjust-stock": "node seeder/adjustStockToExcelEnding.js",
-    "reconcile:golive": "node seeder/reconcileGoLive.js",
-    "uat:pha5:smoke": "node seeder/runUatPha5Smoke.js",
-    "uat:pha5:e2e": "node seeder/runUatPha5E2E.js",
-    "test:unit": "node --test tests/**/*.test.js",
-    "test:integration": "cross-env NODE_ENV=test node --test --test-concurrency=1 tests/integration/**/*.test.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "pretest": "npm run db:test",
+    "test": "node --test --test-concurrency=1 --import ./tests/helpers/moiTruongTest.js \"tests/**/*.test.js\"",
+    "db:test": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test -TaoLai schema.sql bom_mrp.sql sample_data.sql",
+    "db:kiemthu": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test test_schema.sql",
+    "db:login": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/tao-login.ps1"
   },
   "keywords": [],
-  "author": "",
+  "author": "Ngô Quang",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
-    "csv-parser": "^3.2.1",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.5.0",
     "express-validator": "^7.2.0",
-    "fs": "^0.0.1-security",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.6.2",
     "morgan": "^1.10.1",
-    "winston": "^3.17.0",
-    "xlsx": "^0.18.5"
+    "sequelize": "^6.37.8",
+    "tedious": "^20.3.8",
+    "winston": "^3.17.0"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^11.1.0",
     "supertest": "^7.2.2"
   }
 }

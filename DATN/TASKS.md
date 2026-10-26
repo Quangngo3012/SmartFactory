@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC  ← **việc tiếp theo: M1 nền**
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 nền xong code (26/10), tiếp **MOD-1**
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -30,8 +30,9 @@
 - [ ] S4 kho / tổ sản xuất đang là chuỗi tên, chưa phải FK — **chờ GVHD quyết**
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
 - [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
-- [ ] Cài Sequelize, cấu hình kết nối (cổng 5002 / 5175, login SQL riêng — SRS D2, D5)  ← **việc tiếp theo**
-- [ ] Định nghĩa model ↔ bảng + association
+- [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
+- [ ] **SV chạy `npm run db:login`** (tạo login SQL `qlsx_app` + `backend/.env`) rồi `npm test` ← **đang chờ**
+- [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (MOD-1: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
 - [ ] (Tuỳ chọn) script migrate dữ liệu Mongo → SQL
 
 ## M0 — Phân tích & thiết kế
@@ -41,11 +42,11 @@
 - [x] Sơ đồ kiến trúc hệ thống
 - [x] Đặc tả use-case quan trọng: UC01, UC07, UC10, UC13 (`M0-phan-tich-thiet-ke.md`)
 
-## M1 — Nền tảng dự án
-- [ ] Cấu trúc thư mục backend/frontend
-- [ ] Kết nối SQL + biến môi trường
-- [ ] Seed dữ liệu mẫu
-- [ ] Xử lý lỗi tập trung, logging
+## M1 — Nền tảng dự án (chi tiết: `M1-nen-tang-du-an.md`)
+- [x] Cấu trúc thư mục backend/frontend — code Mongo gốc chuyển vào `backend/_mongo/`; `app.js` + `server.js`
+- [x] Kết nối SQL + biến môi trường (`.env.example`, `npm run db:login`) — ⏳ chờ SV tạo login để chạy 14 ca có kết nối
+- [x] Seed dữ liệu mẫu — `npm run db:test` tạo lại `QLSX_XuongGT_Test` từ `sql/*.sql`; 36/36 ca ràng buộc qua `chay-sql.ps1`
+- [x] Xử lý lỗi tập trung, logging — `errorMiddleware.js` + `tests/loi.test.js` 6/6
 
 ## M2 — Xác thực & phân quyền
 - [ ] Đăng nhập JWT + băm mật khẩu bcrypt

@@ -3,8 +3,9 @@
 > ⚠️ **ĐÂY LÀ BẢN ĐỒ ÁN** (`D:\2. MYDATA\QLSX\QLSX-SQL\`), copy ngày 06/10/2026 từ app đang chạy thật ở `D:\2. MYDATA\QLSX\Xưởng GT\`.
 > - **KHÔNG kết nối MongoDB Atlas của xưởng** từ thư mục này (`backend/.env` cố ý không copy).
 > - **Bắt đầu phiên mới:** đọc `DATN/TONG-KET-PHIEN.md` + `DATN/TASKS.md`.
-> - Code trong `backend/` hiện **vẫn là bản Mongoose** — chuyển dần từng module theo `DATN/SRS.md`.
->   Mô tả bản gốc (model, API, pattern, lỗi đã gặp): `docs/CLAUDE-ban-goc-mongodb.md` — chỉ để tham khảo.
+> - `backend/` là **bản SQL Server mới** (M1 nền xong: `app.js`, `config/db.js`, lỗi tập trung, `npm test`), gắn dần từng module theo
+>   `DATN/SRS.md`. Code Mongoose gốc nằm ở `backend/_mongo/` + mô tả `docs/CLAUDE-ban-goc-mongodb.md` — chỉ để tham khảo.
+> - Chạy: `npm run dev` trong `backend` (cổng 5002) và `frontend` (cổng 5175) — hoặc cấu hình `backend-sql` / `frontend-sql` trong `.claude/launch.json`.
 
 ## Tài liệu đồ án (`DATN/`)
 

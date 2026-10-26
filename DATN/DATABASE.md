@@ -17,14 +17,21 @@
 | [`sql/sample_data.sql`](sql/sample_data.sql) | Dữ liệu mẫu trích từ dữ liệu thật (lưng ghế composite, BOM 2 cấp) + kịch bản tồn khả dụng |
 | [`sql/test_schema.sql`](sql/test_schema.sql) | 36 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
 
+Máy dev: SQL Server 2019 Express, instance `.\SQLEXPRESS`, CSDL `QLSX_XuongGT` (collation `Vietnamese_CI_AS`).
+Chạy script bằng **`sql/chay-sql.ps1`** (PowerShell + `System.Data.SqlClient` có sẵn trong Windows, đăng nhập Windows) — từ 26/10/2026
+máy dev **thiếu ODBC Driver 17** nên `sqlcmd` báo *"Data source name not found"*. Công cụ tách khối theo `GO` như sqlcmd, dừng ở lỗi đầu tiên
+(báo file + dòng), và tự thoát mã 1 khi `test_schema.sql` không đạt đủ ca.
+
 ```bash
-# Máy dev: SQL Server 2019 Express, instance .\SQLEXPRESS, CSDL QLSX_XuongGT (collation Vietnamese_CI_AS)
-sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -d QLSX_XuongGT -i schema.sql
-sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -d QLSX_XuongGT -i bom_mrp.sql
-sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -d QLSX_XuongGT -i sample_data.sql
-sqlcmd -S .\SQLEXPRESS -E -C    -f 65001 -d QLSX_XuongGT -i test_schema.sql
+# trong thư mục backend
+npm run db:test        # tạo lại QLSX_XuongGT_Test: schema → bom_mrp → sample_data (npm test tự chạy trước)
+npm run db:kiemthu     # 36 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 36/36 ca"
+npm run db:login       # tạo login SQL riêng cho backend + ghi mật khẩu ngẫu nhiên vào backend/.env
+
+# chạy tay trên CSDL chính (xoá / tạo lại CSDL không phải *_Test phải kèm -ChacChan)
+powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT -TaoLai -ChacChan schema.sql bom_mrp.sql sample_data.sql
 ```
-`-f 65001` bắt buộc (file UTF-8 có tiếng Việt). Các script tự `SET QUOTED_IDENTIFIER ON` — bắt buộc vì có filtered index (sqlcmd mặc định OFF).
+Các script tự `SET QUOTED_IDENTIFIER ON` — bắt buộc vì có filtered index (sqlcmd mặc định OFF; SqlClient mặc định ON).
 
 ---
 

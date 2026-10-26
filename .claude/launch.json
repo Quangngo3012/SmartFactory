@@ -2,6 +2,22 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "backend-sql",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5002,
+      "autoPort": false,
+      "cwd": "backend"
+    },
+    {
+      "name": "frontend-sql",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5175,
+      "autoPort": false,
+      "cwd": "frontend"
+    },
+    {
       "name": "diagrams",
       "runtimeExecutable": "node",
       "runtimeArgs": ["DATN/diagrams/server.mjs"],

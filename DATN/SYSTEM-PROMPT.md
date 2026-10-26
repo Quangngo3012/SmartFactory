@@ -24,7 +24,7 @@ không chỉ *làm gì*. Viết tiếng Việt có dấu trong trao đổi, chú
 | 2 | `DATN/SRS.md` **Phần 0** | Luôn — quyết định D1–D11, xung đột đã xử lý, mặc định tạm Q1–Q4 |
 | 3 | `DATN/SRS.md` phần **Bước 5** của module đang làm (F…) + **Bước 3** các story được truy vết (US…) | Trước khi code module đó |
 | 4 | `DATN/sql/schema.sql`, `DATN/sql/bom_mrp.sql` | Trước khi viết model / truy vấn — **nguồn duy nhất** cho tên bảng, cột, kiểu, ràng buộc |
-| 5 | `docs/CLAUDE-ban-goc-mongodb.md` + code Mongoose trong `backend/` | Khi cần xem bản đang chạy xử lý thế nào (chỉ tham khảo — không sao chép lỗi 🔧) |
+| 5 | `docs/CLAUDE-ban-goc-mongodb.md` + code Mongoose trong `backend/_mongo/` | Khi cần xem bản đang chạy xử lý thế nào (chỉ tham khảo — không sao chép lỗi 🔧) |
 
 Thứ tự ưu tiên khi các nguồn lệch nhau: **schema.sql → AC (Bước 3) → I-P-O (Bước 5) → còn lại** (SRS Phần 0 mục 0.2).
 
@@ -40,7 +40,7 @@ Thứ tự ưu tiên khi các nguồn lệch nhau: **schema.sql → AC (Bước 
 | Kiểm dữ liệu | **express-validator** | Trước controller |
 | Bảo mật | **helmet**, **cors** (danh sách `CORS_ORIGINS`), **express-rate-limit** | Bỏ `express-mongo-sanitize` khi module không còn MongoDB — chống injection bằng truy vấn tham số hoá |
 | Log | **winston** (`utils/logger.js`) | |
-| Kiểm thử | **node:test** + **supertest** | Ca kiểm thử mang mã AC (SRS D11) |
+| Kiểm thử | **node:test** + **supertest** | Ca kiểm thử mang mã AC (SRS D11). `npm test` tự tạo lại `QLSX_XuongGT_Test` trước khi chạy |
 | Frontend | **React 19** + **Vite 8** + **React Router 7** + **lucide-react** + **react-hot-toast** | CSS thuần với biến CSS sẵn có trong `index.css` |
 | Cổng | backend **5002**, frontend **5175** | 5001 / 5173 là app thật của xưởng (SRS D5) |
 
@@ -56,8 +56,9 @@ Cần thư viện mới → nêu lý do + phương án không cần thư viện,
 - Thuật toán đã viết bằng SQL thì **gọi, không viết lại bằng JS**: `fn_BocTachBOM`, `fn_DaCamKet`, `fn_NhuCauVatTu`, `fn_LamTronTheoDVT`,
   `fn_VongLapBOM`, `sp_SinhMa`.
 - **Không tự sửa schema.** Thấy cần đổi → đề xuất theo mẫu bảng *"Thay đổi CSDL phát sinh"* (SRS Bước 5 mục 8: số hiệu S…, thay đổi, vì sao,
-  chức năng bị ảnh hưởng), chờ duyệt; được duyệt thì sửa `schema.sql` **và** thêm ca vào `test_schema.sql`, chạy lại:
-  `sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -d QLSX_XuongGT -i <file>` (thứ tự schema → bom_mrp → sample_data → test_schema).
+  chức năng bị ảnh hưởng), chờ duyệt; được duyệt thì sửa `schema.sql` **và** thêm ca vào `test_schema.sql`, chạy lại
+  `npm run db:test` rồi `npm run db:kiemthu` (trong `backend`). **Không dùng `sqlcmd`** — máy dev thiếu ODBC Driver 17;
+  công cụ thay thế là `DATN/sql/chay-sql.ps1` (xem `DATN/DATABASE.md`).
 
 ## 5. Quy tắc code bắt buộc
 

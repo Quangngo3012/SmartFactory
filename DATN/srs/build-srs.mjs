@@ -114,23 +114,28 @@ for (const dong of khoiModule.split('\n').filter((d) => d.startsWith('| **MOD'))
   bangTheoModule.set(o[1].replace(/\*/g, ''), ds);
 }
 
-// 2.4 Code đang có — route thật trong backend (để biết API nào giữ nguyên, API nào mới)
+// 2.4 Route thật trong code: bản gốc MongoDB (backend/_mongo — để biết API nào giữ nguyên, API nào mới)
+//     và bản SQL Server mới (backend/app.js — để đo tiến độ hiện thực)
 const chuanHoaDuongDan = (p) => p.replace(/\?.*$/, '').replace(/:\w+/g, ':p').replace(/\/+$/, '');
-const routeCode = new Set();
-{
-  const server = doc(join(ROOT, 'backend/server.js'));
+function docRoute(fileGoc, thuMucRoute) {
+  const kq = new Set();
+  if (!existsSync(fileGoc)) return kq;
+  const goc = doc(fileGoc);
   const bienSangFile = Object.fromEntries(
-    [...server.matchAll(/^import (\w+) from '\.\/routes\/(\w+)\.js';/gm)].map((m) => [m[1], m[2]]),
+    [...goc.matchAll(/^import (\w+) from '\.\/routes\/(\w+)\.js';/gm)].map((m) => [m[1], m[2]]),
   );
-  for (const [, tienTo, bien] of server.matchAll(/app\.use\('(\/api\/[\w-]+)',\s*(\w+)\)/g)) {
-    const src = doc(join(ROOT, 'backend/routes', bienSangFile[bien] + '.js'));
-    const them = (pt, p) => routeCode.add(`${pt.toUpperCase()} ${chuanHoaDuongDan(tienTo + (p === '/' ? '' : p))}`);
+  for (const [, tienTo, bien] of goc.matchAll(/^app\.use\('(\/api\/[\w-]+)',\s*(\w+)\)/gm)) {
+    const src = doc(join(thuMucRoute, bienSangFile[bien] + '.js'));
+    const them = (pt, p) => kq.add(`${pt.toUpperCase()} ${chuanHoaDuongDan(tienTo + (p === '/' ? '' : p))}`);
     for (const m of src.matchAll(/router\.(get|post|put|patch|delete)\(\s*'([^']*)'/g)) them(m[1], m[2]);
     for (const m of src.matchAll(/router\.route\(\s*'([^']*)'\s*\)([\s\S]*?);/g)) {
       for (const pt of m[2].matchAll(/\.(get|post|put|patch|delete)\(/g)) them(pt[1], m[1]);
     }
   }
+  return kq;
 }
+const routeCode = docRoute(join(ROOT, 'backend/_mongo/server.js'), join(ROOT, 'backend/_mongo/routes'));
+const routeSQL = docRoute(join(ROOT, 'backend/app.js'), join(ROOT, 'backend/routes'));
 const duongDanCode = new Set([...routeCode].map((r) => r.split(' ')[1]));
 
 // "GET/POST /api/hanghoa" · "GET /api/phieunhapxuat(/:id)" · "/api/kho" → [{ pt: [..], p }]
@@ -262,6 +267,23 @@ const kiem = (ten, mucKhiCo, chiTiet, ghiChuDat = '') =>
     `${ngoaiSRS.length} route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4`);
 }
 
+// R14 (theo dõi tiến độ — không bao giờ là lỗi): API của SRS đã có route trên bản SQL Server mới
+{
+  const tatCa = [...new Map(apiSRS.flatMap((a) => (a.pt.length ? a.pt : ['*']).map((pt) => [`${pt} ${a.p}`, a.f]))).entries()];
+  const daCo = tatCa.filter(([k]) => (k.startsWith('* ')
+    ? [...routeSQL].some((r) => r.split(' ')[1] === k.slice(2)) : routeSQL.has(k)));
+  const theoModule = {};
+  for (const [, f] of tatCa) theoModule[f[1]] = (theoModule[f[1]] || 0) + 1;
+  const daCoModule = {};
+  for (const [, f] of daCo) daCoModule[f[1]] = (daCoModule[f[1]] || 0) + 1;
+  ketQua.push({
+    ten: 'R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`)',
+    muc: 'ĐẠT',
+    chiTiet: [`${daCo.length}/${tatCa.length} API — ` + Object.keys(theoModule).sort()
+      .map((m) => `MOD-${m}: ${daCoModule[m] || 0}/${theoModule[m]}`).join(' · ')],
+  });
+}
+
 // R11. Thông báo lỗi nguyên văn trong AC phải xuất hiện ở đầu ra (Output) của Bước 5
 {
   // Đưa ví dụ cụ thể và chỗ giữ chỗ về cùng một dạng: "[VT-001] Vải simili:" ≈ "[ma] ten:", 477 ≈ N, PDNX-0012 ≈ …
@@ -318,7 +340,10 @@ const kiem = (ten, mucKhiCo, chiTiet, ghiChuDat = '') =>
 {
   const THU_MUC = ['', 'backend', 'backend/controllers', 'backend/routes', 'backend/utils', 'backend/middleware',
     'backend/validators', 'backend/models', 'backend/seeder', 'frontend/src', 'frontend/src/pages', 'frontend/src/components',
-    'frontend/src/context', 'frontend/src/services', 'DATN', 'DATN/diagrams', 'DATN/sql', 'DATN/srs'];
+    'frontend/src/context', 'frontend/src/services', 'DATN', 'DATN/diagrams', 'DATN/sql', 'DATN/srs',
+    // tên file của bản gốc (đang nằm trong _mongo, sẽ được viết lại đúng chỗ khi chuyển module đó)
+    'backend/_mongo', 'backend/_mongo/controllers', 'backend/_mongo/routes', 'backend/_mongo/utils',
+    'backend/_mongo/middleware', 'backend/_mongo/models', 'backend/_mongo/validators', 'backend/_mongo/seeder'];
   const coFile = (p) => THU_MUC.some((t) => existsSync(join(ROOT, t, p)));
   // File chưa có nhưng đã khai báo là SẼ TẠO trong cấu trúc thư mục ở Phần 0 (dòng có chữ "sẽ tạo") thì không tính
   const seTao = new Set(moDau.split('\n').filter((d) => /sẽ tạo/.test(d))

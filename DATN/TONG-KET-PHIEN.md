@@ -51,8 +51,8 @@
 - `sample_data.sql`: dữ liệu mẫu trích từ dữ liệu thật (lưng ghế 90/135, BOM 2 cấp) + kịch bản tồn khả dụng
   (KH2 phải mua 88 kg keo).
 - `test_schema.sql`: **36/36 ca kiểm thử đạt** (tự ROLLBACK; ca 27–36 cho S1–S3).
-- Chạy: `sqlcmd -S .\SQLEXPRESS -E -C -b -f 65001 -d QLSX_XuongGT -i <file>` theo thứ tự
-  schema → bom_mrp → sample_data → test_schema.
+- Chạy: **`DATN/sql/chay-sql.ps1`** (thay sqlcmd — máy dev mất ODBC Driver 17 từ khoảng 10/2026), hoặc trong `backend`:
+  `npm run db:test` (tạo lại CSDL kiểm thử) · `npm run db:kiemthu` (36/36 ca). Cách dùng: `DATN/DATABASE.md`.
 
 ### 3.3 M0 – Phân tích thiết kế (xong 2026-10-06)
 - `DATN/M0-phan-tich-thiet-ke.md`: khảo sát hiện trạng, yêu cầu chức năng/phi chức năng, 4 tác nhân,
@@ -105,7 +105,10 @@
 - **Trung thực học thuật**: nhiều code do AI viết → mỗi module phải kèm giải thích "vì sao" để SV bảo vệ được.
 
 ### Bẫy kỹ thuật đã gặp
-- `sqlcmd` cần `-f 65001` (UTF-8) và script phải `SET QUOTED_IDENTIFIER ON` (có filtered index).
+- `sqlcmd` **hỏng** (thiếu ODBC Driver 17, báo "Data source name not found") → dùng `chay-sql.ps1`. Script SQL vẫn phải
+  `SET QUOTED_IDENTIFIER ON` (có filtered index). File `.ps1` phải lưu **UTF-8 có BOM** (PowerShell 5.1 đọc file không BOM theo ANSI
+  → vỡ tiếng Việt); `param` có `[Parameter()]` thì phải `PositionalBinding = $false`, không thì tên file bị gán nhầm vào tham số khác.
+- Sequelize + `DATETIME2` mặc định `SYSDATETIME()`: phải `timezone: '+07:00'` + `useUTC: false`, không thì lệch 7 tiếng.
 - **SQL Server 2019 bản gốc (15.0.2000.5) inline scalar UDF sai** (`ROUND(2.1,4)` ra 2.0) → hàm dùng
   `WITH INLINE = OFF`; nên cài Cumulative Update mới nhất (SV tự cài).
 - Chú thích T-SQL chứa `/*` lồng (vd `models/*.js`) làm hỏng script.
@@ -127,12 +130,11 @@
    → chưa trừ được phần đã xuất thực tế cho từng KH; float → DECIMAL khi migrate có thể lệch 0,0001 ở thẻ kho.
 
 ### Việc tiếp theo theo kế hoạch (thứ tự đề xuất)
-1. **M1 – Dựng nền bản SQL** (tuần 5–6) — B6 Khâu 4 bắt đầu từ đây, làm đúng `SYSTEM-PROMPT.md` mục 6:
-   - `npm install` trong `backend`/`frontend`; cài `sequelize` 6 + `tedious`.
-   - **SV tự tạo login SQL riêng** chỉ có quyền trên `QLSX_XuongGT` (+ `QLSX_XuongGT_Test`) — SRS D2.
-   - `backend/.env` MỚI (+ `.env.example`), backend **5002**, frontend **5175** (SRS D5); thêm 2 cấu hình vào `.claude/launch.json`.
-   - `config/db.js`, middleware lỗi tập trung; model Sequelize + associations khớp `schema.sql` (khoá `id` ↔ cột `Id`);
-     **không** `sync`. Bộ test `node:test` chạy trên `QLSX_XuongGT_Test` (SRS D11).
+1. **M1 – Dựng nền bản SQL** — ✅ code xong 26/10 (chi tiết + giải thích phản biện: `M1-nen-tang-du-an.md`):
+   code Mongo → `backend/_mongo/`; `app.js`/`server.js`/`config/db.js`/lỗi tập trung/`utils/sinhMa.js`; Sequelize 6.37.8 + tedious 20.3.8;
+   frontend 5175 → API 5002; `.claude/launch.json` có `backend-sql`, `frontend-sql`. SQL Server: chế độ đăng nhập hỗn hợp **đã bật**, TCP 1433.
+   ⏳ **Chờ SV chạy `npm run db:login`** trong `backend` (tạo login `qlsx_app` + `backend/.env`), sau đó `npm test` phải đạt 20/20.
+   Tiếp theo: **MOD-1** (model `NguoiDung`, F1.1–F1.6, `Login.jsx`, `UsersPage.jsx`).
 2. **M2 – Đăng nhập & phân quyền** trên SQL: chuyển `authController`, `authMiddleware`; chặn quyền phiếu đề nghị ở backend.
 3. Chuyển lần lượt **M3 → M6**: controller Mongoose → Sequelize (aggregation → JOIN/GROUP BY, transaction Sequelize);
    giữ nguyên frontend nếu được (giữ định dạng response, đổi `_id` → `Id` cẩn thận).
