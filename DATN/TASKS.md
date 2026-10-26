@@ -31,7 +31,7 @@
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
 - [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
-- [ ] **SV chạy `npm run db:login`** (tạo login SQL `qlsx_app` + `backend/.env`) rồi `npm test` ← **đang chờ**
+- [x] Login SQL `qlsx_app` + `backend/.env` (SV chạy `npm run db:login`, 26/10) — `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; backend chạy thật cổng 5002
 - [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (MOD-1: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
 - [ ] (Tuỳ chọn) script migrate dữ liệu Mongo → SQL
 
@@ -44,7 +44,7 @@
 
 ## M1 — Nền tảng dự án (chi tiết: `M1-nen-tang-du-an.md`)
 - [x] Cấu trúc thư mục backend/frontend — code Mongo gốc chuyển vào `backend/_mongo/`; `app.js` + `server.js`
-- [x] Kết nối SQL + biến môi trường (`.env.example`, `npm run db:login`) — ⏳ chờ SV tạo login để chạy 14 ca có kết nối
+- [x] Kết nối SQL + biến môi trường (`.env.example`, `npm run db:login`) — 14 ca có kết nối: 13 đạt, 1 bỏ qua (đối chiếu model, chạy từ MOD-1)
 - [x] Seed dữ liệu mẫu — `npm run db:test` tạo lại `QLSX_XuongGT_Test` từ `sql/*.sql`; 36/36 ca ràng buộc qua `chay-sql.ps1`
 - [x] Xử lý lỗi tập trung, logging — `errorMiddleware.js` + `tests/loi.test.js` 6/6
 

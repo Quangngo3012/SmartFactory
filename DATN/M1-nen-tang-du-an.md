@@ -1,7 +1,7 @@
 # M1 — Nền tảng dự án (bản SQL Server)
 
-> **Trạng thái (26/10/2026):** code nền xong · bộ kiểm thử không cần CSDL đạt 6/6 · CSDL kiểm thử tạo lại được, 36/36 ca ràng buộc đạt ·
-> ⏳ **chờ sinh viên tạo login SQL** (`npm run db:login`) để chạy 14 ca kiểm thử có kết nối.
+> **Trạng thái (26/10/2026): ✅ xong.** `npm test`: **19 đạt · 1 bỏ qua · 0 hỏng** (ca bỏ qua = đối chiếu model, tự chạy từ MOD-1) ·
+> `test_schema.sql` 36/36 · backend chạy thật cổng 5002 trên `QLSX_XuongGT` bằng login `qlsx_app`; giao diện cổng 5175 gọi đúng API 5002.
 > Thuộc Bước 6, Khâu 4 — làm đúng quy trình trong `SYSTEM-PROMPT.md` mục 6; quyết định nền ở `SRS.md` Phần 0 (D1–D11).
 
 ## 1. Cấu trúc mã nguồn
@@ -74,7 +74,7 @@ Controller chỉ cần `throw` — Express 5 tự chuyển lỗi của hàm `asy
 | File | Ca | Nội dung |
 |---|:-:|---|
 | `tests/loi.test.js` | 6 | Ánh xạ lỗi → HTTP, không cần CSDL — **6/6 đạt** |
-| `tests/nen.test.js` | 14 | Kết nối đúng CSDL + đúng login · ngày giờ không lệch 7 tiếng · tiếng Việt · DECIMAL 4 số lẻ · `sp_SinhMa` · trùng mã / tồn âm / khoá ngoại → 400 · `/api/health`, 404, JSON hỏng, CORS · model khớp schema (tự chạy từ MOD-1) — ⏳ chờ login |
+| `tests/nen.test.js` | 14 | Kết nối đúng CSDL + đúng login · ngày giờ không lệch 7 tiếng · tiếng Việt · DECIMAL 4 số lẻ · `sp_SinhMa` · trùng mã / tồn âm / khoá ngoại → 400 · `/api/health`, 404, JSON hỏng, CORS — **13 đạt** · model khớp schema — bỏ qua tới MOD-1 |
 | `DATN/sql/test_schema.sql` | 36 | Ràng buộc + thuật toán ở CSDL — **36/36 đạt** qua `chay-sql.ps1` |
 
 ## 6. Giải thích để phản biện
@@ -107,5 +107,5 @@ Controller chỉ cần `throw` — Express 5 tự chuyển lỗi của hàm `asy
 - [x] Sơ đồ cấu trúc thư mục (mục 1)
 - [x] Cách kết nối & cấu hình CSDL (mục 2–3)
 - [x] Xử lý lỗi tập trung (mục 4)
-- [ ] Ảnh chụp kết quả `npm test` sau khi có login
+- [ ] Ảnh chụp kết quả `npm test` (đã chạy được — chụp lại khi viết báo cáo)
 - [ ] Danh sách model + quan hệ — bổ sung dần từ MOD-1

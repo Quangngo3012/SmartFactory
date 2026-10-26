@@ -133,8 +133,11 @@
 1. **M1 – Dựng nền bản SQL** — ✅ code xong 26/10 (chi tiết + giải thích phản biện: `M1-nen-tang-du-an.md`):
    code Mongo → `backend/_mongo/`; `app.js`/`server.js`/`config/db.js`/lỗi tập trung/`utils/sinhMa.js`; Sequelize 6.37.8 + tedious 20.3.8;
    frontend 5175 → API 5002; `.claude/launch.json` có `backend-sql`, `frontend-sql`. SQL Server: chế độ đăng nhập hỗn hợp **đã bật**, TCP 1433.
-   ⏳ **Chờ SV chạy `npm run db:login`** trong `backend` (tạo login `qlsx_app` + `backend/.env`), sau đó `npm test` phải đạt 20/20.
-   Tiếp theo: **MOD-1** (model `NguoiDung`, F1.1–F1.6, `Login.jsx`, `UsersPage.jsx`).
+   Login `qlsx_app` đã tạo (SV chạy `npm run db:login`); `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; commit `14baa7f`.
+   Chạy thử trong Claude Code: preview `datn-backend-sql` / `datn-frontend-sql` (khai báo trong `Xưởng GT/.claude/launch.json`
+   vì phiên mở từ thư mục đó — trình xem trước chỉ đọc launch.json của thư mục gốc phiên, `cwd` phải là đường dẫn tương đối nên dùng `npm --prefix`).
+   Tiếp theo: **MOD-1** (model `NguoiDung`, F1.1–F1.6, `Login.jsx`, `UsersPage.jsx`). Tài khoản mẫu trong `sample_data.sql`
+   đang có mật khẩu giả → MOD-1 phải thay bằng hash bcrypt thật của mật khẩu demo.
 2. **M2 – Đăng nhập & phân quyền** trên SQL: chuyển `authController`, `authMiddleware`; chặn quyền phiếu đề nghị ở backend.
 3. Chuyển lần lượt **M3 → M6**: controller Mongoose → Sequelize (aggregation → JOIN/GROUP BY, transaction Sequelize);
    giữ nguyên frontend nếu được (giữ định dạng response, đổi `_id` → `Id` cẩn thận).
