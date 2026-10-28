@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 phần A ✅ (28/10), tiếp **MOD-2 phần B**
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), tiếp **MOD-5 (F5.0, F5.1)**
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -55,10 +55,10 @@
 - [x] 28 ca kiểm thử mang mã AC — cả bộ 48/48; giao diện Đăng nhập + Nhân sự chạy với API mới
 - [x] 4 tài khoản demo trong `sample_data.sql` (mật khẩu demo ghi trong chú thích file)
 
-## M3 — Danh mục (SRS MOD-2 — chi tiết: `M3-ho-so-danh-muc-tai-lieu.md`)
+## M3 — Danh mục (SRS MOD-2 — chi tiết: `M3-ho-so-danh-muc-tai-lieu.md`) ✅ 28/10 — 20/20 API, cả bộ 83/83
 - [x] CRUD Hàng hoá (+ import giá vốn) — phần A ✅ 28/10: 5/5 API, 20 ca kiểm thử (cả bộ 68/68), bộ đọc CSV chuẩn RFC 4180
-- [ ] CRUD Đối tác, Kho, Tổ sản xuất
-- [ ] Cấu hình công ty (header phiếu in)
+- [x] CRUD Đối tác, Kho, Tổ sản xuất — phần B ✅: xoá khi đang dùng → nêu rõ dùng ở đâu, gợi ý ngừng sử dụng; 15 ca kiểm thử
+- [x] Cấu hình công ty (header phiếu in) + thông tin hệ thống (không lộ mật khẩu CSDL)
 
 ## M4 — BOM & Kế hoạch sản xuất
 - [ ] CRUD định mức BOM (đa cấp)

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { Settings, Users, Briefcase, Plus, Edit2, Trash2, X, Check, Save } from 'lucide-react';
 import { API_BASE_URL } from '../services/api';
@@ -13,9 +14,9 @@ const CatalogPage = () => {
   const [isEditing, setIsEditing] = useState(false);
   
   // Dữ liệu form Đối tác
-  const [dtForm, setDtForm] = useState({ id: '', maDoiTac: '', tenDoiTac: '', loaiDoiTac: 'NCC', soDienThoai: '', diaChi: '' });
+  const [dtForm, setDtForm] = useState({ id: '', maDoiTac: '', tenDoiTac: '', loaiDoiTac: 'NCC', soDienThoai: '', diaChi: '', trangThai: true });
   // Dữ liệu form Tổ
-  const [tsForm, setTsForm] = useState({ id: '', maTo: '', tenTo: '', moTa: '' });
+  const [tsForm, setTsForm] = useState({ id: '', maTo: '', tenTo: '', moTa: '', trangThai: true });
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
 
@@ -43,15 +44,15 @@ const CatalogPage = () => {
     setIsEditing(isEdit);
     if (activeTab === 'DOITAC') {
       if (isEdit && item) {
-        setDtForm({ id: item._id, maDoiTac: item.maDoiTac, tenDoiTac: item.tenDoiTac, loaiDoiTac: item.loaiDoiTac, soDienThoai: item.soDienThoai || '', diaChi: item.diaChi || '' });
+        setDtForm({ id: item.id, maDoiTac: item.maDoiTac, tenDoiTac: item.tenDoiTac, loaiDoiTac: item.loaiDoiTac, soDienThoai: item.soDienThoai || '', diaChi: item.diaChi || '', trangThai: item.trangThai });
       } else {
-        setDtForm({ id: '', maDoiTac: '', tenDoiTac: '', loaiDoiTac: 'NCC', soDienThoai: '', diaChi: '' });
+        setDtForm({ id: '', maDoiTac: '', tenDoiTac: '', loaiDoiTac: 'NCC', soDienThoai: '', diaChi: '', trangThai: true });
       }
     } else {
       if (isEdit && item) {
-        setTsForm({ id: item._id, maTo: item.maTo, tenTo: item.tenTo, moTa: item.moTa || '' });
+        setTsForm({ id: item.id, maTo: item.maTo, tenTo: item.tenTo, moTa: item.moTa || '', trangThai: item.trangThai });
       } else {
-        setTsForm({ id: '', maTo: '', tenTo: '', moTa: '' });
+        setTsForm({ id: '', maTo: '', tenTo: '', moTa: '', trangThai: true });
       }
     }
     setShowModal(true);
@@ -168,12 +169,13 @@ const CatalogPage = () => {
                     <th style={{ padding: '1rem', color: 'var(--text-secondary)' }}>Mô tả nhiệm vụ</th>
                   </>
                 )}
+                <th style={{ padding: '1rem', color: 'var(--text-secondary)' }}>Trạng thái</th>
                 <th style={{ padding: '1rem', color: 'var(--text-secondary)', textAlign: 'right', width: '120px' }}>Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {activeTab === 'DOITAC' && doiTacList.map(item => (
-                <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
+                <tr key={item.id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
                   <td style={{ padding: '1rem', fontWeight: 'bold' }}>{item.maDoiTac}</td>
                   <td style={{ padding: '1rem', color: 'var(--accent-primary)' }}>{item.tenDoiTac}</td>
                   <td style={{ padding: '1rem' }}>
@@ -186,21 +188,23 @@ const CatalogPage = () => {
                   </td>
                   <td style={{ padding: '1rem' }}>{item.soDienThoai || '-'}</td>
                   <td style={{ padding: '1rem' }}>{item.diaChi || '-'}</td>
+                  <td style={{ padding: '1rem' }}><TrangThai dangDung={item.trangThai} /></td>
                   <td style={{ padding: '1rem', textAlign: 'right' }}>
                     <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
-                    <button onClick={() => handleDelete(item._id, 'DOITAC')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>
+                    <button onClick={() => handleDelete(item.id, 'DOITAC')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>
                   </td>
                 </tr>
               ))}
 
               {activeTab === 'TOSANXUAT' && toSanXuatList.map(item => (
-                <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
+                <tr key={item.id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
                   <td style={{ padding: '1rem', fontWeight: 'bold' }}>{item.maTo}</td>
                   <td style={{ padding: '1rem', color: 'var(--accent-primary)', fontSize: '1.1rem' }}>{item.tenTo}</td>
                   <td style={{ padding: '1rem', color: 'var(--text-secondary)' }}>{item.moTa || '---'}</td>
+                  <td style={{ padding: '1rem' }}><TrangThai dangDung={item.trangThai} /></td>
                   <td style={{ padding: '1rem', textAlign: 'right' }}>
                     <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
-                    <button onClick={() => handleDelete(item._id, 'TOSANXUAT')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>
+                    <button onClick={() => handleDelete(item.id, 'TOSANXUAT')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>
                   </td>
                 </tr>
               ))}
@@ -213,9 +217,9 @@ const CatalogPage = () => {
         </div>
       </div>
 
-      {/* Modal Form */}
-      {showModal && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(4px)' }}>
+      {/* Modal Form — createPortal: .glass-panel / hiệu ứng có transform làm hỏng position: fixed */}
+      {showModal && createPortal(
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(4px)' }}>
           <div className="glass-panel" style={{ width: '500px', padding: '2rem', borderRadius: '12px', background: '#1a1f2e', border: '1px solid rgba(255,255,255,0.1)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '1rem' }}>
               <h3 style={{ margin: 0, color: 'white' }}>{isEditing ? 'Cập Nhật' : 'Thêm Mới'} {activeTab === 'DOITAC' ? 'Đối Tác' : 'Tổ Sản Xuất'}</h3>
@@ -252,6 +256,7 @@ const CatalogPage = () => {
                     <input type="text" className="form-input" value={dtForm.diaChi} onChange={e => setDtForm({...dtForm, diaChi: e.target.value})} />
                   </div>
                 </div>
+                {isEditing && <ODangDung checked={dtForm.trangThai} onChange={v => setDtForm({ ...dtForm, trangThai: v })} />}
                 <div style={{ textAlign: 'right', marginTop: '2rem' }}>
                   <button type="submit" className="btn btn-primary"><Save size={16} /> LƯU THÔNG TIN</button>
                 </div>
@@ -280,13 +285,15 @@ const CatalogPage = () => {
                   <label className="form-label">Mô tả nhiệm vụ chuyên môn</label>
                   <textarea className="form-input" rows="3" value={tsForm.moTa} onChange={e => setTsForm({...tsForm, moTa: e.target.value})}></textarea>
                 </div>
+                {isEditing && <ODangDung checked={tsForm.trangThai} onChange={v => setTsForm({ ...tsForm, trangThai: v })} />}
                 <div style={{ textAlign: 'right', marginTop: '2rem' }}>
                   <button type="submit" className="btn btn-primary"><Save size={16} /> LƯU TỔ SX</button>
                 </div>
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <style>{`
@@ -298,5 +305,17 @@ const CatalogPage = () => {
     </div>
   );
 };
+
+// Đang dùng / ngừng dùng: danh mục ngừng dùng không còn hiện trong ô chọn của phiếu mới, nhưng chứng từ cũ vẫn giữ tên
+const TrangThai = ({ dangDung }) => (
+  <span style={{ color: dangDung ? '#10b981' : '#94a3b8', fontSize: '0.85rem' }}>{dangDung ? 'Đang dùng' : 'Ngừng dùng'}</span>
+);
+
+const ODangDung = ({ checked, onChange }) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem', cursor: 'pointer' }}>
+    <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
+    Đang sử dụng <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>(bỏ chọn = ngừng sử dụng, thay cho xoá khi đã có chứng từ)</span>
+  </label>
+);
 
 export default CatalogPage;

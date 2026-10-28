@@ -1117,8 +1117,11 @@ flowchart TD
 `GET/POST /api/kho`, `PUT/DELETE /api/kho/:id`, `GET/POST /api/tosanxuat`, `PUT/DELETE /api/tosanxuat/:id`, `GET/POST /api/doitac`, `PUT/DELETE /api/doitac/:id` · Quyền: xem — mọi vai trò; kho, tổ — `ADMIN`; đối tác thêm / sửa — `ADMIN, THU_KHO`, xoá — `ADMIN` · Story: US-AD-05
 
 - **Input:** kho `{ maKho, tenKho, diaChi?, moTa?, trangThai? }` · tổ `{ maTo, tenTo, moTa?, trangThai? }` · đối tác `{ maDoiTac, tenDoiTac, loaiDoiTac, soDienThoai?, diaChi?, email?, ghiChu?, trangThai? }`, `loaiDoiTac` ∈ `NCC | DAI_LY | KHACH_LE`.
-- **Processing:** mã kho tự viết HOA; mã trùng → 400. Ô chọn trên phiếu chỉ lấy dòng `trangThai = 1`.
-  **Xoá:** nếu đã được tham chiếu (phiếu, kế hoạch, lệnh, QC) → từ chối, gợi ý đặt `trangThai = 0` (*ngừng sử dụng*) 🔧.
+- **Processing:** mã kho, mã tổ tự viết HOA; mã trùng → 400. Danh sách trả cả dòng ngừng dùng; ô chọn trên phiếu chỉ lấy dòng `trangThai = 1`.
+  **Xoá:** nếu đã được tham chiếu → từ chối, gợi ý đặt `trangThai = 0` (*ngừng sử dụng*), **nêu rõ dùng ở đâu, bao nhiêu** 🔧. Kho, tổ đang lưu dạng
+  chuỗi tên (S4) nên đếm theo tên: kho — `PhieuDeNghi.khoXuat / khoNhap`, `TonKho.viTri`; tổ — `KeHoachSanXuat`, `LenhSanXuat`, `HangHoa`,
+  `PhieuNhapXuat.toSanXuat`, `PhieuDeNghi.boPhan`; đối tác — `PhieuNhapXuat.doiTac` (tên) + `KiemTraChatLuong.nhaCungCapId` (khoá ngoại).
+  **Đổi tên** vẫn cho phép: chứng từ cũ giữ tên cũ (ảnh chụp lúc lập).
 - **Output:** `200 / 201` · `400` *"Mã kho đã tồn tại"* / *"Mã tổ đã tồn tại"* / *"Mã đối tác đã tồn tại"* / *"… đang được sử dụng, hãy chuyển sang Ngừng sử dụng"* · `404`
 
 #### F2.4 Cấu hình thông tin công ty
@@ -1126,14 +1129,15 @@ flowchart TD
 
 - **Input:** `{ tenCongTy, maSoThue, diaChi, soDienThoai, email, website, logo }` — `logo` là URL hoặc ảnh base64 (thân request tối đa 1 MB).
 - **Processing:** bảng **chỉ có 1 dòng** (`CK_CauHinh_singleton`: `Id = 1`). GET: chưa có dòng → `INSERT` giá trị mặc định rồi trả về. PUT: `UPDATE … WHERE Id = 1`, ghi `nguoiCapNhat`.
-- **Output:** `200 { …cấu hình }` · `400` (quá 1 MB / sai định dạng)
+  `logo` chỉ nhận chuỗi rỗng, URL `http(s)://` hoặc `data:image/…;base64,` — chặn chuỗi lạ (vd `javascript:`) lọt vào thẻ `<img>` của phiếu in.
+- **Output:** `200 { …cấu hình }` · `400` (quá 1 MB / sai định dạng) *"Logo phải là đường dẫn http(s) hoặc ảnh base64 (data:image/…)"*
 
 #### F2.5 Thông tin hệ thống
 `GET /api/cauhinh/system-info` · Quyền: `ADMIN` · Story: US-AD-05
 
 - **Input:** —
-- **Processing:** đọc phiên bản ứng dụng, trạng thái kết nối CSDL (`SELECT 1`), số bản ghi các bảng chính.
-- **Output:** `200 { phienBan, csdl: { ketNoi, phienBanSQLServer }, soLieu: { hangHoa, phieu, … } }`
+- **Processing:** đọc phiên bản ứng dụng (`package.json`), phiên bản SQL Server, số bản ghi các bảng chính. **Không** trả tên đăng nhập / mật khẩu CSDL, `JWT_SECRET`.
+- **Output:** `200 { phienBan, nodeVersion, moiTruong, uptimeGiay, thoiGianServer, csdl: { ketNoi, ten, mayChu, phienBanSQLServer, banSQLServer }, soLieu: { nguoiDung, hangHoa, kho, toSanXuat, doiTac, phieuNhapXuat, phieuDeNghi } }`
 
 ---
 
@@ -1498,7 +1502,7 @@ Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
 | R8. API nêu trong story có đặc tả I-P-O | ✅ ĐẠT |  |
 | R9. API trong SRS có route ở bản đang chạy, hoặc được đánh dấu 🔧 là API mới | ✅ ĐẠT | 52 API giữ nguyên đường dẫn; API mới: F1.4: PUT /api/auth/users/:p |
 | R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 6 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
-| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 13/60 API — MOD-1: 8/8 · MOD-2: 5/20 · MOD-3: 0/9 · MOD-4: 0/9 · MOD-5: 0/11 · MOD-6: 0/3 |
+| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 28/60 API — MOD-1: 8/8 · MOD-2: 20/20 · MOD-3: 0/9 · MOD-4: 0/9 · MOD-5: 0/11 · MOD-6: 0/3 |
 | R11. Thông báo lỗi trong AC có ở đầu ra của chức năng | ✅ ĐẠT |  |
 | R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 37 FK · 46 CHECK · 36 ca kiểm thử |
 | R13. File được dẫn chiếu tồn tại hoặc đã khai báo "sẽ tạo" | ✅ ĐẠT |  |

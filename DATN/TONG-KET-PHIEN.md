@@ -128,7 +128,7 @@
      Quyền đúng: tạo/sửa = ADMIN, THU_KHO, QUAN_DOC; duyệt/từ chối/hoàn tất = ADMIN, THU_KHO. (Đã có chip task "Add role checks to request-slip API routes".)
    - `validators/khsxValidators.js` cho `trangThai: 'DA_DUYET'` → Quản đốc **tự duyệt** kế hoạch của mình qua API.
    - `utils/dongBoQC.js` cộng cả phiếu QC nháp `CHO_KIEM_TRA` → lệnh có thể tự *Hoàn thành* khi QC chưa kết luận.
-2. Git `QLSX-SQL` **chưa có commit đầu tiên** — nên tạo commit mốc trước khi sửa code.
+2. ~~Git chưa có commit~~ → đã commit theo từng mốc (mốc đầu `21a2019`; xem `git log`).
 3. Thuyết minh: ký, scan, nộp, cập nhật Google Sheet lớp (việc của SV).
 4. Hạn chế đã biết (ghi trong `DATABASE.md` mục 5): `phieuThamChieu`/`doiTac` của phiếu kho vẫn là chuỗi tự do
    → chưa trừ được phần đã xuất thực tế cho từng KH; float → DECIMAL khi migrate có thể lệch 0,0001 ở thẻ kho.
@@ -147,14 +147,17 @@
 3. **MOD-2 Danh mục** — chia 2 phần (SV đã duyệt kế hoạch 28/10; chi tiết + 8 câu phản biện: `M3-ho-so-danh-muc-tai-lieu.md`):
    - **Phần A ✅ (28/10)** hàng hoá + import giá vốn CSV: 5/5 API, 20 ca (cả bộ **68/68**), bộ đọc CSV chuẩn `frontend/src/utils/docCSV.js`,
      chặn giá dạng "15.000", không đổi được mã hàng, xoá: BOM / còn tồn / có chứng từ (FK) đều chặn.
-   - **Phần B ⬜ — việc tiếp theo:** F2.3 kho, tổ sản xuất, đối tác · F2.4 cấu hình công ty · F2.5 thông tin hệ thống — trang `CatalogPage.jsx`,
-     `SettingsPage.jsx` (tab công ty / kho / hệ thống). Quyết định đã chốt: xoá kho / tổ đang được dùng → backend đếm các cột chuỗi tên
-     (PhieuDeNghi.khoXuat/khoNhap, KeHoachSanXuat / LenhSanXuat / HangHoa / PhieuNhapXuat.toSanXuat) → từ chối, gợi ý *ngừng sử dụng*;
-     đổi tên vẫn cho, phiếu cũ giữ tên cũ. Đối tác: FK từ `KiemTraChatLuong.nhaCungCapId` + chuỗi `PhieuNhapXuat.doiTac`.
-4. Sau đó theo SRS mục 0.6: **MOD-5** (F5.0 ghi kho, F5.1 phiếu nhập / xuất) → **MOD-3** → **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6)
-   → **MOD-4** (F4.6) → **MOD-6**. Mỗi module: CSDL → API → kiểm thử theo AC → giao diện (`_id` → `id`, tên trường theo B5).
-   Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 8/60).
-5. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-6. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-7. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+   - **Phần B ✅ (28/10)** kho, tổ, đối tác, cấu hình công ty, thông tin hệ thống: 15 ca (cả bộ **83/83**). Một hàm `taoDanhMuc()` sinh CRUD
+     cho 3 danh mục; xoá khi đang dùng → nêu rõ dùng ở đâu + gợi ý *ngừng sử dụng*; đổi tên vẫn cho. `CatalogPage` có ô *Đang sử dụng*,
+     modal chuyển sang `createPortal`. Thông tin hệ thống không lộ mật khẩu CSDL / `JWT_SECRET` (có ca kiểm thử).
+   → **MOD-2 xong: 20/20 API.** Tổng tiến độ API (R14): 28/60.
+4. **Tiếp theo: MOD-5 phần lõi** (SRS 0.6): F5.0 `ghiBienDongKho()` — điểm ghi kho duy nhất + `tinhGiaVon()` (bình quân gia quyền liên hoàn,
+   khoá dòng `UPDLOCK`), F5.1 phiếu nhập / xuất trực tiếp (`NHAP_MUA` bắt buộc đơn giá > 0, quy đổi đơn vị mua). Story US-TK-01, TK-02.
+   Giao diện: `WarehousePage.jsx`. Bắt đầu bằng bước kế hoạch.
+5. Sau đó theo SRS mục 0.6: **MOD-3** → **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**.
+   Mỗi module: CSDL → API → kiểm thử theo AC → giao diện (`_id` → `id`, tên trường theo B5).
+   Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 28/60).
+6. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+7. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+8. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

@@ -1,7 +1,7 @@
 # M3 — Quản lý danh mục (SRS: MOD-2 · Danh mục)
 
-> **Trạng thái (28/10/2026):** **Phần A — Hàng hoá + import giá vốn: ✅ xong** (5/5 API, 20 ca kiểm thử, cả bộ 68/68, đã thử trên trình duyệt) ·
-> **Phần B — kho, tổ sản xuất, đối tác, cấu hình công ty, thông tin hệ thống: ⬜ chưa làm.**
+> **Trạng thái (28/10/2026): ✅ MOD-2 xong — 20/20 API.** Phần A (hàng hoá + import giá vốn) 20 ca · phần B (kho, tổ sản xuất, đối tác,
+> cấu hình công ty, thông tin hệ thống) 15 ca · cả bộ kiểm thử **83/83** · cả hai phần đã thử trên trình duyệt.
 > Đặc tả: `SRS.md` Bước 5 F2.1–F2.5 · story US-AD-04, US-AD-05.
 
 ## 1. Các danh mục
@@ -9,10 +9,10 @@
 | Danh mục | Bảng | Chức năng | Phần |
 |---|---|---|:-:|
 | Hàng hoá | `HangHoa` | CRUD, phân loại (Vật tư / Bán thành phẩm / Thành phẩm), ĐVT, quy đổi đơn vị mua, giá vốn định mức, **import giá vốn từ CSV** | A ✅ |
-| Kho | `Kho` | CRUD, ngừng sử dụng | B |
-| Tổ sản xuất | `ToSanXuat` | CRUD, dùng cho ô chọn "bộ phận" | B |
-| Đối tác | `DoiTac` | CRUD nhà cung cấp / đại lý / khách lẻ | B |
-| Cấu hình công ty | `CauHinhHeThong` | Thông tin đầu phiếu in (tên, MST, địa chỉ, logo) — đúng 1 dòng | B |
+| Kho | `Kho` | CRUD, ngừng sử dụng | B ✅ |
+| Tổ sản xuất | `ToSanXuat` | CRUD, ngừng sử dụng, dùng cho ô chọn "bộ phận" | B ✅ |
+| Đối tác | `DoiTac` | CRUD nhà cung cấp / đại lý / khách lẻ, ngừng sử dụng | B ✅ |
+| Cấu hình công ty | `CauHinhHeThong` | Thông tin đầu phiếu in (tên, MST, địa chỉ, logo) — đúng 1 dòng; kèm thông tin hệ thống | B ✅ |
 
 **Hai loại giá vốn — đừng nhầm:** `HangHoa.giaVon` là giá **định mức** (nhập tay / import CSV, dùng ước tính, báo giá);
 `TonKho.donGiaBinhQuan` là giá **thực tế** tính từ phiếu nhập (MOD-5). Import CSV ở đây **chỉ** đổi giá định mức, không đụng tồn kho.
@@ -68,7 +68,55 @@ CSDL: giá vào đúng cột `giaVon` · sửa tồn tối thiểu · xoá thàn
 8. **Tìm kiếm có an toàn không?** Từ khoá luôn đi qua tham số (không nối chuỗi SQL → không SQL injection). Ký tự `%`, `_`, `[` có nghĩa đặc biệt trong
    `LIKE` nên được bọc `[ ]` — gõ `%` không trả về toàn bộ danh mục. Collation `Vietnamese_CI_AS`: không phân biệt hoa thường, có phân biệt dấu.
 
-## 4. Nội dung cho báo cáo
-- [x] Phân biệt 2 loại giá vốn · ràng buộc dữ liệu · AC → ca kiểm thử (phần A)
-- [ ] Ảnh: danh sách hàng hoá, form thêm / sửa, hộp thoại import (xem trước + báo cáo kết quả)
-- [ ] Phần B
+## 4. Phần B — Kho, tổ sản xuất, đối tác, cấu hình công ty, thông tin hệ thống
+
+| Lớp | File |
+|---|---|
+| CSDL | `backend/models/DanhMuc.js` — `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` (cùng khuôn nên chung một file) |
+| API | `controllers/danhMucController.js` (một hàm `taoDanhMuc()` sinh bộ CRUD cho 3 danh mục), `controllers/cauHinhController.js`; 4 file route giữ tên bản gốc: `khoRoutes`, `toSanXuatRoutes`, `doiTacRoutes`, `cauHinhRoutes`; `validators/danhMucValidators.js` |
+| Giao diện | `pages/CatalogPage.jsx` (đối tác, tổ — thêm cột + ô *Đang sử dụng*, modal chuyển sang `createPortal`), `pages/SettingsPage.jsx` (tab công ty, kho, hệ thống) |
+| Kiểm thử | `tests/mod2.danhMuc.test.js` — 15 ca |
+
+| API | Quyền |
+|---|---|
+| `GET /api/kho`, `/api/tosanxuat`, `/api/doitac`, `/api/cauhinh` | mọi vai trò (ô chọn trên phiếu, đầu phiếu in) |
+| `POST/PUT/DELETE` kho, tổ · `PUT /api/cauhinh` · `GET /api/cauhinh/system-info` | ADMIN |
+| `POST/PUT /api/doitac` | ADMIN, THU_KHO · xoá: ADMIN |
+
+**Đối chiếu AC → ca kiểm thử**
+
+| AC | Ca kiểm thử | |
+|---|---|:-:|
+| US-AD-05 AC1 | thêm kho → mã tự viết HOA, đang dùng, Quản đốc đọc thấy ngay trong danh sách cho ô chọn | ✅ |
+| AC2 | sửa địa chỉ công ty → Thủ kho đọc được ngay; CSDL ghi người sửa | ✅ |
+| AC3 | trùng mã kho / mã tổ / mã đối tác → câu báo đúng loại | ✅ |
+| AC4 | kho có phiếu đề nghị dùng tới · tổ gắn mặt hàng + kế hoạch · đối tác có phiếu nhập → không xoá, nêu rõ dùng ở đâu, gợi ý ngừng sử dụng · chuyển ngừng dùng được · chưa ai dùng → xoá được | ✅ |
+| F2.3 | đổi tên tổ đang dùng vẫn được · đổi mã sang mã đã có → 400 · dữ liệu sai → 400 · id không có → 404 | ✅ |
+| F2.4 | chưa có dòng cấu hình → tự tạo mặc định · CSDL chặn dòng thứ hai · logo `javascript:` → 400, ảnh base64 → được · email sai → 400 | ✅ |
+| F2.5 | Quản trị xem được phiên bản, CSDL, số liệu — chuỗi JSON **không chứa** mật khẩu CSDL, `JWT_SECRET` | ✅ |
+| K7 | mọi vai trò xem được · kho, tổ, cấu hình, thông tin hệ thống chỉ Quản trị (3 vai trò còn lại × 8 route → 403) · Thủ kho thêm / sửa đối tác được nhưng không xoá · chưa đăng nhập → 401 | ✅ |
+
+**Đã thử trên trình duyệt:** danh sách đối tác / tổ có cột trạng thái · xoá tổ *Tổ May bọc* → báo *"đang được sử dụng (2 kế hoạch sản xuất,
+2 mặt hàng), hãy chuyển sang Ngừng sử dụng"* · bỏ chọn *Đang sử dụng* → tổ chuyển *Ngừng dùng* · tab công ty đọc / lưu địa chỉ ·
+tab kho · tab hệ thống (SQL Server Express 15.0.2000.5, `localhost:1433`, 6 số liệu). Sau đó nạp lại dữ liệu mẫu.
+
+## 5. Giải thích để phản biện (phần B)
+
+1. **Ba danh mục, một hàm `taoDanhMuc()` — vì sao?** Kho, tổ, đối tác cùng một khuôn: mã duy nhất, tên, đang dùng / ngừng dùng, xoá phải kiểm
+   đang dùng ở đâu. Viết một lần, mỗi danh mục chỉ khai báo phần khác (trường, câu SQL đếm nơi dùng) → sửa luật chung một chỗ, không lệch nhau.
+   Route vẫn tách 4 file như bản gốc để đọc quyền của từng API cho dễ.
+2. **Vì sao không cho xoá mà bắt "ngừng sử dụng"?** Phiếu cũ lưu tên kho / tổ; xoá danh mục thì không xoá được dấu vết trên phiếu, nhưng báo cáo theo
+   kho / tổ sẽ mất "chủ". Ngừng sử dụng: không còn hiện trong ô chọn của phiếu **mới**, lịch sử vẫn nguyên.
+3. **Kho, tổ lưu dạng tên — kiểm "đang dùng" thế nào?** Đếm theo tên ở mọi cột chứa tên (phiếu đề nghị, tồn kho, kế hoạch, lệnh, hàng hoá…) bằng
+   một câu `UNION ALL`, rồi báo **dùng ở đâu, bao nhiêu**. Đây là hệ quả của S4 (chưa chuyển sang khoá ngoại — chờ GVHD); nếu chuyển sang khoá ngoại
+   thì CSDL tự chặn như với đối tác ở phiếu QC, bỏ được các câu đếm.
+4. **Cấu hình chỉ một dòng — ai bảo đảm?** CSDL: `CHECK (Id = 1)` + khoá chính → không thể có dòng thứ hai kể cả khi gọi SQL trực tiếp (có ca kiểm thử).
+   Backend: `findOrCreate` — CSDL mới chưa có dòng nào thì tự tạo với giá trị mặc định của schema.
+5. **Vì sao kiểm logo?** Logo được gắn vào thẻ `<img>` của phiếu in. Chỉ nhận URL `http(s)` hoặc ảnh base64 để chuỗi lạ (vd `javascript:…`) không lọt vào trang.
+6. **Thông tin hệ thống có lộ gì không?** Chỉ Quản trị xem được; không trả tên đăng nhập, mật khẩu CSDL hay `JWT_SECRET` — có ca kiểm thử dò chuỗi JSON.
+7. **Modal phải dùng `createPortal` — sao lại sửa trang này?** Quy tắc giao diện của dự án (SYSTEM-PROMPT mục 5.12): phần tử cha có `backdrop-filter` / hiệu ứng
+   `transform` làm `position: fixed` của modal bị "nhốt" trong khung cha. Trang Danh mục bản gốc chưa theo quy tắc → sửa khi chuyển trang.
+
+## 6. Nội dung cho báo cáo
+- [x] Phân biệt 2 loại giá vốn · ràng buộc dữ liệu · AC → ca kiểm thử (phần A, phần B)
+- [ ] Ảnh: danh sách hàng hoá, form thêm / sửa, hộp thoại import (xem trước + báo cáo kết quả), trang Danh mục, Cài đặt (công ty, hệ thống)

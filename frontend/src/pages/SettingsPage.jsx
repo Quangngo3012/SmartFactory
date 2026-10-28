@@ -194,7 +194,7 @@ const KhoTab = ({ hdrs, jsonHdrs }) => {
 
   const openModal = (edit = false, item = null) => {
     setIsEditing(edit);
-    if (edit && item) setForm({ id: item._id, maKho: item.maKho, tenKho: item.tenKho, diaChi: item.diaChi || '', moTa: item.moTa || '', trangThai: item.trangThai });
+    if (edit && item) setForm({ id: item.id, maKho: item.maKho, tenKho: item.tenKho, diaChi: item.diaChi || '', moTa: item.moTa || '', trangThai: item.trangThai });
     else setForm({ id: '', maKho: '', tenKho: '', diaChi: '', moTa: '', trangThai: true });
     setShowModal(true);
   };
@@ -244,7 +244,7 @@ const KhoTab = ({ hdrs, jsonHdrs }) => {
             ) : list.length === 0 ? (
               <tr><td colSpan="5" style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chưa có kho nào. Bấm "Thêm Kho" để khai báo.</td></tr>
             ) : list.map(item => (
-              <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
+              <tr key={item.id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
                 <td style={{ padding: '0.85rem', fontWeight: 'bold' }}>{item.maKho}</td>
                 <td style={{ padding: '0.85rem', color: 'var(--accent-primary)' }}>{item.tenKho}</td>
                 <td style={{ padding: '0.85rem', color: 'var(--text-secondary)' }}>{item.diaChi || '—'}</td>
@@ -259,7 +259,7 @@ const KhoTab = ({ hdrs, jsonHdrs }) => {
                 </td>
                 <td style={{ padding: '0.85rem', textAlign: 'right' }}>
                   <button onClick={() => openModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.6rem' }}><Edit2 size={16} /></button>
-                  <button onClick={() => handleDelete(item._id)} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16} /></button>
+                  <button onClick={() => handleDelete(item.id)} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16} /></button>
                 </td>
               </tr>
             ))}
@@ -441,14 +441,19 @@ const HeThongTab = ({ hdrs }) => {
     </div>
   );
 
-  const dbOk = info.database?.trangThai === 'Đang kết nối';
+  // F2.5 (SRS Bước 5): { phienBan, csdl: { ketNoi, ten, mayChu, phienBanSQLServer, banSQLServer }, soLieu: {…} }
+  const dbOk = info.csdl?.ketNoi === true;
+  const sl = info.soLieu || {};
 
   return (
     <div>
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        <StatCard label="Người dùng" value={info.soLieu?.soNguoiDung ?? 0} color="#3b82f6" />
-        <StatCard label="Mặt hàng" value={info.soLieu?.soHangHoa ?? 0} color="#f59e0b" />
-        <StatCard label="Kho" value={info.soLieu?.soKho ?? 0} color="#10b981" />
+        <StatCard label="Người dùng" value={sl.nguoiDung ?? 0} color="#3b82f6" />
+        <StatCard label="Mặt hàng" value={sl.hangHoa ?? 0} color="#f59e0b" />
+        <StatCard label="Kho" value={sl.kho ?? 0} color="#10b981" />
+        <StatCard label="Tổ sản xuất" value={sl.toSanXuat ?? 0} />
+        <StatCard label="Đối tác" value={sl.doiTac ?? 0} />
+        <StatCard label="Phiếu nhập / xuất" value={sl.phieuNhapXuat ?? 0} />
       </div>
 
       <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px' }}>
@@ -458,17 +463,18 @@ const HeThongTab = ({ hdrs }) => {
             <RefreshCw size={14} /> Làm mới
           </button>
         </div>
-        <Row icon={<Info size={16} />} label="Phiên bản ứng dụng" value={`v${info.appVersion}`} />
+        <Row icon={<Info size={16} />} label="Phiên bản ứng dụng" value={`v${info.phienBan}`} />
         <Row icon={<Server size={16} />} label="Node.js" value={info.nodeVersion} />
         <Row icon={<Settings size={16} />} label="Môi trường" value={info.moiTruong} />
         <Row icon={<RefreshCw size={16} />} label="Thời gian hoạt động (server)" value={fmtUptime(info.uptimeGiay)} />
-        <Row icon={<Database size={16} />} label="Kết nối Database"
-          value={<span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>{dbOk && <CheckCircle size={15} />}{info.database?.trangThai}</span>}
+        <Row icon={<Database size={16} />} label="Kết nối CSDL"
+          value={<span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>{dbOk && <CheckCircle size={15} />}{dbOk ? 'Đang kết nối' : 'Mất kết nối'}</span>}
           valueColor={dbOk ? '#10b981' : '#ef4444'} />
-        <Row icon={<Database size={16} />} label="Tên Database" value={info.database?.tenDB} />
+        <Row icon={<Database size={16} />} label="SQL Server" value={`${info.csdl?.banSQLServer || ''} ${info.csdl?.phienBanSQLServer || ''}`.trim()} />
+        <Row icon={<Database size={16} />} label="Tên CSDL" value={info.csdl?.ten} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 0' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}><Server size={16} /> Host Database</span>
-          <span style={{ fontWeight: 600, color: 'var(--text-primary)', maxWidth: '60%', textAlign: 'right', wordBreak: 'break-all' }}>{info.database?.host}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}><Server size={16} /> Máy chủ CSDL</span>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)', maxWidth: '60%', textAlign: 'right', wordBreak: 'break-all' }}>{info.csdl?.mayChu}</span>
         </div>
       </div>
     </div>

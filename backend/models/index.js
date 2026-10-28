@@ -6,8 +6,9 @@
 import sequelize from '../config/db.js';
 import NguoiDung from './NguoiDung.js'; // MOD-1
 import HangHoa from './HangHoa.js';     // MOD-2
+import { Kho, ToSanXuat, DoiTac, CauHinhHeThong } from './DanhMuc.js'; // MOD-2
 
-const models = { NguoiDung, HangHoa };
+const models = { NguoiDung, HangHoa, Kho, ToSanXuat, DoiTac, CauHinhHeThong };
 
 for (const model of Object.values(models)) {
   if (typeof model.lienKet === 'function') model.lienKet(models);

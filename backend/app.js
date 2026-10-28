@@ -10,6 +10,10 @@ import logger from './utils/logger.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
 import hangHoaRoutes from './routes/hangHoaRoutes.js';
+import khoRoutes from './routes/khoRoutes.js';
+import toSanXuatRoutes from './routes/toSanXuatRoutes.js';
+import doiTacRoutes from './routes/doiTacRoutes.js';
+import cauHinhRoutes from './routes/cauHinhRoutes.js';
 
 const app = express();
 
@@ -45,6 +49,10 @@ app.get('/api/health', async (req, res) => {
 // ---- Các module đã chuyển sang SQL Server — gắn dần theo thứ tự SRS Phần 0 mục 0.6 ----
 app.use('/api/auth', authRoutes); // MOD-1 · Xác thực & Người dùng
 app.use('/api/hanghoa', hangHoaRoutes); // MOD-2 · Danh mục — hàng hoá
+app.use('/api/kho', khoRoutes); // MOD-2 · Danh mục — kho
+app.use('/api/tosanxuat', toSanXuatRoutes); // MOD-2 · Danh mục — tổ sản xuất
+app.use('/api/doitac', doiTacRoutes); // MOD-2 · Danh mục — đối tác
+app.use('/api/cauhinh', cauHinhRoutes); // MOD-2 · Cấu hình công ty + thông tin hệ thống
 
 app.use(notFound);
 app.use(errorHandler);
