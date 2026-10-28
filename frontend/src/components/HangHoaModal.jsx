@@ -98,19 +98,26 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     try {
       setLoading(true);
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-      const url = initialData 
-        ? `${API_BASE_URL}/api/hanghoa/${initialData._id}`
+      const url = initialData
+        ? `${API_BASE_URL}/api/hanghoa/${initialData.id}`
         : `${API_BASE_URL}/api/hanghoa`;
-      
+
       const method = initialData ? 'PUT' : 'POST';
 
+      // Ô số để trống trả về chuỗi rỗng → gửi 0; backend chỉ nhận số không âm
+      const soHoa = (v) => (v === '' || v === null || v === undefined ? 0 : Number(v));
       const res = await fetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${userInfo?.token}`
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          tonToiThieu: soHoa(formData.tonToiThieu),
+          giaVon: soHoa(formData.giaVon),
+          heSoQuyDoi: soHoa(formData.heSoQuyDoi),
+        })
       });
 
       const data = await res.json();

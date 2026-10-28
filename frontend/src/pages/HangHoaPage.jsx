@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Search, Plus, Edit2, Trash2, ChevronLeft, ChevronRight, Upload, Download, X, CheckCircle, AlertCircle } from 'lucide-react';
 import HangHoaModal from '../components/HangHoaModal';
 import { API_BASE_URL } from '../services/api';
+import { docBangGiaVon } from '../utils/docCSV';
 import toast from 'react-hot-toast';
 
 const PAGE_SIZE = 20;
@@ -18,7 +19,8 @@ const HangHoaPage = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [importModal, setImportModal] = useState(false);
-  const [importPreview, setImportPreview] = useState(null); // { items, errors }
+  const [importPreview, setImportPreview] = useState(null); // { items, loiDong, loiFile } — đọc ở trình duyệt
+  const [importKetQua, setImportKetQua] = useState(null);   // { message, updated, notFound, dongLoi } — máy chủ trả về
   const [importLoading, setImportLoading] = useState(false);
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
@@ -63,35 +65,13 @@ const HangHoaPage = () => {
     fetchHangHoa(newPage);
   };
 
-  const parseCSV = (text) => {
-    const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
-    if (lines.length < 2) return { items: [], errors: ['File không có dữ liệu'] };
-
-    const headers = lines[0].replace(/^﻿/, '').split(',').map(h => h.trim());
-    const maIdx = headers.findIndex(h => h.toLowerCase() === 'mahanghoa');
-    const giaIdx = headers.findIndex(h => h.toLowerCase() === 'giavon');
-    if (maIdx === -1 || giaIdx === -1) return { items: [], errors: ['File thiếu cột maHangHoa hoặc giaVon'] };
-
-    const items = [];
-    const errors = [];
-    lines.slice(1).forEach((line, i) => {
-      const cols = line.split(',');
-      const ma = (cols[maIdx] || '').trim();
-      const gia = parseFloat((cols[giaIdx] || '').trim());
-      if (!ma) return;
-      if (isNaN(gia) || gia < 0) { errors.push(`Dòng ${i + 2}: giá vốn không hợp lệ (${cols[giaIdx]})`); return; }
-      items.push({ maHangHoa: ma, giaVon: gia });
-    });
-    return { items, errors };
-  };
-
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const result = parseCSV(ev.target.result);
-      setImportPreview(result);
+      setImportKetQua(null);
+      setImportPreview(docBangGiaVon(ev.target.result)); // bộ đọc CSV chuẩn RFC 4180 — utils/docCSV.js
     };
     reader.readAsText(file, 'UTF-8');
     e.target.value = '';
@@ -102,6 +82,7 @@ const HangHoaPage = () => {
     try {
       setImportLoading(true);
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+      // Gửi MỌI dòng kèm số dòng (kể cả dòng lỗi) → máy chủ kiểm lại và trả báo cáo đầy đủ, không dòng nào bị bỏ qua âm thầm
       const res = await fetch(`${API_BASE_URL}/api/hanghoa/import-gia`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
@@ -110,8 +91,7 @@ const HangHoaPage = () => {
       const data = await res.json();
       if (res.ok) {
         toast.success(data.message);
-        if (data.notFound?.length) toast.error(`Không tìm thấy: ${data.notFound.join(', ')}`);
-        setImportModal(false);
+        setImportKetQua(data);
         setImportPreview(null);
         fetchHangHoa(1);
       } else {
@@ -125,7 +105,8 @@ const HangHoaPage = () => {
   };
 
   const downloadMauCSV = () => {
-    const csv = 'maHangHoa,giaVon,ghiChu\nVT001,15000,Vi du vat tu\nBTP001,0,Ban thanh pham\nTP001,0,Thanh pham\n';
+    // Ô có dấu phẩy phải bọc ngoặc kép — bộ đọc mới hiểu đúng (bộ đọc cũ tách thô theo dấu phẩy nên lệch cột)
+    const csv = 'maHangHoa,giaVon,ghiChu\nVT001,15000,"Thép tấm, dày 2 mm"\nBTP001,0,Bán thành phẩm\nTP001,0,Thành phẩm\n';
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -260,7 +241,7 @@ const HangHoaPage = () => {
                 hangHoas.map((item) => {
                   const badge = getBadgeStyle(item.loaiHangHoa);
                   return (
-                    <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)', transition: 'background 0.2s' }} className="table-row-hover">
+                    <tr key={item.id} style={{ borderBottom: '1px solid var(--glass-border)', transition: 'background 0.2s' }} className="table-row-hover">
                       <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>{item.maHangHoa}</td>
                       <td style={{ padding: '1rem 1.5rem' }}>{item.tenHangHoa}</td>
                       <td style={{ padding: '1rem 1.5rem' }}>
@@ -293,7 +274,7 @@ const HangHoaPage = () => {
                             <Edit2 size={18} />
                           </button>
                           <button 
-                            onClick={() => handleDelete(item._id)}
+                            onClick={() => handleDelete(item.id)}
                             style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer' }} 
                             title="Xóa"
                           >
@@ -358,18 +339,41 @@ const HangHoaPage = () => {
           <div style={{ width: '100%', maxWidth: '520px', borderRadius: '12px', background: 'var(--glass-bg)', backdropFilter: 'blur(12px)', border: '1px solid var(--glass-border)', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
             <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}>Import Giá Vốn từ CSV</h3>
-              <button type="button" onClick={() => { setImportModal(false); setImportPreview(null); }} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={22} /></button>
+              <button type="button" onClick={() => { setImportModal(false); setImportPreview(null); setImportKetQua(null); }} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={22} /></button>
             </div>
             <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              {!importPreview ? (
+              {importKetQua ? (
+                <>
+                  {/* Báo cáo của MÁY CHỦ sau khi ghi (US-AD-04 AC2, AC5) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10b981' }}>
+                    <CheckCircle size={18} /> <strong>{importKetQua.message}</strong>
+                  </div>
+                  {importKetQua.notFound?.length > 0 && (
+                    <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: '8px', padding: '0.75rem 1rem', color: '#f59e0b', fontSize: '0.85rem' }}>
+                      Không tìm thấy {importKetQua.notFound.length} mã: {importKetQua.notFound.join(', ')}
+                    </div>
+                  )}
+                  {importKetQua.dongLoi?.length > 0 && (
+                    <div style={{ maxHeight: '220px', overflowY: 'auto', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '8px', padding: '0.75rem 1rem' }}>
+                      <div style={{ color: '#ef4444', fontWeight: 600, marginBottom: '0.4rem' }}>{importKetQua.dongLoi.length} dòng lỗi — không được ghi:</div>
+                      {importKetQua.dongLoi.map((l) => (
+                        <div key={l.dong} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444', fontSize: '0.85rem' }}>
+                          <AlertCircle size={14} /> Dòng {l.dong}{l.ma ? ` (${l.ma})` : ''}: {l.lyDo}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <button type="button" onClick={() => { setImportModal(false); setImportKetQua(null); }} className="btn">Đóng</button>
+                </>
+              ) : !importPreview ? (
                 <>
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0 }}>
                     File CSV cần có 2 cột bắt buộc: <strong>maHangHoa</strong> và <strong>giaVon</strong>. Cột ghiChu tùy chọn.
                   </p>
                   <div style={{ background: 'rgba(0,0,0,0.25)', borderRadius: '8px', padding: '0.75rem 1rem', fontFamily: 'monospace', fontSize: '0.8rem', color: '#94a3b8', lineHeight: 1.8 }}>
                     <div>maHangHoa,giaVon,ghiChu</div>
-                    <div>VT001,15000,Thep tam</div>
-                    <div>VT002,8500,Oc vit</div>
+                    <div>VT001,15000,"Thép tấm, dày 2 mm"</div>
+                    <div>VT002,8500,Ốc vít</div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem' }}>
                     <button type="button" onClick={downloadMauCSV} className="btn" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)' }}>
@@ -383,11 +387,15 @@ const HangHoaPage = () => {
                 </>
               ) : (
                 <>
-                  {importPreview.errors?.length > 0 && (
-                    <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '8px', padding: '0.75rem 1rem' }}>
-                      {importPreview.errors.map((e, i) => (
-                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444', fontSize: '0.85rem' }}>
-                          <AlertCircle size={14} /> {e}
+                  {/* Xem trước ở trình duyệt — máy chủ sẽ kiểm lại từng dòng khi ghi */}
+                  {(importPreview.loiFile || importPreview.loiDong?.length > 0) && (
+                    <div style={{ maxHeight: '160px', overflowY: 'auto', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '8px', padding: '0.75rem 1rem' }}>
+                      {importPreview.loiFile && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444', fontSize: '0.85rem' }}><AlertCircle size={14} /> {importPreview.loiFile}</div>
+                      )}
+                      {importPreview.loiDong?.map((l) => (
+                        <div key={l.dong} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#ef4444', fontSize: '0.85rem' }}>
+                          <AlertCircle size={14} /> Dòng {l.dong}{l.ma ? ` (${l.ma})` : ''}: {l.lyDo}
                         </div>
                       ))}
                     </div>
@@ -396,26 +404,36 @@ const HangHoaPage = () => {
                     <>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10b981' }}>
                         <CheckCircle size={18} />
-                        <span>Đọc được <strong>{importPreview.items.length}</strong> mã hàng hợp lệ</span>
+                        <span>
+                          Đọc được <strong>{importPreview.items.length}</strong> dòng
+                          {importPreview.loiDong?.length > 0 && <> — <strong style={{ color: '#ef4444' }}>{importPreview.loiDong.length}</strong> dòng lỗi sẽ được báo lại, không ghi</>}
+                        </span>
                       </div>
                       <div style={{ maxHeight: '200px', overflowY: 'auto', background: 'rgba(0,0,0,0.2)', borderRadius: '8px', padding: '0.5rem' }}>
                         <table style={{ width: '100%', fontSize: '0.8rem', borderCollapse: 'collapse' }}>
                           <thead>
                             <tr style={{ color: 'var(--text-secondary)' }}>
+                              <th style={{ padding: '0.4rem 0.5rem', textAlign: 'left' }}>Dòng</th>
                               <th style={{ padding: '0.4rem 0.5rem', textAlign: 'left' }}>Mã Hàng</th>
                               <th style={{ padding: '0.4rem 0.5rem', textAlign: 'right' }}>Giá Vốn (đ)</th>
                             </tr>
                           </thead>
                           <tbody>
-                            {importPreview.items.slice(0, 50).map((it, i) => (
-                              <tr key={i} style={{ borderTop: '1px solid var(--glass-border)' }}>
-                                <td style={{ padding: '0.4rem 0.5rem' }}>{it.maHangHoa}</td>
-                                <td style={{ padding: '0.4rem 0.5rem', textAlign: 'right', fontWeight: 600 }}>{it.giaVon.toLocaleString('vi-VN')}</td>
-                              </tr>
-                            ))}
+                            {importPreview.items.slice(0, 50).map((it) => {
+                              const loi = importPreview.loiDong?.some((l) => l.dong === it.dong);
+                              return (
+                                <tr key={it.dong} style={{ borderTop: '1px solid var(--glass-border)', color: loi ? '#ef4444' : undefined }}>
+                                  <td style={{ padding: '0.4rem 0.5rem', color: 'var(--text-secondary)' }}>{it.dong}</td>
+                                  <td style={{ padding: '0.4rem 0.5rem' }}>{it.maHangHoa || '—'}</td>
+                                  <td style={{ padding: '0.4rem 0.5rem', textAlign: 'right', fontWeight: 600 }}>
+                                    {loi ? it.giaVon || '—' : Number(it.giaVon).toLocaleString('vi-VN')}
+                                  </td>
+                                </tr>
+                              );
+                            })}
                           </tbody>
                         </table>
-                        {importPreview.items.length > 50 && <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.75rem', margin: '0.5rem 0 0' }}>... và {importPreview.items.length - 50} mã khác</p>}
+                        {importPreview.items.length > 50 && <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.75rem', margin: '0.5rem 0 0' }}>... và {importPreview.items.length - 50} dòng khác</p>}
                       </div>
                       <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
                         <button type="button" onClick={() => setImportPreview(null)} className="btn" style={{ flex: 1, background: 'transparent', border: '1px solid var(--glass-border)' }}>Chọn file khác</button>

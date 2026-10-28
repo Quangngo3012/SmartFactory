@@ -168,7 +168,8 @@
   - Tìm kiếm: `WHERE maHangHoa LIKE @kw OR tenHangHoa LIKE @kw` (từ khoá đã escape), phân trang `OFFSET … FETCH NEXT …`.
   - Xoá: đang nằm trong `DinhMucBOM` / `DinhMucBOM_ChiTiet` → 400; `TonKho.soLuong + soLuongCachLy > 0` → 400;
     đã có `TheKho` / phiếu → CSDL chặn bằng FK → 400 *"Mặt hàng đã có chứng từ, không xoá được"* 🔧.
-- **Output:** `200 { data, total, page, pages }` · `201` · `200` · `200 { message: "Đã xoá hàng hoá" }` · `400` *"Mã hàng hoá đã tồn tại"* / *"Không thể xóa: hàng hoá đang được dùng trong BOM"* / *"Không thể xóa: hàng hoá đang có tồn kho. Hãy xuất hết tồn kho trước."* · `404`
+  - Sửa: **không đổi được `maHangHoa`** (đã in trên chứng từ). Quy đổi: `KHONG` → xoá `donViMua`, `heSoQuyDoi`; `CO_DINH` cần `donViMua` + hệ số > 0; `BIEN_THIEN` cần `donViMua`.
+- **Output:** `200 { data, total, page, pages }` · `201` · `200` · `200 { message: "Đã xoá hàng hoá" }` · `400` *"Mã hàng hoá đã tồn tại"* / *"Không thể xóa: hàng hoá đang được dùng trong BOM"* / *"Không thể xóa: hàng hoá đang có tồn kho. Hãy xuất hết tồn kho trước."* / *"Mặt hàng đã có chứng từ, không xoá được"* / *"Không đổi được mã hàng hoá — …"* / *"Quy đổi cố định phải có hệ số lớn hơn 0 …"* · `404` *"Không tìm thấy hàng hoá"*
 
 ### F2.2 Import giá vốn định mức từ CSV
 `POST /api/hanghoa/import-gia` · Quyền: `ADMIN` · Story: US-AD-04 AC2, AC5
@@ -176,7 +177,8 @@
 - **Input:** `{ items: [{ maHangHoa, giaVon }] }` — giao diện đọc file CSV bằng **parser đúng chuẩn RFC 4180** (hiểu ngoặc kép, dấu phẩy trong ô) 🔧, gửi kèm số dòng gốc.
 - **Processing:**
   1. `items` rỗng / không phải mảng → 400.
-  2. Từng dòng: `maHangHoa` trống, hoặc `giaVon` không phải số, hoặc < 0 → đưa vào `dongLoi` kèm số dòng và lý do 🔧 *(bản đang chạy bỏ qua âm thầm)*.
+  2. Từng dòng: `maHangHoa` trống, hoặc `giaVon` không phải số, hoặc < 0, hoặc dạng `15.000` (dấu chấm phân cách nghìn — máy hiểu thành 15),
+     hoặc mã lặp lại trong file → đưa vào `dongLoi` kèm số dòng và lý do 🔧 *(bản đang chạy bỏ qua âm thầm)*. Giao diện gửi **mọi** dòng (kể cả dòng lỗi) để báo cáo do máy chủ lập.
   3. Dòng hợp lệ: `UPDATE HangHoa SET giaVon = @gia WHERE maHangHoa = @ma`; 0 dòng bị ảnh hưởng → đưa vào `notFound`.
   4. Toàn bộ trong **một transaction** — file lỗi giữa chừng không để lại nửa vời.
 - **Output:** `200 { message: "Đã cập nhật N mã hàng.", updated, notFound: [ma…], dongLoi: [{ dong, ma, lyDo }] }` · `400`

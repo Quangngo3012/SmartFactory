@@ -5,8 +5,9 @@
 // Model nào cần quan hệ thì khai báo hàm tĩnh lienKet(models) — gọi một lần ở cuối file này.
 import sequelize from '../config/db.js';
 import NguoiDung from './NguoiDung.js'; // MOD-1
+import HangHoa from './HangHoa.js';     // MOD-2
 
-const models = { NguoiDung };
+const models = { NguoiDung, HangHoa };
 
 for (const model of Object.values(models)) {
   if (typeof model.lienKet === 'function') model.lienKet(models);

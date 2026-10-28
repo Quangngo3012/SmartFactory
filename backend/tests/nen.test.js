@@ -127,9 +127,13 @@ describe('M1 · Model Sequelize khớp bảng trong schema.sql', () => {
         { b: model.getTableName() });
       assert.ok(cot.length > 0, `Không có bảng ${model.getTableName()}`);
       const cotCSDL = new Set(cot.map((c) => c.ten.toLowerCase()));
+      const daDung = new Map(); // cột → thuộc tính đã trỏ tới
       for (const [ten, thuocTinh] of Object.entries(model.getAttributes())) {
         const tenCot = (thuocTinh.field || ten).toLowerCase();
         assert.ok(cotCSDL.has(tenCot), `${model.name}.${ten} → cột ${tenCot} không có trong bảng`);
+        // Bắt lỗi dùng chung một object khai báo cho nhiều cột (Sequelize ghi field vào object → các cột trỏ về một chỗ)
+        assert.ok(!daDung.has(tenCot), `${model.name}.${ten} và ${model.name}.${daDung.get(tenCot)} cùng trỏ về cột ${tenCot}`);
+        daDung.set(tenCot, ten);
       }
     }
   });

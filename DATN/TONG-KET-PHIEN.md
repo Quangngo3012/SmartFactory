@@ -109,6 +109,10 @@
   `SET QUOTED_IDENTIFIER ON` (có filtered index). File `.ps1` phải lưu **UTF-8 có BOM** (PowerShell 5.1 đọc file không BOM theo ANSI
   → vỡ tiếng Việt); `param` có `[Parameter()]` thì phải `PositionalBinding = $false`, không thì tên file bị gán nhầm vào tham số khác.
 - Sequelize + `DATETIME2` mặc định `SYSDATETIME()`: phải `timezone: '+07:00'` + `useUTC: false`, không thì lệch 7 tiếng.
+- **Sequelize: KHÔNG dùng chung một object khai báo cho nhiều cột** — Sequelize ghi `field` vào object → các cột trỏ về một cột
+  (đã gặp: import giá vốn ghi đè `tonToiThieu`). Dùng hàm trả object mới; `tests/nen.test.js` tự bắt lỗi "2 thuộc tính cùng cột".
+- Khung xem trước bị ẩn → `computer` (phím / click) báo lỗi; thao tác thử bằng `form_input` + `javascript_tool` (`requestSubmit()`,
+  giả lập chọn file bằng `DataTransfer`).
 - **SQL Server 2019 bản gốc (15.0.2000.5) inline scalar UDF sai** (`ROUND(2.1,4)` ra 2.0) → hàm dùng
   `WITH INLINE = OFF`; nên cài Cumulative Update mới nhất (SV tự cài).
 - Chú thích T-SQL chứa `/*` lồng (vd `models/*.js`) làm hỏng script.
@@ -140,8 +144,13 @@
    8/8 API trên SQL, 28 ca mang mã AC (cả bộ **48/48**), API mới sửa tài khoản / đổi vai trò + form trên `UsersPage.jsx`.
    4 tài khoản demo `*@demo.local` trong `sample_data.sql` (mật khẩu demo ghi trong chú thích file). Sau khi thử trên giao diện,
    nạp lại dữ liệu mẫu: `powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT sample_data.sql`.
-3. **Tiếp theo: MOD-2 Danh mục** (F2.1–F2.5: hàng hoá + import giá vốn CSV, kho, tổ sản xuất, đối tác, cấu hình công ty) —
-   trang `HangHoaPage.jsx`, `CatalogPage.jsx`, `SettingsPage.jsx` (tab công ty / kho). Làm đúng `SYSTEM-PROMPT.md` mục 6, bắt đầu bằng bước kế hoạch.
+3. **MOD-2 Danh mục** — chia 2 phần (SV đã duyệt kế hoạch 28/10; chi tiết + 8 câu phản biện: `M3-ho-so-danh-muc-tai-lieu.md`):
+   - **Phần A ✅ (28/10)** hàng hoá + import giá vốn CSV: 5/5 API, 20 ca (cả bộ **68/68**), bộ đọc CSV chuẩn `frontend/src/utils/docCSV.js`,
+     chặn giá dạng "15.000", không đổi được mã hàng, xoá: BOM / còn tồn / có chứng từ (FK) đều chặn.
+   - **Phần B ⬜ — việc tiếp theo:** F2.3 kho, tổ sản xuất, đối tác · F2.4 cấu hình công ty · F2.5 thông tin hệ thống — trang `CatalogPage.jsx`,
+     `SettingsPage.jsx` (tab công ty / kho / hệ thống). Quyết định đã chốt: xoá kho / tổ đang được dùng → backend đếm các cột chuỗi tên
+     (PhieuDeNghi.khoXuat/khoNhap, KeHoachSanXuat / LenhSanXuat / HangHoa / PhieuNhapXuat.toSanXuat) → từ chối, gợi ý *ngừng sử dụng*;
+     đổi tên vẫn cho, phiếu cũ giữ tên cũ. Đối tác: FK từ `KiemTraChatLuong.nhaCungCapId` + chuỗi `PhieuNhapXuat.doiTac`.
 4. Sau đó theo SRS mục 0.6: **MOD-5** (F5.0 ghi kho, F5.1 phiếu nhập / xuất) → **MOD-3** → **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6)
    → **MOD-4** (F4.6) → **MOD-6**. Mỗi module: CSDL → API → kiểm thử theo AC → giao diện (`_id` → `id`, tên trường theo B5).
    Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 8/60).
