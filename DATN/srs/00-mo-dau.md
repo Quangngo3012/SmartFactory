@@ -45,7 +45,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 
 **Khi hai phần nói khác nhau**, căn cứ theo thứ tự:
 
-1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 36/36 ca).
+1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 38/38 ca).
 2. **AC ở Phần 3** — hành vi người dùng thấy được, kể cả câu thông báo nguyên văn.
 3. **Phần 5** — cách hiện thực.
 4. Phần 1, 2, 4.

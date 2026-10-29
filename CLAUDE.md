@@ -14,7 +14,7 @@
 | `SRS.md` | **Đặc tả yêu cầu** — gộp tự động B1–B5 (`node DATN/srs/build-srs.mjs`, không sửa tay) |
 | `SYSTEM-PROMPT.md` | Vai trò, tech stack, schema cố định — **nạp ngay dưới đây** |
 | `B1`…`B5-*.md` | Nguồn của SRS: ý tưởng, actor, user story + AC, user flow, module I-P-O |
-| `sql/` | `schema.sql` (24 bảng), `bom_mrp.sql`, `sample_data.sql`, `test_schema.sql` (36 ca) |
+| `sql/` | `schema.sql` v4 (24 bảng), `bom_mrp.sql`, `sample_data.sql`, `test_schema.sql` (38 ca) |
 | `M0`…`M9-*.md`, `DATABASE.md`, `diagrams/` | Các chương báo cáo, thiết kế CSDL, sơ đồ (xuất ảnh: `diagrams/README.md`) |
 
 @DATN/SYSTEM-PROMPT.md

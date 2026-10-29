@@ -307,7 +307,7 @@ CREATE TABLE dbo.PhieuNhapXuat (
     maPhieu        NVARCHAR(30) NOT NULL CONSTRAINT UQ_PNX_ma UNIQUE,
     loaiPhieu      NVARCHAR(30) NOT NULL
         CONSTRAINT CK_PNX_loai CHECK (loaiPhieu IN
-            ('NHAP_MUA','NHAP_SAN_XUAT','XUAT_SAN_XUAT','XUAT_BAN','KHAC',
+            ('NHAP_MUA','NHAP_SAN_XUAT','XUAT_SAN_XUAT','XUAT_BAN','NHAP_KHAC','XUAT_KHAC',   -- S5: tách KHAC (bản gốc 'Nhập khác' bị trừ kho)
              -- chỉ hệ thống sinh (vòng hàng lỗi trả lại):
              'NHAP_TRA_LAI','GIAI_PHONG_CACH_LY','XUAT_HUY','XUAT_TRA_NCC')),
     nguoiThucHien  INT NOT NULL CONSTRAINT FK_PNX_Nguoi FOREIGN KEY REFERENCES dbo.NguoiDung(Id),

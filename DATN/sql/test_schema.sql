@@ -253,6 +253,17 @@ BEGIN TRY INSERT dbo.PhieuDeNghi_ChiTiet (phieuId, hangHoaId, slCan) VALUES (@pd
                      CASE WHEN (SELECT donGia FROM dbo.PhieuDeNghi_ChiTiet WHERE Id = @idDong) = 0 THEN 1 ELSE 0 END, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Phiếu đề nghị xuất: không ghi đơn giá → mặc định 0', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
 
+/* ---------- Phiên bản 4: S5 tách loại phiếu KHAC → NHAP_KHAC / XUAT_KHAC ---------- */
+-- 37. Loại cũ 'KHAC' (mơ hồ nhập hay xuất) không còn hợp lệ
+BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien) VALUES ('PX-T-37', 'KHAC', 1);
+  INSERT @KQ VALUES (N'Phiếu kho loại KHAC (mơ hồ nhập / xuất)', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu kho loại KHAC (mơ hồ nhập / xuất)', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 38. Nhập khác / xuất khác là hai loại riêng
+BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien) VALUES ('PN-T-38', 'NHAP_KHAC', 1), ('PX-T-38', 'XUAT_KHAC', 1);
+  INSERT @KQ VALUES (N'Phiếu kho NHAP_KHAC và XUAT_KHAC', N'PHẢI_CHO', 1, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu kho NHAP_KHAC và XUAT_KHAC', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
+
 ROLLBACK;   -- trả CSDL về đúng dữ liệu mẫu
 
 /* ---------- Báo cáo ---------- */

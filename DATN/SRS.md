@@ -52,7 +52,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 
 **Khi hai phần nói khác nhau**, căn cứ theo thứ tự:
 
-1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 36/36 ca).
+1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 38/38 ca).
 2. **AC ở Phần 3** — hành vi người dùng thấy được, kể cả câu thông báo nguyên văn.
 3. **Phần 5** — cách hiện thực.
 4. Phần 1, 2, 4.
@@ -207,7 +207,7 @@ có ràng buộc toàn vẹn ở cơ sở dữ liệu, để số liệu sản x
 | K2 | Đúng số liệu bóc tách | Khớp **100 %** với tính tay trên bộ dữ liệu mẫu (BOM 3 cấp, vật tư dùng chung) | Ca kiểm thử US-QD-02 AC1–AC3 |
 | K3 | Đúng giá vốn | Sai lệch **0 đ** so với tính tay; xuất hết tồn → giá trị tồn **= 0** | Ca kiểm thử US-TK-01, TK-02 |
 | K4 | Toàn vẹn kho | Với mọi mã hàng: **tồn kho = tồn sau của dòng thẻ kho cuối cùng**; không mã nào tồn âm | Câu SQL đối chiếu chạy trên toàn CSDL |
-| K5 | Ràng buộc CSDL | Mọi dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | `sql/test_schema.sql` — hiện **36/36** đạt |
+| K5 | Ràng buộc CSDL | Mọi dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | `sql/test_schema.sql` — hiện **38/38** đạt |
 | K6 | Hiệu năng | Bóc tách 1 kế hoạch **< 3 giây**; mở danh sách 1.000 phiếu **< 2 giây** | Đo trên dữ liệu thật quy mô dưới đây |
 | K7 | Bảo mật | **0** chức năng gọi được bằng vai trò sai (thử thẳng API, bỏ qua giao diện) | Ma trận phân quyền M0 mục 4.1 × từng API |
 
@@ -227,7 +227,7 @@ báo cáo kiểm thử · hướng dẫn cài đặt · báo cáo tốt nghiệp
 |---|---|
 | Công nghệ có đáp ứng bài toán? | Bài toán là **CRUD + giao dịch + truy vấn tổng hợp** — đúng thế mạnh của CSDL quan hệ. BOM đa cấp giải bằng **CTE đệ quy** của SQL Server (đã viết và chạy được: `sql/bom_mrp.sql`). |
 | Thư viện, framework đủ tài liệu, ổn định? | Node.js, Express, React, SQL Server, Sequelize đều phổ biến nhiều năm, tài liệu chính thức đầy đủ. |
-| Có rủi ro "spike công nghệ" không? | **Đã giảm phần lớn**: nghiệp vụ đã chạy thật trên bản MongoDB của xưởng; schema SQL 24 bảng (23 nghiệp vụ + 1 danh mục mã chứng từ) đã viết, 36/36 ca kiểm thử ràng buộc đạt. |
+| Có rủi ro "spike công nghệ" không? | **Đã giảm phần lớn**: nghiệp vụ đã chạy thật trên bản MongoDB của xưởng; schema SQL 24 bảng (23 nghiệp vụ + 1 danh mục mã chứng từ) đã viết, 38/38 ca kiểm thử ràng buộc đạt. |
 
 **Rủi ro kỹ thuật còn lại và cách xử lý:**
 
@@ -583,7 +583,7 @@ Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay
 | AC4 | Error | **Given** phiếu; **When** số lượng ≤ 0 hoặc danh sách hàng trống; **Then** báo *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"*. |
 
 #### US-TK-02 · Xuất kho trực tiếp
-*Use case: UC11 · API: `POST /api/phieunhapxuat` (loại `XUAT_SAN_XUAT`, `XUAT_BAN`, `KHAC`)*
+*Use case: UC11 · API: `POST /api/phieunhapxuat` (loại `XUAT_SAN_XUAT`, `XUAT_BAN`, `XUAT_KHAC`)*
 
 > **Là** Thủ kho, **tôi muốn** lập phiếu xuất kho và hệ thống tự trừ tồn theo giá vốn hiện hành,
 > **để** tồn kho trên máy luôn khớp với hàng thật trên kệ.
@@ -1322,7 +1322,7 @@ flowchart TD
 `POST /api/phieunhapxuat`, `GET /api/phieunhapxuat(/:id)` · Quyền: tạo — `ADMIN, THU_KHO`; xem — `ADMIN, THU_KHO, QUAN_DOC` · Story: US-TK-01, TK-02
 
 - **Input:** `{ loaiPhieu, ngayThucHien?, phieuThamChieu?, toSanXuat?, doiTac?, ghiChu?, danhSachHang: [{ hangHoaId, soLuong, donGia?, soLuongMua?, donViMua?, donGiaMua?, quyCachLo? }] }`
-  — `loaiPhieu` ∈ `NHAP_MUA | NHAP_SAN_XUAT | XUAT_SAN_XUAT | XUAT_BAN | KHAC` (4 loại còn lại **chỉ hệ thống sinh**);
+  — `loaiPhieu` ∈ `NHAP_MUA | NHAP_SAN_XUAT | NHAP_KHAC | XUAT_SAN_XUAT | XUAT_BAN | XUAT_KHAC` (S5; 4 loại còn lại **chỉ hệ thống sinh**);
   `soLuong` > 0 tính theo **đơn vị tồn**; `NHAP_MUA` bắt buộc `donGia` > 0.
 - **Processing:**
   1. Kiểm validator → 400 (`loaiPhieu` ngoài danh sách → *"Loại phiếu không hợp lệ"*).
@@ -1377,7 +1377,7 @@ flowchart TD
      | Phiếu đề nghị | Phiếu kho sinh ra | Ô tồn | Đơn giá |
      |---|---|---|---|
      | `XUAT_NVL` | `XUAT_SAN_XUAT` | thường | bình quân hiện hành |
-     | `XUAT_DIEU_CHUYEN` | `KHAC` | thường | bình quân hiện hành |
+     | `XUAT_DIEU_CHUYEN` | `XUAT_KHAC` (S5) | thường | bình quân hiện hành |
      | `XUAT_BAN` | `XUAT_BAN` | thường | bình quân hiện hành |
      | `NHAP_NVL` | `NHAP_MUA` 🔧 | thường | **có ô đơn giá trên phiếu đề nghị** — bắt buộc > 0 như mọi phiếu nhập mua |
      | `TRA_LAI_SX` | `NHAP_TRA_LAI` | **cách ly** | **đúng giá lúc xuất ở phiếu gốc** |
@@ -1472,7 +1472,7 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 
 ### 8. Thay đổi CSDL phát sinh khi đặc tả
 
-> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`, 36/36 ca kiểm thử đạt. S4 chờ GVHD.
+> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`. ✅ **S5 (2026-10-29)** — v4. Cả bộ **38/38** ca kiểm thử đạt. S4 chờ GVHD.
 > Backend gọi: `EXEC dbo.sp_SinhMa @loai, @ma OUTPUT` (S1) · `SELECT duongDi FROM dbo.fn_VongLapBOM(@thanhPhamId, @vatTuId)` (S3).
 
 | # | Thay đổi | Vì sao | Chức năng |
@@ -1481,8 +1481,9 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 | S2 | Thêm cột `donGia DECIMAL(18,4) NOT NULL DEFAULT 0` + `CHECK (donGia >= 0)` vào `PhieuDeNghi_ChiTiet` | Phiếu đề nghị nhập NVL phải mang giá mua thật | F5.3, F5.5 |
 | S3 | Hàm / thủ tục kiểm vòng lặp BOM khi lưu (CTE đệ quy đi xuôi từ vật tư) | Chặn vòng lặp ngay lúc nhập thay vì lúc bóc tách | F3.1 |
 | S4 | FK tới `NguoiDung`, `HangHoa` giữ mặc định **NO ACTION** (đã đúng) → CSDL tự chặn xoá khi đã có chứng từ. Riêng **kho và tổ sản xuất** hiện được lưu dạng **chuỗi tên** (`PhieuDeNghi.khoXuat`, `KeHoachSanXuat.toSanXuat`…) chứ không phải FK → backend phải tự `SELECT COUNT(*)` kiểm đang dùng trước khi xoá; đổi tên kho / tổ sẽ **không** cập nhật phiếu cũ | Khoá / ngừng sử dụng thay vì xoá. Chuyển hẳn sang FK `khoId`, `toSanXuatId` là hướng đúng nhưng tốn công chuyển dữ liệu — **để GVHD quyết** | F1.5, F2.1, F2.3 |
+| S5 | Tách loại phiếu kho `KHAC` thành **`NHAP_KHAC`** (mã PN) và **`XUAT_KHAC`** (mã PX) trong `CK_PNX_loai` | Bản gốc: giao diện có cả "Nhập khác" lẫn "Xuất khác" nhưng cùng gửi `KHAC`, backend luôn coi là **xuất** → chọn "Nhập khác" lại bị **trừ kho**. Cần phiếu nhập khác cho kiểm kê thừa, tồn đầu kỳ. Chuyển dữ liệu cũ: `KHAC` → `XUAT_KHAC` (đúng cách bản gốc đã ghi kho) | F5.1, F5.5 |
 
-Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
+Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38.
 
 ---
 
@@ -1504,7 +1505,7 @@ Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
 | R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 6 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
 | R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 28/60 API — MOD-1: 8/8 · MOD-2: 20/20 · MOD-3: 0/9 · MOD-4: 0/9 · MOD-5: 0/11 · MOD-6: 0/3 |
 | R11. Thông báo lỗi trong AC có ở đầu ra của chức năng | ✅ ĐẠT |  |
-| R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 37 FK · 46 CHECK · 36 ca kiểm thử |
+| R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 37 FK · 46 CHECK · 38 ca kiểm thử |
 | R13. File được dẫn chiếu tồn tại hoặc đã khai báo "sẽ tạo" | ✅ ĐẠT |  |
 
 

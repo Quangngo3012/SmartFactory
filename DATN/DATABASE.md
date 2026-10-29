@@ -5,6 +5,7 @@
 > **Nguồn sự thật là [`sql/schema.sql`](sql/schema.sql)** — file này chỉ giải thích thiết kế, không liệt kê lại từng cột.
 > Phiên bản 2 (2026-10-05): đã đối chiếu từng model trong `backend/models`, chạy thật trên SQL Server 2019 Express.
 > Phiên bản 3 (2026-10-18): thêm S1 sinh mã bằng SEQUENCE, S2 đơn giá phiếu đề nghị, S3 kiểm vòng lặp BOM (theo `B5-module-ipo.md` mục 8) — **36/36 ca kiểm thử đạt**.
+> Phiên bản 4 (2026-10-29): S5 tách loại phiếu kho `KHAC` → `NHAP_KHAC` / `XUAT_KHAC` — 38/38 ca kiểm thử (ca 37–38).
 
 ---
 
@@ -15,7 +16,7 @@
 | [`sql/schema.sql`](sql/schema.sql) | 23 bảng nghiệp vụ + bảng `DanhMucMa`, 37 khoá ngoại, 46 CHECK, 23 index, 11 sequence + `sp_SinhMa` / `sp_DongBoSequence` (chạy lại được nhiều lần) |
 | [`sql/bom_mrp.sql`](sql/bom_mrp.sql) | Bóc tách BOM đa cấp bằng **CTE đệ quy** + tồn khả dụng (bản SQL của `khsxController.js`) + `fn_VongLapBOM` kiểm vòng lặp khi lưu BOM |
 | [`sql/sample_data.sql`](sql/sample_data.sql) | Dữ liệu mẫu trích từ dữ liệu thật (lưng ghế composite, BOM 2 cấp) + kịch bản tồn khả dụng |
-| [`sql/test_schema.sql`](sql/test_schema.sql) | 36 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
+| [`sql/test_schema.sql`](sql/test_schema.sql) | 38 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
 
 Máy dev: SQL Server 2019 Express, instance `.\SQLEXPRESS`, CSDL `QLSX_XuongGT` (collation `Vietnamese_CI_AS`).
 Chạy script bằng **`sql/chay-sql.ps1`** (PowerShell + `System.Data.SqlClient` có sẵn trong Windows, đăng nhập Windows) — từ 26/10/2026
@@ -25,7 +26,7 @@ máy dev **thiếu ODBC Driver 17** nên `sqlcmd` báo *"Data source name not fo
 ```bash
 # trong thư mục backend
 npm run db:test        # tạo lại QLSX_XuongGT_Test: schema → bom_mrp → sample_data (npm test tự chạy trước)
-npm run db:kiemthu     # 36 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 36/36 ca"
+npm run db:kiemthu     # 38 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 38/38 ca"
 npm run db:login       # tạo login SQL riêng cho backend + ghi mật khẩu ngẫu nhiên vào backend/.env
 
 # chạy tay trên CSDL chính (xoá / tạo lại CSDL không phải *_Test phải kèm -ChacChan)

@@ -249,7 +249,7 @@
 | AC4 | Error | **Given** phiếu; **When** số lượng ≤ 0 hoặc danh sách hàng trống; **Then** báo *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"*. |
 
 ### US-TK-02 · Xuất kho trực tiếp
-*Use case: UC11 · API: `POST /api/phieunhapxuat` (loại `XUAT_SAN_XUAT`, `XUAT_BAN`, `KHAC`)*
+*Use case: UC11 · API: `POST /api/phieunhapxuat` (loại `XUAT_SAN_XUAT`, `XUAT_BAN`, `XUAT_KHAC`)*
 
 > **Là** Thủ kho, **tôi muốn** lập phiếu xuất kho và hệ thống tự trừ tồn theo giá vốn hiện hành,
 > **để** tồn kho trên máy luôn khớp với hàng thật trên kệ.

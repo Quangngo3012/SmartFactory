@@ -392,7 +392,7 @@
 `POST /api/phieunhapxuat`, `GET /api/phieunhapxuat(/:id)` · Quyền: tạo — `ADMIN, THU_KHO`; xem — `ADMIN, THU_KHO, QUAN_DOC` · Story: US-TK-01, TK-02
 
 - **Input:** `{ loaiPhieu, ngayThucHien?, phieuThamChieu?, toSanXuat?, doiTac?, ghiChu?, danhSachHang: [{ hangHoaId, soLuong, donGia?, soLuongMua?, donViMua?, donGiaMua?, quyCachLo? }] }`
-  — `loaiPhieu` ∈ `NHAP_MUA | NHAP_SAN_XUAT | XUAT_SAN_XUAT | XUAT_BAN | KHAC` (4 loại còn lại **chỉ hệ thống sinh**);
+  — `loaiPhieu` ∈ `NHAP_MUA | NHAP_SAN_XUAT | NHAP_KHAC | XUAT_SAN_XUAT | XUAT_BAN | XUAT_KHAC` (S5; 4 loại còn lại **chỉ hệ thống sinh**);
   `soLuong` > 0 tính theo **đơn vị tồn**; `NHAP_MUA` bắt buộc `donGia` > 0.
 - **Processing:**
   1. Kiểm validator → 400 (`loaiPhieu` ngoài danh sách → *"Loại phiếu không hợp lệ"*).
@@ -447,7 +447,7 @@
      | Phiếu đề nghị | Phiếu kho sinh ra | Ô tồn | Đơn giá |
      |---|---|---|---|
      | `XUAT_NVL` | `XUAT_SAN_XUAT` | thường | bình quân hiện hành |
-     | `XUAT_DIEU_CHUYEN` | `KHAC` | thường | bình quân hiện hành |
+     | `XUAT_DIEU_CHUYEN` | `XUAT_KHAC` (S5) | thường | bình quân hiện hành |
      | `XUAT_BAN` | `XUAT_BAN` | thường | bình quân hiện hành |
      | `NHAP_NVL` | `NHAP_MUA` 🔧 | thường | **có ô đơn giá trên phiếu đề nghị** — bắt buộc > 0 như mọi phiếu nhập mua |
      | `TRA_LAI_SX` | `NHAP_TRA_LAI` | **cách ly** | **đúng giá lúc xuất ở phiếu gốc** |
@@ -542,7 +542,7 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 
 ## 8. Thay đổi CSDL phát sinh khi đặc tả
 
-> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`, 36/36 ca kiểm thử đạt. S4 chờ GVHD.
+> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`. ✅ **S5 (2026-10-29)** — v4. Cả bộ **38/38** ca kiểm thử đạt. S4 chờ GVHD.
 > Backend gọi: `EXEC dbo.sp_SinhMa @loai, @ma OUTPUT` (S1) · `SELECT duongDi FROM dbo.fn_VongLapBOM(@thanhPhamId, @vatTuId)` (S3).
 
 | # | Thay đổi | Vì sao | Chức năng |
@@ -551,5 +551,6 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 | S2 | Thêm cột `donGia DECIMAL(18,4) NOT NULL DEFAULT 0` + `CHECK (donGia >= 0)` vào `PhieuDeNghi_ChiTiet` | Phiếu đề nghị nhập NVL phải mang giá mua thật | F5.3, F5.5 |
 | S3 | Hàm / thủ tục kiểm vòng lặp BOM khi lưu (CTE đệ quy đi xuôi từ vật tư) | Chặn vòng lặp ngay lúc nhập thay vì lúc bóc tách | F3.1 |
 | S4 | FK tới `NguoiDung`, `HangHoa` giữ mặc định **NO ACTION** (đã đúng) → CSDL tự chặn xoá khi đã có chứng từ. Riêng **kho và tổ sản xuất** hiện được lưu dạng **chuỗi tên** (`PhieuDeNghi.khoXuat`, `KeHoachSanXuat.toSanXuat`…) chứ không phải FK → backend phải tự `SELECT COUNT(*)` kiểm đang dùng trước khi xoá; đổi tên kho / tổ sẽ **không** cập nhật phiếu cũ | Khoá / ngừng sử dụng thay vì xoá. Chuyển hẳn sang FK `khoId`, `toSanXuatId` là hướng đúng nhưng tốn công chuyển dữ liệu — **để GVHD quyết** | F1.5, F2.1, F2.3 |
+| S5 | Tách loại phiếu kho `KHAC` thành **`NHAP_KHAC`** (mã PN) và **`XUAT_KHAC`** (mã PX) trong `CK_PNX_loai` | Bản gốc: giao diện có cả "Nhập khác" lẫn "Xuất khác" nhưng cùng gửi `KHAC`, backend luôn coi là **xuất** → chọn "Nhập khác" lại bị **trừ kho**. Cần phiếu nhập khác cho kiểm kê thừa, tồn đầu kỳ. Chuyển dữ liệu cũ: `KHAC` → `XUAT_KHAC` (đúng cách bản gốc đã ghi kho) | F5.1, F5.5 |
 
-Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36.
+Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38.

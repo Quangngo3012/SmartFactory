@@ -338,7 +338,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 12 | `updatedAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm cập nhật gần nhất |
 
 **Ràng buộc:**
-- `CK_PNX_loai`: `(loaiPhieu='XUAT_TRA_NCC' OR loaiPhieu='XUAT_HUY' OR loaiPhieu='GIAI_PHONG_CACH_LY' OR loaiPhieu='NHAP_TRA_LAI' OR loaiPhieu='KHAC' OR loaiPhieu='XUAT_BAN' OR loaiPhieu='XUAT_SAN_XUAT' OR loaiPhieu='NHAP_SAN_XUAT' OR loaiPhieu='NHAP_MUA')`
+- `CK_PNX_loai`: `(loaiPhieu='XUAT_TRA_NCC' OR loaiPhieu='XUAT_HUY' OR loaiPhieu='GIAI_PHONG_CACH_LY' OR loaiPhieu='NHAP_TRA_LAI' OR loaiPhieu='XUAT_KHAC' OR loaiPhieu='NHAP_KHAC' OR loaiPhieu='XUAT_BAN' OR loaiPhieu='XUAT_SAN_XUAT' OR loaiPhieu='NHAP_SAN_XUAT' OR loaiPhieu='NHAP_MUA')`
 - `CK_PNX_trangThai`: `(trangThai='TU_CHOI' OR trangThai='HOAN_THANH' OR trangThai='CHO_DUYET')`
 - `UQ_PNX_ma`: UNIQUE (maPhieu)
 

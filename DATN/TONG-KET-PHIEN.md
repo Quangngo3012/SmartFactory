@@ -50,9 +50,9 @@
   `fn_NhuCauVatTu`) — bản SQL của `khsxController.js`, có chống vòng lặp.
 - `sample_data.sql`: dữ liệu mẫu trích từ dữ liệu thật (lưng ghế 90/135, BOM 2 cấp) + kịch bản tồn khả dụng
   (KH2 phải mua 88 kg keo).
-- `test_schema.sql`: **36/36 ca kiểm thử đạt** (tự ROLLBACK; ca 27–36 cho S1–S3).
+- `test_schema.sql`: **38/38 ca kiểm thử đạt** (tự ROLLBACK; ca 27–36 cho S1–S3, ca 37–38 cho S5 — v4, 2026-10-29).
 - Chạy: **`DATN/sql/chay-sql.ps1`** (thay sqlcmd — máy dev mất ODBC Driver 17 từ khoảng 10/2026), hoặc trong `backend`:
-  `npm run db:test` (tạo lại CSDL kiểm thử) · `npm run db:kiemthu` (36/36 ca). Cách dùng: `DATN/DATABASE.md`.
+  `npm run db:test` (tạo lại CSDL kiểm thử) · `npm run db:kiemthu` (38/38 ca). Cách dùng: `DATN/DATABASE.md`.
 
 ### 3.3 M0 – Phân tích thiết kế (xong 2026-10-06)
 - `DATN/M0-phan-tich-thiet-ke.md`: khảo sát hiện trạng, yêu cầu chức năng/phi chức năng, 4 tác nhân,
