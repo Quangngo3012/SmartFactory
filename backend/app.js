@@ -19,6 +19,7 @@ import bomRoutes from './routes/bomRoutes.js';
 import khsxRoutes from './routes/khsxRoutes.js';
 import lenhSanXuatRoutes from './routes/lenhSanXuatRoutes.js';
 import qaqcRoutes from './routes/qaqcRoutes.js';
+import phieuDeNghiRoutes from './routes/phieuDeNghiRoutes.js';
 
 const app = express();
 
@@ -63,6 +64,7 @@ app.use('/api/bom', bomRoutes); // MOD-3 · Định mức BOM
 app.use('/api/khsx', khsxRoutes); // MOD-3 · Kế hoạch sản xuất + bóc tách (MRP)
 app.use('/api/lenhsx', lenhSanXuatRoutes); // MOD-4 · Lệnh sản xuất (F4.1–F4.3)
 app.use('/api/qaqc', qaqcRoutes); // MOD-4 · Kiểm tra chất lượng (F4.4, F4.5)
+app.use('/api/phieudenghi', phieuDeNghiRoutes); // MOD-5 · Phiếu đề nghị xuất / nhập (F5.2–F5.6)
 
 app.use(notFound);
 app.use(errorHandler);

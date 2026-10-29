@@ -3,7 +3,8 @@
 > **Trạng thái (29/10/2026):**
 > - ✅ **MOD-5 phần lõi** — F5.0 điểm ghi kho duy nhất + giá vốn, F5.1 phiếu nhập / xuất trực tiếp: 3/3 API, 22 ca kiểm thử (cả bộ **105/105**),
 >   đã thử trên trình duyệt. Kèm thay đổi CSDL **S5** (tách `KHAC` → `NHAP_KHAC` / `XUAT_KHAC`, `test_schema.sql` 38/38).
-> - ⬜ MOD-5 phần sau — phiếu đề nghị F5.2–F5.6 (sau MOD-3, MOD-4 theo SRS 0.6) · ⬜ MOD-6 báo cáo.
+> - ✅ **MOD-5 phần sau** (29/10) — phiếu đề nghị F5.2–F5.6: 8/8 API, 26 ca kiểm thử (cả bộ **194/194**), đã thử trên trình duyệt — xem mục 5.
+> - ⬜ MOD-6 báo cáo.
 > Đặc tả: `SRS.md` Bước 5 F5.0–F5.6, F6.1–F6.3 · story US-TK-01…05, US-QD-06, US-CH-03.
 
 ## 1. Thành phần (phần lõi)
@@ -86,10 +87,111 @@ lập phiếu **Nhập khác** 25 cái "Vít 3 phân" → CSDL: tồn **2.000 �
 9. **Dòng phiếu xuất lưu đơn giá gì?** Đơn giá vốn **thực tế** lúc ghi (bình quân hiện hành) — xem lại phiếu cũ vẫn thấy đúng giá trị đã xuất,
    không phụ thuộc giá bình quân sau này.
 
-## 5. Phần còn lại của chương (làm sau)
-- Tồn cách ly (hàng NVL lỗi trả lại) — F5.5, F4.6 · Phiếu đề nghị — F5.2–F5.6 · Báo cáo NXT, thẻ kho, tồn kho — F6.1–F6.3.
+## 5. Phiếu đề nghị xuất / nhập, hàng trả lại vào cách ly, xuất bù (F5.2–F5.6)
 
-## 6. Nội dung cho báo cáo
+### 5.1 Thành phần
+
+| Lớp | File |
+|---|---|
+| CSDL | `models/PhieuDeNghi.js` — `PhieuDeNghi` + `PhieuDeNghiChiTiet` (dòng hàng chụp mã / tên / ĐVT), quan hệ `nguoiTao`, `nguoiDuyet`, `phieuXuatGoc`, `phieuTraLai` |
+| Lõi | **`services/hanMucTraLai.js`** — hạn mức còn trả / còn bù / chờ QC, theo dõi, giá xuất gốc · `services/khoService.js → lapPhieuKhoHeThong()` — phiếu kho do hệ thống sinh (F5.5, sau này F4.6) đi qua **đúng một** đường ghi kho F5.0 |
+| API | `routes/phieuDeNghiRoutes.js` → `controllers/phieuDeNghiController.js` · `validators/phieuDeNghiValidators.js` |
+| Giao diện | `PhieuDeNghiPage.jsx` — `id`, Thủ kho ghi thực xuất / đơn giá **ngay lúc duyệt**, hỏi lý do từ chối, chip phiếu kho sinh ra; sửa 3 lỗi gốc (mục 5.4 câu 6–7) · `QAQCPage.jsx` — ô chọn phiếu ở *Kiểm hàng xuất kho* đã có dữ liệu |
+| Kiểm thử | `tests/mod5.phieuDeNghi.test.js` (26 ca) · `DATN/sql/sample_data.sql` — sửa đoạn dọn dữ liệu (mục 5.4 câu 8) |
+
+| API | Quyền |
+|---|---|
+| `GET /api/phieudenghi` (luôn phân trang), `GET /:id`, `GET /:id/theo-doi` | ADMIN, THU_KHO, QUAN_DOC, QA_QC (QC chỉ đọc để chọn phiếu khi kiểm) |
+| `POST /api/phieudenghi`, `PUT /:id` | ADMIN, THU_KHO, QUAN_DOC |
+| `PUT /:id/duyet`, `PUT /:id/tuchoi`, `PUT /:id/hoantat` | **chỉ** ADMIN, THU_KHO — bản gốc chỉ kiểm *đã đăng nhập*, QA/QC gọi thẳng API hoàn tất (trừ kho thật) được 🔧 |
+
+```
+Lập (CHO_DUYET) ──► Duyệt: ghi thực xuất / đơn giá (DA_DUYET) ──► Hoàn tất: phiếu kho + ghi kho, MỘT transaction (HOAN_THANH)
+      └──────────────► Từ chối (TU_CHOI) — không bao giờ động kho, không chiếm hạn mức
+PDNX hoàn tất ──► PDTL trả lại (phieuXuatGocId) ──hoàn tất──► NHAP_TRA_LAI vào ô CÁCH LY (giá lúc xuất gốc)
+                        └──► PDNX xuất bù (phieuTraLaiId) — tối đa số đã trả, KHÔNG chờ QC ──► QC kết luận hàng cách ly: F4.6
+```
+
+### 5.2 Ví dụ số — hàng trả lại không pha giá vốn (US-TK-05 AC1, có ca kiểm thử)
+
+| Bước | Tồn thường | Giá trị thường | Bình quân | Tồn cách ly | Giá trị cách ly |
+|---|--:|--:|--:|--:|--:|
+| Nhập mua 100 m × 11.000 | 100 | 1.100.000 | 11.000 | 0 | 0 |
+| Hoàn tất PDNX xuất 50 m (giá vốn lúc xuất 11.000) | 50 | 550.000 | 11.000 | 0 | 0 |
+| Nhập mua 50 m × 14.000 | 100 | 1.250.000 | **12.500** | 0 | 0 |
+| Hoàn tất PDTL trả 8 m vải loang màu | **100** | **1.250.000** | **12.500** | **8** | **88.000** (8 × 11.000) |
+
+Hàng lỗi vào ô **cách ly** theo đúng giá lúc nó rời kho (11.000), không phải giá bình quân hiện tại (12.500), và **không** cộng vào ô thường:
+tồn khả dụng cho kế hoạch (MOD-3) không tăng ảo, giá vốn hàng tốt không bị kéo theo hàng lỗi.
+
+### 5.3 Đối chiếu AC → ca kiểm thử
+
+| AC | Ca kiểm thử | |
+|---|---|:-:|
+| US-QD-06 AC1 | lập Xuất NVL 50 m → `PDNX-xxxx` *Chờ duyệt*, người lập, dòng chụp mã / tên / ĐVT; tồn **không đổi** | ✅ |
+| (F5.2) | đổi tên mặt hàng trong danh mục → phiếu đã lập giữ tên cũ | ✅ |
+| AC2 | phiếu gốc đã xuất 50 → trả 8 "Vải loang màu" → `PDTL-xxxx` *Chờ duyệt*, nối phiếu gốc | ✅ |
+| AC3 | danh sách rỗng / dòng chưa chọn hàng / số 0 / loại lạ → 400 | ✅ |
+| AC4 | lý do rỗng / toàn dấu cách / không gửi → đúng câu · không chọn phiếu gốc → 400 | ✅ |
+| AC5 | đã xuất 50, đã trả 40 (hoàn tất) + đang trả 5 → trả 8 → đúng câu AC · mặt hàng không có trong phiếu gốc → 400 | ✅ |
+| AC6 | phiếu gốc chưa hoàn tất → đúng câu AC | ✅ |
+| US-TK-03 AC1 | ghi thực xuất 45 rồi duyệt → *Đã duyệt*, người + ngày duyệt, dòng lưu 45; tồn **không đổi** | ✅ |
+| AC2 | từ chối kèm lý do → *Từ chối*, ghi chú có lý do, tồn không đổi; phiếu trả lại bị từ chối **thôi chiếm hạn mức** (trước: trả thêm 1 bị chặn; sau: trả 10 được) | ✅ |
+| AC3 | duyệt lại phiếu *Đã duyệt* / *Hoàn thành* → đúng câu | ✅ |
+| AC4 | từ chối phiếu *Hoàn thành* → đúng câu | ✅ |
+| AC5 | QA/QC, Quản đốc gọi duyệt / từ chối / hoàn tất → **403** (6 lời gọi) · QA/QC xem danh sách, theo dõi được nhưng không lập được | ✅ |
+| US-TK-04 AC1 | thực xuất 45 → tồn 100 → 55, giá trị 605.000; phiếu kho `PX-xxxx` `XUAT_SAN_XUAT` tham chiếu `PDNX`, tổ = bộ phận; thẻ kho `XUAT 100 → 55` giá 11.000 ô thường | ✅ |
+| AC2 | không ghi thực xuất → trừ đúng số đề nghị 12 | ✅ |
+| AC3 | 3 dòng, dòng 3 thiếu (có 3, cần 8) → đúng câu, dòng 1–2 **không** bị trừ, **không** sinh phiếu kho, phiếu vẫn *Đã duyệt* | ✅ |
+| AC4 | *Chờ duyệt* → *"Chỉ hoàn tất được phiếu đã duyệt"* · hoàn tất lần 2 → *"Phiếu đã hoàn tất"*, tồn không đổi, chỉ 1 phiếu kho | ✅ |
+| AC4 | **bấm Hoàn tất hai lần cùng lúc**: A giữ khoá phiếu, B gửi qua API → B chờ ≥ 0,45 giây rồi nhận *"Phiếu đã hoàn tất"*, B không trừ kho | ✅ |
+| AC5 | sửa phiếu *Chờ duyệt* được (số mới, mã giữ nguyên); đổi loại phiếu → 400; phiếu *Đã duyệt* → *"Chỉ sửa được phiếu đang chờ duyệt"* | ✅ |
+| (F5.5) | xuất bán → `XUAT_BAN` (`PDXB`) · điều chuyển → `XUAT_KHAC` (`PDDC`) · nhập NVL duyệt thiếu đơn giá → 400; có giá 14.000 → `NHAP_MUA` (`PN-`), giá trị tồn tăng đúng 45 × 14.000 | ✅ |
+| US-TK-05 AC1 | ví dụ mục 5.2: cách ly 8 m / 88.000, tồn thường và bình quân 12.500 **không đổi**; phiếu `NHAP_TRA_LAI` (`PN-`), thẻ kho ô `CACH_LY` giá 11.000 | ✅ |
+| AC2 | xuất bù 5 gắn phiếu trả lại → lập được ngay, không chờ QC; hoàn tất trừ ô thường (100 → 95, cách ly giữ 8) | ✅ |
+| AC3 | theo dõi phiếu trả lại (bằng tài khoản QA/QC): trả 8 · bù 5 · QC 0 · chờ QC 8 · còn bù 3 + phiếu kho `NHAP_TRA_LAI` · theo dõi phiếu gốc: xuất 50 · trả 8 · còn trả 42 + phiếu kho `XUAT_SAN_XUAT` | ✅ |
+| AC4 | đã trả 8, đã bù 5 → bù thêm 4 → đúng câu AC | ✅ |
+| AC5 | phiếu trả lại chưa hoàn tất → xuất bù → đúng câu AC; theo dõi báo còn bù 0 | ✅ |
+| AC6 | gốc xuất 10; A trả 6 (duyệt), B trả 6 lọt qua lúc lập (ghi thẳng CSDL) → A hoàn tất được, B bị từ chối *"trả 6 vượt số còn trả được 4"*, cách ly 6, B vẫn *Đã duyệt* | ✅ |
+| (F5.2) | lọc loại + trạng thái + từ khoá, phân trang, khoảng ngày ngược → 400, không có → 404, chưa đăng nhập → 401 | ✅ |
+| K1 | model `PhieuDeNghiChiTiet` khớp bảng (ca chung ở `nen.test.js`) | ✅ |
+
+**Đã thử trên trình duyệt** (CSDL chính, sau đó nạp lại dữ liệu mẫu):
+- *Quản đốc* lập `PDNX-0001` 50 m Simili vàng; chọn *Khác...* ở kho xuất → hiện ô gõ tay (bản gốc không hiện), gõ "Kho phụ xưởng 2" lưu đúng.
+- *Thủ kho* gõ thực xuất 45 trong màn chi tiết → *Duyệt* → *Hoàn tất* → sinh `PX-0001` 45 × 45.000; truy vết hiện phiếu kho.
+  *Trả lại hàng lỗi* → form tự nạp hàng, tối đa 45 → trả 8 → `PDTL-0001` → duyệt, hoàn tất → `PN-0002` vào cách ly.
+  CSDL: tồn thường 150 → 105, **cách ly 8 / 360.000**, bình quân giữ 45.000. *Tạo phiếu xuất bù* → nạp sẵn 8 → `PDNX-0002`.
+- *QA/QC* lập phiếu *Kiểm hàng xuất kho*: ô chọn chỉ có `PDNX-0001` (phiếu xuất bù còn chờ duyệt bị lọc), dòng tự nạp 45 m → `QC-003` gắn đúng phiếu.
+
+### 5.4 Giải thích để phản biện
+
+1. **Vì sao hàng trả lại vào ô cách ly chứ không cộng thẳng vào tồn?** Hàng lỗi chưa biết dùng lại được không; cộng vào tồn thường thì kế hoạch khác
+   (MOD-3) tưởng còn hàng, kho có thể xuất nhầm hàng lỗi. Ô cách ly không xuất được, không tính tồn khả dụng; QC kết luận xong mới về tồn thường (F4.6).
+2. **Giá nhập cách ly lấy ở đâu?** Giá vốn lúc hàng **rời kho** ở phiếu gốc (ví dụ 5.2) — hàng quay về đúng giá nó đi ra, không pha vào bình quân
+   hàng tốt. Tìm theo phiếu kho có mã tham chiếu = mã phiếu gốc (chính hệ thống ghi lúc hoàn tất phiếu gốc). Giới hạn: đây là liên kết bằng
+   **chuỗi mã**, `PhieuNhapXuat` không có khoá ngoại tới phiếu đề nghị — thêm cột khoá ngoại sẽ chặt hơn nhưng phải đổi CSDL.
+3. **Hạn mức: lúc lập tính cả phiếu đang chờ, lúc hoàn tất chỉ tính phiếu đã hoàn tất — vì sao hai cách?** Lúc lập: chặn sớm, không cho "hứa" trả
+   vượt số đã xuất. Lúc hoàn tất (chốt chặn cuối, trong transaction có khoá): ai hoàn tất trước được trước. Nếu vẫn tính cả phiếu đang chờ thì hai
+   phiếu lọt qua cùng lúc (cộng lại vượt) sẽ chặn lẫn nhau, không phiếu nào hoàn tất được — bản gốc bị đúng như vậy. Ca AC6 kiểm cả hai vế.
+4. **Bấm Hoàn tất hai lần cùng lúc — chứng minh không trừ kho hai lần?** Đọc phiếu `WITH (UPDLOCK, HOLDLOCK)` đầu transaction. Ca kiểm thử tất định:
+   test giữ khoá phiếu (người A), gửi lần bấm thứ hai qua API (người B), 0,5 giây sau A đánh dấu hoàn thành và commit → B chờ, rồi thấy *Hoàn thành*.
+   Đã thử **bỏ khoá**: B đọc thấy *Đã duyệt*, trừ kho, rồi cũng hoàn tất được (200) → kho bị trừ hai lần. Có khoá → B bị chặn.
+5. **Vì sao một hàm `lapPhieuKhoHeThong()`?** Phiếu kho do hệ thống sinh có ở hoàn tất phiếu đề nghị và ở QC hàng trả lại (F4.6). Gom một chỗ, đi qua
+   đúng một đường ghi kho F5.0 — tiếp tục nguyên tắc "một đường ghi kho" của phần lõi (bản gốc có hai đường, sửa một quên một là lệch).
+6. **Thủ kho ghi thực xuất ở đâu?** Bản gốc: trong *form sửa* phiếu, rồi mới duyệt — nhưng sửa chỉ được khi phiếu còn chờ duyệt, và người lập cũng sửa
+   được số đó. Bản đồ án: ghi ngay lúc bấm *Duyệt* (cùng đơn giá với phiếu nhập NVL), người duyệt chịu trách nhiệm số mình ghi.
+7. **Ba lỗi giao diện gốc đã sửa.** (a) `FormModal` / `DetailModal` / `PrintModal` khai báo trong trang và dùng như component → mỗi lần gõ, cả form bị
+   gỡ và dựng lại, ô nhập mất con trỏ; nay gọi như hàm thường. (b) `SelectOrInput` chọn *Khác...* thì giá trị thành rỗng nên ô gõ tay **không bao giờ
+   hiện** — nay là component cấp file có state riêng. (c) Dòng hàng gõ tay không chọn danh mục → tới lúc hoàn tất mới báo lỗi; nay bắt chọn hàng hoá.
+8. **Lỗi dữ liệu mẫu.** `sample_data.sql` dọn phiếu đề nghị bằng cách đặt `phieuXuatGocId = NULL` cho mọi phiếu — CSDL chặn vì phiếu trả lại bắt buộc
+   có phiếu gốc (`CK_PDN_traLaiBatBuoc`). Trước giờ CSDL chính chưa có phiếu trả lại nên không lộ; nay xoá phiếu trả lại trước rồi mới xoá phần còn lại.
+   Script chạy trong transaction với `XACT_ABORT ON` nên lần lỗi đó không làm hỏng dữ liệu (rollback toàn bộ).
+
+## 6. Phần còn lại của chương (làm sau)
+- QC kết luận hàng trong cách ly (đạt → về tồn thường, trả NCC, huỷ) — **F4.6**, ngay sau phần này · Báo cáo NXT, thẻ kho, tồn kho — F6.1–F6.3.
+
+## 7. Nội dung cho báo cáo
 - [x] Ví dụ số minh hoạ bình quân gia quyền liên hoàn (mục 2) · giải thích vì sao thao tác kho cần transaction và khoá (mục 4)
-- [ ] Ảnh: danh sách phiếu, form lập phiếu nhập (có quy đổi), phiếu in
-- [ ] Sơ đồ luồng phiếu đề nghị · câu truy vấn SQL báo cáo NXT (khi làm MOD-5 phần sau, MOD-6)
+- [x] Ví dụ số hàng trả lại vào cách ly không pha giá vốn (mục 5.2) · sơ đồ luồng phiếu đề nghị dạng chữ (mục 5.1)
+- [ ] Ảnh: danh sách phiếu, form lập phiếu nhập (có quy đổi), màn chi tiết phiếu đề nghị có truy vết, phiếu in A4
+- [ ] Vẽ lại sơ đồ luồng phiếu đề nghị thành hình · câu truy vấn SQL báo cáo NXT (MOD-6)

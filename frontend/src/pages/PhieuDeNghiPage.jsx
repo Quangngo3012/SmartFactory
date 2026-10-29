@@ -35,6 +35,10 @@ const TRANG_THAI_MAP = {
   TU_CHOI:    { label: 'Từ chối',    color: '#ef4444', bg: 'rgba(239,68,68,0.15)'  },
 };
 
+const LOAI_PHIEU_KHO = {
+  XUAT_SAN_XUAT: 'xuất sản xuất', NHAP_TRA_LAI: 'nhập cách ly', GIAI_PHONG_CACH_LY: 'về tồn thường', XUAT_TRA_NCC: 'trả NCC', XUAT_HUY: 'xuất huỷ',
+};
+
 const KET_QUA_QC = {
   DAT: 'Đạt', KHONG_DAT: 'Không đạt', DUYET_MOT_PHAN: 'Đạt một phần', CHO_KIEM_TRA: 'Chờ kiểm',
 };
@@ -67,10 +71,35 @@ const emptyForm = () => ({
 });
 
 function emptyRow() {
-  return { _uid: Date.now() + Math.random(), maHang: '', tenHang: '', dvt: '', slCan: 0, thucXuat: 0, ghiChu: '' };
+  return { _uid: Date.now() + Math.random(), hangHoaId: '', maHang: '', tenHang: '', dvt: '', slCan: 0, thucXuat: 0, donGia: 0, ghiChu: '' };
 }
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
+
+// Dropdown + ô gõ tay "Khác..." — PHẢI khai báo ngoài component trang: khai báo bên trong thì mỗi lần gõ React dựng lại cả form,
+// ô nhập mất con trỏ (cùng lỗi đã gặp ở QAQCPage). Bản cũ còn một lỗi: chọn "Khác..." đặt giá trị rỗng → ô gõ tay không bao giờ hiện.
+const SelectOrInput = ({ options, value, onChange, placeholder = '', style }) => {
+  const [goTay, setGoTay] = useState(false);
+  const laKhac = goTay || (!!value && !options.includes(value));
+  return (
+    <>
+      <select
+        value={laKhac ? 'Khác' : value}
+        onChange={e => { const v = e.target.value; setGoTay(v === 'Khác'); onChange(v === 'Khác' ? '' : v); }}
+        style={style}
+      >
+        <option value="">-- Chọn --</option>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+        <option value="Khác">Khác...</option>
+      </select>
+      {laKhac && (
+        <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+          style={{ ...style, marginTop: '0.4rem' }} autoFocus />
+      )}
+    </>
+  );
+};
+
 const maCua = (ref) => (ref && typeof ref === 'object' ? ref.maPhieu : '') || '';
 
 // ─── Print template ──────────────────────────────────────────────────────────
@@ -301,6 +330,8 @@ const PhieuDeNghiPage = () => {
   const [dsNguonXuat, setDsNguonXuat]     = useState([]); // XUAT_NVL đã hoàn tất → trả lại được
   const [dsNguonTraLai, setDsNguonTraLai] = useState([]); // TRA_LAI_SX đã hoàn tất → xuất bù được
   const [theoDoi, setTheoDoi]             = useState(null);
+  // Thủ kho ghi khi DUYỆT (F5.3): { [chỉ số dòng]: { thucXuat, donGia } } — trước đây ghi trong form sửa, nhưng sửa chỉ dành cho phiếu chờ duyệt
+  const [nhapDuyet, setNhapDuyet]         = useState({});
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -389,8 +420,8 @@ const PhieuDeNghiPage = () => {
       benChiuPhiVC: phieu.benChiuPhiVC || '',
       maSoThue:     phieu.maSoThue || '',
       soDienThoai:  phieu.soDienThoai || '',
-      phieuXuatGoc: phieu.phieuXuatGoc?._id || phieu.phieuXuatGoc || '',
-      phieuTraLai:  phieu.phieuTraLai?._id || phieu.phieuTraLai || '',
+      phieuXuatGoc: phieu.phieuXuatGocId || '',
+      phieuTraLai:  phieu.phieuTraLaiId || '',
       danhSachHang: phieu.danhSachHang?.map(r => ({ ...r, _uid: Math.random() })) || [emptyRow()],
       ghiChu:       phieu.ghiChu || '',
     });
@@ -415,7 +446,7 @@ const PhieuDeNghiPage = () => {
       const truong = laTraLai ? 'conTraDuoc' : 'conXuatBu';
       const rows = (td.theoHang || []).filter(t => t[truong] > 0).map(t => ({
         _uid: Math.random(),
-        hangHoa: t.hangHoa, maHang: t.maHang, tenHang: t.tenHang, dvt: t.dvt,
+        hangHoaId: t.hangHoaId, maHang: t.maHang, tenHang: t.tenHang, dvt: t.dvt,
         slCan: laTraLai ? 0 : t[truong],   // trả lại: SX tự điền số lỗi; xuất bù: mặc định bù đủ
         thucXuat: 0, ghiChu: '',
         _max: t[truong],
@@ -441,7 +472,7 @@ const PhieuDeNghiPage = () => {
     fetchNguonLienKet();
     setShowDetail(false);
     setShowForm(true);
-    napLienKet(loai, nguon._id, nguon);
+    napLienKet(loai, nguon.id, nguon);
   };
 
   const doiLoaiPhieu = (loai) => setFormData(p => {
@@ -465,12 +496,12 @@ const PhieuDeNghiPage = () => {
   }));
 
   const selectHangHoa = (uid, hhId) => {
-    const hh = hangHoaList.find(h => h._id === hhId);
+    const hh = hangHoaList.find(h => h.id === Number(hhId));
     if (!hh) return;
     setFormData(p => ({
       ...p,
       danhSachHang: p.danhSachHang.map(r =>
-        r._uid === uid ? { ...r, hangHoa: hh._id, maHang: hh.maHangHoa, tenHang: hh.tenHangHoa, dvt: hh.donViTinh } : r
+        r._uid === uid ? { ...r, hangHoaId: hh.id, maHang: hh.maHangHoa, tenHang: hh.tenHangHoa, dvt: hh.donViTinh } : r
       ),
     }));
   };
@@ -486,27 +517,31 @@ const PhieuDeNghiPage = () => {
 
     // Phiếu liên kết: bỏ dòng số lượng 0 (không trả / không bù mã đó)
     const validRows = coLienKet
-      ? formData.danhSachHang.filter(r => r.hangHoa && Number(r.slCan) > 0)
-      : formData.danhSachHang.filter(r => r.tenHang || r.maHang);
+      ? formData.danhSachHang.filter(r => r.hangHoaId && Number(r.slCan) > 0)
+      : formData.danhSachHang.filter(r => r.hangHoaId || r.tenHang || r.maHang);
     if (!validRows.length) {
       toast.error(coLienKet ? 'Nhập số lượng cho ít nhất một mã hàng' : 'Cần ít nhất một dòng hàng hoá');
       return;
     }
     const vuot = validRows.find(r => r._max !== undefined && Number(r.slCan) > r._max);
     if (vuot) { toast.error(`[${vuot.maHang}] vượt số tối đa ${vuot._max}`); return; }
+    // Mỗi dòng phải là hàng hoá trong danh mục (bản cũ cho gõ tay → tới lúc hoàn tất mới báo lỗi, phiếu kẹt ở Đã duyệt)
+    const chuaChon = validRows.find(r => !r.hangHoaId);
+    if (chuaChon) { toast.error(`Dòng "${chuaChon.tenHang || chuaChon.maHang}" chưa chọn hàng hoá trong danh mục`); return; }
 
     setSubmitting(true);
     try {
-      const url    = editingPhieu ? `${API_BASE_URL}/api/phieudenghi/${editingPhieu._id}` : `${API_BASE_URL}/api/phieudenghi`;
+      const url    = editingPhieu ? `${API_BASE_URL}/api/phieudenghi/${editingPhieu.id}` : `${API_BASE_URL}/api/phieudenghi`;
       const method = editingPhieu ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
         headers: { ...hdrs, 'Content-Type': 'application/json' },
+        // Tên trường theo đặc tả F5.2 (…Id); mã / tên / ĐVT do máy chủ chụp từ danh mục, không gửi
         body: JSON.stringify({
-          ...formData,
-          phieuXuatGoc: formData.phieuXuatGoc || null,
-          phieuTraLai:  formData.phieuTraLai || null,
-          danhSachHang: validRows.map(({ _max, ...r }) => r),
+          ...Object.fromEntries(Object.entries(formData).filter(([k]) => !['phieuXuatGoc', 'phieuTraLai', 'danhSachHang'].includes(k))),
+          phieuXuatGocId: formData.phieuXuatGoc ? Number(formData.phieuXuatGoc) : null,
+          phieuTraLaiId:  formData.phieuTraLai ? Number(formData.phieuTraLai) : null,
+          danhSachHang: validRows.map(r => ({ hangHoaId: Number(r.hangHoaId), slCan: Number(r.slCan), ghiChu: r.ghiChu || '' })),
         }),
       });
       const json = await res.json();
@@ -527,20 +562,25 @@ const PhieuDeNghiPage = () => {
     setShowDetail(true);
     setShowPrint(false);
     setTheoDoi(null);
+    setNhapDuyet({});
     if (!['XUAT_NVL', 'TRA_LAI_SX'].includes(p.loaiPhieu)) return;
     try {
-      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${p._id}/theo-doi`, { headers: hdrs });
-      if (res.ok) setTheoDoi({ id: p._id, ...(await res.json()) });
+      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${p.id}/theo-doi`, { headers: hdrs });
+      if (res.ok) setTheoDoi({ ...(await res.json()), id: p.id });
     } catch {}
   };
 
   // ── Approve / Reject ──────────────────────────────────────────────────────
   const handleDuyet = async (phieu) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu._id}/duyet`, {
+      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu.id}/duyet`, {
         method: 'PUT',
         headers: { ...hdrs, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ danhSachHang: phieu.danhSachHang }),
+        // Theo thứ tự dòng của phiếu: thực xuất (0 = dùng số đề nghị) + đơn giá (bắt buộc với phiếu nhập NVL)
+        body: JSON.stringify({ danhSachHang: phieu.danhSachHang.map((r, i) => ({
+          thucXuat: Number(nhapDuyet[i]?.thucXuat ?? r.thucXuat) || 0,
+          donGia: Number(nhapDuyet[i]?.donGia ?? r.donGia) || 0,
+        })) }),
       });
       if (res.ok) { toast.success('Đã duyệt phiếu'); setShowDetail(false); fetchList(page); }
       else { const j = await res.json(); toast.error(j.message); }
@@ -548,22 +588,27 @@ const PhieuDeNghiPage = () => {
   };
 
   const handleTuChoi = async (phieu) => {
-    if (!window.confirm('Xác nhận từ chối phiếu này?')) return;
+    const lyDo = window.prompt('Lý do từ chối phiếu:'); // US-TK-03 AC2 — ghi lý do
+    if (lyDo === null) return;
     try {
-      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu._id}/tuchoi`, {
-        method: 'PUT', headers: { ...hdrs, 'Content-Type': 'application/json' }, body: '{}',
+      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu.id}/tuchoi`, {
+        method: 'PUT', headers: { ...hdrs, 'Content-Type': 'application/json' }, body: JSON.stringify({ lyDo }),
       });
       if (res.ok) { toast.success('Đã từ chối phiếu'); setShowDetail(false); fetchList(page); }
+      else { const j = await res.json(); toast.error(j.message); }
     } catch { toast.error('Lỗi kết nối'); }
   };
 
   const handleHoanTat = async (phieu) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu._id}/hoantat`, {
+      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu.id}/hoantat`, {
         method: 'PUT', headers: hdrs,
       });
       if (res.ok) {
-        toast.success(phieu.loaiPhieu === 'TRA_LAI_SX' ? 'Đã nhập hàng trả lại vào khu cách ly — chờ QC xử lý' : 'Đã hoàn tất phiếu');
+        const { phieuKho } = await res.json();
+        toast.success(phieu.loaiPhieu === 'TRA_LAI_SX'
+          ? `Đã nhập hàng trả lại vào khu cách ly (${phieuKho?.maPhieu}) — chờ QC xử lý`
+          : `Đã hoàn tất phiếu — sinh phiếu kho ${phieuKho?.maPhieu}`);
         setShowDetail(false);
         fetchList(page);
       } else {
@@ -602,34 +647,6 @@ const PhieuDeNghiPage = () => {
     return fromApi.length ? fromApi : KHO_OPTIONS;
   })();
 
-  // Dropdown + free-text fallback (giống ĐVT)
-  const SelectOrInput = ({ options, value, onChange, placeholder = '' }) => {
-    const selectVal = options.includes(value) ? value : (value ? 'Khác' : '');
-    return (
-      <>
-        <select
-          value={selectVal}
-          onChange={e => onChange(e.target.value === 'Khác' ? '' : e.target.value)}
-          style={inputCls}
-        >
-          <option value="">-- Chọn --</option>
-          {options.map(o => <option key={o} value={o}>{o}</option>)}
-          <option value="Khác">Khác...</option>
-        </select>
-        {selectVal === 'Khác' && (
-          <input
-            type="text"
-            value={value}
-            onChange={e => onChange(e.target.value)}
-            placeholder={placeholder}
-            style={{ ...inputCls, marginTop: '0.4rem' }}
-            autoFocus
-          />
-        )}
-      </>
-    );
-  };
-
   const FormModal = () => {
     const laTraLai = formData.loaiPhieu === 'TRA_LAI_SX';
     const laNhap = LOAI_NHAP.includes(formData.loaiPhieu);
@@ -665,13 +682,13 @@ const PhieuDeNghiPage = () => {
             <div style={{ padding: '0.9rem 1rem', borderRadius: '10px', background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.3)' }}>
               <label style={labelCls}>Phiếu xuất NVL gốc (hàng bị lỗi) <span style={{ color: 'red' }}>*</span></label>
               <select value={formData.phieuXuatGoc} disabled={!!editingPhieu} style={inputCls}
-                onChange={e => napLienKet('TRA_LAI_SX', e.target.value, dsNguonXuat.find(x => x._id === e.target.value))}>
+                onChange={e => napLienKet('TRA_LAI_SX', e.target.value, dsNguonXuat.find(x => x.id === Number(e.target.value)))}>
                 <option value="">-- Chọn phiếu xuất đã hoàn tất --</option>
-                {editingPhieu && formData.phieuXuatGoc && !dsNguonXuat.some(x => x._id === formData.phieuXuatGoc) && (
+                {editingPhieu && formData.phieuXuatGoc && !dsNguonXuat.some(x => x.id === Number(formData.phieuXuatGoc)) && (
                   <option value={formData.phieuXuatGoc}>{maCua(editingPhieu.phieuXuatGoc)}</option>
                 )}
                 {dsNguonXuat.map(x => (
-                  <option key={x._id} value={x._id}>
+                  <option key={x.id} value={x.id}>
                     {x.maPhieu} — {x.boPhan || 'không rõ bộ phận'} — {x.ngay ? new Date(x.ngay).toLocaleDateString('vi-VN') : ''}
                   </option>
                 ))}
@@ -687,13 +704,13 @@ const PhieuDeNghiPage = () => {
             <div>
               <label style={labelCls}>Xuất bù cho phiếu trả lại (bỏ trống nếu là phiếu xuất thường)</label>
               <select value={formData.phieuTraLai} disabled={!!editingPhieu} style={inputCls}
-                onChange={e => napLienKet('XUAT_NVL', e.target.value, dsNguonTraLai.find(x => x._id === e.target.value))}>
+                onChange={e => napLienKet('XUAT_NVL', e.target.value, dsNguonTraLai.find(x => x.id === Number(e.target.value)))}>
                 <option value="">-- Không phải xuất bù --</option>
-                {editingPhieu && formData.phieuTraLai && !dsNguonTraLai.some(x => x._id === formData.phieuTraLai) && (
+                {editingPhieu && formData.phieuTraLai && !dsNguonTraLai.some(x => x.id === Number(formData.phieuTraLai)) && (
                   <option value={formData.phieuTraLai}>{maCua(editingPhieu.phieuTraLai)}</option>
                 )}
                 {dsNguonTraLai.map(x => (
-                  <option key={x._id} value={x._id}>
+                  <option key={x.id} value={x.id}>
                     {x.maPhieu} — trả lại từ {maCua(x.phieuXuatGoc)} — {x.boPhan || ''}
                   </option>
                 ))}
@@ -714,6 +731,7 @@ const PhieuDeNghiPage = () => {
                 value={formData.boPhan}
                 onChange={v => setFormData(p => ({ ...p, boPhan: v }))}
                 placeholder="Nhập tên bộ phận..."
+                style={inputCls}
               />
             </div>
           </div>
@@ -727,6 +745,7 @@ const PhieuDeNghiPage = () => {
                 value={formData.khoXuat}
                 onChange={v => setFormData(p => ({ ...p, khoXuat: v }))}
                 placeholder="Nhập tên kho..."
+                style={inputCls}
               />
             </div>
             {formData.loaiPhieu === 'XUAT_DIEU_CHUYEN' && (
@@ -737,6 +756,7 @@ const PhieuDeNghiPage = () => {
                   value={formData.khoNhap}
                   onChange={v => setFormData(p => ({ ...p, khoNhap: v }))}
                   placeholder="Nhập tên kho đích..."
+                  style={inputCls}
                 />
               </div>
             )}
@@ -802,7 +822,7 @@ const PhieuDeNghiPage = () => {
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '700px' }}>
                 <thead>
                   <tr style={{ background: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--glass-border)' }}>
-                    {['Hàng hoá', 'Mã hàng', 'Tên hàng', 'ĐVT', laTraLai ? 'SL Trả' : 'SL Cần', laNhap ? 'Thực Nhập' : 'Thực Xuất', 'Ghi chú', ''].map((h, i) => (
+                    {['Hàng hoá', 'Mã hàng', 'Tên hàng', 'ĐVT', laTraLai ? 'SL Trả' : 'SL Cần', 'Ghi chú', ''].map((h, i) => (
                       <th key={i} style={{ padding: '0.5rem 0.6rem', fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textAlign: 'left', whiteSpace: 'nowrap' }}>{h}</th>
                     ))}
                   </tr>
@@ -812,34 +832,31 @@ const PhieuDeNghiPage = () => {
                     <tr key={row._uid} style={{ borderBottom: '1px solid var(--glass-border)' }}>
                       <td style={{ padding: '0.4rem 0.5rem', minWidth: '180px' }}>
                         <select
-                          value={row.hangHoa || ''}
+                          value={row.hangHoaId || ''}
                           onChange={e => selectHangHoa(row._uid, e.target.value)}
                           style={{ ...inputCls, fontSize: '0.78rem', opacity: coLienKet ? 0.6 : 1 }}
                           disabled={coLienKet}
                         >
                           <option value="">-- Chọn --</option>
                           {hangHoaList.map(hh => (
-                            <option key={hh._id} value={hh._id}>{hh.maHangHoa} - {hh.tenHangHoa}</option>
+                            <option key={hh.id} value={hh.id}>{hh.maHangHoa} - {hh.tenHangHoa}</option>
                           ))}
                         </select>
                       </td>
                       <td style={{ padding: '0.4rem 0.5rem', minWidth: '90px' }}>
-                        <input value={row.maHang} readOnly={coLienKet} onChange={e => updateRow(row._uid, 'maHang', e.target.value)} style={{ ...inputCls, fontSize: '0.78rem' }} placeholder="Mã..." />
+                        <input value={row.maHang} readOnly style={{ ...inputCls, fontSize: '0.78rem', opacity: 0.75 }} placeholder="Mã..." />
                       </td>
                       <td style={{ padding: '0.4rem 0.5rem', minWidth: '160px' }}>
-                        <input value={row.tenHang} readOnly={coLienKet} onChange={e => updateRow(row._uid, 'tenHang', e.target.value)} style={{ ...inputCls, fontSize: '0.78rem' }} placeholder="Tên hàng..." />
+                        <input value={row.tenHang} readOnly style={{ ...inputCls, fontSize: '0.78rem', opacity: 0.75 }} placeholder="Tên hàng..." />
                       </td>
                       <td style={{ padding: '0.4rem 0.5rem', minWidth: '70px' }}>
-                        <input value={row.dvt} readOnly={coLienKet} onChange={e => updateRow(row._uid, 'dvt', e.target.value)} style={{ ...inputCls, fontSize: '0.78rem', textAlign: 'center' }} />
+                        <input value={row.dvt} readOnly style={{ ...inputCls, fontSize: '0.78rem', textAlign: 'center', opacity: 0.75 }} />
                       </td>
                       <td style={{ padding: '0.4rem 0.5rem', minWidth: '80px' }}>
                         <input type="number" min="0" max={row._max} step="any" value={row.slCan} onChange={e => updateRow(row._uid, 'slCan', e.target.value)} style={{ ...inputCls, fontSize: '0.78rem', textAlign: 'right', borderColor: row._max !== undefined && row.slCan > row._max ? '#ef4444' : undefined }} />
                         {row._max !== undefined && (
                           <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: '0.2rem', textAlign: 'right' }}>tối đa {fmt(row._max)}</div>
                         )}
-                      </td>
-                      <td style={{ padding: '0.4rem 0.5rem', minWidth: '80px' }}>
-                        <input type="number" min="0" step="any" value={row.thucXuat} onChange={e => updateRow(row._uid, 'thucXuat', e.target.value)} style={{ ...inputCls, fontSize: '0.78rem', textAlign: 'right', opacity: isKho ? 1 : 0.5 }} disabled={!isKho} />
                       </td>
                       <td style={{ padding: '0.4rem 0.5rem', minWidth: '120px' }}>
                         <input value={row.ghiChu} onChange={e => updateRow(row._uid, 'ghiChu', e.target.value)} style={{ ...inputCls, fontSize: '0.78rem' }} />
@@ -880,7 +897,7 @@ const PhieuDeNghiPage = () => {
   // Bảng truy vết vòng hàng lỗi trong màn chi tiết
   const TruyVet = ({ p }) => {
     if (!['XUAT_NVL', 'TRA_LAI_SX'].includes(p.loaiPhieu) || p.trangThai !== 'HOAN_THANH') return null;
-    if (!theoDoi || theoDoi.id !== p._id) {
+    if (!theoDoi || theoDoi.id !== p.id) {
       return <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Đang tải truy vết...</div>;
     }
     const laXuat = p.loaiPhieu === 'XUAT_NVL';
@@ -917,7 +934,7 @@ const PhieuDeNghiPage = () => {
             </thead>
             <tbody>
               {(theoDoi.theoHang || []).map(t => (
-                <tr key={t.hangHoa} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                <tr key={t.hangHoaId} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                   <td style={{ ...td, textAlign: 'left', fontWeight: 600 }}>{t.maHang}</td>
                   <td style={{ ...td, textAlign: 'left' }}>{t.tenHang}</td>
                   {cot.map(([k, , color]) => (
@@ -933,25 +950,28 @@ const PhieuDeNghiPage = () => {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center' }}>
           {laXuat && (theoDoi.phieuQC || []).map(q => {
-            const mau = (q.danhSachKiemTra || []).reduce((s, d) => s + (d.soLuongKiemTra || 0), 0);
-            const lo = (q.danhSachKiemTra || []).reduce((s, d) => s + (d.soLuongLo || d.soLuongKiemTra || 0), 0);
+            const mau = q.tongMau || 0;
+            const lo = q.tongLo || mau;
             return (
-              <span key={q._id} style={chip('#06b6d4')}>
+              <span key={q.id} style={chip('#06b6d4')}>
                 {q.maKiemTra} · {q.hinhThucKiem === 'XAC_SUAT' ? `xác suất ${fmt(mau)}/${fmt(lo)}` : `kiểm toàn bộ ${fmt(mau)}`} · {KET_QUA_QC[q.ketQua]}
               </span>
             );
           })}
           {laXuat && (theoDoi.phieuTraLai || []).map(t => (
-            <span key={t._id} style={chip('#f97316')}>↩ {t.maPhieu} · {fmt(t.tongSoLuong)} · {TRANG_THAI_MAP[t.trangThai]?.label}</span>
+            <span key={t.id} style={chip('#f97316')}>↩ {t.maPhieu} · {fmt(t.tongSoLuong)} · {TRANG_THAI_MAP[t.trangThai]?.label}</span>
           ))}
           {!laXuat && (theoDoi.phieuXuatBu || []).map(x => (
-            <span key={x._id} style={chip('#3b82f6')}>Xuất bù {x.maPhieu} · {fmt(x.tongSoLuong)} · {TRANG_THAI_MAP[x.trangThai]?.label}</span>
+            <span key={x.id} style={chip('#3b82f6')}>Xuất bù {x.maPhieu} · {fmt(x.tongSoLuong)} · {TRANG_THAI_MAP[x.trangThai]?.label}</span>
           ))}
           {!laXuat && (theoDoi.phieuQC || []).map(q => (
-            <span key={q._id} style={chip(q.daGhiKho ? '#10b981' : '#94a3b8')}>
+            <span key={q.id} style={chip(q.daGhiKho ? '#10b981' : '#94a3b8')}>
               {q.maKiemTra} · {KET_QUA_QC[q.ketQua]}
               {(q.phieuKhoSinhRa || []).length > 0 && <> → {(q.phieuKhoSinhRa || []).map(k => k.maPhieu).join(', ')}</>}
             </span>
+          ))}
+          {(theoDoi.phieuKho || []).map(k => (
+            <span key={k.id} style={chip('#10b981')}>Phiếu kho {k.maPhieu} · {LOAI_PHIEU_KHO[k.loaiPhieu] || k.loaiPhieu}</span>
           ))}
           {laXuat && !(theoDoi.phieuQC || []).length && !(theoDoi.phieuTraLai || []).length && (
             <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Chưa có phiếu QC hay phiếu trả lại nào</span>
@@ -968,7 +988,11 @@ const PhieuDeNghiPage = () => {
     if (!detailPhieu) return null;
     const p = detailPhieu;
     const laNhap = LOAI_NHAP.includes(p.loaiPhieu);
-    const tdHienTai = theoDoi && theoDoi.id === p._id ? theoDoi : null;
+    const tdHienTai = theoDoi && theoDoi.id === p.id ? theoDoi : null;
+    const ghiKhiDuyet = p.trangThai === 'CHO_DUYET' && isKho;
+    const coDonGia = p.loaiPhieu === 'NHAP_NVL';
+    const oSo = { width: '90px', padding: '0.3rem 0.45rem', borderRadius: '6px', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--glass-border)', color: 'white', textAlign: 'right', fontSize: '0.8rem' };
+    const doiNhap = (i, truong, v) => setNhapDuyet(prev => ({ ...prev, [i]: { ...prev[i], [truong]: v } }));
     const conTraDuoc = p.loaiPhieu === 'XUAT_NVL' && tdHienTai?.theoHang?.some(t => t.conTraDuoc > 0);
     const conXuatBu = p.loaiPhieu === 'TRA_LAI_SX' && tdHienTai?.theoHang?.some(t => t.conXuatBu > 0);
 
@@ -1046,8 +1070,8 @@ const PhieuDeNghiPage = () => {
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ background: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--glass-border)' }}>
-                    {['STT','Mã hàng','Tên hàng / Vật tư','ĐVT', p.loaiPhieu === 'TRA_LAI_SX' ? 'SL Trả' : 'SL Cần', laNhap ? 'Thực Nhập' : 'Thực Xuất','Ghi chú'].map((h, i) => (
-                      <th key={i} style={{ padding: '0.6rem 0.75rem', fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600, textAlign: i === 4 || i === 5 ? 'right' : 'left' }}>{h}</th>
+                    {['STT','Mã hàng','Tên hàng / Vật tư','ĐVT', p.loaiPhieu === 'TRA_LAI_SX' ? 'SL Trả' : 'SL Cần', laNhap ? 'Thực Nhập' : 'Thực Xuất', ...(coDonGia ? ['Đơn giá'] : []), 'Ghi chú'].map((h, i) => (
+                      <th key={i} style={{ padding: '0.6rem 0.75rem', fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600, textAlign: i >= 4 && h !== 'Ghi chú' ? 'right' : 'left' }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1059,7 +1083,20 @@ const PhieuDeNghiPage = () => {
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem' }}>{row.tenHang}</td>
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'center' }}>{row.dvt}</td>
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right', fontWeight: 600 }}>{row.slCan}</td>
-                      <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right', color: row.thucXuat > 0 ? '#10b981' : 'var(--text-secondary)', fontWeight: row.thucXuat > 0 ? 700 : 400 }}>{row.thucXuat || '—'}</td>
+                      <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right', color: row.thucXuat > 0 ? '#10b981' : 'var(--text-secondary)', fontWeight: row.thucXuat > 0 ? 700 : 400 }}>
+                        {ghiKhiDuyet
+                          ? <input type="number" min="0" step="any" placeholder={String(row.slCan)} title="Bỏ trống = dùng số đề nghị"
+                              value={nhapDuyet[i]?.thucXuat ?? ''} onChange={e => doiNhap(i, 'thucXuat', e.target.value)} style={oSo} />
+                          : (row.thucXuat || '—')}
+                      </td>
+                      {coDonGia && (
+                        <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right' }}>
+                          {ghiKhiDuyet
+                            ? <input type="number" min="0" step="any" placeholder="Bắt buộc" value={nhapDuyet[i]?.donGia ?? ''}
+                                onChange={e => doiNhap(i, 'donGia', e.target.value)} style={oSo} />
+                            : (row.donGia > 0 ? fmt(row.donGia) : '—')}
+                        </td>
+                      )}
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{row.ghiChu}</td>
                     </tr>
                   ))}
@@ -1068,7 +1105,7 @@ const PhieuDeNghiPage = () => {
             </div>
             {p.ghiChu && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Ghi chú: <span style={{ color: 'white' }}>{p.ghiChu}</span></div>}
 
-            <TruyVet p={p} />
+            {TruyVet({ p })}
           </div>
         </div>
 
@@ -1169,7 +1206,7 @@ const PhieuDeNghiPage = () => {
                   Chưa có phiếu đề nghị nào
                 </td></tr>
               ) : list.map(p => (
-                <tr key={p._id} style={{ borderBottom: '1px solid var(--glass-border)', cursor: 'pointer' }}
+                <tr key={p.id} style={{ borderBottom: '1px solid var(--glass-border)', cursor: 'pointer' }}
                   className="table-row-hover"
                   onClick={() => moChiTiet(p)}
                 >
@@ -1215,9 +1252,11 @@ const PhieuDeNghiPage = () => {
         )}
       </div>
 
-      {showForm && <FormModal />}
-      {showDetail && <DetailModal />}
-      {showPrint && <PrintModal />}
+      {/* Gọi như HÀM, không dùng <FormModal /> — các khối này khai báo bên trong trang, dùng như component thì mỗi lần state đổi
+          React coi là component mới, gỡ và dựng lại cả form: gõ một ký tự là ô nhập mất con trỏ (lỗi có sẵn của bản gốc) */}
+      {showForm && FormModal()}
+      {showDetail && DetailModal()}
+      {showPrint && PrintModal()}
     </div>
   );
 };

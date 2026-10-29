@@ -231,13 +231,13 @@ const QAQCPage = () => {
         setDanhSachKiemTra((td.theoHang || []).map(t => {
           const lo = Math.max(1, Math.round(t.daXuat));
           const kiem = hinhThucKiem === 'XAC_SUAT' ? Math.min(lo, Math.max(1, Math.ceil(lo * 0.1))) : lo;
-          return { ...emptyRow(), hangHoa: t.hangHoa, soLuongLo: lo, soLuongKiemTra: kiem, soLuongDat: kiem };
+          return { ...emptyRow(), hangHoa: t.hangHoaId, soLuongLo: lo, soLuongKiemTra: kiem, soLuongDat: kiem };
         }));
       } else {
         // Hàng trả lại: mặc định dồn hết vào "sửa lại" (không động kho) — QC tự phân loại từng phần
         const rows = (td.theoHang || []).filter(t => t.choQC > 0).map(t => {
           const sl = Math.round(t.choQC);
-          return { ...emptyRow(), hangHoa: t.hangHoa, soLuongLo: sl, soLuongKiemTra: sl, soLuongDat: 0, soLuongSuaLai: sl, _max: sl };
+          return { ...emptyRow(), hangHoa: t.hangHoaId, soLuongLo: sl, soLuongKiemTra: sl, soLuongDat: 0, soLuongSuaLai: sl, _max: sl };
         });
         if (!rows.length) toast('Phiếu trả lại này đã được QC xử lý hết');
         setDanhSachKiemTra(rows.length ? rows : [emptyRow()]);

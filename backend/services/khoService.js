@@ -5,8 +5,9 @@
 // Luôn chạy BÊN TRONG transaction của người gọi: lỗi ở bất kỳ dòng nào → người gọi rollback cả phiếu.
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
-import { TheKho } from '../models/NhapXuatTon.js';
+import { TheKho, PhieuNhapXuat, PhieuNhapXuatChiTiet } from '../models/NhapXuatTon.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { sinhMa } from '../utils/sinhMa.js';
 import { tinhGiaVon, r4 } from './giaVon.js';
 
 // → { dongTheKho, hangHoa: { maHangHoa, tenHangHoa, donViTinh } }
@@ -69,4 +70,26 @@ export async function ghiBienDongKho({
   }, { transaction });
 
   return { dongTheKho, hangHoa: hh };
+}
+
+// Phiếu kho DO HỆ THỐNG sinh — hoàn tất phiếu đề nghị (F5.5), kết luận QC hàng trả lại (F4.6): phiếu + dòng + ghi kho từng dòng
+// qua ghiBienDongKho(), trong transaction của người gọi. Dòng phiếu lưu đơn giá vốn THỰC TẾ lúc ghi (như phiếu lập tay F5.1).
+//   cacDong: [{ hangHoaId, soLuong, loaiTon = 'THUONG', donGiaNhap }]
+export async function lapPhieuKhoHeThong({
+  loaiPhieu, cacDong, nguoiThucHienId, phieuThamChieu, ghiChu = null, doiTac = null, toSanXuat = null, dienGiai = '',
+}, transaction) {
+  const laNhap = loaiPhieu.startsWith('NHAP');
+  const phieu = await PhieuNhapXuat.create({
+    maPhieu: await sinhMa(laNhap ? 'PN' : 'PX', transaction),
+    loaiPhieu, nguoiThucHienId, phieuThamChieu, ghiChu, doiTac, toSanXuat,
+    trangThai: 'HOAN_THANH',
+  }, { transaction });
+  for (const { hangHoaId, soLuong, loaiTon = 'THUONG', donGiaNhap = 0 } of cacDong) {
+    const { dongTheKho } = await ghiBienDongKho({
+      hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap,
+      phieuId: phieu.id, nguoiThucHienId, phieuThamChieu: phieu.maPhieu, dienGiai,
+    }, transaction);
+    await PhieuNhapXuatChiTiet.create({ phieuId: phieu.id, hangHoaId, soLuong, donGia: dongTheKho.donGiaVon }, { transaction });
+  }
+  return phieu;
 }

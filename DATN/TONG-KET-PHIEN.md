@@ -188,10 +188,20 @@
    - Thử trên trình duyệt (Quản đốc + QA/QC), nạp lại dữ liệu mẫu. Phát hiện + sửa 2 lỗi giao diện gốc: `Overlay` khai báo trong component (form QC
      gõ là mất con trỏ / mất số) · form đơn gấp bấm *Thêm sản phẩm* là khoá. `PhieuDeNghiPage.SelectOrInput` cùng lỗi Overlay → sửa ở MOD-5.
    - Tiến độ API (R14): **50/61**.
-7. **Tiếp theo theo SRS mục 0.6: MOD-5 phiếu đề nghị (F5.2–F5.6)** — lập / sửa / duyệt / từ chối / hoàn tất (ghi kho qua F5.0), phiếu trả lại
-   + tồn cách ly, theo dõi; giao diện `PhieuDeNghiPage.jsx`, và ô chọn phiếu ở form QC *Kiểm hàng xuất kho*. Rồi **MOD-4 F4.6** → **MOD-6**.
-   Bắt đầu bằng bước kế hoạch.
-8. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-9. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-10. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+7. **MOD-5 phiếu đề nghị (F5.2–F5.6)** — ✅ xong 29/10 (chi tiết + AC → ca kiểm thử + 8 câu phản biện: `M6-tra-cuu-bao-cao-nhap-xuat.md` mục 5;
+   SV duyệt 3 quyết định):
+   - 8/8 API (MOD-5 đủ 11/11). `models/PhieuDeNghi.js` + `PhieuDeNghiChiTiet`; `services/hanMucTraLai.js` (còn trả / còn bù / chờ QC / giá xuất gốc);
+     `khoService.lapPhieuKhoHeThong()` — phiếu kho hệ thống sinh, F4.6 sẽ dùng lại.
+   - 3 quyết định: lúc hoàn tất hạn mức **chỉ tính phiếu đã hoàn tất** (lúc lập tính cả phiếu chờ) · dòng hàng bắt buộc chọn danh mục · giá nhập cách ly
+     tìm phiếu kho gốc theo **mã tham chiếu** (không có khoá ngoại — giới hạn đã ghi).
+   - 26 ca (cả bộ **194/194**). Ca bấm *Hoàn tất* hai lần cùng lúc: **bỏ khoá → lần hai cũng hoàn tất (200), kho trừ hai lần** (đã thử).
+   - Thử trên trình duyệt (Quản đốc, Thủ kho, QA/QC): xuất → trả lại vào cách ly → xuất bù → QC kiểm hàng xuất kho chọn được phiếu. Sửa lỗi giao diện gốc:
+     `FormModal`/`DetailModal`/`PrintModal` dùng như component (form remount) · `SelectOrInput` chọn *Khác...* không hiện ô gõ · thực xuất chuyển sang
+     lúc duyệt · hỏi lý do từ chối. Sửa `sample_data.sql` (dọn phiếu trả lại vi phạm `CK_PDN_traLaiBatBuoc`).
+   - Tiến độ API (R14): **58/61**.
+8. **Tiếp theo theo SRS mục 0.6: MOD-4 F4.6 — QC xử lý hàng NVL trả lại** (đạt → `GIAI_PHONG_CACH_LY` về tồn thường, trả NCC, huỷ, sửa lại;
+   ghi kho qua `lapPhieuKhoHeThong()`, khoá phiếu QC sau khi ghi; story US-QC-04) → rồi **MOD-6** báo cáo (3 API cuối). Bắt đầu bằng bước kế hoạch.
+9. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+10. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+11. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

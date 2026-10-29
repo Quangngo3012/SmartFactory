@@ -465,32 +465,45 @@
 `POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `GET /api/phieudenghi(/:id)` · Quyền: `ADMIN, THU_KHO, QUAN_DOC` 🔧 (QA_QC chỉ **đọc** để chọn phiếu khi kiểm) · Story: US-QD-06, TK-05 AC2, AC4, AC5
 
 - **Input:** `{ loaiPhieu, ngay?, nguoiDeNghi, boPhan, khoXuat, lyDo, ghiChu?, khoNhap?, phuongTienVC?, benChiuPhiVC?, maSoThue?, soDienThoai?, phieuXuatGocId?, phieuTraLaiId?, danhSachHang: [{ hangHoaId, slCan, ghiChu? }] }`
-  — `loaiPhieu` ∈ `XUAT_NVL | XUAT_DIEU_CHUYEN | XUAT_BAN | NHAP_NVL | TRA_LAI_SX`. Lọc danh sách: `?loaiPhieu=&trangThai=&fromDate=&toDate=&keyword=`.
+  — `loaiPhieu` ∈ `XUAT_NVL | XUAT_DIEU_CHUYEN | XUAT_BAN | NHAP_NVL | TRA_LAI_SX`; `hangHoaId` **bắt buộc** 🔧 (bản gốc cho dòng gõ tay tên hàng → tới lúc
+  hoàn tất mới báo "chưa liên kết hàng hoá", phiếu kẹt ở *Đã duyệt*); `slCan` > 0.
+  Lọc danh sách (**luôn phân trang**): `?loaiPhieu=&trangThai=A,B&fromDate=&toDate=&keyword=&phieuXuatGocId=&phieuTraLaiId=&page=&limit=`.
 - **Processing:**
   1. Thiếu loại / danh sách rỗng → 400. `TRA_LAI_SX` thiếu `lyDo` hoặc `phieuXuatGocId` → 400 (CSDL: `CK_PDN_traLaiBatBuoc`).
+     `phieuXuatGocId` chỉ cho `TRA_LAI_SX`, `phieuTraLaiId` chỉ cho `XUAT_NVL` → 400 (CSDL: `CK_PDN_xuatGoc`, `CK_PDN_traLai`).
   2. Chụp **snapshot** `maHang`, `tenHang`, `dvt` từ `HangHoa` vào dòng (phiếu in sau này không đổi khi danh mục đổi tên).
-  3. **Hạn mức trả lại** (`TRA_LAI_SX`): phiếu gốc phải `XUAT_NVL` đã `HOAN_THANH`; mỗi mã:
+  3. Transaction, **khoá phiếu liên kết** (gốc / phiếu trả lại — `UPDLOCK, HOLDLOCK`): hai phiếu cùng trả lại một phiếu gốc xét hạn mức lần lượt.
+  4. **Hạn mức trả lại** (`TRA_LAI_SX`): phiếu gốc phải `XUAT_NVL` đã `HOAN_THANH`; mỗi mã phải có trong phiếu gốc và
      `số trả ≤ còn trả được = đã xuất − Σ trả (đã hoàn tất + đang chờ, trừ phiếu bị từ chối)`.
-  4. **Hạn mức xuất bù** (`XUAT_NVL` có `phieuTraLaiId`): phiếu trả lại phải đã `HOAN_THANH`; mỗi mã:
+  5. **Hạn mức xuất bù** (`XUAT_NVL` có `phieuTraLaiId`): phiếu trả lại phải đã `HOAN_THANH`; mỗi mã:
      `số bù ≤ còn bù được = đã trả − Σ xuất bù (đã hoàn tất + đang chờ)` — **không chờ QC**.
-  5. Tạo: `maPhieu` theo loại — `PDNX`, `PDDC`, `PDXB`, `PDNN`, `PDTL` + số từ sequence riêng; `trangThai = 'CHO_DUYET'`; **không động kho**.
-  6. Sửa: chỉ khi `CHO_DUYET` 🔧; `phieuXuatGocId`, `phieuTraLaiId` **không sửa được** (muốn đổi → từ chối, lập phiếu mới); kiểm lại hạn mức.
-- **Output:** `201 / 200 { …phieu }` · `400` *"Danh sách hàng không được để trống"* / *"Phiếu trả lại phải ghi lý do / mô tả lỗi"* / *"[ma] ten: trả X vượt số còn trả được Y (đã xuất …, đã/đang trả …)"* / *"Phiếu … chưa hoàn tất xuất kho — chưa có hàng để trả lại"* / *"[ma] ten: xuất bù X vượt số còn bù được Y (đã trả …, đã/đang bù …)"* / *"Phiếu … chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"* / *"Chỉ sửa được phiếu đang chờ duyệt"* · `404`
+     Số lượng mỗi dòng trong phép tính = `thucXuat > 0 ? thucXuat : slCan`. Lõi: `services/hanMucTraLai.js`.
+  6. Tạo: `maPhieu` theo loại — `PDNX`, `PDDC`, `PDXB`, `PDNN`, `PDTL` + số từ sequence riêng; `trangThai = 'CHO_DUYET'`; **không động kho**.
+  7. Sửa: chỉ khi `CHO_DUYET` 🔧; `loaiPhieu`, `phieuXuatGocId`, `phieuTraLaiId` **không sửa được** (muốn đổi → từ chối, lập phiếu mới); kiểm lại hạn mức.
+- **Output:** `201 / 200 { id, maPhieu, loaiPhieu, trangThai, …, nguoiTao: { id, hoTen }, nguoiDuyet, phieuXuatGoc: { id, maPhieu, trangThai },
+  phieuTraLai: { id, maPhieu, … }, danhSachHang: [{ hangHoaId, maHang, tenHang, dvt, slCan, thucXuat, donGia, ghiChu }] }` · danh sách: `{ data, total, page, pages }` ·
+  `400` *"Danh sách hàng không được để trống"* / *"Phiếu trả lại phải ghi lý do / mô tả lỗi"* / *"Phiếu trả lại phải chọn phiếu xuất NVL gốc"* /
+  *"[ma] ten: trả X vượt số còn trả được Y (đã xuất …, đã/đang trả …)"* / *"Phiếu … chưa hoàn tất xuất kho — chưa có hàng để trả lại"* /
+  *"[ma] ten không có trong phiếu …"* / *"[ma] ten: xuất bù X vượt số còn bù được Y (đã trả …, đã/đang bù …)"* /
+  *"Phiếu … chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"* / *"Chỉ sửa được phiếu đang chờ duyệt"* /
+  *"Không đổi được loại phiếu / phiếu liên kết — hãy từ chối phiếu này và lập phiếu mới"* · `404` *"Không tìm thấy phiếu đề nghị"*
 
 ### F5.3 Duyệt phiếu đề nghị
 `PUT /api/phieudenghi/:id/duyet` · Quyền: `ADMIN, THU_KHO` 🔧 · Story: US-TK-03 AC1, AC3, AC5
 
 - **Input:** `{ danhSachHang: [{ thucXuat, donGia? }] }` — theo thứ tự dòng của phiếu; `thucXuat` ≥ 0; `donGia` > 0 bắt buộc với phiếu `NHAP_NVL` 🔧.
-- **Processing:** phiếu không `CHO_DUYET` → 400. `NHAP_NVL` có dòng thiếu đơn giá → 400. Ghi `thucXuat` (và `donGia`) từng dòng; **kiểm lại hạn mức** (F5.2 bước 3–4) với số thực xuất;
-  `trangThai = 'DA_DUYET'`, `nguoiDuyet`, `ngayDuyet`. **Tồn kho chưa đổi.**
-- **Output:** `200 { …phieu }` · `400` *"Phiếu không ở trạng thái chờ duyệt"* / lỗi hạn mức · `403` · `404`
+- **Processing:** transaction, khoá phiếu. Phiếu không `CHO_DUYET` → 400. `NHAP_NVL` có dòng thiếu đơn giá → 400. Ghi `thucXuat` (và `donGia`) từng dòng;
+  **kiểm lại hạn mức** (F5.2 bước 4–5) với số thực xuất; `trangThai = 'DA_DUYET'`, `nguoiDuyet`, `ngayDuyet`. **Tồn kho chưa đổi.**
+  Giao diện: Thủ kho gõ thực xuất / đơn giá ngay trong màn chi tiết phiếu lúc bấm *Duyệt* (bản gốc ghi trong form sửa — mà sửa chỉ dành cho phiếu chờ duyệt).
+- **Output:** `200 { …phieu }` · `400` *"Phiếu không ở trạng thái chờ duyệt"* / *"Dòng n: phiếu nhập NVL bắt buộc nhập đơn giá lớn hơn 0"* / lỗi hạn mức · `403` · `404`
 
 ### F5.4 Từ chối phiếu đề nghị
 `PUT /api/phieudenghi/:id/tuchoi` · Quyền: `ADMIN, THU_KHO` 🔧 · Story: US-TK-03 AC2, AC4
 
-- **Input:** `{ ghiChu? }` (lý do).
-- **Processing:** phiếu `HOAN_THANH` → 400; còn lại → `TU_CHOI`. Phiếu bị từ chối **không còn tính** vào hạn mức trả lại / xuất bù.
-- **Output:** `200 { …phieu }` · `400` *"Không thể từ chối phiếu đã hoàn thành"* · `403` · `404`
+- **Input:** `{ lyDo? }`.
+- **Processing:** phiếu `HOAN_THANH` → 400; đã `TU_CHOI` → 400; còn lại → `TU_CHOI`, ghi người + ngày xử lý, nối *"Từ chối: <lý do>"* vào ghi chú.
+  Phiếu bị từ chối **không còn tính** vào hạn mức trả lại / xuất bù.
+- **Output:** `200 { …phieu }` · `400` *"Không thể từ chối phiếu đã hoàn thành"* / *"Phiếu đã bị từ chối"* · `403` · `404`
 
 ### F5.5 Hoàn tất phiếu đề nghị — ghi kho
 `PUT /api/phieudenghi/:id/hoantat` · Quyền: `ADMIN, THU_KHO` 🔧 · Story: US-TK-04, TK-05 AC1, AC6
@@ -500,6 +513,8 @@
   1. Đọc phiếu **có khoá** (`UPDLOCK`) → bấm hai lần cùng lúc thì lần sau phải chờ, rồi thấy `HOAN_THANH`.
   2. Đã `HOAN_THANH` → 400; không phải `DA_DUYET` → 400.
   3. **Kiểm lại hạn mức NGAY TRONG transaction** — từ lúc duyệt tới giờ có thể phiếu khác đã hoàn tất trước (US-TK-05 AC6).
+     Ở bước này **chỉ tính các phiếu ĐÃ hoàn tất** (khoá phiếu gốc / phiếu trả lại): ai hoàn tất trước được trước. Tính cả phiếu đang chờ như lúc lập
+     thì hai phiếu cộng lại vượt hạn mức sẽ chặn lẫn nhau, không phiếu nào hoàn tất được (bản gốc bị như vậy).
   4. Số lượng mỗi dòng = `thucXuat > 0 ? thucXuat : slCan`; dòng chưa chọn hàng hoá / số ≤ 0 → lỗi.
   5. Ánh xạ loại phiếu → loại phiếu kho:
 
@@ -515,9 +530,13 @@
      trái quy tắc *"nhập mua bắt buộc đơn giá > 0"* và làm giá vốn không phản ánh giá mua thật. Bản đồ án thêm cột
      `donGia` vào `PhieuDeNghi_ChiTiet` (chỉ bắt buộc với `NHAP_NVL`), Thủ kho điền khi duyệt (F5.3).
 
-  6. `INSERT PhieuNhapXuat` (`phieuThamChieu = maPhieu đề nghị`) + chi tiết; mỗi dòng gọi **F5.0**.
+  6. `lapPhieuKhoHeThong()` (`services/khoService.js`, dùng chung với F4.6): `INSERT PhieuNhapXuat` (`phieuThamChieu = maPhieu đề nghị`,
+     `doiTac = boPhan`, `toSanXuat = boPhan` với `XUAT_SAN_XUAT`) + chi tiết; mỗi dòng gọi **F5.0**.
+     Giá nhập cách ly của `TRA_LAI_SX` = bình quân đơn giá các dòng phiếu kho `XUAT_SAN_XUAT` có `phieuThamChieu = mã phiếu gốc` (do chính bước 6 ghi
+     khi hoàn tất phiếu gốc — **liên kết bằng chuỗi mã**, `PhieuNhapXuat` không có khoá ngoại tới phiếu đề nghị); dữ liệu chuyển từ hệ cũ thiếu phiếu
+     kho gốc → tạm lấy bình quân hiện hành.
   7. `UPDATE PhieuDeNghi SET trangThai = 'HOAN_THANH'`; commit. Bất kỳ dòng nào thiếu tồn → rollback, phiếu **vẫn `DA_DUYET`**.
-- **Output:** `200 { …phieu, phieuKho: { maPhieu } }` · `400` *"Phiếu đã hoàn tất"* / *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Hàng hoá [ma] … không đủ tồn kho (Hiện có: X, Cần: Y)"* / lỗi hạn mức · `403` · `404`
+- **Output:** `200 { …phieu, phieuKho: { id, maPhieu, loaiPhieu } }` · `400` *"Phiếu đã hoàn tất"* / *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Hàng hoá [ma] … không đủ tồn kho (Hiện có: X, Cần: Y)"* / lỗi hạn mức · `403` · `404`
 - Sau đó giao diện in phiếu A4: đầu phiếu lấy từ F2.4, tối thiểu 10 dòng, 4 ô ký.
 
 ### F5.6 Theo dõi phiếu xuất / phiếu trả lại
@@ -528,7 +547,10 @@
   - Phiếu `XUAT_NVL`: theo mã — đã xuất, đã trả, đang trả, **còn trả được**; danh sách phiếu QC `XUAT_KHO` và phiếu trả lại.
   - Phiếu `TRA_LAI_SX`: theo mã — đã trả, đã / đang xuất bù, **còn bù được**, QC đạt / huỷ / trả NCC, **chờ QC**; danh sách phiếu QC và phiếu kho sinh ra.
   - Phiếu trả lại chưa hoàn tất → `choQC = 0`, `conXuatBu = 0` (hàng chưa vào cách ly).
-- **Output:** `200 { theoHang: [ … ], phieuLienQuan: [ … ] }` · `404`
+  - Mọi loại: phiếu QC gắn phiếu này và **phiếu kho sinh ra** (khi hoàn tất + khi QC hàng trả lại kết luận — F4.6).
+- **Output:** `200 { loaiPhieu, trangThai, theoHang: [{ hangHoaId, maHang, tenHang, dvt, daXuat, daTra, dangTra, conTraDuoc }
+  | { …, daTra, daXuatBu, dangXuatBu, qcDat, qcHuy, qcTraNCC, choQC, conXuatBu }], phieuTraLai | phieuXuatBu: [{ id, maPhieu, trangThai, tongSoLuong }],
+  phieuQC: [{ id, maKiemTra, hinhThucKiem, ketQua, tongMau, tongLo, … }], phieuKho: [{ id, maPhieu, loaiPhieu }] }` · `404`
 
 ---
 

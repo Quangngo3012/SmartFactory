@@ -23,7 +23,10 @@ BEGIN TRAN;
 /* ---------- Xoá dữ liệu cũ (ngược chiều khoá ngoại) ---------- */
 DELETE dbo.QC_PhieuKhoSinhRa;   DELETE dbo.QC_ChiTiet;        DELETE dbo.KiemTraChatLuong;
 DELETE dbo.PhieuDeNghi_ChiTiet;
-UPDATE dbo.PhieuDeNghi SET phieuXuatGocId = NULL, phieuTraLaiId = NULL;
+-- Phiếu trả lại BẮT BUỘC có phiếu gốc (CK_PDN_traLaiBatBuoc) → không đặt phieuXuatGocId = NULL được:
+-- gỡ liên kết xuất bù, xoá phiếu trả lại trước, rồi mới xoá phần còn lại (lỗi lộ ra khi CSDL chính có phiếu trả lại — MOD-5)
+UPDATE dbo.PhieuDeNghi SET phieuTraLaiId = NULL WHERE phieuTraLaiId IS NOT NULL;
+DELETE dbo.PhieuDeNghi WHERE phieuXuatGocId IS NOT NULL;
 DELETE dbo.PhieuDeNghi;
 DELETE dbo.TheKho;              DELETE dbo.TonKho;
 DELETE dbo.PhieuNhapXuat_ChiTiet; DELETE dbo.PhieuNhapXuat;

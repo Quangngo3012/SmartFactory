@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), tiếp **MOD-5 phiếu đề nghị (F5.2–F5.6)**
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), tiếp **MOD-4 F4.6 QC hàng trả lại** → MOD-6
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -76,8 +76,8 @@
 ## M6 — Kho, Nhập–Xuất & Báo cáo (SRS MOD-5 + MOD-6 — chi tiết: `M6-tra-cuu-bao-cao-nhap-xuat.md`)
 - [x] Phiếu nhập/xuất + transaction cập nhật TonKho/TheKho — F5.0 điểm ghi kho duy nhất (khoá UPDLOCK + HOLDLOCK, kiểm thử tất định), F5.1 ✅ 29/10
 - [x] Giá vốn bình quân gia quyền liên hoàn — `services/giaVon.js`, đúng số AC; S5 tách NHAP_KHAC / XUAT_KHAC (schema v4, 38/38)
-- [ ] Tồn cách ly (hàng lỗi trả lại)
-- [ ] Phiếu đề nghị (xuất/nhập/điều chuyển/trả lại)
+- [x] Tồn cách ly — hàng trả lại vào ô cách ly theo giá lúc xuất gốc, không pha bình quân (F5.5) ✅ 29/10
+- [x] Phiếu đề nghị (xuất / nhập / điều chuyển / bán / trả lại / xuất bù) — F5.2–F5.6, 26 ca kiểm thử, cả bộ 194/194 ✅ 29/10
 - [ ] Báo cáo NXT theo kỳ + Dashboard KPI
 
 ## M7 — AI (tuỳ chọn)
