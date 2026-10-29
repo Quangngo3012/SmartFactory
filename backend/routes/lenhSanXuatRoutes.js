@@ -1,0 +1,27 @@
+// MOD-4 · /api/lenhsx — xem danh sách: mọi vai trò; xem chi tiết: ADMIN, QUAN_DOC, THU_KHO;
+// phát lệnh / tiến độ / đổi trạng thái: ADMIN, QUAN_DOC; xoá: ADMIN (SRS F4.1–F4.3).
+import express from 'express';
+import {
+  getDanhSachLenh, getChiTietLenh, taoLenh, capNhatTienDo, capNhatTrangThai, xoaLenh,
+} from '../controllers/lenhSanXuatController.js';
+import { protect, admin, authorizeRoles } from '../middleware/authMiddleware.js';
+import { validateRequest } from '../middleware/validateRequest.js';
+import {
+  idValidator, taoLenhValidator, tienDoValidator, trangThaiLenhValidator,
+} from '../validators/lenhSxQcValidators.js';
+
+const router = express.Router();
+const quanDoc = authorizeRoles('ADMIN', 'QUAN_DOC');
+
+router.route('/')
+  .get(protect, getDanhSachLenh)
+  .post(protect, quanDoc, taoLenhValidator, validateRequest, taoLenh);
+
+router.patch('/:id/tiendo', protect, quanDoc, tienDoValidator, validateRequest, capNhatTienDo);
+router.patch('/:id/trangthai', protect, quanDoc, trangThaiLenhValidator, validateRequest, capNhatTrangThai);
+
+router.route('/:id')
+  .get(protect, authorizeRoles('ADMIN', 'QUAN_DOC', 'THU_KHO'), idValidator, validateRequest, getChiTietLenh)
+  .delete(protect, admin, idValidator, validateRequest, xoaLenh);
+
+export default router;

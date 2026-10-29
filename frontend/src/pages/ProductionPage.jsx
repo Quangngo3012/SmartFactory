@@ -374,14 +374,15 @@ const ProductionPage = () => {
   };
 
   const handleLenhFormKHSX = (khId) => {
-    const kh = approvedKhsxList.find(k => k._id === khId);
+    const kh = approvedKhsxList.find(k => k.id === Number(khId));
     if (kh) {
+      // Chỉ để xem trước — máy chủ tự lấy sản phẩm + số lượng theo kế hoạch (US-QD-04 AC1)
       setLenhForm(prev => ({
         ...prev,
         keHoachId: khId,
         toSanXuat: kh.toSanXuat || '',
         danhSachSanPham: (kh.danhSachThanhPham || []).map(item => ({
-          sanPham: item.thanhPham?._id || item.thanhPham,
+          sanPhamId: item.thanhPhamId,
           tenHangHoa: item.thanhPham?.tenHangHoa || '',
           maHangHoa: item.thanhPham?.maHangHoa || '',
           donViTinh: item.thanhPham?.donViTinh || '',
@@ -401,13 +402,13 @@ const ProductionPage = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
         body: JSON.stringify({
-          keHoachId: lenhForm.keHoachId || null,
+          keHoachId: lenhForm.keHoachId ? Number(lenhForm.keHoachId) : null,
           toSanXuat: lenhForm.toSanXuat,
           ngayYeuCau: lenhForm.ngayYeuCau || null,
           ghiChu: lenhForm.ghiChu,
           danhSachSanPham: lenhForm.danhSachSanPham.map(s => ({
-            sanPham: s.sanPham,
-            soLuongYeuCau: s.soLuongYeuCau,
+            sanPhamId: Number(s.sanPhamId),
+            soLuongYeuCau: Number(s.soLuongYeuCau),
           })),
         }),
       });
@@ -427,7 +428,7 @@ const ProductionPage = () => {
     setSelectedLenh(lenh);
     const init = {};
     lenh.danhSachSanPham.forEach(item => {
-      init[String(item.sanPham?._id || item.sanPham)] = item.soLuongDaLam;
+      init[String(item.sanPhamId)] = item.soLuongDaLam;
     });
     setTienDoEdit(init);
   };
@@ -436,9 +437,9 @@ const ProductionPage = () => {
     try {
       setTienDoLoading(true);
       const capNhat = Object.entries(tienDoEdit).map(([sanPhamId, soLuongDaLam]) => ({
-        sanPhamId, soLuongDaLam: Number(soLuongDaLam),
+        sanPhamId: Number(sanPhamId), soLuongDaLam: Number(soLuongDaLam),
       }));
-      const res = await fetch(`${API_BASE_URL}/api/lenhsx/${selectedLenh._id}/tiendo`, {
+      const res = await fetch(`${API_BASE_URL}/api/lenhsx/${selectedLenh.id}/tiendo`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
         body: JSON.stringify({ capNhat }),
@@ -448,6 +449,30 @@ const ProductionPage = () => {
         toast.success('Đã cập nhật tiến độ');
         setSelectedLenh(data);
         fetchLenhList();
+      } else toast.error(data.message);
+    } catch (e) { toast.error('Lỗi kết nối server'); }
+    finally { setTienDoLoading(false); }
+  };
+
+  // F4.3 — đặt tay chỉ Hoàn thành (làm thiếu số nhưng QC đã kết luận hết) hoặc Huỷ; các trạng thái khác hệ thống tự tính
+  const handleDoiTrangThaiLenh = async (trangThai) => {
+    const cauHoi = trangThai === 'DA_HUY'
+      ? `Huỷ lệnh ${selectedLenh.maLenh}? Kế hoạch (nếu có) vẫn giữ Đã duyệt để phát lệnh khác.`
+      : `Đóng lệnh ${selectedLenh.maLenh} với số đã làm hiện tại? Kế hoạch (nếu có) sẽ chuyển Hoàn thành.`;
+    if (!window.confirm(cauHoi)) return;
+    try {
+      setTienDoLoading(true);
+      const res = await fetch(`${API_BASE_URL}/api/lenhsx/${selectedLenh.id}/trangthai`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
+        body: JSON.stringify({ trangThai }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(trangThai === 'DA_HUY' ? 'Đã huỷ lệnh' : 'Đã hoàn thành lệnh');
+        setSelectedLenh(data);
+        fetchLenhList();
+        fetchKHSXList();
       } else toast.error(data.message);
     } catch (e) { toast.error('Lỗi kết nối server'); }
     finally { setTienDoLoading(false); }
@@ -1290,7 +1315,7 @@ const ProductionPage = () => {
                     const pct = total > 0 ? Math.round(done / total * 100) : 0;
                     const overdue = lenh.ngayYeuCau && new Date(lenh.ngayYeuCau) < new Date() && lenh.trangThai !== 'HOAN_THANH';
                     return (
-                      <tr key={lenh._id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
+                      <tr key={lenh.id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
                         <td style={{ padding: '0.85rem 1rem', fontWeight: 600, color: 'var(--accent-primary)' }}>{lenh.maLenh}</td>
                         <td style={{ padding: '0.85rem 1rem' }}>{getToBadge(lenh.toSanXuat)}</td>
                         <td style={{ padding: '0.85rem 1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -1317,7 +1342,7 @@ const ProductionPage = () => {
                             {hasCreatePermission && ['CHUA_THUC_HIEN', 'DA_HUY'].includes(lenh.trangThai) && userInfo?.vaiTro === 'ADMIN' && (
                               <button type="button"
                                 style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', padding: '0.3rem 0.65rem', fontSize: '0.78rem', borderRadius: '6px', cursor: 'pointer' }}
-                                onClick={() => handleXoaLenh(lenh._id)}>
+                                onClick={() => handleXoaLenh(lenh.id)}>
                                 <Trash2 size={13} />
                               </button>
                             )}
@@ -1347,7 +1372,7 @@ const ProductionPage = () => {
                 <select className="form-input" value={lenhForm.keHoachId} onChange={e => handleLenhFormKHSX(e.target.value)}>
                   <option value="">— Phát lệnh độc lập —</option>
                   {approvedKhsxList.map(k => (
-                    <option key={k._id} value={k._id}>{k.maKeHoach} — {toSanXuatListGlobal.find(t=>t.maTo===k.toSanXuat)?.tenTo || k.toSanXuat}</option>
+                    <option key={k.id} value={k.id}>{k.maKeHoach} — {toSanXuatListGlobal.find(t=>t.maTo===k.toSanXuat)?.tenTo || k.toSanXuat}</option>
                   ))}
                 </select>
               </div>
@@ -1365,7 +1390,7 @@ const ProductionPage = () => {
                 </div>
               </div>
 
-              {lenhForm.danhSachSanPham.length > 0 ? (
+              {lenhForm.keHoachId ? (
                 <div>
                   <label className="form-label">Danh sách sản phẩm (từ KHSX)</label>
                   <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '8px', overflow: 'hidden' }}>
@@ -1382,13 +1407,13 @@ const ProductionPage = () => {
                   <label className="form-label">Sản phẩm cần làm <span style={{ color: '#ef4444' }}>*</span></label>
                   {lenhForm.danhSachSanPham.map((sp, i) => (
                     <div key={i} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center' }}>
-                      <select className="form-input" style={{ flex: 2 }} value={sp.sanPham} onChange={e => {
+                      <select className="form-input" style={{ flex: 2 }} value={sp.sanPhamId} onChange={e => {
                         const updated = [...lenhForm.danhSachSanPham];
-                        updated[i] = { ...updated[i], sanPham: e.target.value };
+                        updated[i] = { ...updated[i], sanPhamId: e.target.value };
                         setLenhForm(p => ({ ...p, danhSachSanPham: updated }));
                       }}>
                         <option value="">— Chọn sản phẩm —</option>
-                        {hangHoaList.map(h => <option key={h._id} value={h._id}>[{h.maHangHoa}] {h.tenHangHoa}</option>)}
+                        {hangHoaList.map(h => <option key={h.id} value={h.id}>[{h.maHangHoa}] {h.tenHangHoa}</option>)}
                       </select>
                       <input type="number" className="form-input" style={{ width: '90px' }} min="1" placeholder="SL" value={sp.soLuongYeuCau}
                         onChange={e => {
@@ -1401,7 +1426,7 @@ const ProductionPage = () => {
                     </div>
                   ))}
                   <button type="button" className="btn btn-secondary" style={{ fontSize: '0.8rem', marginTop: '0.25rem' }}
-                    onClick={() => setLenhForm(p => ({ ...p, danhSachSanPham: [...p.danhSachSanPham, { sanPham: '', soLuongYeuCau: 1 }] }))}>
+                    onClick={() => setLenhForm(p => ({ ...p, danhSachSanPham: [...p.danhSachSanPham, { sanPhamId: '', soLuongYeuCau: 1 }] }))}>
                     <PlusCircle size={14} /> Thêm sản phẩm
                   </button>
                 </div>
@@ -1452,7 +1477,7 @@ const ProductionPage = () => {
                 </thead>
                 <tbody>
                   {selectedLenh.danhSachSanPham.map(item => {
-                    const spId = String(item.sanPham?._id || item.sanPham);
+                    const spId = String(item.sanPhamId);
                     const val = tienDoEdit[spId] ?? item.soLuongDaLam;
                     const pct = item.soLuongYeuCau > 0 ? Math.round(val / item.soLuongYeuCau * 100) : 0;
                     return (
@@ -1460,6 +1485,11 @@ const ProductionPage = () => {
                         <td style={{ padding: '0.6rem 0.75rem' }}>
                           <div style={{ fontWeight: 500, fontSize: '0.85rem' }}>{item.sanPham?.maHangHoa}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{item.sanPham?.tenHangHoa}</div>
+                          <div style={{ fontSize: '0.72rem', marginTop: '0.2rem', color: 'var(--text-secondary)' }}>
+                            QC: <span style={{ color: '#10b981' }}>đạt {item.soLuongDat}</span> · <span style={{ color: '#ef4444' }}>huỷ {item.soLuongHuy}</span>
+                            {item.soLuongSuaLai > 0 && <> · <span style={{ color: '#f59e0b' }}>đang sửa {item.soLuongSuaLai}</span></>}
+                            {' '}· chờ kết luận {Math.max(0, item.soLuongDaLam - item.soLuongDat - item.soLuongHuy)}
+                          </div>
                         </td>
                         <td style={{ padding: '0.6rem 0.75rem', textAlign: 'center', fontWeight: 600 }}>{item.soLuongYeuCau}</td>
                         <td style={{ padding: '0.6rem 0.75rem', textAlign: 'center' }}>
@@ -1483,7 +1513,19 @@ const ProductionPage = () => {
                 </tbody>
               </table>
               {!['HOAN_THANH', 'DA_HUY'].includes(selectedLenh.trangThai) && (
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  {hasCreatePermission && (
+                    <>
+                      <button type="button" className="btn" disabled={tienDoLoading} onClick={() => handleDoiTrangThaiLenh('DA_HUY')}
+                        style={{ marginRight: 'auto', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)' }}>
+                        Huỷ lệnh
+                      </button>
+                      <button type="button" className="btn btn-secondary" disabled={tienDoLoading} onClick={() => handleDoiTrangThaiLenh('HOAN_THANH')}
+                        title="Đóng lệnh khi tổ làm thiếu số nhưng QC đã kết luận hết số đã làm">
+                        <CheckCircle size={15} /> Hoàn thành
+                      </button>
+                    </>
+                  )}
                   <button type="button" className="btn btn-ghost" onClick={() => setSelectedLenh(null)}>Đóng</button>
                   <button type="button" className="btn btn-primary" disabled={tienDoLoading} onClick={handleLuuTienDo}
                     style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

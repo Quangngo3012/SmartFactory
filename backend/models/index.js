@@ -13,11 +13,16 @@ import {
 import {
   DinhMucBOM, DinhMucBOMChiTiet, KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, KHSXNhuCau, lienKetBomKeHoach,
 } from './BomKeHoach.js'; // MOD-3
+import {
+  LenhSanXuat, LenhSXSanPham, KiemTraChatLuong, QCChiTiet, lienKetSanXuatQC,
+} from './SanXuatQC.js'; // MOD-4
+import PhieuDeNghi from './PhieuDeNghi.js'; // phần đầu phiếu — MOD-4 đọc, MOD-5 làm nghiệp vụ
 
 const models = {
   NguoiDung, HangHoa, Kho, ToSanXuat, DoiTac, CauHinhHeThong,
   PhieuNhapXuat, PhieuNhapXuatChiTiet, TonKho, TheKho,
   DinhMucBOM, DinhMucBOMChiTiet, KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, KHSXNhuCau,
+  LenhSanXuat, LenhSXSanPham, KiemTraChatLuong, QCChiTiet, PhieuDeNghi,
 };
 
 for (const model of Object.values(models)) {
@@ -25,6 +30,7 @@ for (const model of Object.values(models)) {
 }
 lienKetKho(models);
 lienKetBomKeHoach(models);
+lienKetSanXuatQC(models);
 
 export { sequelize };
 export default models;

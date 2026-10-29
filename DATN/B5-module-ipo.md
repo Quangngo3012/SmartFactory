@@ -293,8 +293,11 @@
   Sang `DA_DUYET` → ghi `nguoiDuyet`, `ngayDuyet`. Sang `CHO_DUYET` / `DA_DUYET` → bảo đảm có `KHSX_NhuCau` 2 cấp.
   Sang `DA_HUY` → kế hoạch tự rời khỏi `fn_DaCamKet` (vật tư thôi bị giữ chỗ — không cần xoá dòng nào).
   Gọi API đặt `HOAN_THANH` bằng tay → 400 (chỉ hệ thống đặt, MOD-4).
+  Sang `DA_HUY` khi kế hoạch còn lệnh sản xuất chưa đóng (`CHUA_THUC_HIEN` / `DANG_THUC_HIEN` / `CHO_QC`) → 400: huỷ thì vật tư thôi giữ chỗ trong
+  khi xưởng vẫn đang làm — phải huỷ lệnh trước.
 - **Output:** `200 { …keHoach }` · `400` *"Không chuyển được từ trạng thái X sang Y"* (X, Y là tên tiếng Việt: *Đang lập, Chờ duyệt,
-  Đã duyệt, Hoàn thành, Đã huỷ*) / *"Kế hoạch tự chuyển Hoàn thành khi lệnh sản xuất của nó hoàn thành — không đặt bằng tay"* · `403` · `404`
+  Đã duyệt, Hoàn thành, Đã huỷ*) / *"Kế hoạch tự chuyển Hoàn thành khi lệnh sản xuất của nó hoàn thành — không đặt bằng tay"* /
+  *"Kế hoạch đang có lệnh sản xuất LS-… — huỷ lệnh trước rồi mới huỷ kế hoạch"* · `403` · `404`
 
 ### F3.5 Xoá kế hoạch
 `DELETE /api/khsx/:id` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-03 AC4
@@ -312,33 +315,51 @@
 ### F4.1 Phát lệnh sản xuất
 `GET /api/lenhsx(/:id)`, `POST /api/lenhsx` · Quyền: xem danh sách — mọi vai trò; xem chi tiết — `ADMIN, QUAN_DOC, THU_KHO`; phát lệnh — `ADMIN, QUAN_DOC` · Story: US-QD-04
 
-- **Input:** `{ keHoachId?, toSanXuat, ngayYeuCau?, ghiChu?, danhSachSanPham: [{ sanPhamId, soLuongYeuCau }] }` — ≥ 1 dòng, `soLuongYeuCau` ≥ 1.
+- **Input:** `{ keHoachId?, toSanXuat?, ngayYeuCau?, ghiChu?, danhSachSanPham?: [{ sanPhamId, soLuongYeuCau }] }` — `soLuongYeuCau` nguyên ≥ 1.
+  Có `keHoachId` → sản phẩm + số lượng **lấy theo kế hoạch** (`KHSX_ThanhPham`), danh sách trình duyệt gửi bị bỏ qua 🔧; thiếu tổ thì lấy tổ của kế hoạch.
+  Xem: `GET ?trangThai=A,B` · `?toSanXuat=` · `?keHoachId=`.
 - **Processing:**
-  1. Danh sách rỗng → 400.
-  2. Có `keHoachId`: kế hoạch phải `DA_DUYET`, nếu không → 400 🔧. Kế hoạch đã có lệnh chưa huỷ → 400 (mỗi kế hoạch một lệnh còn hiệu lực).
-  3. Transaction: `INSERT LenhSanXuat` (`maLenh` lấy từ `sp_SinhMa 'LS'`, `trangThai = 'CHUA_THUC_HIEN'`, `nguoiPhatLenh`) + `LenhSX_SanPham`.
+  1. Đơn gấp (không kế hoạch): danh sách rỗng → 400; sản phẩm phải là Thành phẩm / Bán thành phẩm; một sản phẩm nhập 2 dòng → cộng dồn
+     (tiến độ ghi theo từng sản phẩm). Không có tổ → 400.
+  2. Có `keHoachId` (transaction, khoá dòng kế hoạch `UPDLOCK, HOLDLOCK` — hai người phát lệnh cùng lúc thì người sau thấy lệnh của người trước):
+     kế hoạch phải `DA_DUYET`, nếu không → 400 🔧. Kế hoạch đã có lệnh chưa huỷ → 400 (mỗi kế hoạch một lệnh còn hiệu lực).
+  3. `INSERT LenhSanXuat` (`maLenh` lấy từ `sp_SinhMa 'LS'`, `trangThai = 'CHUA_THUC_HIEN'`, `nguoiPhatLenh`) + `LenhSX_SanPham`.
      Kế hoạch **giữ nguyên `DA_DUYET`** → vật tư vẫn được giữ chỗ cho tới khi lệnh hoàn thành (quyết định tạm **Q1**, Phần 0) 🔧.
-- **Output:** `201 { …lenh, danhSachSanPham }` · `400` *"Cần có ít nhất một sản phẩm"* / *"Chỉ phát lệnh từ kế hoạch đã duyệt"* / *"Kế hoạch đã được phát lệnh"* · `404`
+- **Output:** `201 { id, maLenh, keHoachId, keHoach: { id, maKeHoach, trangThai }, toSanXuat, ngayPhatLenh, ngayYeuCau, ghiChu, trangThai,
+  nguoiPhatLenh: { id, hoTen }, danhSachSanPham: [{ sanPhamId, sanPham: {…}, soLuongYeuCau, soLuongDaLam, soLuongDat, soLuongHuy, soLuongSuaLai }] }` ·
+  `400` *"Cần có ít nhất một sản phẩm"* / *"Chỉ phát lệnh từ kế hoạch đã duyệt"* / *"Kế hoạch đã được phát lệnh (LS-…)"* / *"Vui lòng chọn tổ sản xuất"* ·
+  `404` *"Không tìm thấy kế hoạch sản xuất"* / *"Không tìm thấy lệnh sản xuất"*
 
 ### F4.2 Cập nhật tiến độ
 `PATCH /api/lenhsx/:id/tiendo` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-05 AC1, AC2, AC4, AC5
 
 - **Input:** `{ capNhat: [{ sanPhamId, soLuongDaLam }] }`.
 - **Processing:**
-  1. Mảng rỗng → 400. Lệnh `HOAN_THANH` / `DA_HUY` → 400.
-  2. `soLuongDaLam` < 0 hoặc > `soLuongYeuCau` → 400 🔧 *(bản đang chạy cắt âm thầm)*.
+  1. Mảng rỗng → 400. Transaction, **khoá dòng lệnh trước** (cùng khoá với F4.4). Lệnh `HOAN_THANH` / `DA_HUY` → 400.
+  2. Sản phẩm không thuộc lệnh → 400. `soLuongDaLam` không nguyên → 400; < 0 hoặc > `soLuongYeuCau` → 400 🔧 *(bản đang chạy cắt âm thầm)*.
   3. `UPDATE LenhSX_SanPham SET soLuongDaLam`.
-  4. Tính trạng thái: mọi dòng `daLam ≥ yeuCau` → **`CHO_QC`** (không bao giờ tự `HOAN_THANH`); có dòng `daLam > 0` → `DANG_THUC_HIEN`.
-- **Output:** `200 { …lenh }` · `400` *"Số lượng đã làm phải từ 0 đến số lượng yêu cầu"* / *"Không thể cập nhật lệnh đã hoàn thành hoặc bị hủy"* · `404`
+  4. Tính trạng thái bằng **cùng hàm F4.5** (một chỗ duy nhất tính trạng thái lệnh): làm đủ mà QC chưa kết luận hết → **`CHO_QC`**
+     (tổ báo đủ số không bao giờ tự đóng lệnh); có dòng `daLam > 0` → `DANG_THUC_HIEN`. Số QC đã ghi được cắt lại theo số đã làm mới.
+- **Output:** `200 { …lenh }` · `400` *"Số lượng đã làm phải từ 0 đến số lượng yêu cầu"* / *"Không thể cập nhật lệnh đã hoàn thành hoặc bị hủy"* /
+  *"Sản phẩm ID … không thuộc lệnh LS-…"* · `404`
 
 ### F4.3 Đổi trạng thái lệnh bằng tay
 `PATCH /api/lenhsx/:id/trangthai`, `DELETE /api/lenhsx/:id` · Quyền: đổi trạng thái — `ADMIN, QUAN_DOC`; xoá — `ADMIN` · Story: US-QD-05 AC3
 
 - **Input:** `{ trangThai }`.
-- **Processing:** giá trị ngoài 5 trạng thái → 400. Sang `HOAN_THANH`: còn dòng `soLuongDat + soLuongHuy < soLuongDaLam` → 400 — **chốt chặn để vòng QC không bị vô hiệu bằng một cú bấm**.
+- **Processing:** giá trị ngoài 5 trạng thái → 400. **Chỉ đặt tay được `HOAN_THANH` hoặc `DA_HUY`** 🔧 — ba trạng thái còn lại do hệ thống tự tính
+  từ tiến độ + kết quả QC (F4.5); bản gốc cho đặt tay cả 5 (đặt được *Chưa thực hiện* cho lệnh đã làm 20 cái). `HOAN_THANH`, `DA_HUY` là trạng thái
+  **cuối** → đổi tiếp → 400.
+  Sang `HOAN_THANH` (dùng khi tổ làm thiếu số nhưng QC đã kết luận hết): chưa làm sản phẩm nào → 400 (huỷ thay vì hoàn thành); còn dòng
+  `soLuongDat + soLuongHuy < soLuongDaLam` → 400 — **chốt chặn để vòng QC không bị vô hiệu bằng một cú bấm**.
   Lệnh sang `HOAN_THANH` mà có `keHoachId` → kế hoạch sang `HOAN_THANH` trong cùng transaction (Q1).
-  Xoá: chỉ khi lệnh `CHUA_THUC_HIEN` / `DA_HUY`; dòng sản phẩm xoá theo `ON DELETE CASCADE`.
-- **Output:** `200` · `400` *"Chưa thể hoàn thành: còn hàng chưa có kết luận QC. Hãy nhập phiếu kiểm định đầu ra cho lệnh này."* / *"Trạng thái không hợp lệ"* / *"Chỉ xóa được lệnh chưa thực hiện hoặc đã hủy"* · `404`
+  Sang `DA_HUY` → kế hoạch **giữ `DA_DUYET`** (vẫn giữ chỗ vật tư) → phát được lệnh khác cho kế hoạch đó.
+  Xoá: chỉ khi lệnh `CHUA_THUC_HIEN` / `DA_HUY`; dòng sản phẩm xoá theo `ON DELETE CASCADE`; lệnh đã có phiếu QC → CSDL chặn FK → 400.
+- **Output:** `200 { …lenh }` · `400` *"Chưa thể hoàn thành: còn hàng chưa có kết luận QC. Hãy nhập phiếu kiểm định đầu ra cho lệnh này."* /
+  *"Trạng thái không hợp lệ"* / *"Trạng thái này do hệ thống tự tính theo tiến độ và kết quả QC — chỉ đặt tay được Hoàn thành hoặc Đã huỷ"* /
+  *"Lệnh đã hoàn thành hoặc đã huỷ — không đổi trạng thái được nữa"* / *"Lệnh chưa có sản phẩm nào được làm — hãy huỷ lệnh thay vì hoàn thành"* /
+  *"Chỉ xóa được lệnh chưa thực hiện hoặc đã hủy"* / *"Lệnh đã có phiếu kiểm tra chất lượng — không xoá được, hãy giữ ở trạng thái Đã huỷ"* ·
+  xoá: `200 { message: "Đã xóa lệnh sản xuất" }` · `404`
 
 ### F4.4 Lập / sửa phiếu kiểm tra chất lượng (đầu vào, xuất kho, đầu ra)
 `POST /api/qaqc`, `PUT /api/qaqc/:id`, `GET /api/qaqc` · Quyền: `ADMIN, QA_QC` · Story: US-QC-01, QC-02, QC-03
@@ -348,22 +369,35 @@
   `ketQua` ∈ `DAT | KHONG_DAT | DUYET_MOT_PHAN | CHO_KIEM_TRA`; số lượng nguyên ≥ 0, `soLuongKiemTra` ≥ 1.
 - **Processing:**
   1. Danh sách rỗng → 400. Có `lenhSanXuatId` mà loại khác `DAU_RA` → 400 (CSDL: `CK_QC_lenhChiDauRa`). Lệnh không tồn tại → 400.
+     `phieuDeNghiId` chỉ cho `XUAT_KHO`, `nhaCungCapId` / `soLuongTraNCC` chỉ cho `HANG_TRA_LAI` (F4.6) → 400.
   2. `XUAT_KHO`: bắt buộc `phieuDeNghiId` (CSDL: `CK_QC_xuatKhoCanPDN`), phiếu phải là `XUAT_NVL` và đã `DA_DUYET` trở đi.
-  3. Từng dòng: `XAC_SUAT` → `soLuongLo ≥ soLuongKiemTra`; `TOAN_BO` → `soLuongLo = soLuongKiemTra`.
-  4. Phiếu **đã kết luận** (`ketQua ≠ CHO_KIEM_TRA`): `dat + suaLai + huy = soLuongKiemTra` — phiếu nháp được để trống.
-  5. Máy chủ tự tính `soLuongLoi = suaLai + huy` (CSDL: `CK_QCCT_soLuongLoi` — không cho nhập tay lệch).
-  6. Transaction: `INSERT/UPDATE KiemTraChatLuong` (`maKiemTra` từ sequence) + `QC_ChiTiet`; nếu gắn lệnh → gọi **F4.5** trong cùng transaction.
-  7. `DAU_VAO`, `XUAT_KHO`: **không động kho**.
-- **Output:** `201 / 200 { …phieu }` · `400` *"Dòng n: đạt (…) + sửa lại (…) + huỷ (…) phải bằng số kiểm tra (…)"* / *"Dòng n: cỡ lô (…) phải lớn hơn hoặc bằng số mẫu kiểm (…)"* / *"Chỉ phiếu kiểm ĐẦU RA mới gắn được với lệnh sản xuất"* / *"Phiếu kiểm hàng xuất kho phải chọn phiếu Xuất NVL"* / *"Phiếu được kiểm phải là phiếu Xuất NVL"* / *"Phiếu … chưa được duyệt xuất"* / *"Không tìm thấy lệnh sản xuất được tham chiếu"* · `404`
+  3. Gắn lệnh (`DAU_RA`): lệnh `DA_HUY` → 400; lệnh **`HOAN_THANH` → khoá**, không thêm / sửa phiếu gắn lệnh đó 🔧 (kế hoạch của nó đã
+     *Hoàn thành* — trạng thái cuối, mở lại lệnh sẽ làm hai bên lệch nhau). Mặt hàng **không thuộc lệnh** → 400 🔧 (bản gốc âm thầm bỏ qua dòng đó).
+  4. Từng dòng: `XAC_SUAT` → `soLuongLo ≥ soLuongKiemTra`; `TOAN_BO` → máy chủ tự đặt `soLuongLo = soLuongKiemTra`.
+  5. Phiếu **đã kết luận** (`ketQua ≠ CHO_KIEM_TRA`): `dat + suaLai + huy = soLuongKiemTra` — phiếu nháp được để trống.
+  6. Máy chủ tự tính `soLuongLoi = suaLai + huy` (CSDL: `CK_QCCT_soLuongLoi` — không cho nhập tay lệch).
+  7. Transaction, **khoá dòng lệnh trước khi ghi** (`UPDLOCK, HOLDLOCK`): `INSERT/UPDATE KiemTraChatLuong` (`maKiemTra` từ sequence) +
+     `QC_ChiTiet`; nếu gắn lệnh → gọi **F4.5** trong cùng transaction. Sửa (`PUT`): thay toàn bộ nội dung, giữ người kiểm; phiếu chuyển sang lệnh
+     khác → khoá và tính lại **cả** lệnh cũ lẫn lệnh mới.
+  8. `DAU_VAO`, `XUAT_KHO`: **không động kho**.
+- **Output:** `201 / 200 { id, maKiemTra, loaiKiemDinh, hinhThucKiem, ketQua, nguoiKiem: { id, hoTen }, lenhSanXuat: { id, maLenh, … },
+  phieuDeNghi: { id, maPhieu, … }, danhSachKiemTra: [{ hangHoaId, hangHoa: {…}, soLuongLo, soLuongKiemTra, soLuongDat, soLuongSuaLai,
+  soLuongHuy, soLuongLoi, loaiLoi }] }` · xem: `GET ?loaiKiemDinh= &ketQua= &lenhSanXuatId= &fromDate= &toDate= &page=` ·
+  `400` *"Dòng n: đạt (…) + sửa lại (…) + huỷ (…) phải bằng số kiểm tra (…)"* / *"Dòng n: cỡ lô (…) phải lớn hơn hoặc bằng số mẫu kiểm (…)"* /
+  *"Chỉ phiếu kiểm ĐẦU RA mới gắn được với lệnh sản xuất"* / *"Phiếu kiểm hàng xuất kho phải chọn phiếu Xuất NVL"* /
+  *"Phiếu được kiểm phải là phiếu Xuất NVL"* / *"Phiếu … chưa được duyệt xuất"* / *"Không tìm thấy lệnh sản xuất được tham chiếu"* /
+  *"Lệnh LS-… đã hoàn thành — không thêm / sửa kết quả QC được nữa"* / *"Dòng n: [mã] tên không thuộc lệnh LS-…"* · `404`
 
 ### F4.5 Đồng bộ kết quả QC vào lệnh *(dịch vụ nội bộ — không có API)*
 `dongBoKetQuaQC(lenhId, transaction)` · Story: US-QC-03 AC1, AC2, AC5
 
 - **Input:** `lenhId`.
 - **Processing:**
-  1. Lệnh `DA_HUY` → giữ nguyên.
+  1. Lệnh `DA_HUY` / `HOAN_THANH` → giữ nguyên. Người gọi đã **khoá dòng lệnh ở đầu transaction** — hai phiếu QC cùng lúc cho một lệnh
+     cộng lần lượt (bỏ khoá: SQL Server phát hiện deadlock và huỷ một yêu cầu — đã thử).
   2. Cộng `soLuongDat`, `soLuongHuy`, `soLuongSuaLai` theo `hangHoaId` từ `QC_ChiTiet` của các phiếu `DAU_RA` gắn lệnh **có `ketQua` ∈ DAT / KHONG_DAT / DUYET_MOT_PHAN** — **bỏ phiếu nháp** 🔧.
-  3. Mỗi dòng sản phẩm: `soLuongDat = min(Σđạt, daLam)`; `soLuongHuy = min(Σhuỷ, daLam − đạt)` (không để QC vượt số đã làm).
+  3. Mỗi dòng sản phẩm: `soLuongDat = min(Σđạt, daLam)`; `soLuongHuy = min(Σhuỷ, daLam − đạt)` (không để QC vượt số đã làm);
+     `soLuongSuaLai = min(Σsửa lại, daLam − đạt − huỷ)` — chỉ phần **chưa có kết luận cuối** (kiểm lại đạt rồi thì không còn đếm là đang sửa).
   4. Trạng thái: làm đủ **và** `đạt + huỷ ≥ đã làm` ở mọi dòng → `HOAN_THANH`; làm đủ → `CHO_QC`; có tiến độ → `DANG_THUC_HIEN`; còn lại → `CHUA_THUC_HIEN`.
      Lệnh vừa sang `HOAN_THANH` và có `keHoachId` → kế hoạch sang `HOAN_THANH`, vật tư thôi giữ chỗ (Q1).
 - **Output:** lệnh đã cập nhật (trả cho F4.4 / F4.6).

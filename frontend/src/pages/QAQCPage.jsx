@@ -22,6 +22,9 @@ const LOAI_KD = {
   DAU_RA:       { label: 'Đầu ra',       full: 'Đầu ra (Thành phẩm)',                color: '#8b5cf6' },
 };
 
+// Xử lý hàng trả lại (ghi kho) là F4.6 — làm sau phiếu đề nghị MOD-5 (SRS 0.6) → tạm ẩn khỏi form lập phiếu
+const CO_HANG_TRA_LAI = false;
+
 const LOAI_PHIEU_KHO = {
   GIAI_PHONG_CACH_LY: 'về tồn thường',
   XUAT_HUY: 'xuất huỷ',
@@ -52,6 +55,15 @@ const emptyRow = () => ({
 });
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
+
+// Khung modal — PHẢI khai báo ngoài QAQCPage. Khai báo bên trong thì mỗi lần state đổi là một component MỚI → React gỡ và
+// dựng lại cả form: gõ một ký tự là ô nhập mất con trỏ (lỗi có sẵn ở bản gốc, phát hiện khi thử MOD-4)
+const Overlay = ({ children }) => createPortal(
+  <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(4px)' }}>
+    {children}
+  </div>,
+  document.body
+);
 
 const QAQCPage = () => {
   const { user } = useContext(AuthContext);
@@ -207,7 +219,7 @@ const QAQCPage = () => {
   const chonPhieuDeNghi = async (id) => {
     setPhieuDeNghi(id);
     if (!id) { setDanhSachKiemTra([emptyRow()]); setPhieuThamChieu(''); return; }
-    const nguon = [...dsPhieuXuat, ...dsPhieuTraLai].find(p => p._id === id);
+    const nguon = [...dsPhieuXuat, ...dsPhieuTraLai].find(p => p.id === Number(id));
     setPhieuThamChieu(nguon?.maPhieu || '');
     try {
       const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${id}/theo-doi`, { headers });
@@ -312,10 +324,16 @@ const QAQCPage = () => {
         phieuThamChieu,
         ghiChu,
         ketQua,
-        lenhSanXuat: loaiKiemDinh === 'DAU_RA' && lenhSanXuat ? lenhSanXuat : null,
-        phieuDeNghi: ['XUAT_KHO', 'HANG_TRA_LAI'].includes(loaiKiemDinh) ? phieuDeNghi : null,
-        nhaCungCap: loaiKiemDinh === 'HANG_TRA_LAI' && nhaCungCap ? nhaCungCap : null,
-        danhSachKiemTra: validItems.map(({ id, _max, ...r }) => r),
+        // Tên trường theo đặc tả F4.4 (…Id); select trả chuỗi → đổi sang số
+        lenhSanXuatId: loaiKiemDinh === 'DAU_RA' && lenhSanXuat ? Number(lenhSanXuat) : null,
+        phieuDeNghiId: ['XUAT_KHO', 'HANG_TRA_LAI'].includes(loaiKiemDinh) && phieuDeNghi ? Number(phieuDeNghi) : null,
+        nhaCungCapId: loaiKiemDinh === 'HANG_TRA_LAI' && nhaCungCap ? Number(nhaCungCap) : null,
+        danhSachKiemTra: validItems.map(({ id, _max, hangHoa, ...r }) => ({
+          ...r,
+          hangHoaId: Number(hangHoa),
+          ...Object.fromEntries(['soLuongLo', 'soLuongKiemTra', 'soLuongDat', 'soLuongSuaLai', 'soLuongHuy', 'soLuongTraNCC']
+            .map(k => [k, Number(r[k]) || 0])),
+        })),
       }),
       });
       const data = await res.json();
@@ -336,17 +354,14 @@ const QAQCPage = () => {
     }
   };
 
-  // ── Modals ─────────────────────────────────────────────────────────────────
-  const Overlay = ({ children }) => createPortal(
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(4px)' }}>
-      {children}
-    </div>,
-    document.body
-  );
-
   const laTraLai = loaiKiemDinh === 'HANG_TRA_LAI';
   const xacSuat = hinhThucKiem === 'XAC_SUAT';
   const khoaHangHoa = ['XUAT_KHO', 'HANG_TRA_LAI'].includes(loaiKiemDinh) && !!phieuDeNghi;
+  // Đã chọn lệnh → chỉ cho chọn sản phẩm của lệnh đó (máy chủ cũng từ chối mặt hàng không thuộc lệnh)
+  const lenhDangChon = loaiKiemDinh === 'DAU_RA' && lenhSanXuat ? lenhSXList.find(l => l.id === Number(lenhSanXuat)) : null;
+  const hangHoaChon = lenhDangChon
+    ? hangHoaList.filter(hh => lenhDangChon.danhSachSanPham.some(d => d.sanPhamId === hh.id))
+    : hangHoaList;
   const coTraNCC = danhSachKiemTra.some(r => r.soLuongTraNCC > 0);
   const lblStyle = { fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.3rem', whiteSpace: 'nowrap' };
   const cotDong = ['2fr', ...(xacSuat ? ['0.8fr'] : []), '0.8fr', '0.8fr', '0.8fr', '0.8fr', ...(laTraLai ? ['0.8fr'] : []), '1.2fr', 'auto'].join(' ');
@@ -364,7 +379,8 @@ const QAQCPage = () => {
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Loại Kiểm Định</label>
               <select className="form-input" value={loaiKiemDinh} onChange={e => doiLoaiKiemDinh(e.target.value)}>
-                {Object.entries(LOAI_KD).map(([k, v]) => <option key={k} value={k}>{v.full}</option>)}
+                {Object.entries(LOAI_KD).filter(([k]) => CO_HANG_TRA_LAI || k !== 'HANG_TRA_LAI')
+                  .map(([k, v]) => <option key={k} value={k}>{v.full}</option>)}
               </select>
             </div>
             <div>
@@ -387,7 +403,7 @@ const QAQCPage = () => {
                 <select className="form-input" value={lenhSanXuat} onChange={e => setLenhSanXuat(e.target.value)}>
                   <option value="">-- Không gắn với lệnh nào --</option>
                   {lenhSXList.map(l => (
-                    <option key={l._id} value={l._id}>
+                    <option key={l.id} value={l.id}>
                       [{l.maLenh}] {l.toSanXuat} — {l.trangThai === 'CHO_QC' ? 'chờ QC' : 'đang thực hiện'}
                     </option>
                   ))}
@@ -405,7 +421,7 @@ const QAQCPage = () => {
                 <select className="form-input" value={phieuDeNghi} onChange={e => chonPhieuDeNghi(e.target.value)}>
                   <option value="">-- Chọn phiếu xuất đã duyệt --</option>
                   {dsPhieuXuat.map(p => (
-                    <option key={p._id} value={p._id}>{p.maPhieu} — {p.boPhan || 'không rõ bộ phận'} — {p.trangThai === 'HOAN_THANH' ? 'đã xuất' : 'đã duyệt'}</option>
+                    <option key={p.id} value={p.id}>{p.maPhieu} — {p.boPhan || 'không rõ bộ phận'} — {p.trangThai === 'HOAN_THANH' ? 'đã xuất' : 'đã duyệt'}</option>
                   ))}
                 </select>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
@@ -422,7 +438,7 @@ const QAQCPage = () => {
                   <select className="form-input" value={phieuDeNghi} onChange={e => chonPhieuDeNghi(e.target.value)}>
                     <option value="">-- Chọn phiếu trả lại (PDTL) --</option>
                     {dsPhieuTraLai.map(p => (
-                      <option key={p._id} value={p._id}>{p.maPhieu} — từ {p.phieuXuatGoc?.maPhieu || '?'} — {p.lyDo || ''}</option>
+                      <option key={p.id} value={p.id}>{p.maPhieu} — từ {p.phieuXuatGoc?.maPhieu || '?'} — {p.lyDo || ''}</option>
                     ))}
                   </select>
                 </div>
@@ -430,7 +446,7 @@ const QAQCPage = () => {
                   <label style={{ display: 'block', fontSize: '0.85rem', color: coTraNCC ? '#a855f7' : 'var(--text-secondary)', marginBottom: '0.4rem' }}>Nhà cung cấp {coTraNCC ? '*' : '(khi trả NCC)'}</label>
                   <select className="form-input" value={nhaCungCap} onChange={e => setNhaCungCap(e.target.value)}>
                     <option value="">-- Chọn NCC --</option>
-                    {dsNCC.map(n => <option key={n._id} value={n._id}>[{n.maDoiTac}] {n.tenDoiTac}</option>)}
+                    {dsNCC.map(n => <option key={n.id} value={n.id}>[{n.maDoiTac}] {n.tenDoiTac}</option>)}
                   </select>
                 </div>
                 <div style={{ gridColumn: '1 / -1', fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.6, padding: '0.6rem 0.8rem', borderRadius: '8px', background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.25)' }}>
@@ -452,8 +468,8 @@ const QAQCPage = () => {
                   <label style={lblStyle}>Hàng Hoá</label>
                   <select className="form-input" value={item.hangHoa} onChange={e => updateRow(item.id, 'hangHoa', e.target.value)} required disabled={khoaHangHoa}>
                     <option value="">-- Chọn hàng hoá --</option>
-                    {hangHoaList.map(hh => (
-                      <option key={hh._id} value={hh._id}>[{hh.maHangHoa}] {hh.tenHangHoa}</option>
+                    {hangHoaChon.map(hh => (
+                      <option key={hh.id} value={hh.id}>[{hh.maHangHoa}] {hh.tenHangHoa}</option>
                     ))}
                   </select>
                 </div>
@@ -563,7 +579,7 @@ const QAQCPage = () => {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center', marginBottom: '1rem', fontSize: '0.82rem' }}>
             <span style={{ color: 'var(--text-secondary)' }}>Phiếu kho đã sinh:</span>
             {d.phieuKhoSinhRa.map(k => (
-              <span key={k._id} style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: 'rgba(16,185,129,0.12)', color: '#10b981', fontWeight: 600, fontSize: '0.78rem' }}>
+              <span key={k.id} style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: 'rgba(16,185,129,0.12)', color: '#10b981', fontWeight: 600, fontSize: '0.78rem' }}>
                 {k.maPhieu} · {LOAI_PHIEU_KHO[k.loaiPhieu] || k.loaiPhieu}
               </span>
             ))}
@@ -685,7 +701,7 @@ const QAQCPage = () => {
                 <tr><td colSpan="8" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Không có phiếu kiểm định nào.</td></tr>
               ) : (
                 qaqcList.map(item => (
-                  <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="table-row-hover">
+                  <tr key={item.id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="table-row-hover">
                     <td style={{ padding: '0.85rem 1rem', fontWeight: 600, color: 'var(--accent-primary)', fontSize: '0.88rem' }}>{item.maKiemTra}</td>
                     <td style={{ padding: '0.85rem 1rem', fontSize: '0.88rem' }}>
                       <LoaiBadge loai={item.loaiKiemDinh} />

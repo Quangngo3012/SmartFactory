@@ -3,6 +3,7 @@ import sequelize from '../config/db.js';
 import NguoiDung from '../models/NguoiDung.js';
 import HangHoa from '../models/HangHoa.js';
 import { KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, TRANG_THAI_KH } from '../models/BomKeHoach.js';
+import { LenhSanXuat } from '../models/SanXuatQC.js';
 import { bocTach, timVongLap, luuNhuCauKeHoach, damBaoNhuCau } from '../services/mrpService.js';
 import { LoiNghiepVu } from '../utils/loi.js';
 import { sinhMa } from '../utils/sinhMa.js';
@@ -140,6 +141,11 @@ export const updateKHSXStatus = async (req, res) => {
   }
   if (!CHUYEN_DUOC[kh.trangThai].includes(trangThai)) {
     throw new LoiNghiepVu(400, `Không chuyển được từ trạng thái ${TEN_TRANG_THAI[kh.trangThai]} sang ${TEN_TRANG_THAI[trangThai]}`);
+  }
+  if (trangThai === 'DA_HUY') {
+    // Đang có lệnh chạy mà huỷ kế hoạch thì vật tư thôi giữ chỗ trong khi xưởng vẫn đang làm → phải huỷ lệnh trước (MOD-4)
+    const lenh = await LenhSanXuat.findOne({ where: { keHoachId: kh.id, trangThai: ['CHUA_THUC_HIEN', 'DANG_THUC_HIEN', 'CHO_QC'] } });
+    if (lenh) throw new LoiNghiepVu(400, `Kế hoạch đang có lệnh sản xuất ${lenh.maLenh} — huỷ lệnh trước rồi mới huỷ kế hoạch`);
   }
 
   await sequelize.transaction(async (t) => {

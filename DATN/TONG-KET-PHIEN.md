@@ -122,6 +122,11 @@
 - **Kiểm thử API không được đổi trạng thái bản ghi MẪU** (KH-DEMO-01/02, tồn đầu kỳ…): `test_schema.sql` (`npm run db:kiemthu`) so số với dữ liệu
   mẫu nguyên bản → chạy sau `npm test` sẽ hỏng oan. Ca nào cần dữ liệu thì tự tạo hàng hoá / kế hoạch riêng (mã `VT-QD02-…`, `TP-AD03`…).
 - Gọi hàm SQL nhận **kiểu bảng** từ Sequelize: gửi một tham số JSON rồi `OPENJSON` vào biến kiểu bảng trong cùng câu lệnh (`services/mrpService.js`).
+- **React: không khai báo component (vd `Overlay`, `SelectOrInput`) BÊN TRONG component khác** — mỗi lần render là component mới → gỡ và dựng lại
+  cả cây con: ô nhập mất con trỏ, thử tự động bằng JS thì giá trị các ô sau không vào state. Khai báo ở cấp file.
+- Thử giao diện khi khung xem trước bị thu nhỏ (viewport 0×0, cây trợ năng trống): điền bằng setter gốc
+  `Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set` + sự kiện `input` / `change`; **tìm lại phần tử mỗi lần** (đừng giữ tham chiếu cũ).
+- Script sửa file có dấu backtick / nháy lồng nhau: heredoc Bash dễ vỡ → ghi script bằng Write vào scratchpad rồi `node script.cjs`.
 
 ## 5. Dở dang & bước tiếp theo
 
@@ -173,10 +178,20 @@
      → đã thống nhất gửi tên. Màn sửa kế hoạch gửi thêm `boQuaKeHoachId` (trước đó bản xem trước tự đếm chính nó là đã cam kết).
    - Bỏ nút *Nhập BOM từ CSV* (SRS 0.4). Tab *Tổng hợp vật tư* ẩn (mở rộng, làm sau). Sửa ví dụ US-QD-01 AC5 thành *"B → A → B"*.
    - Tiến độ API (R14): **41/61**.
-6. **Tiếp theo theo SRS mục 0.6: MOD-4 Sản xuất & QC** — F4.1–F4.5 (phát lệnh từ kế hoạch đã duyệt, tiến độ, phiếu QC, nghiệm thu
-   → lệnh *Hoàn thành* → kế hoạch *Hoàn thành* theo Q1), story US-QD-04, QD-05, QC-01…; giao diện `ProductionPage.jsx` (tab lệnh), `QAQCPage.jsx`.
-   Rồi **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**. Bắt đầu bằng bước kế hoạch.
-7. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-8. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-9. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+6. **MOD-4 Sản xuất & QC (F4.1–F4.5)** — ✅ xong 29/10 (chi tiết + AC → ca kiểm thử + 12 câu phản biện: `M5-nhac-han-thong-bao.md`;
+   SV duyệt 4 quyết định):
+   - 9/9 API. Model `models/SanXuatQC.js` (lệnh + phiếu QC) + `models/PhieuDeNghi.js` (chỉ phần đầu phiếu, MOD-5 làm tiếp).
+     `services/dongBoQC.js → dongBoKetQuaQC()` là nơi DUY NHẤT tính trạng thái lệnh (tiến độ lẫn QC gọi chung); khoá dòng lệnh đầu transaction.
+   - 4 quyết định: phát lệnh từ kế hoạch → máy chủ lấy số theo kế hoạch · chỉ đặt tay *Hoàn thành* / *Huỷ*, hai trạng thái cuối · lệnh *Hoàn thành*
+     thì khoá phiếu QC gắn nó · mặt hàng QC phải thuộc lệnh. Thêm ở MOD-3: không huỷ được kế hoạch khi còn lệnh chạy.
+   - 36 ca (cả bộ **168/168**, `test_schema` 38/38). Ca đồng thời tất định: **bỏ khoá → SQL Server báo deadlock, B nhận 500** (đã thử).
+   - Thử trên trình duyệt (Quản đốc + QA/QC), nạp lại dữ liệu mẫu. Phát hiện + sửa 2 lỗi giao diện gốc: `Overlay` khai báo trong component (form QC
+     gõ là mất con trỏ / mất số) · form đơn gấp bấm *Thêm sản phẩm* là khoá. `PhieuDeNghiPage.SelectOrInput` cùng lỗi Overlay → sửa ở MOD-5.
+   - Tiến độ API (R14): **50/61**.
+7. **Tiếp theo theo SRS mục 0.6: MOD-5 phiếu đề nghị (F5.2–F5.6)** — lập / sửa / duyệt / từ chối / hoàn tất (ghi kho qua F5.0), phiếu trả lại
+   + tồn cách ly, theo dõi; giao diện `PhieuDeNghiPage.jsx`, và ô chọn phiếu ở form QC *Kiểm hàng xuất kho*. Rồi **MOD-4 F4.6** → **MOD-6**.
+   Bắt đầu bằng bước kế hoạch.
+8. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+9. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+10. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

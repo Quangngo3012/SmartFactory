@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), tiếp **MOD-4 Sản xuất & QC (F4.1–F4.5)**
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), tiếp **MOD-5 phiếu đề nghị (F5.2–F5.6)**
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -67,10 +67,11 @@
 - [x] Kế hoạch: lập → gửi duyệt → duyệt / huỷ (chỉ Quản trị, theo sơ đồ trạng thái); mã không trùng sau khi xoá
 - [ ] Tab tổng hợp nhu cầu toàn xưởng (`tong-hop-vat-tu`) — mở rộng, làm sau nếu còn thời gian (tab đang ẩn)
 
-## M5 — Lệnh sản xuất & QC
-- [ ] Phát lệnh, cập nhật tiến độ
-- [ ] Phiếu QC đầu vào/đầu ra
-- [ ] Vòng nghiệm thu: CHO_QC → HOAN_THANH khi QC kết luận
+## M5 — Lệnh sản xuất & QC (SRS MOD-4 — chi tiết: `M5-nhac-han-thong-bao.md`) ✅ F4.1–F4.5 29/10 — 36 ca kiểm thử, cả bộ 168/168
+- [x] Phát lệnh (từ kế hoạch: máy chủ lấy số theo kế hoạch; đơn gấp), cập nhật tiến độ (âm / vượt yêu cầu → báo lỗi, không cắt âm thầm)
+- [x] Phiếu QC đầu vào / xuất kho / đầu ra — chỉ phiếu đã kết luận mới cộng vào lệnh; mặt hàng phải thuộc lệnh
+- [x] Vòng nghiệm thu: CHO_QC → HOAN_THANH khi đạt + huỷ ≥ đã làm; lệnh xong → kế hoạch xong (Q1); khoá lệnh khi ghi (bỏ khoá → deadlock, đã thử)
+- [ ] F4.6 QC xử lý hàng NVL trả lại (ghi kho) — sau MOD-5 phiếu đề nghị
 
 ## M6 — Kho, Nhập–Xuất & Báo cáo (SRS MOD-5 + MOD-6 — chi tiết: `M6-tra-cuu-bao-cao-nhap-xuat.md`)
 - [x] Phiếu nhập/xuất + transaction cập nhật TonKho/TheKho — F5.0 điểm ghi kho duy nhất (khoá UPDLOCK + HOLDLOCK, kiểm thử tất định), F5.1 ✅ 29/10
