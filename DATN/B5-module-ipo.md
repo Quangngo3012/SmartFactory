@@ -373,8 +373,10 @@
 
 - **Input:** như trên; `loaiTon` ∈ `THUONG | CACH_LY`; `soLuong` > 0.
 - **Processing** (luôn chạy **bên trong transaction của người gọi**):
-  1. `SELECT … FROM TonKho WITH (UPDLOCK, ROWLOCK) WHERE hangHoaId = @id` — **khoá dòng tồn kho** tới khi transaction kết thúc,
-     để hai phiếu xuất cùng lúc không cùng đọc một "tồn trước" rồi cùng trừ. Chưa có dòng → `INSERT` dòng 0.
+  1. `SELECT … FROM TonKho WITH (UPDLOCK, HOLDLOCK) WHERE hangHoaId = @id` — **khoá dòng tồn kho** tới khi transaction kết thúc,
+     để hai phiếu xuất cùng lúc không cùng đọc một "tồn trước" rồi cùng trừ. `HOLDLOCK` (thay `ROWLOCK` như dự kiến ban đầu) khoá cả
+     **khoảng khoá** khi dòng chưa tồn tại → hai người nhập lần đầu cùng lúc không tạo trùng dòng tồn. Chưa có dòng → `INSERT` dòng 0.
+     Kiểm thử tất định: `tests/mod5.phieuNhapXuat.test.js` (bỏ khoá thì cả 2 ca đồng thời đều hỏng — đã thử).
   2. Lấy ô theo `loaiTon`: thường (`soLuong`, `giaTriTon`, `donGiaBinhQuan`) hoặc cách ly (`soLuongCachLy`, `giaTriCachLy`).
   3. Xuất mà `tonTruoc < soLuong` → **ném lỗi** → người gọi rollback toàn bộ.
   4. Tính giá vốn bằng **`tinhGiaVon()`** — công thức duy nhất trong hệ thống:
@@ -385,7 +387,7 @@
      - Làm tròn: đơn giá 4 số lẻ, tiền 2 số lẻ. Ô **cách ly** giữ giá lúc nhập vào, **không pha** vào bình quân của ô thường.
   5. `UPDATE TonKho` + `INSERT TheKho (loaiGiaoDich, loaiTon, soLuongGiaoDich, tonTruoc, tonSau, donGiaVon, thanhTienVon, …)`.
      CSDL tự kiểm lần cuối: `CK_TonKho_khongAm` (tồn không âm), `CK_TheKho_lienHoan` (`tonSau = tonTruoc ± soLuong`).
-- **Output:** `{ dongTheKho }` hoặc lỗi *"Hàng [ma] ten không đủ tồn{ cách ly} (Hiện có: X, Cần: Y)"*.
+- **Output:** `{ dongTheKho }` hoặc lỗi *"Hàng hoá [ma] ten không đủ tồn kho{ cách ly} (Hiện có: X, Cần: Y)"*.
 - **Ví dụ kiểm thử (US-TK-01, TK-02):** tồn 100 × 10.000 → nhập 50 × 13.000 → **150 / 1.650.000 đ / BQ 11.000** → xuất 30 → **120 / 1.320.000 đ / BQ 11.000** → xuất hết → **0 / 0 đ**.
 
 ### F5.1 Lập phiếu nhập / xuất kho trực tiếp
@@ -400,7 +402,7 @@
      đơn giá cơ sở = `soLuongMua × donGiaMua / soLuong` — **máy chủ tự tính**, không tin số trình duyệt gửi. Ví dụ: mua 2 cuộn × 1.500.000 đ, đo được 98 m → 30.612,2449 đ/m.
   3. Transaction: `INSERT PhieuNhapXuat` (`maPhieu` = `PN-xxxx` / `PX-xxxx` từ sequence, `trangThai = 'HOAN_THANH'`) + `PhieuNhapXuat_ChiTiet`;
      mỗi dòng gọi **F5.0** (`loaiTon = 'THUONG'`). Một dòng lỗi → rollback cả phiếu.
-- **Output:** `201 { …phieu, danhSachHang }` · `400` *"Phiếu nhập mua bắt buộc nhập đơn giá lớn hơn 0"* / *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"* / *"Hàng [ma] … không đủ tồn (Hiện có: X, Cần: Y)"* · `404`
+- **Output:** `201 { …phieu, danhSachHang }` · `400` *"Phiếu nhập mua bắt buộc nhập đơn giá lớn hơn 0"* / *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"* / *"Hàng hoá [ma] … không đủ tồn kho (Hiện có: X, Cần: Y)"* · `404`
 
 ### F5.2 Lập / sửa phiếu đề nghị
 `POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `GET /api/phieudenghi(/:id)` · Quyền: `ADMIN, THU_KHO, QUAN_DOC` 🔧 (QA_QC chỉ **đọc** để chọn phiếu khi kiểm) · Story: US-QD-06, TK-05 AC2, AC4, AC5
@@ -458,7 +460,7 @@
 
   6. `INSERT PhieuNhapXuat` (`phieuThamChieu = maPhieu đề nghị`) + chi tiết; mỗi dòng gọi **F5.0**.
   7. `UPDATE PhieuDeNghi SET trangThai = 'HOAN_THANH'`; commit. Bất kỳ dòng nào thiếu tồn → rollback, phiếu **vẫn `DA_DUYET`**.
-- **Output:** `200 { …phieu, phieuKho: { maPhieu } }` · `400` *"Phiếu đã hoàn tất"* / *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Hàng [ma] … không đủ tồn (Hiện có: X, Cần: Y)"* / lỗi hạn mức · `403` · `404`
+- **Output:** `200 { …phieu, phieuKho: { maPhieu } }` · `400` *"Phiếu đã hoàn tất"* / *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Hàng hoá [ma] … không đủ tồn kho (Hiện có: X, Cần: Y)"* / lỗi hạn mức · `403` · `404`
 - Sau đó giao diện in phiếu A4: đầu phiếu lấy từ F2.4, tối thiểu 10 dòng, 4 ô ký.
 
 ### F5.6 Theo dõi phiếu xuất / phiếu trả lại

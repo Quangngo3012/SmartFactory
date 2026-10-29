@@ -17,7 +17,7 @@ const HangHoaSelect = ({ value, options, onChange, placeholder = '-- Chọn Hàn
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const wrapRef = useRef(null);
-  const selected = options.find(o => o._id === value);
+  const selected = options.find(o => o.id === value);
 
   useEffect(() => {
     const onDoc = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false); };
@@ -50,10 +50,10 @@ const HangHoaSelect = ({ value, options, onChange, placeholder = '-- Chọn Hàn
             {filtered.length === 0 ? (
               <div style={{ padding: '0.75rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Không tìm thấy mã/tên phù hợp</div>
             ) : filtered.map(o => (
-              <button type="button" key={o._id} onClick={() => { onChange(o._id); setOpen(false); }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '0.5rem 0.75rem', background: o._id === value ? 'rgba(59,130,246,0.15)' : 'transparent', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.85rem' }}
+              <button type="button" key={o.id} onClick={() => { onChange(o.id); setOpen(false); }}
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '0.5rem 0.75rem', background: o.id === value ? 'rgba(59,130,246,0.15)' : 'transparent', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.85rem' }}
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
-                onMouseLeave={e => e.currentTarget.style.background = (o._id === value ? 'rgba(59,130,246,0.15)' : 'transparent')}>
+                onMouseLeave={e => e.currentTarget.style.background = (o.id === value ? 'rgba(59,130,246,0.15)' : 'transparent')}>
                 <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>[{o.maHangHoa}]</span> {o.tenHangHoa}
               </button>
             ))}
@@ -174,7 +174,7 @@ const WarehousePage = () => {
   const tongTienForm = () =>
     danhSachHang.reduce((s, r) => s + (r.soLuong || 0) * (r.donGia || 0), 0);
 
-  const getHH = (id) => hangHoaList.find(h => h._id === id);
+  const getHH = (id) => hangHoaList.find(h => h.id === id);
   // Dòng hàng có quy đổi đơn vị mua? (chỉ áp dụng khi nhập mua)
   const isConvRow = (row) => {
     const hh = getHH(row.hangHoa);
@@ -285,7 +285,7 @@ const WarehousePage = () => {
 
     // Chuẩn hoá payload — chỉ gửi trường quy đổi cho dòng thực sự có quy đổi
     const payloadItems = validItems.map(h => {
-      const base = { hangHoa: h.hangHoa, soLuong: Number(h.soLuong), donGia: Number(h.donGia) || 0 };
+      const base = { hangHoaId: h.hangHoa, soLuong: Number(h.soLuong), donGia: Number(h.donGia) || 0 };
       if (isConvRow(h)) {
         base.soLuongMua = Number(h.soLuongMua);
         base.donGiaMua = Number(h.donGiaMua) || 0;
@@ -347,6 +347,9 @@ const WarehousePage = () => {
       case 'NHAP_SAN_XUAT':  return <span style={green}><ArrowDownToLine size={13}/> Nhập từ SX</span>;
       case 'XUAT_SAN_XUAT':  return <span style={red}><ArrowUpFromLine size={13}/> Xuất cho SX</span>;
       case 'XUAT_BAN':       return <span style={red}><ArrowUpFromLine size={13}/> Xuất bán</span>;
+      // S5: tách KHAC — bản gốc chọn 'Nhập khác' mà máy vẫn trừ kho
+      case 'NHAP_KHAC':      return <span style={green}><ArrowDownToLine size={13}/> Nhập khác</span>;
+      case 'XUAT_KHAC':      return <span style={red}><ArrowUpFromLine size={13}/> Xuất khác</span>;
       // Vòng hàng lỗi SX trả lại — hệ thống tự sinh
       case 'NHAP_TRA_LAI':       return <span style={{ ...s, background: 'rgba(249,115,22,0.15)', color: '#f97316' }}><ArrowDownToLine size={13}/> SX trả lại (cách ly)</span>;
       case 'GIAI_PHONG_CACH_LY': return <span style={green}><ArrowDownToLine size={13}/> QC đạt → tồn thường</span>;
@@ -440,7 +443,7 @@ const WarehousePage = () => {
                 ) : phieuList.map(phieu => {
                   const tt = tongTienPhieu(phieu);
                   return (
-                    <tr key={phieu._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
+                    <tr key={phieu.id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="row-hover">
                       <td style={{ padding: '0.85rem 1rem' }}>
                         <button onClick={() => openViewDetails(phieu)} className="link-btn">{phieu.maPhieu}</button>
                       </td>
@@ -540,13 +543,13 @@ const WarehousePage = () => {
                     <>
                       <option value="NHAP_MUA">Nhập Mua Vật Tư (Từ NCC)</option>
                       <option value="NHAP_SAN_XUAT">Nhập Từ Tổ Sản Xuất (BTP)</option>
-                      <option value="KHAC">Nhập Khác</option>
+                      <option value="NHAP_KHAC">Nhập Khác (kiểm kê thừa, tồn đầu kỳ…)</option>
                     </>
                   ) : (
                     <>
                       <option value="XUAT_SAN_XUAT">Xuất Cho Sản Xuất (Cấp vật tư)</option>
                       <option value="XUAT_BAN">Xuất Bán Hàng (Cho khách hàng)</option>
-                      <option value="KHAC">Xuất Khác</option>
+                      <option value="XUAT_KHAC">Xuất Khác (hao hụt, điều chuyển…)</option>
                     </>
                   )}
                 </select>

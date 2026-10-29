@@ -285,7 +285,7 @@
 |---|---|---|
 | AC1 | Happy | **Given** `PDNX-0015` *Đã duyệt*, thực xuất 45 m; **When** bấm **Hoàn tất**; **Then** trong **một transaction**: trừ 45 m theo giá vốn bình quân, ghi thẻ kho, tự sinh phiếu kho tham chiếu `PDNX-0015` → phiếu *Hoàn thành*, in được A4 (đầu phiếu lấy từ cấu hình công ty, ≥ 10 dòng, 4 ô ký). |
 | AC2 | Happy | **Given** dòng chưa ghi thực xuất (= 0); **When** hoàn tất; **Then** dùng **số đề nghị** của dòng đó. |
-| AC3 | Error | **Given** phiếu 3 dòng, dòng 3 thiếu tồn; **When** hoàn tất; **Then** báo *"Hàng [VT-003] … không đủ tồn (Hiện có: …, Cần: …)"*, **rollback toàn bộ**, phiếu vẫn *Đã duyệt*. |
+| AC3 | Error | **Given** phiếu 3 dòng, dòng 3 thiếu tồn; **When** hoàn tất; **Then** báo *"Hàng hoá [VT-003] … không đủ tồn kho (Hiện có: …, Cần: …)"*, **rollback toàn bộ**, phiếu vẫn *Đã duyệt*. |
 | AC4 | Error | **Given** phiếu *Chờ duyệt* / đã *Hoàn thành*; **When** hoàn tất; **Then** báo *"Chỉ hoàn tất được phiếu đã duyệt"* / *"Phiếu đã hoàn tất"* — bấm hai lần không trừ kho hai lần. |
 | AC5 | Error 🔧 | **Given** phiếu đã *Đã duyệt*; **When** người lập sửa số lượng; **Then** từ chối: *"Chỉ sửa được phiếu đang chờ duyệt"* (bản đang chạy cho sửa cả phiếu đã duyệt → số đã duyệt bị thay mà không ai duyệt lại). |
 

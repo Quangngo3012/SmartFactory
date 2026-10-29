@@ -151,12 +151,18 @@
      cho 3 danh mục; xoá khi đang dùng → nêu rõ dùng ở đâu + gợi ý *ngừng sử dụng*; đổi tên vẫn cho. `CatalogPage` có ô *Đang sử dụng*,
      modal chuyển sang `createPortal`. Thông tin hệ thống không lộ mật khẩu CSDL / `JWT_SECRET` (có ca kiểm thử).
    → **MOD-2 xong: 20/20 API.** Tổng tiến độ API (R14): 28/60.
-4. **Tiếp theo: MOD-5 phần lõi** (SRS 0.6): F5.0 `ghiBienDongKho()` — điểm ghi kho duy nhất + `tinhGiaVon()` (bình quân gia quyền liên hoàn,
-   khoá dòng `UPDLOCK`), F5.1 phiếu nhập / xuất trực tiếp (`NHAP_MUA` bắt buộc đơn giá > 0, quy đổi đơn vị mua). Story US-TK-01, TK-02.
-   Giao diện: `WarehousePage.jsx`. Bắt đầu bằng bước kế hoạch.
-5. Sau đó theo SRS mục 0.6: **MOD-3** → **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**.
-   Mỗi module: CSDL → API → kiểm thử theo AC → giao diện (`_id` → `id`, tên trường theo B5).
-   Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 28/60).
+4. **MOD-5 phần lõi** — ✅ xong 29/10 (chi tiết + 9 câu phản biện: `M6-tra-cuu-bao-cao-nhap-xuat.md`; SV duyệt 4 quyết định):
+   - **S5** (schema v4): tách loại phiếu `KHAC` → `NHAP_KHAC` (PN) / `XUAT_KHAC` (PX) — bản gốc chọn "Nhập khác" mà máy trừ kho.
+     `test_schema.sql` **38/38**; CSDL chính + kiểm thử đã dựng lại.
+   - F5.0 `services/khoService.js → ghiBienDongKho()` (khoá `UPDLOCK, HOLDLOCK`) + `services/giaVon.js → tinhGiaVon()`;
+     F5.1 `/api/phieunhapxuat` (quy đổi đơn vị mua máy chủ tự tính, ngày chứng từ cho lùi không cho tương lai, số lượng làm tròn 4 số lẻ).
+     Model ở `models/NhapXuatTon.js` (alias `nguoiThucHien`, `hangHoa` → giao diện giữ hình dạng JSON cũ).
+   - 22 ca (cả bộ **105/105**), có **ca đồng thời tất định** (bỏ khoá thì hỏng — đã thử) và ca **K4** trên toàn CSDL.
+   - Câu báo thiếu tồn thống nhất: *"Hàng hoá [ma] ten không đủ tồn kho (Hiện có: X, Cần: Y)"* (đã sửa B3 TK-04 AC3, B5).
+5. **Tiếp theo theo SRS mục 0.6: MOD-3 BOM & Kế hoạch (MRP)** — F3.1–F3.5 (lưu BOM có kiểm vòng lặp `fn_VongLapBOM`, bóc tách gọi
+   `fn_NhuCauVatTu`, lập / sửa / duyệt / xoá kế hoạch, máy trạng thái), story US-QD-01…03, AD-03; giao diện `BOMPage.jsx`, `ProductionPage.jsx`
+   (tab kế hoạch). Rồi **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**. Bắt đầu bằng bước kế hoạch.
+   Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 31/60).
 6. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
 7. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
 8. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template

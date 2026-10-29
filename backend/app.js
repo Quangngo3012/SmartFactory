@@ -14,6 +14,7 @@ import khoRoutes from './routes/khoRoutes.js';
 import toSanXuatRoutes from './routes/toSanXuatRoutes.js';
 import doiTacRoutes from './routes/doiTacRoutes.js';
 import cauHinhRoutes from './routes/cauHinhRoutes.js';
+import phieuNhapXuatRoutes from './routes/phieuNhapXuatRoutes.js';
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/kho', khoRoutes); // MOD-2 · Danh mục — kho
 app.use('/api/tosanxuat', toSanXuatRoutes); // MOD-2 · Danh mục — tổ sản xuất
 app.use('/api/doitac', doiTacRoutes); // MOD-2 · Danh mục — đối tác
 app.use('/api/cauhinh', cauHinhRoutes); // MOD-2 · Cấu hình công ty + thông tin hệ thống
+app.use('/api/phieunhapxuat', phieuNhapXuatRoutes); // MOD-5 · Phiếu nhập / xuất kho (F5.0, F5.1)
 
 app.use(notFound);
 app.use(errorHandler);
