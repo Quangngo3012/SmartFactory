@@ -84,9 +84,10 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${userInfo?.token}`
         },
+        // select trả chuỗi — API nhận id số nguyên
         body: JSON.stringify({
-          thanhPhamId,
-          danhSachVatTu
+          thanhPhamId: Number(thanhPhamId),
+          danhSachVatTu: danhSachVatTu.map(d => ({ ...d, vatTuId: Number(d.vatTuId) }))
         })
       });
 
@@ -147,7 +148,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                 >
                   <option value="">-- Chọn thành phẩm cần thiết lập --</option>
                   {thanhPhams.map(tp => (
-                    <option key={tp._id} value={tp._id}>[{tp.maHangHoa}] {tp.tenHangHoa} ({tp.donViTinh})</option>
+                    <option key={tp.id} value={tp.id}>[{tp.maHangHoa}] {tp.tenHangHoa} ({tp.donViTinh})</option>
                   ))}
                 </select>
               </div>
@@ -178,7 +179,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                       </thead>
                       <tbody>
                         {danhSachVatTu.map((vt, index) => {
-                          const selectedItem = hangHoaList.find(h => h._id === vt.vatTuId);
+                          const selectedItem = hangHoaList.find(h => h.id === Number(vt.vatTuId));
                           return (
                             <tr key={index} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                               <td style={{ padding: '0.75rem', fontSize: '0.875rem', color: 'var(--accent-primary)' }}>
@@ -193,7 +194,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                                 >
                                   <option value="">-- Chọn vật tư --</option>
                                   {vatTus.map((v) => (
-                                    <option key={v._id} value={v._id}>{v.tenHangHoa}</option>
+                                    <option key={v.id} value={v.id}>{v.tenHangHoa}</option>
                                   ))}
                                 </select>
                               </td>

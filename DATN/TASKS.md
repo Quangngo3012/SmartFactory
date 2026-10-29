@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), tiếp **MOD-3 BOM & Kế hoạch**
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), tiếp **MOD-4 Sản xuất & QC (F4.1–F4.5)**
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -27,7 +27,7 @@
 - [x] Bóc tách BOM / MRP bằng CTE đệ quy (`sql/bom_mrp.sql`)
 - [x] Dữ liệu mẫu + 26 ca kiểm thử ràng buộc, 26/26 đạt (`sql/sample_data.sql`, `sql/test_schema.sql`)
 - [x] Schema v3 (2026-10-18): S1 SEQUENCE sinh mã, S2 đơn giá phiếu đề nghị, S3 `fn_VongLapBOM` — 36/36 test đạt
-- [ ] S4 kho / tổ sản xuất đang là chuỗi tên, chưa phải FK — **chờ GVHD quyết**
+- [ ] S4 kho / tổ sản xuất đang là chuỗi tên, chưa phải FK — **chờ GVHD quyết** (29/10: mọi ô chọn tổ trên giao diện đã thống nhất gửi **tên**)
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
 - [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
@@ -60,11 +60,12 @@
 - [x] CRUD Đối tác, Kho, Tổ sản xuất — phần B ✅: xoá khi đang dùng → nêu rõ dùng ở đâu, gợi ý ngừng sử dụng; 15 ca kiểm thử
 - [x] Cấu hình công ty (header phiếu in) + thông tin hệ thống (không lộ mật khẩu CSDL)
 
-## M4 — BOM & Kế hoạch sản xuất
-- [ ] CRUD định mức BOM (đa cấp)
-- [ ] Bóc tách nhu cầu vật tư (recursive)
-- [ ] Tồn khả dụng = tồn − đã cam kết
-- [ ] Kế hoạch: lập → duyệt → tổng hợp nhu cầu
+## M4 — BOM & Kế hoạch sản xuất (SRS MOD-3 — chi tiết: `M4-vong-doi-thoi-han-phi.md`) ✅ 29/10 — 27 ca kiểm thử, cả bộ 132/132
+- [x] Định mức BOM đa cấp — lưu = tạo mới hoặc thay thế (1 BOM / sản phẩm), gộp dòng trùng, **chặn vòng lặp ngay lúc lưu** (`fn_VongLapBOM`)
+- [x] Bóc tách nhu cầu vật tư — gọi thẳng hàm SQL CTE đệ quy (`services/mrpService.js`), làm tròn một lần, cảnh báo BOM cũ có vòng lặp
+- [x] Tồn khả dụng = tồn − đã cam kết, cộng **cùng cấp** từ `KHSX_NhuCau` (máy chủ tự bóc tách cả hai cấp khi lưu)
+- [x] Kế hoạch: lập → gửi duyệt → duyệt / huỷ (chỉ Quản trị, theo sơ đồ trạng thái); mã không trùng sau khi xoá
+- [ ] Tab tổng hợp nhu cầu toàn xưởng (`tong-hop-vat-tu`) — mở rộng, làm sau nếu còn thời gian (tab đang ẩn)
 
 ## M5 — Lệnh sản xuất & QC
 - [ ] Phát lệnh, cập nhật tiến độ

@@ -6,6 +6,9 @@ import { API_BASE_URL } from '../services/api';
 
 // Danh sách Tổ Sản Xuất sẽ lấy từ API
 
+// GET /api/khsx/tong-hop-vat-tu là phần MỞ RỘNG của MOD-3, làm sau F3.5 nếu còn thời gian (SRS mục 0.4) → tạm ẩn tab
+const CO_TONG_HOP_VAT_TU = false;
+
 // Hiển thị số theo kiểu VN, bỏ phần lẻ thừa (BOM có thể ra 1,2 m hoặc 0,5 kg)
 const fmtSo = (n) => {
   const v = Number(n || 0);
@@ -95,19 +98,13 @@ const ProductionPage = () => {
         headers: { 'Authorization': `Bearer ${userInfo?.token}` }
       });
       const bomData = await bomRes.json();
-      const bomIds = bomData
-        .map(b => {
-          const raw = b.thanhPhamId;
-          if (!raw) return null;
-          return String(typeof raw === 'object' ? raw._id : raw);
-        })
-        .filter(Boolean);
+      const coBOM = new Set(bomData.map(b => b.thanhPhamId));
 
       const hhRes = await fetch(`${API_BASE_URL}/api/hanghoa`, {
         headers: { 'Authorization': `Bearer ${userInfo?.token}` }
       });
       const hhData = await hhRes.json();
-      const produceableItems = hhData.filter(h => bomIds.includes(String(h._id)));
+      const produceableItems = hhData.filter(h => coBOM.has(h.id));
       setHangHoaList(produceableItems);
     } catch (error) {
       console.error('Lỗi fetchHangHoa:', error);
@@ -147,11 +144,16 @@ const ProductionPage = () => {
     setSelectedTPs(updated);
   };
 
+  // Dòng hợp lệ của form → đúng dạng API (select trả chuỗi, API nhận số)
+  const danhSachGui = () => selectedTPs
+    .filter(t => t.thanhPhamId && t.soLuong > 0)
+    .map(t => ({ thanhPhamId: Number(t.thanhPhamId), soLuong: Number(t.soLuong) }));
+
   const handleBocTach = async () => {
     setErrorMsg('');
     setBocTachResult(null);
 
-    const dataToSend = selectedTPs.filter(t => t.thanhPhamId && t.soLuong > 0);
+    const dataToSend = danhSachGui();
     if (dataToSend.length === 0) {
       setErrorMsg('Vui lòng chọn ít nhất một thành phẩm và nhập số lượng hợp lệ.');
       return;
@@ -165,12 +167,15 @@ const ProductionPage = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${userInfo?.token}`
         },
-        body: JSON.stringify({ danhSachThanhPham: dataToSend, chiCapMot: bocTachCapMot })
+        // Đang sửa: bỏ qua chính kế hoạch này, kẻo nó tự tính phần mình là "đã cam kết" (đếm đôi)
+        body: JSON.stringify({ danhSachThanhPham: dataToSend, chiCapMot: bocTachCapMot, boQuaKeHoachId: editingKHSXId })
       });
       
       const data = await res.json();
       if (res.ok) {
         setBocTachResult(data.bangVatTuCanThiet);
+        // US-QD-02 AC6 — BOM cũ có vòng lặp: kết quả vẫn có, nhưng báo để sửa BOM
+        (data.canhBao || []).forEach(c => toast(c, { icon: '⚠️', duration: 8000 }));
       } else {
         setErrorMsg(data.message || 'Lỗi khi bóc tách BOM');
       }
@@ -188,7 +193,7 @@ const ProductionPage = () => {
     }
     try {
       setLoading(true);
-      const dataToSend = selectedTPs.filter(t => t.thanhPhamId && t.soLuong > 0);
+      const dataToSend = danhSachGui();
 
       const url = editingKHSXId
         ? `${API_BASE_URL}/api/khsx/${editingKHSXId}`
@@ -203,7 +208,7 @@ const ProductionPage = () => {
         },
         body: JSON.stringify({
           danhSachThanhPham: dataToSend,
-          bangVatTuCanThiet: bocTachResult,
+          chiCapMot: bocTachCapMot,
           trangThai: 'CHO_DUYET',
           toSanXuat
         })
@@ -272,11 +277,11 @@ const ProductionPage = () => {
   };
 
   const handleEditKHSX = (kh) => {
-    setEditingKHSXId(kh._id);
+    setEditingKHSXId(kh.id);
     setToSanXuat(kh.toSanXuat || '');
     const rows = (kh.danhSachThanhPham || []).map((item, idx) => ({
       id: Date.now() + idx,
-      thanhPhamId: item.thanhPham?._id || item.thanhPham,
+      thanhPhamId: item.thanhPhamId,
       soLuong: item.soLuongSanXuat
     }));
     setSelectedTPs(rows);
@@ -310,11 +315,31 @@ const ProductionPage = () => {
       if (res.ok) {
         toast.success('Đã phê duyệt kế hoạch sản xuất!');
         fetchKHSXList();
-        if (selectedKHSX?._id === id) setActiveTab('LIST');
+        if (selectedKHSX?.id === id) setActiveTab('LIST');
       } else {
         const data = await res.json();
         toast.error(data.message || 'Lỗi khi phê duyệt');
       }
+    } catch (error) {
+      toast.error('Lỗi kết nối server');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // US-AD-03 AC2 — chỉ Quản trị. Đã huỷ → vật tư thôi bị giữ chỗ ngay
+  const handleHuyKHSX = async (kh) => {
+    if (!window.confirm(`Huỷ kế hoạch ${kh.maKeHoach}? Vật tư của kế hoạch sẽ thôi bị giữ chỗ.`)) return;
+    try {
+      setLoading(true);
+      const res = await fetch(`${API_BASE_URL}/api/khsx/${kh.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
+        body: JSON.stringify({ trangThai: 'DA_HUY' })
+      });
+      const data = await res.json();
+      if (res.ok) { toast.success(`Đã huỷ kế hoạch ${kh.maKeHoach}`); fetchKHSXList(); }
+      else toast.error(data.message || 'Lỗi khi huỷ kế hoạch');
     } catch (error) {
       toast.error('Lỗi kết nối server');
     } finally {
@@ -497,12 +522,14 @@ const ProductionPage = () => {
           >
             <Zap size={16} /> Lệnh Sản Xuất
           </button>
-          <button
-            className={`btn ${activeTab === 'TONG_HOP' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => { setActiveTab('TONG_HOP'); fetchTongHop(tongHopGomChoDuyet); }}
-          >
-            <BarChart2 size={16} /> Tổng Hợp Vật Tư
-          </button>
+          {CO_TONG_HOP_VAT_TU && (
+            <button
+              className={`btn ${activeTab === 'TONG_HOP' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => { setActiveTab('TONG_HOP'); fetchTongHop(tongHopGomChoDuyet); }}
+            >
+              <BarChart2 size={16} /> Tổng Hợp Vật Tư
+            </button>
+          )}
           {hasCreatePermission && (
             <button
               className={`btn ${activeTab === 'CREATE' ? 'btn-primary' : 'btn-ghost'}`}
@@ -543,7 +570,7 @@ const ProductionPage = () => {
               </thead>
               <tbody>
                 {(() => {
-                  const statusMap = { 'DANG_LAP': 'Đang lập', 'CHO_DUYET': 'Chờ duyệt', 'DA_DUYET': 'Đã duyệt', 'HOAN_THANH': 'Hoàn thành' };
+                  const statusMap = { 'DANG_LAP': 'Đang lập', 'CHO_DUYET': 'Chờ duyệt', 'DA_DUYET': 'Đã duyệt', 'HOAN_THANH': 'Hoàn thành', 'DA_HUY': 'Đã hủy' };
                   const filtered = khsxList.filter(kh => {
                     if (!khsxSearchTerm.trim()) return true;
                     const keyword = khsxSearchTerm.toLowerCase();
@@ -557,7 +584,7 @@ const ProductionPage = () => {
                     <tr><td colSpan={7} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Không tìm thấy kết quả.</td></tr>
                   ) : (
                     filtered.map(kh => (
-                      <tr key={kh._id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
+                      <tr key={kh.id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
                         <td style={{ padding: '1rem' }}>
                           <button 
                             onClick={() => handleViewDetail(kh)}
@@ -585,25 +612,35 @@ const ProductionPage = () => {
                               <button 
                                 className="btn btn-primary" 
                                 style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
-                                onClick={() => handleApprove(kh._id)}
+                                onClick={() => handleApprove(kh.id)}
                               >
                                 <CheckCircle size={14} /> Duyệt
                               </button>
                             )}
-                            {hasCreatePermission && !['DA_DUYET', 'HOAN_THANH'].includes(kh.trangThai) && (
+                            {userInfo?.vaiTro === 'ADMIN' && ['DANG_LAP', 'CHO_DUYET', 'DA_DUYET'].includes(kh.trangThai) && (
+                              <button
+                                className="btn"
+                                style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'rgba(148, 163, 184, 0.1)', color: 'var(--text-secondary)', border: '1px solid var(--glass-border)' }}
+                                onClick={() => handleHuyKHSX(kh)}
+                                title="Huỷ kế hoạch — vật tư thôi bị giữ chỗ"
+                              >
+                                <X size={14} /> Huỷ
+                              </button>
+                            )}
+                            {hasCreatePermission && ['DANG_LAP', 'CHO_DUYET', 'DA_HUY'].includes(kh.trangThai) && (
                               <>
-                                <button 
+                                {kh.trangThai !== 'DA_HUY' && <button 
                                   className="btn btn-secondary" 
                                   style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem' }}
                                   onClick={() => handleEditKHSX(kh)}
                                   title="Sửa kế hoạch"
                                 >
                                   <Pencil size={14} /> Sửa
-                                </button>
+                                </button>}
                                 <button 
                                   className="btn" 
                                   style={{ padding: '0.4rem 0.8rem', fontSize: '0.8rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)' }}
-                                  onClick={() => handleDeleteKHSX(kh._id)}
+                                  onClick={() => handleDeleteKHSX(kh.id)}
                                   title="Xóa kế hoạch"
                                 >
                                   <Trash2 size={14} /> Xóa
@@ -744,7 +781,7 @@ const ProductionPage = () => {
               >
                 <option value="">-- Chọn Tổ sản xuất --</option>
                 {toSanXuatListGlobal.map(t => (
-                  <option key={t.maTo} value={t.maTo}>{t.tenTo}</option>
+                  <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>
                 ))}
               </select>
             </div>
@@ -809,7 +846,7 @@ const ProductionPage = () => {
                     >
                       <option value="">-- Chọn thành phẩm ({filteredOptions.length}) --</option>
                       {filteredOptions.map(h => (
-                        <option key={h._id} value={h._id}>[{h.maHangHoa}] {h.tenHangHoa} {h.toSanXuat ? `(${toSanXuatListGlobal.find(t=>t.maTo===h.toSanXuat)?.tenTo})` : ''}</option>
+                        <option key={h.id} value={h.id}>[{h.maHangHoa}] {h.tenHangHoa} {h.toSanXuat ? `(${toSanXuatListGlobal.find(t=>t.maTo===h.toSanXuat)?.tenTo || h.toSanXuat})` : ''}</option>
                       ))}
                     </select>
                   </div>
@@ -1319,7 +1356,7 @@ const ProductionPage = () => {
                   <label className="form-label">Tổ Sản Xuất <span style={{ color: '#ef4444' }}>*</span></label>
                   <select className="form-input" value={lenhForm.toSanXuat} onChange={e => setLenhForm(p => ({ ...p, toSanXuat: e.target.value }))}>
                     <option value="">— Chọn tổ —</option>
-                    {toSanXuatListGlobal.map(t => <option key={t.maTo} value={t.maTo}>{t.tenTo}</option>)}
+                    {toSanXuatListGlobal.map(t => <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>)}
                   </select>
                 </div>
                 <div>

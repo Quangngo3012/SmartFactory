@@ -157,7 +157,7 @@
 | AC2 | Happy | **Given** *Lưng ghế A* đã có BOM; **When** Quản đốc sửa danh sách vật tư và bấm **Lưu**; **Then** BOM cũ được **thay thế** (mỗi sản phẩm chỉ có một BOM đang dùng), không sinh BOM thứ hai. |
 | AC3 | Error | **Given** Quản đốc ở màn hình BOM; **When** chọn một mặt hàng loại *Vật tư* làm sản phẩm; **Then** hệ thống từ chối với thông báo *"Sản phẩm không hợp lệ (phải là Thành phẩm hoặc Bán thành phẩm)"*, không lưu gì. |
 | AC4 | Error | **Given** đang nhập dòng vật tư; **When** nhập số lượng ≤ 0, hoặc hao hụt < 0 / > 100, hoặc không có dòng nào; **Then** hệ thống báo lỗi dữ liệu và không lưu. |
-| AC5 | Error 🔧 | **Given** *Bán thành phẩm B* là thành phần của *Lưng ghế A*; **When** Quản đốc khai báo BOM của *B* có chứa *A* (hoặc chứa chính *B*); **Then** hệ thống từ chối: *"Định mức tạo vòng lặp: A → B → A"*. |
+| AC5 | Error 🔧 | **Given** *Bán thành phẩm B* là thành phần của *Lưng ghế A*; **When** Quản đốc khai báo BOM của *B* có chứa *A* (hoặc chứa chính *B*); **Then** hệ thống từ chối và chỉ rõ đường vòng, bắt đầu từ sản phẩm đang lưu: *"Định mức tạo vòng lặp: B → A → B"*. |
 
 ### US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng
 *Use case: UC07 · API: `POST /api/khsx/boc-tach`*

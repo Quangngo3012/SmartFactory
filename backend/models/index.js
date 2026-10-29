@@ -10,16 +10,21 @@ import { Kho, ToSanXuat, DoiTac, CauHinhHeThong } from './DanhMuc.js'; // MOD-2
 import {
   PhieuNhapXuat, PhieuNhapXuatChiTiet, TonKho, TheKho, lienKetKho,
 } from './NhapXuatTon.js'; // MOD-5
+import {
+  DinhMucBOM, DinhMucBOMChiTiet, KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, KHSXNhuCau, lienKetBomKeHoach,
+} from './BomKeHoach.js'; // MOD-3
 
 const models = {
   NguoiDung, HangHoa, Kho, ToSanXuat, DoiTac, CauHinhHeThong,
   PhieuNhapXuat, PhieuNhapXuatChiTiet, TonKho, TheKho,
+  DinhMucBOM, DinhMucBOMChiTiet, KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, KHSXNhuCau,
 };
 
 for (const model of Object.values(models)) {
   if (typeof model.lienKet === 'function') model.lienKet(models);
 }
 lienKetKho(models);
+lienKetBomKeHoach(models);
 
 export { sequelize };
 export default models;

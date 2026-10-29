@@ -355,7 +355,7 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
               >
                 <option value="">-- Chọn tổ phụ trách --</option>
                 {toSanXuatList.map(t => (
-                  <option key={t.maTo} value={t.maTo}>{t.tenTo}</option>
+                  <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>
                 ))}
               </select>
               <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Dùng để gợi ý sản phẩm nhanh khi lập kế hoạch sản xuất.</p>

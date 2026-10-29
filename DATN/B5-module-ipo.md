@@ -218,36 +218,52 @@
 
 - **Input:** `{ thanhPhamId, danhSachVatTu: [{ vatTuId, soLuong, haoHut_PhanTram }] }` — ≥ 1 dòng; `soLuong` > 0; hao hụt 0–100.
 - **Processing:**
-  1. `thanhPhamId` không tồn tại, hoặc `loaiHangHoa = 'VAT_TU'` → 400.
-  2. Một vật tư xuất hiện 2 lần trong danh sách → gộp hoặc báo lỗi 🔧.
-  3. **Kiểm vòng lặp** 🔧: dùng CTE đệ quy đi **xuôi** từ từng `vatTuId` qua các BOM đang hiệu lực; nếu gặp lại `thanhPhamId` (hoặc `vatTuId = thanhPhamId`) → 400 kèm đường đi.
-  4. Transaction: có BOM `DANG_SU_DUNG` của sản phẩm này → xoá các dòng `DinhMucBOM_ChiTiet` cũ và chèn mới; chưa có → `INSERT DinhMucBOM` + chi tiết.
+  1. `thanhPhamId` không tồn tại, hoặc `loaiHangHoa = 'VAT_TU'` → 400. Vật tư không tồn tại → 400.
+  2. Một vật tư xuất hiện 2 lần trong danh sách 🔧: **cùng % hao hụt → cộng dồn** thành một dòng (giữ được BOM cố ý tách dòng);
+     **khác % hao hụt → 400** — không đoán được ý người nhập, yêu cầu tự gộp.
+  3. **Kiểm vòng lặp** 🔧 (trong transaction lưu): hàm `fn_VongLapBOM(@thanhPhamId, @vatTuId)` — CTE đệ quy đi **xuôi** từ từng `vatTuId`
+     qua các BOM đang hiệu lực; gặp lại `thanhPhamId` (hoặc `vatTuId = thanhPhamId`) → 400 kèm **đường đi ngắn nhất theo mã hàng,
+     bắt đầu từ sản phẩm đang lưu**.
+  4. Transaction: sản phẩm đã có BOM → xoá các dòng `DinhMucBOM_ChiTiet` cũ, chèn mới, đặt lại `DANG_SU_DUNG` + `ngayHieuLuc`;
+     chưa có → `INSERT DinhMucBOM` + chi tiết.
      Chỉ mục duy nhất có điều kiện `UX_BOM_MotBanHieuLuc` bảo đảm **mỗi sản phẩm chỉ một BOM đang dùng**.
   5. Xoá: `DELETE DinhMucBOM` — dòng chi tiết xoá theo `ON DELETE CASCADE`. Kế hoạch đã lập **không bị ảnh hưởng** vì nhu cầu
      của nó đã lưu sẵn trong `KHSX_NhuCau` (ảnh chụp lúc lập).
-- **Output:** `201 { …bom }` (tạo mới) · `200` (thay thế) · `400` *"Sản phẩm không hợp lệ (phải là Thành phẩm hoặc Bán thành phẩm)"* / *"Định mức tạo vòng lặp: A → B → A"* / lỗi dữ liệu
+- **Output:** `201 { id, thanhPhamId, thanhPham: { id, maHangHoa, tenHangHoa, donViTinh, loaiHangHoa }, trangThai, ngayHieuLuc,
+  danhSachVatTu: [{ vatTuId, vatTu: {…}, soLuong, haoHut_PhanTram }] }` (tạo mới) · `200` (thay thế — cùng `id`) ·
+  `400` *"Sản phẩm không hợp lệ (phải là Thành phẩm hoặc Bán thành phẩm)"* / *"Định mức tạo vòng lặp: B → A → B"* /
+  *"Vật tư [mã] tên có 2 dòng với hao hụt khác nhau (x% và y%) — hãy gộp thành một dòng"* / lỗi dữ liệu ·
+  `404` *"Không tìm thấy Định mức BOM"* · xoá: `200 { message: "Đã xoá Định mức BOM" }`
 
 ### F3.2 Bóc tách nhu cầu vật tư
 `POST /api/khsx/boc-tach` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-02
 
-- **Input:** `{ danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot: true|false, boQuaKeHoachId? }` — ≥ 1 dòng, `soLuong` nguyên ≥ 1.
-- **Processing** (hàm SQL trong `sql/bom_mrp.sql`, Node chỉ gọi và trả kết quả):
+- **Input:** `{ danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot: true|false, boQuaKeHoachId? }` — ≥ 1 dòng, `soLuong` nguyên ≥ 1,
+  mỗi `thanhPhamId` phải là Thành phẩm / Bán thành phẩm; `chiCapMot` mặc định `true`. Màn hình **sửa** kế hoạch gửi `boQuaKeHoachId` = chính nó.
+- **Processing** (hàm SQL trong `sql/bom_mrp.sql`, Node chỉ gọi và trả kết quả). Danh sách thành phẩm gửi xuống SQL dưới dạng **một
+  tham số JSON**, tách bằng `OPENJSON` vào biến kiểu bảng `dbo.DanhSachSanXuat` (Sequelize không truyền thẳng được kiểu bảng):
   1. **Bóc tách** `fn_BocTachBOM(@ds, @chiCapMot)` — CTE đệ quy: mỗi cấp nhân `soLuong × (1 + haoHut/100)`; `chiCapMot = 1` dừng ở cấp 1;
-     chống vòng lặp bằng cột đường đi đã ghé (nhánh lặp bị cắt, ghi cảnh báo — US-QD-02 AC6).
+     chống vòng lặp bằng cột đường đi đã ghé — nhánh lặp bị cắt, các nhánh khác vẫn tính; Node tìm lại các cạnh lặp để trả
+     `canhBao` + ghi log cảnh báo (US-QD-02 AC6).
   2. **Cộng dồn** vật tư dùng chung ở nhiều nhánh (`GROUP BY vatTuId`), rồi **làm tròn MỘT lần** `fn_LamTronTheoDVT`:
      ĐVT đếm (Cái, Bộ…) làm tròn **lên**; ĐVT đo (Met, Kg, Lít…) giữ 4 số lẻ. *Không làm tròn trong đệ quy.*
   3. **Đã cam kết** `fn_DaCamKet(@boQuaKeHoachId, @chiCapMot)` = Σ `KHSX_NhuCau.tongCanThiet` của các kế hoạch `CHO_DUYET` + `DA_DUYET`,
      **chỉ cộng cùng cấp** (`CAP_1` hoặc `NVL_GOC`), bỏ qua chính kế hoạch đang sửa.
   4. Với mỗi vật tư: `tonVatLy = TonKho.soLuong` (chỉ tồn **thường**, không tính cách ly);
      `tonKhaDung = tonVatLy − daCamKet` (có thể âm); `canMuaThem = max(0, tongCanThiet − tonKhaDung)`.
-  5. Sắp `canMuaThem` giảm dần.
-- **Output:** `200 { bangVatTuCanThiet: [{ vatTu: { id, ma, ten, dvt }, tongCanThiet, tonVatLy, daCamKet, tonKhaDung, canMuaThem }] }` · `400` *"Vui lòng chọn ít nhất một thành phẩm để sản xuất"*
+  5. Sắp `canMuaThem` giảm dần, cùng mức thì theo mã hàng.
+- **Output:** `200 { bangVatTuCanThiet: [{ vatTuId, vatTu: { id, maHangHoa, tenHangHoa, donViTinh, loaiHangHoa }, tongCanThiet,
+  tonKhoHienTai, daCamKet, tonKhaDung, canMuaThem }], canhBao: [string] }` — `tonKhoHienTai` là `tonVatLy` ở bước 4, giữ tên trường
+  giao diện đang dùng · `400` *"Vui lòng chọn ít nhất một thành phẩm để sản xuất"* / *"[mã] tên là vật tư — kế hoạch chỉ lập cho
+  Thành phẩm / Bán thành phẩm"* / lỗi dữ liệu
 - **Ví dụ kiểm thử (US-QD-02 AC1):** cần 70 · tồn 100 · đã cam kết 60 → khả dụng 40 · cần mua **30**.
 
-### F3.3 Lưu / sửa kế hoạch sản xuất
-`POST /api/khsx`, `PUT /api/khsx/:id` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-03
+### F3.3 Xem / lưu / sửa kế hoạch sản xuất
+`GET /api/khsx`, `POST /api/khsx`, `PUT /api/khsx/:id` · Quyền: xem — `ADMIN, QUAN_DOC, QA_QC, THU_KHO`; lưu / sửa — `ADMIN, QUAN_DOC` · Story: US-QD-03
 
-- **Input:** `{ toSanXuat, danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot, trangThai }` — `trangThai` ∈ **`DANG_LAP | CHO_DUYET`** 🔧.
+- **Input:** `{ toSanXuat, danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot, trangThai }` — `trangThai` ∈ **`DANG_LAP | CHO_DUYET`** 🔧
+  (mặc định `DANG_LAP`), `chiCapMot` mặc định `true`. Sửa: mọi trường tuỳ chọn — không gửi `danhSachThanhPham` thì giữ danh sách cũ.
+  `toSanXuat` lưu **tên** tổ (S4). Xem: `?trangThai=DA_DUYET,CHO_DUYET` · `?page=&limit=`.
 - **Processing:**
   1. Thiếu `toSanXuat` → 400. `trangThai` khác 2 giá trị trên → **403** *(duyệt chỉ qua F3.4)* 🔧.
   2. Sửa: kế hoạch không ở `DANG_LAP` / `CHO_DUYET` → 400.
@@ -255,7 +271,11 @@
   4. Transaction:
      - `INSERT KeHoachSanXuat` với `maKeHoach` lấy từ `sp_SinhMa 'KHSX'`, `nguoiLap = req.user.id` (sửa: `UPDATE`).
      - Xoá rồi chèn lại `KHSX_ThanhPham`, `KHSX_VatTu` (bảng **hiển thị** theo chế độ người lập chọn), `KHSX_NhuCau` (**2 cấp** — nguồn duy nhất để tính đã cam kết).
-- **Output:** `201 { …keHoach }` · `200` · `400` *"Vui lòng chọn tổ sản xuất"* / *"Không thể sửa kế hoạch đã duyệt hoặc hoàn thành"* · `403` · `404` *"Không tìm thấy kế hoạch sản xuất"*
+- **Output:** `201 { id, maKeHoach, toSanXuat, ngayLap, trangThai, nguoiLap: { id, hoTen }, nguoiDuyet, ngayDuyet,
+  danhSachThanhPham: [{ thanhPhamId, thanhPham: {…}, soLuongSanXuat }], bangVatTuCanThiet: [ …như F3.2 ] }` · `200` ·
+  xem: mảng, hoặc `{ data, total, page, pages }` khi có `?page` ·
+  `400` *"Vui lòng chọn tổ sản xuất"* / *"Không thể sửa kế hoạch đã duyệt hoặc hoàn thành"* ·
+  `403` *"Chỉ Quản trị mới được duyệt kế hoạch — khi lưu chỉ chọn Đang lập hoặc Chờ duyệt"* · `404` *"Không tìm thấy kế hoạch sản xuất"*
 
 ### F3.4 Duyệt / huỷ kế hoạch — máy trạng thái
 `PATCH /api/khsx/:id/status` · Quyền: `ADMIN` · Story: US-AD-03
@@ -272,7 +292,9 @@
 
   Sang `DA_DUYET` → ghi `nguoiDuyet`, `ngayDuyet`. Sang `CHO_DUYET` / `DA_DUYET` → bảo đảm có `KHSX_NhuCau` 2 cấp.
   Sang `DA_HUY` → kế hoạch tự rời khỏi `fn_DaCamKet` (vật tư thôi bị giữ chỗ — không cần xoá dòng nào).
-- **Output:** `200 { …keHoach }` · `400` *"Không chuyển được từ trạng thái X sang Y"* · `403` · `404`
+  Gọi API đặt `HOAN_THANH` bằng tay → 400 (chỉ hệ thống đặt, MOD-4).
+- **Output:** `200 { …keHoach }` · `400` *"Không chuyển được từ trạng thái X sang Y"* (X, Y là tên tiếng Việt: *Đang lập, Chờ duyệt,
+  Đã duyệt, Hoàn thành, Đã huỷ*) / *"Kế hoạch tự chuyển Hoàn thành khi lệnh sản xuất của nó hoàn thành — không đặt bằng tay"* · `403` · `404`
 
 ### F3.5 Xoá kế hoạch
 `DELETE /api/khsx/:id` · Quyền: `ADMIN, QUAN_DOC` · Story: US-QD-03 AC4
@@ -280,7 +302,8 @@
 - **Input:** `:id`.
 - **Processing:** trạng thái `DA_DUYET` / `HOAN_THANH` → 400. Đã có lệnh sản xuất trỏ tới (`LenhSanXuat.keHoachId`) → CSDL chặn FK → 400.
   Còn lại: `DELETE KeHoachSanXuat` — các bảng con xoá theo `ON DELETE CASCADE`. Mã đã cấp **không tái sử dụng** (sequence).
-- **Output:** `200 { message: "Đã xóa kế hoạch sản xuất thành công" }` · `400` *"Không thể xóa kế hoạch đã duyệt hoặc hoàn thành"* · `404`
+- **Output:** `200 { message: "Đã xóa kế hoạch sản xuất thành công" }` · `400` *"Không thể xóa kế hoạch đã duyệt hoặc hoàn thành"* /
+  *"Kế hoạch đã có lệnh sản xuất — không xoá được"* · `404`
 
 ---
 

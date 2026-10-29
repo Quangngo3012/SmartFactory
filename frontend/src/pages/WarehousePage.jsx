@@ -606,7 +606,7 @@ const WarehousePage = () => {
                 <label className="form-label">Tổ Sản Xuất Liên Quan</label>
                 <select className="form-input" style={{ maxWidth: '340px' }} value={toSanXuatPhieu} onChange={e => setToSanXuatPhieu(e.target.value)}>
                   <option value="">-- Chọn Tổ SX --</option>
-                  {toSanXuatListGlobal.map(t => <option key={t.maTo} value={t.maTo}>{t.tenTo}</option>)}
+                  {toSanXuatListGlobal.map(t => <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>)}
                 </select>
               </div>
             )}

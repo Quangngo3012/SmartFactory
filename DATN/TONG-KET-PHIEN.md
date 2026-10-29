@@ -1,4 +1,4 @@
-# Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-10-26)
+# Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-10-29)
 
 > Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc QLSX-SQL) tự nạp `DATN/SYSTEM-PROMPT.md`;
 > nghiệp vụ đầy đủ ở `DATN/SRS.md`.
@@ -119,6 +119,9 @@
 - Viết file qua heredoc Bash bị **mất dấu `\`** (đường dẫn Windows, regex) → dùng Edit/Write hoặc `String.fromCharCode(92)`.
 - Mermaid: bảng lồng trong khung Word không lặp tiêu đề khi sang trang; sơ đồ nhiều nút dùng bố cục ELK;
   nhãn phải `htmlLabels:false` để xuất PNG.
+- **Kiểm thử API không được đổi trạng thái bản ghi MẪU** (KH-DEMO-01/02, tồn đầu kỳ…): `test_schema.sql` (`npm run db:kiemthu`) so số với dữ liệu
+  mẫu nguyên bản → chạy sau `npm test` sẽ hỏng oan. Ca nào cần dữ liệu thì tự tạo hàng hoá / kế hoạch riêng (mã `VT-QD02-…`, `TP-AD03`…).
+- Gọi hàm SQL nhận **kiểu bảng** từ Sequelize: gửi một tham số JSON rồi `OPENJSON` vào biến kiểu bảng trong cùng câu lệnh (`services/mrpService.js`).
 
 ## 5. Dở dang & bước tiếp theo
 
@@ -159,11 +162,21 @@
      Model ở `models/NhapXuatTon.js` (alias `nguoiThucHien`, `hangHoa` → giao diện giữ hình dạng JSON cũ).
    - 22 ca (cả bộ **105/105**), có **ca đồng thời tất định** (bỏ khoá thì hỏng — đã thử) và ca **K4** trên toàn CSDL.
    - Câu báo thiếu tồn thống nhất: *"Hàng hoá [ma] ten không đủ tồn kho (Hiện có: X, Cần: Y)"* (đã sửa B3 TK-04 AC3, B5).
-5. **Tiếp theo theo SRS mục 0.6: MOD-3 BOM & Kế hoạch (MRP)** — F3.1–F3.5 (lưu BOM có kiểm vòng lặp `fn_VongLapBOM`, bóc tách gọi
-   `fn_NhuCauVatTu`, lập / sửa / duyệt / xoá kế hoạch, máy trạng thái), story US-QD-01…03, AD-03; giao diện `BOMPage.jsx`, `ProductionPage.jsx`
-   (tab kế hoạch). Rồi **MOD-4** (F4.1–F4.5) → **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**. Bắt đầu bằng bước kế hoạch.
-   Tiến độ API xem mục R14 khi chạy `node DATN/srs/build-srs.mjs` (hiện 31/60).
-6. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-7. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-8. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+5. **MOD-3 BOM & Kế hoạch (MRP)** — ✅ xong 29/10 (chi tiết + AC → ca kiểm thử + 12 câu phản biện: `M4-vong-doi-thoi-han-phi.md`):
+   - 10/10 API. Model `models/BomKeHoach.js` (6 model, alias `thanhPham`, `vatTu`, `danhSachVatTu`, `danhSachThanhPham`, `bangVatTuCanThiet`,
+     `nguoiLap`, `nguoiDuyet` → giao diện chỉ đổi `_id` → `id`). `services/mrpService.js` **chỉ gọi** hàm SQL trong `bom_mrp.sql`;
+     danh sách thành phẩm gửi xuống bằng một tham số JSON + `OPENJSON` (Sequelize không truyền được kiểu bảng).
+   - BOM: tạo / thay thế (1 BOM / sản phẩm), gộp dòng trùng cùng hao hụt, **chặn vòng lặp lúc lưu**. Kế hoạch: máy chủ tự bóc tách **2 cấp** vào
+     `KHSX_NhuCau`, Quản đốc gửi `DA_DUYET` → 403, máy trạng thái, *Hoàn thành* chỉ hệ thống đặt (MOD-4).
+   - 27 ca (cả bộ **132/132**). Đã thử trên trình duyệt bằng Quản đốc + Quản trị; nạp lại dữ liệu mẫu.
+   - Phát hiện khi thử giao diện: ô chọn tổ (hàng hoá, kế hoạch, phiếu kho) gửi **mã** tổ trong khi dữ liệu + phép đếm "đang dùng" theo **tên** (S4)
+     → đã thống nhất gửi tên. Màn sửa kế hoạch gửi thêm `boQuaKeHoachId` (trước đó bản xem trước tự đếm chính nó là đã cam kết).
+   - Bỏ nút *Nhập BOM từ CSV* (SRS 0.4). Tab *Tổng hợp vật tư* ẩn (mở rộng, làm sau). Sửa ví dụ US-QD-01 AC5 thành *"B → A → B"*.
+   - Tiến độ API (R14): **41/61**.
+6. **Tiếp theo theo SRS mục 0.6: MOD-4 Sản xuất & QC** — F4.1–F4.5 (phát lệnh từ kế hoạch đã duyệt, tiến độ, phiếu QC, nghiệm thu
+   → lệnh *Hoàn thành* → kế hoạch *Hoàn thành* theo Q1), story US-QD-04, QD-05, QC-01…; giao diện `ProductionPage.jsx` (tab lệnh), `QAQCPage.jsx`.
+   Rồi **MOD-5** (F5.2–F5.6) → **MOD-4** (F4.6) → **MOD-6**. Bắt đầu bằng bước kế hoạch.
+7. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+8. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+9. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

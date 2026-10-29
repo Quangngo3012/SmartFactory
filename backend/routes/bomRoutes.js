@@ -1,0 +1,18 @@
+// MOD-3 · /api/bom — xem: mọi vai trò; lưu: ADMIN, QUAN_DOC; xoá: ADMIN (SRS F3.1).
+import express from 'express';
+import { getDanhSachBOM, getChiTietBOM, luuDinhMucBOM, xoaBOM } from '../controllers/bomController.js';
+import { protect, admin, authorizeRoles } from '../middleware/authMiddleware.js';
+import { validateRequest } from '../middleware/validateRequest.js';
+import { idValidator, luuBOMValidator } from '../validators/bomKhsxValidators.js';
+
+const router = express.Router();
+
+router.route('/')
+  .get(protect, getDanhSachBOM)
+  .post(protect, authorizeRoles('ADMIN', 'QUAN_DOC'), luuBOMValidator, validateRequest, luuDinhMucBOM);
+
+router.route('/:id')
+  .get(protect, idValidator, validateRequest, getChiTietBOM)
+  .delete(protect, admin, idValidator, validateRequest, xoaBOM);
+
+export default router;
