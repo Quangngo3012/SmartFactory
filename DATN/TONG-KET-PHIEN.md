@@ -50,9 +50,10 @@
   `fn_NhuCauVatTu`) — bản SQL của `khsxController.js`, có chống vòng lặp.
 - `sample_data.sql`: dữ liệu mẫu trích từ dữ liệu thật (lưng ghế 90/135, BOM 2 cấp) + kịch bản tồn khả dụng
   (KH2 phải mua 88 kg keo).
-- `test_schema.sql`: **38/38 ca kiểm thử đạt** (tự ROLLBACK; ca 27–36 cho S1–S3, ca 37–38 cho S5 — v4, 2026-10-29).
+- `test_schema.sql`: **43/43 ca kiểm thử đạt** (tự ROLLBACK; ca 27–36 cho S1–S3, ca 37–38 cho S5 — v4, ca 39–43 cho S4 — v5, 2026-11-02).
+  v5: kho / tổ là khoá ngoại → **44 FK · 48 CHECK**.
 - Chạy: **`DATN/sql/chay-sql.ps1`** (thay sqlcmd — máy dev mất ODBC Driver 17 từ khoảng 10/2026), hoặc trong `backend`:
-  `npm run db:test` (tạo lại CSDL kiểm thử) · `npm run db:kiemthu` (38/38 ca). Cách dùng: `DATN/DATABASE.md`.
+  `npm run db:test` (tạo lại CSDL kiểm thử) · `npm run db:kiemthu` (43/43 ca). Cách dùng: `DATN/DATABASE.md`.
 
 ### 3.3 M0 – Phân tích thiết kế (xong 2026-10-06)
 - `DATN/M0-phan-tich-thiet-ke.md`: khảo sát hiện trạng, yêu cầu chức năng/phi chức năng, 4 tác nhân,
@@ -212,9 +213,17 @@
      · báo cáo NXT bỏ mã không có số liệu trong kỳ · làm luôn dashboard (trang chủ đang 404).
    - 10 ca (cả bộ **214/214**), có ca **K4**: báo cáo tới hôm nay = `TonKho.soLuong` của mọi mặt hàng (chạy sau cùng trên dữ liệu 14 bộ trước).
    - Giao diện: bỏ *Nhập CSV* tồn kho (SRS 0.4), cảnh báo theo tồn tối thiểu từng mã, khoảng ngày sai báo lỗi thay vì trắng trang.
-10. **Tiếp theo (đề xuất):** **M8** — rà soát toàn hệ thống trên giao diện theo 4 user flow B4 + chụp ảnh cho báo cáo; các phần mở rộng còn treo:
-   tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 11).
-11. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-12. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-13. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+10. **Trả lời Q1–Q3, S4 + làm S4 (khoá ngoại)** — ✅ xong 02/11 (chi tiết + 6 câu phản biện: `M3-ho-so-danh-muc-tai-lieu.md` mục 7):
+   - SV trả lời: Q1 **không** · Q2 **không** (giữ mặc định) · Q3 **tổ trưởng được lập phiếu đề nghị** (Phần B — chưa làm) · S4 **khoá ngoại** (Phần A — làm).
+   - `schema.sql` v5: `toSanXuatId` ở 5 bảng, `khoXuatId` / `khoNhapId` ở phiếu đề nghị, `CK_PDN_toBatBuoc`, `CK_PDN_khoNhap` → 44 FK · 48 CHECK; `test_schema` 43/43.
+   - Backend: `utils/danhMucHopLe.js` (tổ / kho phải có + đang dùng; chứng từ cũ trỏ tổ đã ngừng vẫn sửa được); API nhận id, trả kèm tên.
+     Giao diện: ô chọn gửi id, bỏ ô *Khác...* gõ tay ở phiếu đề nghị. 3 ca mới → cả bộ **217/217**. Thử trên trình duyệt (phiếu đề nghị, kế hoạch,
+     lệnh, QC, hàng hoá) rồi nạp lại mẫu.
+   - Lỗi lộ ra: include dùng chung object → 500 ở QC; `sample_data.sql` xoá tổ trước hàng hoá (FK chặn khi nạp lại) → `db:test` nay nạp mẫu 2 lần.
+   - `gen-erd.mjs` đọc catalog bằng SqlClient (bỏ sqlcmd) → sinh lại ERD + từ điển dữ liệu, xuất lại ảnh ERD.
+11. **Tiếp theo (đề xuất):** **Phần B — vai trò Tổ trưởng** (Q3, chờ SV duyệt) rồi **M8** — rà soát toàn hệ thống trên giao diện theo 4 user flow B4 + chụp ảnh cho báo cáo; các phần mở rộng còn treo:
+   tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 12).
+12. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+13. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+14. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

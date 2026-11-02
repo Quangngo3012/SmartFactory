@@ -16,13 +16,20 @@ import { fileURLToPath } from 'node:url';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATN = path.join(DIR, '..');
 
-// -y 0: không cắt cột dài (JSON). sqlcmd không cho dùng kèm -h → tự bỏ dòng tiêu đề, lấy đoạn [ ... ]
+// Máy dev thiếu ODBC Driver 17 → sqlcmd hỏng (DATABASE.md mục 0). Đọc catalog bằng System.Data.SqlClient có sẵn trong Windows
+// (cùng cách sql/chay-sql.ps1, đăng nhập Windows). Câu truy vấn đi qua biến môi trường → không phải thoát dấu nháy cho PowerShell.
+// Bọc FOR JSON trong SELECT (…) → trả MỘT ô NVARCHAR(MAX), không bị cắt thành nhiều dòng 2033 ký tự.
+const PS_DOC_JSON = `
+$cn = New-Object System.Data.SqlClient.SqlConnection 'Server=.\\SQLEXPRESS;Database=QLSX_XuongGT;Integrated Security=True'
+$cn.Open(); $cmd = $cn.CreateCommand(); $cmd.CommandText = $env:GEN_ERD_SQL
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$kq = $cmd.ExecuteScalar(); $cn.Close()
+if ($kq -is [DBNull]) { '[]' } else { $kq }`;
 const sql = (q) => {
-  const out = execFileSync('sqlcmd', ['-S', '.\\SQLEXPRESS', '-E', '-C', '-d', 'QLSX_XuongGT', '-y', '0', '-f', '65001',
-    '-Q', `SET NOCOUNT ON; SELECT (${q}) AS j`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const s = out.replace(/\r?\n/g, '');
-  const a = s.indexOf('['), b = s.lastIndexOf(']');
-  return a < 0 ? [] : JSON.parse(s.slice(a, b + 1));
+  const out = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', PS_DOC_JSON], {
+    encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, GEN_ERD_SQL: `SET NOCOUNT ON; SELECT (${q}) AS j` },
+  });
+  return JSON.parse(out.trim() || '[]');
 };
 
 const cot = sql(`
@@ -83,7 +90,7 @@ const Y_NGHIA = {
   trangThai: 'Trạng thái', ghiChu: 'Ghi chú', moTa: 'Mô tả', diaChi: 'Địa chỉ', email: 'Email', soDienThoai: 'Số điện thoại',
   maNhanVien: 'Mã nhân viên (đăng nhập hiển thị)', hoTen: 'Họ và tên', matKhau: 'Mật khẩu', vaiTro: 'Vai trò phân quyền',
   maHangHoa: 'Mã hàng hoá', tenHangHoa: 'Tên hàng hoá', loaiHangHoa: 'Loại: vật tư / bán thành phẩm / thành phẩm',
-  quyCach: 'Quy cách', toSanXuat: 'Tổ sản xuất phụ trách', tonToiThieu: 'Mức tồn tối thiểu để cảnh báo',
+  quyCach: 'Quy cách', toSanXuatId: 'Tổ sản xuất phụ trách', tonToiThieu: 'Mức tồn tối thiểu để cảnh báo',
   maKho: 'Mã kho', tenKho: 'Tên kho', maDoiTac: 'Mã đối tác', tenDoiTac: 'Tên đối tác', loaiDoiTac: 'Loại: nhà cung cấp / đại lý / khách lẻ',
   maTo: 'Mã tổ sản xuất', tenTo: 'Tên tổ sản xuất', tenCongTy: 'Tên công ty (in trên phiếu)', maSoThue: 'Mã số thuế',
   website: 'Website', nguoiCapNhat: 'Người cập nhật gần nhất', thanhPhamId: 'Thành phẩm / bán thành phẩm được định mức',
@@ -97,8 +104,8 @@ const Y_NGHIA = {
   nguoiThucHien: 'Người thực hiện', ngayThucHien: 'Ngày thực hiện', phieuId: 'Phiếu chứa dòng này', hangHoaId: 'Hàng hoá',
   viTri: 'Vị trí kho', phieuThamChieu: 'Tham chiếu tự do (mã chứng từ, link)', loaiGiaoDich: 'NHAP / XUAT',
   loaiTon: 'Ô tồn: THUONG / CACH_LY', soLuongGiaoDich: 'Số lượng giao dịch (luôn dương)', ngayGiaoDich: 'Ngày giao dịch',
-  dienGiai: 'Diễn giải', ngay: 'Ngày lập phiếu', nguoiDeNghi: 'Người đề nghị', boPhan: 'Bộ phận đề nghị', khoXuat: 'Kho xuất',
-  khoNhap: 'Kho nhập (điều chuyển)', lyDo: 'Lý do', phuongTienVC: 'Phương tiện vận chuyển', benChiuPhiVC: 'Bên chịu phí vận chuyển',
+  dienGiai: 'Diễn giải', ngay: 'Ngày lập phiếu', nguoiDeNghi: 'Người đề nghị', khoXuatId: 'Kho xuất',
+  khoNhapId: 'Kho nhập (điều chuyển)', lyDo: 'Lý do', phuongTienVC: 'Phương tiện vận chuyển', benChiuPhiVC: 'Bên chịu phí vận chuyển',
   nguoiTao: 'Người tạo phiếu', maHang: 'Mã hàng (lưu lại lúc lập phiếu)', tenHang: 'Tên hàng (lưu lại lúc lập phiếu)',
   dvt: 'Đơn vị tính (lưu lại lúc lập phiếu)', slCan: 'Số lượng đề nghị', thucXuat: 'Số lượng thực xuất/nhập (0 = dùng slCan)',
   maKiemTra: 'Mã phiếu kiểm tra', loaiKiemDinh: 'Loại kiểm định', hinhThucKiem: 'Kiểm toàn bộ / xác suất', nguoiKiem: 'Người kiểm',

@@ -11,7 +11,11 @@ export const KIEU_QUY_DOI = ['KHONG', 'CO_DINH', 'BIEN_THIEN'];
 // một object cho 3 cột thì cả 3 trỏ về một cột (đã gặp: import giá vốn ghi nhầm vào tonToiThieu).
 const soThapPhan = () => ({ type: DataTypes.DECIMAL(18, 4), allowNull: false, defaultValue: 0 });
 
-class HangHoa extends Model {}
+class HangHoa extends Model {
+  static lienKet({ ToSanXuat }) {
+    HangHoa.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
+  }
+}
 
 HangHoa.init({
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, field: 'Id' },
@@ -20,7 +24,7 @@ HangHoa.init({
   loaiHangHoa: { type: DataTypes.STRING(20), allowNull: false, validate: { isIn: [LOAI_HANG_HOA] } },
   donViTinh: { type: DataTypes.STRING(30), allowNull: false },          // đơn vị TỒN KHO (đơn vị cơ sở)
   quyCach: { type: DataTypes.STRING(300), allowNull: false, defaultValue: '' },
-  toSanXuat: { type: DataTypes.STRING(100), allowNull: false, defaultValue: '' },
+  toSanXuatId: { type: DataTypes.INTEGER, allowNull: true }, // tổ phụ trách (tuỳ chọn) — S4, khoá ngoại ToSanXuat
   tonToiThieu: soThapPhan(),
   giaVon: soThapPhan(),        // giá vốn ĐỊNH MỨC (≠ giá bình quân ở TonKho)
   donViMua: { type: DataTypes.STRING(30), allowNull: false, defaultValue: '' },

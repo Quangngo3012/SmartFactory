@@ -158,7 +158,7 @@ tồn khả dụng cho kế hoạch (MOD-3) không tăng ảo, giá vốn hàng 
 | K1 | model `PhieuDeNghiChiTiet` khớp bảng (ca chung ở `nen.test.js`) | ✅ |
 
 **Đã thử trên trình duyệt** (CSDL chính, sau đó nạp lại dữ liệu mẫu):
-- *Quản đốc* lập `PDNX-0001` 50 m Simili vàng; chọn *Khác...* ở kho xuất → hiện ô gõ tay (bản gốc không hiện), gõ "Kho phụ xưởng 2" lưu đúng.
+- *Quản đốc* lập `PDNX-0001` 50 m Simili vàng; chọn *Khác...* ở kho xuất → hiện ô gõ tay (bản gốc không hiện), gõ "Kho phụ xưởng 2" lưu đúng. *(Ô "Khác..." đã bỏ khi chuyển S4 sang khoá ngoại — M3 mục 7.)*
 - *Thủ kho* gõ thực xuất 45 trong màn chi tiết → *Duyệt* → *Hoàn tất* → sinh `PX-0001` 45 × 45.000; truy vết hiện phiếu kho.
   *Trả lại hàng lỗi* → form tự nạp hàng, tối đa 45 → trả 8 → `PDTL-0001` → duyệt, hoàn tất → `PN-0002` vào cách ly.
   CSDL: tồn thường 150 → 105, **cách ly 8 / 360.000**, bình quân giữ 45.000. *Tạo phiếu xuất bù* → nạp sẵn 8 → `PDNX-0002`.

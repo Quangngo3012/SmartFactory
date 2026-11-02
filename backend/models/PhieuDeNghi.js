@@ -21,9 +21,10 @@ PhieuDeNghi.init({
   phieuTraLaiId: { type: DataTypes.INTEGER, allowNull: true },   // XUAT_NVL xuất bù → phiếu trả lại
   ngay: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
   nguoiDeNghi: chuoi(100),
-  boPhan: chuoi(100),
-  khoXuat: chuoi(150, 'Kho Dĩ An Bình Dương'),
-  khoNhap: chuoi(150),       // XUAT_DIEU_CHUYEN
+  // S4 — khoá ngoại thay chuỗi tên. Bộ phận đề nghị = tổ (bắt buộc với xuất NVL / trả lại — CK_PDN_toBatBuoc)
+  toSanXuatId: { type: DataTypes.INTEGER, allowNull: true },
+  khoXuatId: { type: DataTypes.INTEGER, allowNull: false },  // kho NHẬN với phiếu nhập NVL / trả lại
+  khoNhapId: { type: DataTypes.INTEGER, allowNull: true },   // chỉ XUAT_DIEU_CHUYEN (CK_PDN_khoNhap)
   lyDo: chuoi(1000),
   phuongTienVC: chuoi(150),  // XUAT_DIEU_CHUYEN
   benChiuPhiVC: chuoi(100),  // XUAT_DIEU_CHUYEN
@@ -53,7 +54,10 @@ PhieuDeNghiChiTiet.init({
 // Số lượng thực của một dòng: thực xuất nếu Thủ kho đã ghi, không thì số đề nghị (US-TK-04 AC2)
 export const slThuc = (dong) => (Number(dong.thucXuat) > 0 ? Number(dong.thucXuat) : Number(dong.slCan) || 0);
 
-export function lienKetPhieuDeNghi({ NguoiDung, HangHoa }) {
+export function lienKetPhieuDeNghi({ NguoiDung, HangHoa, ToSanXuat, Kho }) {
+  PhieuDeNghi.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
+  PhieuDeNghi.belongsTo(Kho, { as: 'khoXuat', foreignKey: 'khoXuatId' });
+  PhieuDeNghi.belongsTo(Kho, { as: 'khoNhap', foreignKey: 'khoNhapId' });
   PhieuDeNghi.hasMany(PhieuDeNghiChiTiet, { as: 'danhSachHang', foreignKey: 'phieuId' });
   PhieuDeNghiChiTiet.belongsTo(HangHoa, { as: 'hangHoa', foreignKey: 'hangHoaId' });
   PhieuDeNghi.belongsTo(NguoiDung, { as: 'nguoiTao', foreignKey: 'nguoiTaoId' });

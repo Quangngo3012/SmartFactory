@@ -21,6 +21,12 @@
            thay cách "đếm số bản ghi + 1" của bản MongoDB (xoá 1 bản ghi → trùng mã)
      + S2: PhieuDeNghi_ChiTiet.donGia — phiếu đề nghị nhập NVL mang giá mua thật
      + S3: kiểm vòng lặp BOM khi lưu → hàm dbo.fn_VongLapBOM trong bom_mrp.sql
+   Phiên bản 4 (2026-10-29): S5 — PhieuNhapXuat.loaiPhieu tách KHAC → NHAP_KHAC / XUAT_KHAC
+   Phiên bản 5 (2026-11-02): S4 — tổ sản xuất và kho lưu bằng KHOÁ NGOẠI thay cho chuỗi tên (GVHD / SV chốt):
+     + toSanXuatId → ToSanXuat ở HangHoa, KeHoachSanXuat, LenhSanXuat, PhieuNhapXuat, PhieuDeNghi (bộ phận)
+     + khoXuatId / khoNhapId → Kho ở PhieuDeNghi
+     + CK_PDN_toBatBuoc (xuất NVL / trả lại phải có tổ), CK_PDN_khoNhap (điều chuyển phải có kho nhập khác kho xuất)
+     Đổi tên tổ / kho không còn làm "mất dấu" chứng từ cũ; xoá tổ / kho đang dùng bị CSDL chặn.
    ------------------------------------------------------------
    Ghi chú chuyển hệ:
      - NVARCHAR  → VARCHAR (MySQL/PostgreSQL nếu dùng utf8)
@@ -62,10 +68,10 @@ IF OBJECT_ID('dbo.KeHoachSanXuat','U')        IS NOT NULL DROP TABLE dbo.KeHoach
 IF OBJECT_ID('dbo.DinhMucBOM_ChiTiet','U')    IS NOT NULL DROP TABLE dbo.DinhMucBOM_ChiTiet;
 IF OBJECT_ID('dbo.DinhMucBOM','U')            IS NOT NULL DROP TABLE dbo.DinhMucBOM;
 IF OBJECT_ID('dbo.CauHinhHeThong','U')        IS NOT NULL DROP TABLE dbo.CauHinhHeThong;
+IF OBJECT_ID('dbo.HangHoa','U')               IS NOT NULL DROP TABLE dbo.HangHoa;
 IF OBJECT_ID('dbo.ToSanXuat','U')             IS NOT NULL DROP TABLE dbo.ToSanXuat;
 IF OBJECT_ID('dbo.DoiTac','U')                IS NOT NULL DROP TABLE dbo.DoiTac;
 IF OBJECT_ID('dbo.Kho','U')                   IS NOT NULL DROP TABLE dbo.Kho;
-IF OBJECT_ID('dbo.HangHoa','U')               IS NOT NULL DROP TABLE dbo.HangHoa;
 IF OBJECT_ID('dbo.NguoiDung','U')             IS NOT NULL DROP TABLE dbo.NguoiDung;
 GO
 
@@ -85,30 +91,6 @@ CREATE TABLE dbo.NguoiDung (
         CONSTRAINT CK_NguoiDung_trangThai CHECK (trangThai IN ('HoatDong','TamKhoa')),
     createdAt   DATETIME2 NOT NULL CONSTRAINT DF_NguoiDung_c DEFAULT SYSDATETIME(),
     updatedAt   DATETIME2 NOT NULL CONSTRAINT DF_NguoiDung_u DEFAULT SYSDATETIME()
-);
-GO
-
-CREATE TABLE dbo.HangHoa (
-    Id          INT IDENTITY(1,1) PRIMARY KEY,
-    maHangHoa   NVARCHAR(50)  NOT NULL CONSTRAINT UQ_HangHoa_ma UNIQUE,
-    tenHangHoa  NVARCHAR(300) NOT NULL,
-    loaiHangHoa NVARCHAR(20)  NOT NULL
-        CONSTRAINT CK_HangHoa_loai CHECK (loaiHangHoa IN ('VAT_TU','BAN_THANH_PHAM','THANH_PHAM')),
-    donViTinh   NVARCHAR(30)  NOT NULL,                 -- đơn vị TỒN KHO (đơn vị cơ sở)
-    quyCach     NVARCHAR(300) NOT NULL CONSTRAINT DF_HangHoa_quyCach DEFAULT '',
-    toSanXuat   NVARCHAR(100) NOT NULL CONSTRAINT DF_HangHoa_to      DEFAULT '',
-    tonToiThieu DECIMAL(18,4) NOT NULL CONSTRAINT DF_HangHoa_tonTT   DEFAULT 0
-        CONSTRAINT CK_HangHoa_tonTT CHECK (tonToiThieu >= 0),
-    giaVon      DECIMAL(18,4) NOT NULL CONSTRAINT DF_HangHoa_giaVon  DEFAULT 0   -- giá vốn ĐỊNH MỨC
-        CONSTRAINT CK_HangHoa_giaVon CHECK (giaVon >= 0),
-    -- Quy đổi đơn vị mua → đơn vị tồn (vd: mua theo Cuộn, tồn theo Met)
-    donViMua    NVARCHAR(30)  NOT NULL CONSTRAINT DF_HangHoa_dvMua   DEFAULT '',
-    kieuQuyDoi  NVARCHAR(20)  NOT NULL CONSTRAINT DF_HangHoa_kieuQD  DEFAULT 'KHONG'
-        CONSTRAINT CK_HangHoa_kieuQD CHECK (kieuQuyDoi IN ('KHONG','CO_DINH','BIEN_THIEN')),
-    heSoQuyDoi  DECIMAL(18,4) NOT NULL CONSTRAINT DF_HangHoa_heSo    DEFAULT 0   -- chỉ dùng khi CO_DINH
-        CONSTRAINT CK_HangHoa_heSo CHECK (heSoQuyDoi >= 0),
-    createdAt   DATETIME2 NOT NULL CONSTRAINT DF_HangHoa_c DEFAULT SYSDATETIME(),
-    updatedAt   DATETIME2 NOT NULL CONSTRAINT DF_HangHoa_u DEFAULT SYSDATETIME()
 );
 GO
 
@@ -148,6 +130,31 @@ CREATE TABLE dbo.ToSanXuat (
     trangThai BIT           NOT NULL CONSTRAINT DF_ToSX_tt DEFAULT 1,
     createdAt DATETIME2 NOT NULL CONSTRAINT DF_ToSX_c DEFAULT SYSDATETIME(),
     updatedAt DATETIME2 NOT NULL CONSTRAINT DF_ToSX_u DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE dbo.HangHoa (
+    Id          INT IDENTITY(1,1) PRIMARY KEY,
+    maHangHoa   NVARCHAR(50)  NOT NULL CONSTRAINT UQ_HangHoa_ma UNIQUE,
+    tenHangHoa  NVARCHAR(300) NOT NULL,
+    loaiHangHoa NVARCHAR(20)  NOT NULL
+        CONSTRAINT CK_HangHoa_loai CHECK (loaiHangHoa IN ('VAT_TU','BAN_THANH_PHAM','THANH_PHAM')),
+    donViTinh   NVARCHAR(30)  NOT NULL,                 -- đơn vị TỒN KHO (đơn vị cơ sở)
+    quyCach     NVARCHAR(300) NOT NULL CONSTRAINT DF_HangHoa_quyCach DEFAULT '',
+    toSanXuatId INT NULL                                               -- tuỳ chọn — S4
+        CONSTRAINT FK_HangHoa_To FOREIGN KEY REFERENCES dbo.ToSanXuat(Id),
+    tonToiThieu DECIMAL(18,4) NOT NULL CONSTRAINT DF_HangHoa_tonTT   DEFAULT 0
+        CONSTRAINT CK_HangHoa_tonTT CHECK (tonToiThieu >= 0),
+    giaVon      DECIMAL(18,4) NOT NULL CONSTRAINT DF_HangHoa_giaVon  DEFAULT 0   -- giá vốn ĐỊNH MỨC
+        CONSTRAINT CK_HangHoa_giaVon CHECK (giaVon >= 0),
+    -- Quy đổi đơn vị mua → đơn vị tồn (vd: mua theo Cuộn, tồn theo Met)
+    donViMua    NVARCHAR(30)  NOT NULL CONSTRAINT DF_HangHoa_dvMua   DEFAULT '',
+    kieuQuyDoi  NVARCHAR(20)  NOT NULL CONSTRAINT DF_HangHoa_kieuQD  DEFAULT 'KHONG'
+        CONSTRAINT CK_HangHoa_kieuQD CHECK (kieuQuyDoi IN ('KHONG','CO_DINH','BIEN_THIEN')),
+    heSoQuyDoi  DECIMAL(18,4) NOT NULL CONSTRAINT DF_HangHoa_heSo    DEFAULT 0   -- chỉ dùng khi CO_DINH
+        CONSTRAINT CK_HangHoa_heSo CHECK (heSoQuyDoi >= 0),
+    createdAt   DATETIME2 NOT NULL CONSTRAINT DF_HangHoa_c DEFAULT SYSDATETIME(),
+    updatedAt   DATETIME2 NOT NULL CONSTRAINT DF_HangHoa_u DEFAULT SYSDATETIME()
 );
 GO
 
@@ -206,7 +213,7 @@ GO
 CREATE TABLE dbo.KeHoachSanXuat (
     Id         INT IDENTITY(1,1) PRIMARY KEY,
     maKeHoach  NVARCHAR(30)  NOT NULL CONSTRAINT UQ_KHSX_ma UNIQUE,
-    toSanXuat  NVARCHAR(100) NOT NULL,
+    toSanXuatId INT NOT NULL CONSTRAINT FK_KHSX_To FOREIGN KEY REFERENCES dbo.ToSanXuat(Id),   -- S4
     ngayLap    DATETIME2 NOT NULL CONSTRAINT DF_KHSX_ngayLap DEFAULT SYSDATETIME(),
     nguoiLap   INT NOT NULL CONSTRAINT FK_KHSX_NguoiLap   FOREIGN KEY REFERENCES dbo.NguoiDung(Id),
     nguoiDuyet INT NULL     CONSTRAINT FK_KHSX_NguoiDuyet FOREIGN KEY REFERENCES dbo.NguoiDung(Id),
@@ -270,7 +277,7 @@ CREATE TABLE dbo.LenhSanXuat (
     maLenh        NVARCHAR(30)  NOT NULL CONSTRAINT UQ_Lenh_ma UNIQUE,
     keHoachId     INT NULL
         CONSTRAINT FK_Lenh_KH FOREIGN KEY REFERENCES dbo.KeHoachSanXuat(Id),
-    toSanXuat     NVARCHAR(100) NOT NULL,
+    toSanXuatId   INT NOT NULL CONSTRAINT FK_Lenh_To FOREIGN KEY REFERENCES dbo.ToSanXuat(Id),  -- S4
     ngayPhatLenh  DATETIME2 NOT NULL CONSTRAINT DF_Lenh_ngayPL DEFAULT SYSDATETIME(),
     ngayYeuCau    DATETIME2 NULL,
     nguoiPhatLenh INT NOT NULL CONSTRAINT FK_Lenh_Nguoi FOREIGN KEY REFERENCES dbo.NguoiDung(Id),
@@ -313,7 +320,7 @@ CREATE TABLE dbo.PhieuNhapXuat (
     nguoiThucHien  INT NOT NULL CONSTRAINT FK_PNX_Nguoi FOREIGN KEY REFERENCES dbo.NguoiDung(Id),
     ngayThucHien   DATETIME2 NOT NULL CONSTRAINT DF_PNX_ngay DEFAULT SYSDATETIME(),
     phieuThamChieu NVARCHAR(1000) NULL,          -- chuỗi tự do: mã KHSX, link Gmail/Drive...
-    toSanXuat      NVARCHAR(100)  NULL,
+    toSanXuatId    INT NULL CONSTRAINT FK_PNX_To FOREIGN KEY REFERENCES dbo.ToSanXuat(Id),  -- chỉ phiếu *_SAN_XUAT — S4
     doiTac         NVARCHAR(200)  NULL,          -- tên đối tác (chuỗi, chưa phải FK)
     trangThai      NVARCHAR(20) NOT NULL CONSTRAINT DF_PNX_tt DEFAULT 'HOAN_THANH'
         CONSTRAINT CK_PNX_trangThai CHECK (trangThai IN ('CHO_DUYET','HOAN_THANH','TU_CHOI')),
@@ -404,9 +411,10 @@ CREATE TABLE dbo.PhieuDeNghi (
     phieuTraLaiId  INT NULL CONSTRAINT FK_PDN_TraLai  FOREIGN KEY REFERENCES dbo.PhieuDeNghi(Id),
     ngay           DATETIME2 NOT NULL CONSTRAINT DF_PDN_ngay DEFAULT SYSDATETIME(),
     nguoiDeNghi    NVARCHAR(100) NOT NULL CONSTRAINT DF_PDN_nguoiDN DEFAULT '',
-    boPhan         NVARCHAR(100) NOT NULL CONSTRAINT DF_PDN_boPhan  DEFAULT '',
-    khoXuat        NVARCHAR(150) NOT NULL CONSTRAINT DF_PDN_khoXuat DEFAULT N'Kho Dĩ An Bình Dương',
-    khoNhap        NVARCHAR(150) NOT NULL CONSTRAINT DF_PDN_khoNhap DEFAULT '',   -- XUAT_DIEU_CHUYEN
+    -- S4: bộ phận đề nghị = tổ sản xuất (bắt buộc với xuất NVL / trả lại — CK_PDN_toBatBuoc), kho = danh mục Kho
+    toSanXuatId    INT NULL CONSTRAINT FK_PDN_To      FOREIGN KEY REFERENCES dbo.ToSanXuat(Id),     -- = bộ phận đề nghị; bắt buộc với XUAT_NVL / TRA_LAI_SX — S4
+    khoXuatId      INT NOT NULL CONSTRAINT FK_PDN_KhoXuat FOREIGN KEY REFERENCES dbo.Kho(Id),   -- với NHAP_NVL / TRA_LAI_SX là kho NHẬN — S4
+    khoNhapId      INT NULL CONSTRAINT FK_PDN_KhoNhap FOREIGN KEY REFERENCES dbo.Kho(Id),       -- chỉ XUAT_DIEU_CHUYEN, khác kho xuất — S4
     lyDo           NVARCHAR(1000) NOT NULL CONSTRAINT DF_PDN_lyDo   DEFAULT '',
     phuongTienVC   NVARCHAR(150) NOT NULL CONSTRAINT DF_PDN_ptvc    DEFAULT '',   -- XUAT_DIEU_CHUYEN
     benChiuPhiVC   NVARCHAR(100) NOT NULL CONSTRAINT DF_PDN_bcp     DEFAULT '',   -- XUAT_DIEU_CHUYEN
@@ -425,7 +433,12 @@ CREATE TABLE dbo.PhieuDeNghi (
     CONSTRAINT CK_PDN_traLai  CHECK (phieuTraLaiId  IS NULL OR loaiPhieu = 'XUAT_NVL'),
     -- TRA_LAI_SX bắt buộc phiếu gốc + lý do (phieuDeNghiController.js)
     CONSTRAINT CK_PDN_traLaiBatBuoc CHECK (loaiPhieu <> 'TRA_LAI_SX'
-        OR (phieuXuatGocId IS NOT NULL AND LEN(LTRIM(RTRIM(lyDo))) > 0))
+        OR (phieuXuatGocId IS NOT NULL AND LEN(LTRIM(RTRIM(lyDo))) > 0)),
+    -- S4: hàng giao cho / trả về từ một tổ cụ thể
+    CONSTRAINT CK_PDN_toBatBuoc CHECK (loaiPhieu NOT IN ('XUAT_NVL','TRA_LAI_SX') OR toSanXuatId IS NOT NULL),
+    -- S4: điều chuyển phải có kho nhập, khác kho xuất; loại khác không có kho nhập
+    CONSTRAINT CK_PDN_khoNhap CHECK ((loaiPhieu = 'XUAT_DIEU_CHUYEN' AND khoNhapId IS NOT NULL AND khoNhapId <> khoXuatId)
+                                  OR (loaiPhieu <> 'XUAT_DIEU_CHUYEN' AND khoNhapId IS NULL))
 );
 GO
 
@@ -520,10 +533,10 @@ CREATE UNIQUE INDEX UX_BOM_MotBanHieuLuc ON dbo.DinhMucBOM(thanhPhamId) WHERE tr
 CREATE INDEX IX_BOMCT_Bom           ON dbo.DinhMucBOM_ChiTiet(bomId);
 CREATE INDEX IX_BOMCT_VatTu         ON dbo.DinhMucBOM_ChiTiet(vatTuId);
 CREATE INDEX IX_KHSX_TrangThai      ON dbo.KeHoachSanXuat(trangThai);
-CREATE INDEX IX_KHSX_To             ON dbo.KeHoachSanXuat(toSanXuat);
+CREATE INDEX IX_KHSX_To             ON dbo.KeHoachSanXuat(toSanXuatId);
 CREATE INDEX IX_KHSXVT_KH           ON dbo.KHSX_VatTu(keHoachId);
 CREATE INDEX IX_Lenh_TrangThai      ON dbo.LenhSanXuat(trangThai);
-CREATE INDEX IX_Lenh_To             ON dbo.LenhSanXuat(toSanXuat);
+CREATE INDEX IX_Lenh_To             ON dbo.LenhSanXuat(toSanXuatId);
 CREATE INDEX IX_LenhSP_Lenh         ON dbo.LenhSX_SanPham(lenhId);
 CREATE INDEX IX_PNX_Ngay            ON dbo.PhieuNhapXuat(ngayThucHien DESC);
 CREATE INDEX IX_PNX_Loai            ON dbo.PhieuNhapXuat(loaiPhieu);

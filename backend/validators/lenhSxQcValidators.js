@@ -14,7 +14,7 @@ const soNguyen = (truong, ten, min = 0) => body(truong).optional({ values: 'null
 
 export const taoLenhValidator = [
   idTuyChon('keHoachId', 'Kế hoạch'),
-  chuoi('toSanXuat', 'Tổ sản xuất', 100),
+  idTuyChon('toSanXuatId', 'Tổ sản xuất'), // bỏ trống → lấy tổ của kế hoạch
   chuoi('ghiChu', 'Ghi chú', 1000),
   body('ngayYeuCau').optional({ values: 'falsy' }).isISO8601().withMessage('Ngày yêu cầu không đúng định dạng'),
   body('danhSachSanPham').optional({ values: 'null' }).isArray().withMessage('Danh sách sản phẩm phải là mảng'),

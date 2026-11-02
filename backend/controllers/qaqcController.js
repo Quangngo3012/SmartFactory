@@ -4,7 +4,7 @@ import { Op, QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import NguoiDung from '../models/NguoiDung.js';
 import HangHoa from '../models/HangHoa.js';
-import { DoiTac } from '../models/DanhMuc.js';
+import { DoiTac, ToSanXuat } from '../models/DanhMuc.js';
 import PhieuDeNghi from '../models/PhieuDeNghi.js';
 import { PhieuNhapXuat } from '../models/NhapXuatTon.js';
 import {
@@ -18,10 +18,12 @@ import { LoiNghiepVu } from '../utils/loi.js';
 import { sinhMa } from '../utils/sinhMa.js';
 
 const HANG = ['id', 'maHangHoa', 'tenHangHoa', 'donViTinh', 'loaiHangHoa'];
+// Hàm tạo, KHÔNG dùng chung một object: Sequelize sao chép include giữ nguyên tham chiếu chung → hai nhánh thành một (M3 mục 7)
+const kemTo = () => ({ model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] });
 const BAO_GOM = [
   { model: NguoiDung, as: 'nguoiKiem', attributes: ['id', 'hoTen'] },
-  { model: LenhSanXuat, as: 'lenhSanXuat', attributes: ['id', 'maLenh', 'trangThai', 'toSanXuat'] },
-  { model: PhieuDeNghi, as: 'phieuDeNghi', attributes: ['id', 'maPhieu', 'loaiPhieu', 'trangThai', 'boPhan'] },
+  { model: LenhSanXuat, as: 'lenhSanXuat', attributes: ['id', 'maLenh', 'trangThai', 'toSanXuatId'], include: [kemTo()] },
+  { model: PhieuDeNghi, as: 'phieuDeNghi', attributes: ['id', 'maPhieu', 'loaiPhieu', 'trangThai', 'toSanXuatId'], include: [kemTo()] },
   { model: DoiTac, as: 'nhaCungCap', attributes: ['id', 'maDoiTac', 'tenDoiTac'] },
   { model: QCChiTiet, as: 'danhSachKiemTra', include: [{ model: HangHoa, as: 'hangHoa', attributes: HANG }] },
   { model: PhieuNhapXuat, as: 'phieuKhoSinhRa', attributes: ['id', 'maPhieu', 'loaiPhieu'], through: { attributes: [] } },
@@ -80,7 +82,7 @@ async function kiemPhieu(body, transaction, { boQuaQCId } = {}) {
       throw new LoiNghiepVu(400, 'Phiếu xử lý hàng trả lại phải kiểm toàn bộ — từng cái đều cần kết luận');
     }
     if (!phieuDeNghiId) throw new LoiNghiepVu(400, 'Phiếu xử lý hàng trả lại phải chọn phiếu trả lại (PDTL)');
-    tl = await PhieuDeNghi.findByPk(phieuDeNghiId, { transaction });
+    tl = await PhieuDeNghi.findByPk(phieuDeNghiId, { include: [kemTo()], transaction }); // tên tổ trả hàng ghi vào đối tác phiếu kho
     if (!tl || tl.loaiPhieu !== 'TRA_LAI_SX') throw new LoiNghiepVu(400, 'Phiếu được xử lý phải là phiếu Trả lại sản xuất');
     if (tl.trangThai !== 'HOAN_THANH') throw new LoiNghiepVu(400, `Phiếu ${tl.maPhieu} chưa hoàn tất — hàng chưa vào khu cách ly`);
     hanMucTL = new Map((await theoDoiPhieuTraLai(tl, { boQuaQCId, transaction })).theoHang.map((t) => [t.hangHoaId, t]));
@@ -173,7 +175,7 @@ async function ghiKhoKetLuan(phieu, cacDong, tl, ncc, nguoiThucHienId, transacti
       nguoiThucHienId,
       phieuThamChieu: tl.maPhieu, // theo dõi phiếu trả lại (F5.6) thấy được các phiếu kho này
       ghiChu: `Tự sinh từ kết luận QC ${phieu.maKiemTra} (phiếu trả lại ${tl.maPhieu})`,
-      doiTac: h.loaiPhieu === 'XUAT_TRA_NCC' ? ncc.tenDoiTac : tl.boPhan || null,
+      doiTac: h.loaiPhieu === 'XUAT_TRA_NCC' ? ncc.tenDoiTac : tl.toSanXuat?.tenTo || null,
       dienGiai: `${h.dienGiai} (${phieu.maKiemTra})`,
       cacDong: dong.map((d) => ({ hangHoaId: d.hangHoaId, soLuong: d[h.truong], loaiTon: 'CACH_LY' })),
     }, transaction));

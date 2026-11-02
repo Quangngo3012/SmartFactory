@@ -18,8 +18,10 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [x] Khâu 4 (xong 02/11 — **đủ 61/61 API**, 214/214 ca kiểm thử): code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), MOD-6 ✅ (02/11)
-  - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
+  - [x] Khâu 4 (xong 02/11 — **đủ 61/61 API**, 214/214 ca kiểm thử; sau S4: **217/217**): code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), MOD-6 ✅ (02/11)
+  - [x] Hỏi xưởng / GVHD Q1–Q3 + S4 — đã trả lời 02/11 (SRS mục 0.5): Q1 không · Q2 không · Q3 tổ trưởng được lập phiếu đề nghị · S4 khoá ngoại
+  - [ ] Q3 — vai trò **Tổ trưởng** (lập / theo dõi phiếu đề nghị của tổ mình) — *chưa làm, chờ SV duyệt kế hoạch (Phần B)*
+  - [ ] Q4 (thiếu thời gian thì giữ gì) — chưa có trả lời, giữ mặc định
 
 ## Nền tảng / chuyển SQL
 - [x] Chốt hệ CSDL: **SQL Server** (máy dev: SQL Server 2019 Express `.\SQLEXPRESS`, CSDL `QLSX_XuongGT`)
@@ -27,7 +29,7 @@
 - [x] Bóc tách BOM / MRP bằng CTE đệ quy (`sql/bom_mrp.sql`)
 - [x] Dữ liệu mẫu + 26 ca kiểm thử ràng buộc, 26/26 đạt (`sql/sample_data.sql`, `sql/test_schema.sql`)
 - [x] Schema v3 (2026-10-18): S1 SEQUENCE sinh mã, S2 đơn giá phiếu đề nghị, S3 `fn_VongLapBOM` — 36/36 test đạt
-- [ ] S4 kho / tổ sản xuất đang là chuỗi tên, chưa phải FK — **chờ GVHD quyết** (29/10: mọi ô chọn tổ trên giao diện đã thống nhất gửi **tên**)
+- [x] S4 (schema v5, 02/11): kho / tổ sản xuất chuyển từ chuỗi tên sang **khoá ngoại** — 44 FK · 48 CHECK · `test_schema` 43/43 · cả bộ 217/217; ERD + từ điển dữ liệu sinh lại (`gen-erd.mjs` bỏ phụ thuộc sqlcmd) — M3 mục 7
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
 - [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10

@@ -78,13 +78,13 @@ export async function ghiBienDongKho({
 // GIAI_PHONG_CACH_LY (F4.6, QC kết luận hàng trả lại đạt): mỗi dòng là HAI biến động — xuất ô cách ly rồi nhập ô thường đúng bằng giá vừa
 // xuất ra (giá đang nằm trong cách ly = giá lúc xuất gốc); giá trị đi từ ô này sang ô kia, tổng giá trị tồn của mặt hàng không đổi.
 export async function lapPhieuKhoHeThong({
-  loaiPhieu, cacDong, nguoiThucHienId, phieuThamChieu, ghiChu = null, doiTac = null, toSanXuat = null, dienGiai = '',
+  loaiPhieu, cacDong, nguoiThucHienId, phieuThamChieu, ghiChu = null, doiTac = null, toSanXuatId = null, dienGiai = '',
 }, transaction) {
   const chuyenO = loaiPhieu === 'GIAI_PHONG_CACH_LY';
   const laNhap = loaiPhieu.startsWith('NHAP');
   const phieu = await PhieuNhapXuat.create({
     maPhieu: await sinhMa(chuyenO ? 'PCL' : laNhap ? 'PN' : 'PX', transaction),
-    loaiPhieu, nguoiThucHienId, phieuThamChieu, ghiChu, doiTac, toSanXuat,
+    loaiPhieu, nguoiThucHienId, phieuThamChieu, ghiChu, doiTac, toSanXuatId,
     trangThai: 'HOAN_THANH',
   }, { transaction });
   const chung = { phieuId: phieu.id, nguoiThucHienId, phieuThamChieu: phieu.maPhieu, dienGiai };

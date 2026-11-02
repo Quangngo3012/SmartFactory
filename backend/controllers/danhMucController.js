@@ -33,7 +33,7 @@ function taoDanhMuc({ model, nhan, nhanMa = nhan, truongMa, truongTen, vietHoaMa
       res.status(201).json(banGhi);
     },
 
-    // Cho đổi cả mã lẫn tên. Phiếu cũ lưu TÊN dạng chuỗi (ảnh chụp lúc lập) nên giữ nguyên tên cũ — SRS 0.5, S4
+    // Cho đổi cả mã lẫn tên. Chứng từ trỏ tới kho / tổ bằng khoá ngoại (S4) → tên mới hiện ngay trên mọi phiếu
     capNhat: async (req, res) => {
       const banGhi = await tim(req.params.id);
       const thayDoi = layTruong(req.body);
@@ -66,13 +66,13 @@ function taoDanhMuc({ model, nhan, nhanMa = nhan, truongMa, truongTen, vietHoaMa
   };
 }
 
-// Kho & tổ được lưu dạng CHUỖI TÊN trong phiếu / kế hoạch (chưa phải khoá ngoại — S4 chờ GVHD) → đếm theo tên.
-// So sánh "=" theo collation Vietnamese_CI_AS: không phân biệt hoa thường.
+// Kho & tổ: chứng từ trỏ bằng KHOÁ NGOẠI (S4, schema v5) → đếm theo id. Riêng TonKho.viTri là ô ghi chú vị trí
+// (chuỗi tự do) → vẫn đếm theo tên, so sánh "=" theo collation Vietnamese_CI_AS: không phân biệt hoa thường.
 export const kho = taoDanhMuc({
   model: Kho, nhan: 'kho', truongMa: 'maKho', truongTen: 'tenKho', vietHoaMa: true,
   cacTruong: ['tenKho', 'diaChi', 'moTa', 'trangThai'], sapXep: [['createdAt', 'ASC'], ['id', 'ASC']],
   sqlDangDung: `
-    SELECT N'phiếu đề nghị' AS noi, COUNT(*) AS so FROM dbo.PhieuDeNghi WHERE khoXuat = :ten OR khoNhap = :ten
+    SELECT N'phiếu đề nghị' AS noi, COUNT(*) AS so FROM dbo.PhieuDeNghi WHERE khoXuatId = :id OR khoNhapId = :id
     UNION ALL SELECT N'dòng tồn kho', COUNT(*) FROM dbo.TonKho WHERE viTri = :ten`,
 });
 
@@ -80,11 +80,11 @@ export const toSanXuat = taoDanhMuc({
   model: ToSanXuat, nhan: 'tổ sản xuất', nhanMa: 'tổ', truongMa: 'maTo', truongTen: 'tenTo', vietHoaMa: true,
   cacTruong: ['tenTo', 'moTa', 'trangThai'], sapXep: [['createdAt', 'ASC'], ['id', 'ASC']],
   sqlDangDung: `
-    SELECT N'kế hoạch sản xuất' AS noi, COUNT(*) AS so FROM dbo.KeHoachSanXuat WHERE toSanXuat = :ten
-    UNION ALL SELECT N'lệnh sản xuất', COUNT(*) FROM dbo.LenhSanXuat WHERE toSanXuat = :ten
-    UNION ALL SELECT N'mặt hàng', COUNT(*) FROM dbo.HangHoa WHERE toSanXuat = :ten
-    UNION ALL SELECT N'phiếu nhập / xuất', COUNT(*) FROM dbo.PhieuNhapXuat WHERE toSanXuat = :ten
-    UNION ALL SELECT N'phiếu đề nghị (bộ phận)', COUNT(*) FROM dbo.PhieuDeNghi WHERE boPhan = :ten`,
+    SELECT N'kế hoạch sản xuất' AS noi, COUNT(*) AS so FROM dbo.KeHoachSanXuat WHERE toSanXuatId = :id
+    UNION ALL SELECT N'lệnh sản xuất', COUNT(*) FROM dbo.LenhSanXuat WHERE toSanXuatId = :id
+    UNION ALL SELECT N'mặt hàng', COUNT(*) FROM dbo.HangHoa WHERE toSanXuatId = :id
+    UNION ALL SELECT N'phiếu nhập / xuất', COUNT(*) FROM dbo.PhieuNhapXuat WHERE toSanXuatId = :id
+    UNION ALL SELECT N'phiếu đề nghị (bộ phận)', COUNT(*) FROM dbo.PhieuDeNghi WHERE toSanXuatId = :id`,
 });
 
 // Đối tác: phiếu kho lưu TÊN (chuỗi), phiếu QC trả hàng lưu KHOÁ NGOẠI nhaCungCapId → đếm cả hai

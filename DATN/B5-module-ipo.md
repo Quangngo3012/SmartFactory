@@ -160,16 +160,19 @@
 ### F2.1 Quản lý hàng hoá
 `GET/POST /api/hanghoa`, `PUT/DELETE /api/hanghoa/:id` · Quyền: xem — mọi vai trò; thêm / sửa / xoá — `ADMIN` · Story: US-AD-04
 
-- **Input:** `{ maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach?, toSanXuat?, tonToiThieu?, giaVon?, donViMua?, kieuQuyDoi?, heSoQuyDoi? }`
+- **Input:** `{ maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach?, toSanXuatId?, tonToiThieu?, giaVon?, donViMua?, kieuQuyDoi?, heSoQuyDoi? }`
   — `loaiHangHoa` ∈ `VAT_TU | BAN_THANH_PHAM | THANH_PHAM`; `kieuQuyDoi` ∈ `KHONG | CO_DINH | BIEN_THIEN`; số ≥ 0.
-  Danh sách: `?page=&keyword=&loaiHangHoa=`.
+  Danh sách: `?page=&keyword=&loaiHangHoa=&toSanXuatId=`.
 - **Processing:**
   - Tạo: mã trùng → 400 (CSDL: `UQ_HangHoa_ma`).
+  - Tổ phụ trách (tuỳ chọn, S4 — khoá ngoại `FK_HangHoa_To`): không có trong danh mục → 400; tổ **ngừng sử dụng** không gắn mới được,
+    nhưng mặt hàng đang gắn sẵn vẫn sửa được phần khác; gửi `null` để bỏ gắn.
   - Tìm kiếm: `WHERE maHangHoa LIKE @kw OR tenHangHoa LIKE @kw` (từ khoá đã escape), phân trang `OFFSET … FETCH NEXT …`.
   - Xoá: đang nằm trong `DinhMucBOM` / `DinhMucBOM_ChiTiet` → 400; `TonKho.soLuong + soLuongCachLy > 0` → 400;
     đã có `TheKho` / phiếu → CSDL chặn bằng FK → 400 *"Mặt hàng đã có chứng từ, không xoá được"* 🔧.
   - Sửa: **không đổi được `maHangHoa`** (đã in trên chứng từ). Quy đổi: `KHONG` → xoá `donViMua`, `heSoQuyDoi`; `CO_DINH` cần `donViMua` + hệ số > 0; `BIEN_THIEN` cần `donViMua`.
-- **Output:** `200 { data, total, page, pages }` · `201` · `200` · `200 { message: "Đã xoá hàng hoá" }` · `400` *"Mã hàng hoá đã tồn tại"* / *"Không thể xóa: hàng hoá đang được dùng trong BOM"* / *"Không thể xóa: hàng hoá đang có tồn kho. Hãy xuất hết tồn kho trước."* / *"Mặt hàng đã có chứng từ, không xoá được"* / *"Không đổi được mã hàng hoá — …"* / *"Quy đổi cố định phải có hệ số lớn hơn 0 …"* · `404` *"Không tìm thấy hàng hoá"*
+- **Output:** `200 { data, total, page, pages }` (mỗi mặt hàng kèm `toSanXuat: { id, maTo, tenTo }`) · `201` · `200` · `200 { message: "Đã xoá hàng hoá" }` ·
+  `400` *"Không tìm thấy tổ sản xuất"* / *"Tổ "…" đã ngừng sử dụng"* / *"Mã hàng hoá đã tồn tại"* / *"Không thể xóa: hàng hoá đang được dùng trong BOM"* / *"Không thể xóa: hàng hoá đang có tồn kho. Hãy xuất hết tồn kho trước."* / *"Mặt hàng đã có chứng từ, không xoá được"* / *"Không đổi được mã hàng hoá — …"* / *"Quy đổi cố định phải có hệ số lớn hơn 0 …"* · `404` *"Không tìm thấy hàng hoá"*
 
 ### F2.2 Import giá vốn định mức từ CSV
 `POST /api/hanghoa/import-gia` · Quyền: `ADMIN` · Story: US-AD-04 AC2, AC5
@@ -188,10 +191,12 @@
 
 - **Input:** kho `{ maKho, tenKho, diaChi?, moTa?, trangThai? }` · tổ `{ maTo, tenTo, moTa?, trangThai? }` · đối tác `{ maDoiTac, tenDoiTac, loaiDoiTac, soDienThoai?, diaChi?, email?, ghiChu?, trangThai? }`, `loaiDoiTac` ∈ `NCC | DAI_LY | KHACH_LE`.
 - **Processing:** mã kho, mã tổ tự viết HOA; mã trùng → 400. Danh sách trả cả dòng ngừng dùng; ô chọn trên phiếu chỉ lấy dòng `trangThai = 1`.
-  **Xoá:** nếu đã được tham chiếu → từ chối, gợi ý đặt `trangThai = 0` (*ngừng sử dụng*), **nêu rõ dùng ở đâu, bao nhiêu** 🔧. Kho, tổ đang lưu dạng
-  chuỗi tên (S4) nên đếm theo tên: kho — `PhieuDeNghi.khoXuat / khoNhap`, `TonKho.viTri`; tổ — `KeHoachSanXuat`, `LenhSanXuat`, `HangHoa`,
-  `PhieuNhapXuat.toSanXuat`, `PhieuDeNghi.boPhan`; đối tác — `PhieuNhapXuat.doiTac` (tên) + `KiemTraChatLuong.nhaCungCapId` (khoá ngoại).
-  **Đổi tên** vẫn cho phép: chứng từ cũ giữ tên cũ (ảnh chụp lúc lập).
+  **Xoá:** nếu đã được tham chiếu → từ chối, gợi ý đặt `trangThai = 0` (*ngừng sử dụng*), **nêu rõ dùng ở đâu, bao nhiêu** 🔧. Kho, tổ là
+  **khoá ngoại** (S4, v5) nên đếm theo id: kho — `PhieuDeNghi.khoXuatId / khoNhapId` (+ `TonKho.viTri` là ô ghi chú vị trí, đếm theo tên);
+  tổ — `toSanXuatId` của `KeHoachSanXuat`, `LenhSanXuat`, `HangHoa`, `PhieuNhapXuat`, `PhieuDeNghi`; đối tác — `PhieuNhapXuat.doiTac` (tên) +
+  `KiemTraChatLuong.nhaCungCapId` (khoá ngoại). Lọt qua bước đếm thì FK vẫn chặn → cùng câu báo.
+  **Đổi tên** vẫn cho phép: chứng từ trỏ khoá ngoại nên **hiện tên mới ngay** (riêng `PhieuNhapXuat.doiTac` là chuỗi chụp lúc ghi).
+  **Ngừng sử dụng:** không chọn được cho chứng từ MỚI; chứng từ cũ đang trỏ tới vẫn sửa được phần khác.
 - **Output:** `200 / 201` · `400` *"Mã kho đã tồn tại"* / *"Mã tổ đã tồn tại"* / *"Mã đối tác đã tồn tại"* / *"… đang được sử dụng, hãy chuyển sang Ngừng sử dụng"* · `404`
 
 ### F2.4 Cấu hình thông tin công ty
@@ -261,20 +266,21 @@
 ### F3.3 Xem / lưu / sửa kế hoạch sản xuất
 `GET /api/khsx`, `POST /api/khsx`, `PUT /api/khsx/:id` · Quyền: xem — `ADMIN, QUAN_DOC, QA_QC, THU_KHO`; lưu / sửa — `ADMIN, QUAN_DOC` · Story: US-QD-03
 
-- **Input:** `{ toSanXuat, danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot, trangThai }` — `trangThai` ∈ **`DANG_LAP | CHO_DUYET`** 🔧
+- **Input:** `{ toSanXuatId, danhSachThanhPham: [{ thanhPhamId, soLuong }], chiCapMot, trangThai }` — `trangThai` ∈ **`DANG_LAP | CHO_DUYET`** 🔧
   (mặc định `DANG_LAP`), `chiCapMot` mặc định `true`. Sửa: mọi trường tuỳ chọn — không gửi `danhSachThanhPham` thì giữ danh sách cũ.
-  `toSanXuat` lưu **tên** tổ (S4). Xem: `?trangThai=DA_DUYET,CHO_DUYET` · `?page=&limit=`.
+  `toSanXuatId` là **khoá ngoại** tới `ToSanXuat` (S4, `FK_KHSX_To`). Xem: `?trangThai=DA_DUYET,CHO_DUYET` · `?page=&limit=`.
 - **Processing:**
-  1. Thiếu `toSanXuat` → 400. `trangThai` khác 2 giá trị trên → **403** *(duyệt chỉ qua F3.4)* 🔧.
+  1. Thiếu `toSanXuatId` → 400; tổ không có / đã ngừng sử dụng → 400 (sửa kế hoạch đang gắn tổ đã ngừng thì giữ được).
+     `trangThai` khác 2 giá trị trên → **403** *(duyệt chỉ qua F3.4)* 🔧.
   2. Sửa: kế hoạch không ở `DANG_LAP` / `CHO_DUYET` → 400.
   3. **Không tin bảng do trình duyệt gửi lên:** máy chủ tự chạy lại F3.2 ở **cả hai cấp**.
   4. Transaction:
      - `INSERT KeHoachSanXuat` với `maKeHoach` lấy từ `sp_SinhMa 'KHSX'`, `nguoiLap = req.user.id` (sửa: `UPDATE`).
      - Xoá rồi chèn lại `KHSX_ThanhPham`, `KHSX_VatTu` (bảng **hiển thị** theo chế độ người lập chọn), `KHSX_NhuCau` (**2 cấp** — nguồn duy nhất để tính đã cam kết).
-- **Output:** `201 { id, maKeHoach, toSanXuat, ngayLap, trangThai, nguoiLap: { id, hoTen }, nguoiDuyet, ngayDuyet,
+- **Output:** `201 { id, maKeHoach, toSanXuatId, toSanXuat: { id, maTo, tenTo }, ngayLap, trangThai, nguoiLap: { id, hoTen }, nguoiDuyet, ngayDuyet,
   danhSachThanhPham: [{ thanhPhamId, thanhPham: {…}, soLuongSanXuat }], bangVatTuCanThiet: [ …như F3.2 ] }` · `200` ·
   xem: mảng, hoặc `{ data, total, page, pages }` khi có `?page` ·
-  `400` *"Vui lòng chọn tổ sản xuất"* / *"Không thể sửa kế hoạch đã duyệt hoặc hoàn thành"* ·
+  `400` *"Vui lòng chọn tổ sản xuất"* / *"Không tìm thấy tổ sản xuất"* / *"Tổ "…" đã ngừng sử dụng"* / *"Không thể sửa kế hoạch đã duyệt hoặc hoàn thành"* ·
   `403` *"Chỉ Quản trị mới được duyệt kế hoạch — khi lưu chỉ chọn Đang lập hoặc Chờ duyệt"* · `404` *"Không tìm thấy kế hoạch sản xuất"*
 
 ### F3.4 Duyệt / huỷ kế hoạch — máy trạng thái
@@ -315,9 +321,10 @@
 ### F4.1 Phát lệnh sản xuất
 `GET /api/lenhsx(/:id)`, `POST /api/lenhsx` · Quyền: xem danh sách — mọi vai trò; xem chi tiết — `ADMIN, QUAN_DOC, THU_KHO`; phát lệnh — `ADMIN, QUAN_DOC` · Story: US-QD-04
 
-- **Input:** `{ keHoachId?, toSanXuat?, ngayYeuCau?, ghiChu?, danhSachSanPham?: [{ sanPhamId, soLuongYeuCau }] }` — `soLuongYeuCau` nguyên ≥ 1.
-  Có `keHoachId` → sản phẩm + số lượng **lấy theo kế hoạch** (`KHSX_ThanhPham`), danh sách trình duyệt gửi bị bỏ qua 🔧; thiếu tổ thì lấy tổ của kế hoạch.
-  Xem: `GET ?trangThai=A,B` · `?toSanXuat=` · `?keHoachId=`.
+- **Input:** `{ keHoachId?, toSanXuatId?, ngayYeuCau?, ghiChu?, danhSachSanPham?: [{ sanPhamId, soLuongYeuCau }] }` — `soLuongYeuCau` nguyên ≥ 1.
+  Có `keHoachId` → sản phẩm + số lượng **lấy theo kế hoạch** (`KHSX_ThanhPham`), danh sách trình duyệt gửi bị bỏ qua 🔧; thiếu tổ thì lấy tổ của kế hoạch
+  (S4 — khoá ngoại `FK_Lenh_To`; tổ của kế hoạch đã duyệt vẫn phát lệnh được dù sau đó tổ bị ngừng sử dụng, đơn gấp chọn tổ ngừng → 400).
+  Xem: `GET ?trangThai=A,B` · `?toSanXuatId=` · `?keHoachId=`.
 - **Processing:**
   1. Đơn gấp (không kế hoạch): danh sách rỗng → 400; sản phẩm phải là Thành phẩm / Bán thành phẩm; một sản phẩm nhập 2 dòng → cộng dồn
      (tiến độ ghi theo từng sản phẩm). Không có tổ → 400.
@@ -325,9 +332,10 @@
      kế hoạch phải `DA_DUYET`, nếu không → 400 🔧. Kế hoạch đã có lệnh chưa huỷ → 400 (mỗi kế hoạch một lệnh còn hiệu lực).
   3. `INSERT LenhSanXuat` (`maLenh` lấy từ `sp_SinhMa 'LS'`, `trangThai = 'CHUA_THUC_HIEN'`, `nguoiPhatLenh`) + `LenhSX_SanPham`.
      Kế hoạch **giữ nguyên `DA_DUYET`** → vật tư vẫn được giữ chỗ cho tới khi lệnh hoàn thành (quyết định tạm **Q1**, Phần 0) 🔧.
-- **Output:** `201 { id, maLenh, keHoachId, keHoach: { id, maKeHoach, trangThai }, toSanXuat, ngayPhatLenh, ngayYeuCau, ghiChu, trangThai,
+- **Output:** `201 { id, maLenh, keHoachId, keHoach: { id, maKeHoach, trangThai }, toSanXuatId, toSanXuat: { id, maTo, tenTo }, ngayPhatLenh, ngayYeuCau, ghiChu, trangThai,
   nguoiPhatLenh: { id, hoTen }, danhSachSanPham: [{ sanPhamId, sanPham: {…}, soLuongYeuCau, soLuongDaLam, soLuongDat, soLuongHuy, soLuongSuaLai }] }` ·
-  `400` *"Cần có ít nhất một sản phẩm"* / *"Chỉ phát lệnh từ kế hoạch đã duyệt"* / *"Kế hoạch đã được phát lệnh (LS-…)"* / *"Vui lòng chọn tổ sản xuất"* ·
+  `400` *"Cần có ít nhất một sản phẩm"* / *"Chỉ phát lệnh từ kế hoạch đã duyệt"* / *"Kế hoạch đã được phát lệnh (LS-…)"* / *"Vui lòng chọn tổ sản xuất"* /
+  *"Tổ "…" đã ngừng sử dụng"* ·
   `404` *"Không tìm thấy kế hoạch sản xuất"* / *"Không tìm thấy lệnh sản xuất"*
 
 ### F4.2 Cập nhật tiến độ
@@ -463,7 +471,8 @@
 ### F5.1 Lập phiếu nhập / xuất kho trực tiếp
 `POST /api/phieunhapxuat`, `GET /api/phieunhapxuat(/:id)` · Quyền: tạo — `ADMIN, THU_KHO`; xem — `ADMIN, THU_KHO, QUAN_DOC` · Story: US-TK-01, TK-02
 
-- **Input:** `{ loaiPhieu, ngayThucHien?, phieuThamChieu?, toSanXuat?, doiTac?, ghiChu?, danhSachHang: [{ hangHoaId, soLuong, donGia?, soLuongMua?, donViMua?, donGiaMua?, quyCachLo? }] }`
+- **Input:** `{ loaiPhieu, ngayThucHien?, phieuThamChieu?, toSanXuatId?, doiTac?, ghiChu?, danhSachHang: [{ hangHoaId, soLuong, donGia?, soLuongMua?, donViMua?, donGiaMua?, quyCachLo? }] }`
+  — `toSanXuatId` (tuỳ chọn, khoá ngoại `FK_PNX_To`) chỉ ghi cho `NHAP_SAN_XUAT` / `XUAT_SAN_XUAT`, loại khác bỏ qua;
   — `loaiPhieu` ∈ `NHAP_MUA | NHAP_SAN_XUAT | NHAP_KHAC | XUAT_SAN_XUAT | XUAT_BAN | XUAT_KHAC` (S5; 4 loại còn lại **chỉ hệ thống sinh**);
   `soLuong` > 0 tính theo **đơn vị tồn**; `NHAP_MUA` bắt buộc `donGia` > 0.
 - **Processing:**
@@ -477,7 +486,10 @@
 ### F5.2 Lập / sửa phiếu đề nghị
 `POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `GET /api/phieudenghi(/:id)` · Quyền: `ADMIN, THU_KHO, QUAN_DOC` 🔧 (QA_QC chỉ **đọc** để chọn phiếu khi kiểm) · Story: US-QD-06, TK-05 AC2, AC4, AC5
 
-- **Input:** `{ loaiPhieu, ngay?, nguoiDeNghi, boPhan, khoXuat, lyDo, ghiChu?, khoNhap?, phuongTienVC?, benChiuPhiVC?, maSoThue?, soDienThoai?, phieuXuatGocId?, phieuTraLaiId?, danhSachHang: [{ hangHoaId, slCan, ghiChu? }] }`
+- **Input:** `{ loaiPhieu, ngay?, nguoiDeNghi, toSanXuatId, khoXuatId, lyDo, ghiChu?, khoNhapId?, phuongTienVC?, benChiuPhiVC?, maSoThue?, soDienThoai?, phieuXuatGocId?, phieuTraLaiId?, danhSachHang: [{ hangHoaId, slCan, ghiChu? }] }`
+  — S4: **bộ phận = tổ sản xuất** (`toSanXuatId`, bắt buộc với `XUAT_NVL` / `TRA_LAI_SX` — `CK_PDN_toBatBuoc`); `khoXuatId` bắt buộc
+  (với phiếu nhập là kho **nhận**); `khoNhapId` chỉ `XUAT_DIEU_CHUYEN`, bắt buộc và khác kho xuất (`CK_PDN_khoNhap`) — loại khác gửi thì bỏ qua.
+  Bản gốc cho gõ tay bộ phận / kho (ô *"Khác…"*) → chuỗi tự do; bản đồ án chỉ chọn từ danh mục 🔧;
   — `loaiPhieu` ∈ `XUAT_NVL | XUAT_DIEU_CHUYEN | XUAT_BAN | NHAP_NVL | TRA_LAI_SX`; `hangHoaId` **bắt buộc** 🔧 (bản gốc cho dòng gõ tay tên hàng → tới lúc
   hoàn tất mới báo "chưa liên kết hàng hoá", phiếu kẹt ở *Đã duyệt*); `slCan` > 0.
   Lọc danh sách (**luôn phân trang**): `?loaiPhieu=&trangThai=A,B&fromDate=&toDate=&keyword=&phieuXuatGocId=&phieuTraLaiId=&page=&limit=`.
@@ -485,6 +497,8 @@
   1. Thiếu loại / danh sách rỗng → 400. `TRA_LAI_SX` thiếu `lyDo` hoặc `phieuXuatGocId` → 400 (CSDL: `CK_PDN_traLaiBatBuoc`).
      `phieuXuatGocId` chỉ cho `TRA_LAI_SX`, `phieuTraLaiId` chỉ cho `XUAT_NVL` → 400 (CSDL: `CK_PDN_xuatGoc`, `CK_PDN_traLai`).
   2. Chụp **snapshot** `maHang`, `tenHang`, `dvt` từ `HangHoa` vào dòng (phiếu in sau này không đổi khi danh mục đổi tên).
+     Tổ / kho: phải có trong danh mục và đang dùng (sửa phiếu: giá trị đang lưu trỏ tới tổ / kho đã ngừng vẫn giữ được; trường không gửi giữ nguyên).
+     Tìm `keyword` khớp mã phiếu, người đề nghị **hoặc tên tổ**.
   3. Transaction, **khoá phiếu liên kết** (gốc / phiếu trả lại — `UPDLOCK, HOLDLOCK`): hai phiếu cùng trả lại một phiếu gốc xét hạn mức lần lượt.
   4. **Hạn mức trả lại** (`TRA_LAI_SX`): phiếu gốc phải `XUAT_NVL` đã `HOAN_THANH`; mỗi mã phải có trong phiếu gốc và
      `số trả ≤ còn trả được = đã xuất − Σ trả (đã hoàn tất + đang chờ, trừ phiếu bị từ chối)`.
@@ -493,9 +507,11 @@
      Số lượng mỗi dòng trong phép tính = `thucXuat > 0 ? thucXuat : slCan`. Lõi: `services/hanMucTraLai.js`.
   6. Tạo: `maPhieu` theo loại — `PDNX`, `PDDC`, `PDXB`, `PDNN`, `PDTL` + số từ sequence riêng; `trangThai = 'CHO_DUYET'`; **không động kho**.
   7. Sửa: chỉ khi `CHO_DUYET` 🔧; `loaiPhieu`, `phieuXuatGocId`, `phieuTraLaiId` **không sửa được** (muốn đổi → từ chối, lập phiếu mới); kiểm lại hạn mức.
-- **Output:** `201 / 200 { id, maPhieu, loaiPhieu, trangThai, …, nguoiTao: { id, hoTen }, nguoiDuyet, phieuXuatGoc: { id, maPhieu, trangThai },
+- **Output:** `201 / 200 { id, maPhieu, loaiPhieu, trangThai, …, toSanXuat: { id, maTo, tenTo }, khoXuat: { id, maKho, tenKho, diaChi }, khoNhap,
+  nguoiTao: { id, hoTen }, nguoiDuyet, phieuXuatGoc: { id, maPhieu, trangThai },
   phieuTraLai: { id, maPhieu, … }, danhSachHang: [{ hangHoaId, maHang, tenHang, dvt, slCan, thucXuat, donGia, ghiChu }] }` · danh sách: `{ data, total, page, pages }` ·
-  `400` *"Danh sách hàng không được để trống"* / *"Phiếu trả lại phải ghi lý do / mô tả lỗi"* / *"Phiếu trả lại phải chọn phiếu xuất NVL gốc"* /
+  `400` *"Vui lòng chọn tổ sản xuất"* / *"Vui lòng chọn kho xuất"* (phiếu nhập: *"… kho nhận hàng"*) / *"Vui lòng chọn kho nhập"* /
+  *"Kho nhập phải khác kho xuất"* / *"Không tìm thấy tổ sản xuất"* / *"Kho "…" đã ngừng sử dụng"* / *"Danh sách hàng không được để trống"* / *"Phiếu trả lại phải ghi lý do / mô tả lỗi"* / *"Phiếu trả lại phải chọn phiếu xuất NVL gốc"* /
   *"[ma] ten: trả X vượt số còn trả được Y (đã xuất …, đã/đang trả …)"* / *"Phiếu … chưa hoàn tất xuất kho — chưa có hàng để trả lại"* /
   *"[ma] ten không có trong phiếu …"* / *"[ma] ten: xuất bù X vượt số còn bù được Y (đã trả …, đã/đang bù …)"* /
   *"Phiếu … chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"* / *"Chỉ sửa được phiếu đang chờ duyệt"* /
@@ -544,7 +560,7 @@
      `donGia` vào `PhieuDeNghi_ChiTiet` (chỉ bắt buộc với `NHAP_NVL`), Thủ kho điền khi duyệt (F5.3).
 
   6. `lapPhieuKhoHeThong()` (`services/khoService.js`, dùng chung với F4.6): `INSERT PhieuNhapXuat` (`phieuThamChieu = maPhieu đề nghị`,
-     `doiTac = boPhan`, `toSanXuat = boPhan` với `XUAT_SAN_XUAT`) + chi tiết; mỗi dòng gọi **F5.0**.
+     `doiTac` = tên tổ, `toSanXuatId` = tổ của phiếu với `XUAT_SAN_XUAT`) + chi tiết; mỗi dòng gọi **F5.0**.
      Giá nhập cách ly của `TRA_LAI_SX` = bình quân đơn giá các dòng phiếu kho `XUAT_SAN_XUAT` có `phieuThamChieu = mã phiếu gốc` (do chính bước 6 ghi
      khi hoàn tất phiếu gốc — **liên kết bằng chuỗi mã**, `PhieuNhapXuat` không có khoá ngoại tới phiếu đề nghị); dữ liệu chuyển từ hệ cũ thiếu phiếu
      kho gốc → tạm lấy bình quân hiện hành.
@@ -649,7 +665,8 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 
 ## 8. Thay đổi CSDL phát sinh khi đặc tả
 
-> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`. ✅ **S5 (2026-10-29)** — v4. Cả bộ **38/38** ca kiểm thử đạt. S4 chờ GVHD.
+> ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`. ✅ **S5 (2026-10-29)** — v4. ✅ **S4 (2026-11-02)** — v5, chuyển sang khoá ngoại.
+> Cả bộ **43/43** ca kiểm thử đạt.
 > Backend gọi: `EXEC dbo.sp_SinhMa @loai, @ma OUTPUT` (S1) · `SELECT duongDi FROM dbo.fn_VongLapBOM(@thanhPhamId, @vatTuId)` (S3).
 
 | # | Thay đổi | Vì sao | Chức năng |
@@ -657,7 +674,7 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 | S1 | Tạo `SEQUENCE` cho từng loại mã: `seq_KHSX`, `seq_LS`, `seq_QC`, `seq_PN`, `seq_PX`, `seq_PCL`, `seq_PDNX`, `seq_PDDC`, `seq_PDXB`, `seq_PDNN`, `seq_PDTL` | Mã không trùng kể cả sau khi xoá; an toàn khi hai người tạo cùng lúc | F3.3, F4.1, F4.4, F5.1, F5.2, F5.5 |
 | S2 | Thêm cột `donGia DECIMAL(18,4) NOT NULL DEFAULT 0` + `CHECK (donGia >= 0)` vào `PhieuDeNghi_ChiTiet` | Phiếu đề nghị nhập NVL phải mang giá mua thật | F5.3, F5.5 |
 | S3 | Hàm / thủ tục kiểm vòng lặp BOM khi lưu (CTE đệ quy đi xuôi từ vật tư) | Chặn vòng lặp ngay lúc nhập thay vì lúc bóc tách | F3.1 |
-| S4 | FK tới `NguoiDung`, `HangHoa` giữ mặc định **NO ACTION** (đã đúng) → CSDL tự chặn xoá khi đã có chứng từ. Riêng **kho và tổ sản xuất** hiện được lưu dạng **chuỗi tên** (`PhieuDeNghi.khoXuat`, `KeHoachSanXuat.toSanXuat`…) chứ không phải FK → backend phải tự `SELECT COUNT(*)` kiểm đang dùng trước khi xoá; đổi tên kho / tổ sẽ **không** cập nhật phiếu cũ | Khoá / ngừng sử dụng thay vì xoá. Chuyển hẳn sang FK `khoId`, `toSanXuatId` là hướng đúng nhưng tốn công chuyển dữ liệu — **để GVHD quyết** | F1.5, F2.1, F2.3 |
+| S4 | ✅ *(v5)* Kho, tổ sản xuất chuyển từ **chuỗi tên** sang **khoá ngoại** (NO ACTION): `toSanXuatId` ở `HangHoa` (NULL được), `KeHoachSanXuat`, `LenhSanXuat` (NOT NULL), `PhieuNhapXuat` (NULL được); `PhieuDeNghi.boPhan / khoXuat / khoNhap` → `toSanXuatId`, `khoXuatId` (NOT NULL), `khoNhapId`. Thêm `CK_PDN_toBatBuoc` (xuất NVL / trả lại phải có tổ) và `CK_PDN_khoNhap` (chỉ điều chuyển có kho nhập, khác kho xuất). Sau v5: 44 FK · 48 CHECK | Chuỗi tên: đổi tên tổ / kho không cập nhật phiếu cũ, gõ sai một chữ là thành "tổ khác", xoá phải tự đếm theo tên. Khoá ngoại: CSDL tự chặn xoá khi đang dùng, đổi tên hiện ngay mọi nơi. Giữ cách cũ cho `PhieuNhapXuat.doiTac` (đối tác ngoài, tự do) và `TonKho.viTri` (ô ghi chú vị trí) | F2.1, F2.3, F3.3, F4.1, F5.1, F5.2, F5.5 |
 | S5 | Tách loại phiếu kho `KHAC` thành **`NHAP_KHAC`** (mã PN) và **`XUAT_KHAC`** (mã PX) trong `CK_PNX_loai` | Bản gốc: giao diện có cả "Nhập khác" lẫn "Xuất khác" nhưng cùng gửi `KHAC`, backend luôn coi là **xuất** → chọn "Nhập khác" lại bị **trừ kho**. Cần phiếu nhập khác cho kiểm kê thừa, tồn đầu kỳ. Chuyển dữ liệu cũ: `KHAC` → `XUAT_KHAC` (đúng cách bản gốc đã ghi kho) | F5.1, F5.5 |
 
-Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38.
+Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38 · S4: ca 39–43.

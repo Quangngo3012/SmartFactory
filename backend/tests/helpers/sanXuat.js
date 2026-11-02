@@ -1,11 +1,20 @@
 // Dựng nhanh dữ liệu cho kiểm thử MOD-4 qua chính API (hàng hoá → BOM → tồn → kế hoạch đã duyệt → lệnh → phiếu QC).
 // Mỗi ca tự tạo mã riêng: KHÔNG đổi trạng thái bản ghi mẫu — test_schema.sql so số với dữ liệu mẫu nguyên bản.
 import assert from 'node:assert/strict';
+import { QueryTypes } from 'sequelize';
+import sequelize from '../../config/db.js';
 import { api, auth, dangNhap, TK } from './api.js';
 
 export const tk = {};
+// Id danh mục mẫu (sample_data.sql) — tổ / kho gắn vào chứng từ bằng khoá ngoại (S4) nên API nhận id, không nhận tên
+export const dm = {};
 export async function dangNhapTatCa() {
   for (const [vaiTro, email] of Object.entries(TK)) tk[vaiTro] = await dangNhap(email);
+  const [ids] = await sequelize.query(`SELECT
+      (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY') AS toMay,
+      (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-COMP') AS toComp,
+      (SELECT Id FROM dbo.Kho WHERE maKho = 'KHO-DA') AS kho`, { type: QueryTypes.SELECT });
+  Object.assign(dm, ids);
 }
 
 export async function taoHang(ma, loaiHangHoa = 'VAT_TU', donViTinh = 'Cái') {
@@ -37,7 +46,7 @@ export async function taoThanhPhamCoBOM(ma, { dinhMuc = 0.5, tonVatTu = 100 } = 
 
 export async function lapKeHoach(thanhPhamId, soLuong, trangThai = 'CHO_DUYET') {
   const res = await api().post('/api/khsx').set(auth(tk.QUAN_DOC))
-    .send({ toSanXuat: 'Tổ May bọc', trangThai, danhSachThanhPham: [{ thanhPhamId, soLuong }] });
+    .send({ toSanXuatId: dm.toMay, trangThai, danhSachThanhPham: [{ thanhPhamId, soLuong }] });
   assert.equal(res.status, 201, res.body.message);
   return res.body;
 }
@@ -58,7 +67,7 @@ export const xemLenh = (lenhId, token = tk.QUAN_DOC) => api().get(`/api/lenhsx/$
 
 // Lệnh đơn gấp (không kế hoạch) đã báo tiến độ `daLam`
 export async function lenhDaLam(sanPhamId, yeuCau, daLam) {
-  const res = await phatLenh({ toSanXuat: 'Tổ May bọc', danhSachSanPham: [{ sanPhamId, soLuongYeuCau: yeuCau }] });
+  const res = await phatLenh({ toSanXuatId: dm.toMay, danhSachSanPham: [{ sanPhamId, soLuongYeuCau: yeuCau }] });
   assert.equal(res.status, 201, res.body.message);
   if (daLam) assert.equal((await capNhatTienDo(res.body.id, [{ sanPhamId, soLuongDaLam: daLam }])).status, 200);
   return res.body;

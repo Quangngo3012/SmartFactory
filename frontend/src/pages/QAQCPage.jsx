@@ -400,7 +400,7 @@ const QAQCPage = () => {
                   <option value="">-- Không gắn với lệnh nào --</option>
                   {lenhSXList.map(l => (
                     <option key={l.id} value={l.id}>
-                      [{l.maLenh}] {l.toSanXuat} — {l.trangThai === 'CHO_QC' ? 'chờ QC' : 'đang thực hiện'}
+                      [{l.maLenh}] {l.toSanXuat?.tenTo} — {l.trangThai === 'CHO_QC' ? 'chờ QC' : 'đang thực hiện'}
                     </option>
                   ))}
                 </select>
@@ -417,7 +417,7 @@ const QAQCPage = () => {
                 <select className="form-input" value={phieuDeNghi} onChange={e => chonPhieuDeNghi(e.target.value)}>
                   <option value="">-- Chọn phiếu xuất đã duyệt --</option>
                   {dsPhieuXuat.map(p => (
-                    <option key={p.id} value={p.id}>{p.maPhieu} — {p.boPhan || 'không rõ bộ phận'} — {p.trangThai === 'HOAN_THANH' ? 'đã xuất' : 'đã duyệt'}</option>
+                    <option key={p.id} value={p.id}>{p.maPhieu} — {p.toSanXuat?.tenTo || 'không rõ bộ phận'} — {p.trangThai === 'HOAN_THANH' ? 'đã xuất' : 'đã duyệt'}</option>
                   ))}
                 </select>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>

@@ -6,7 +6,7 @@ erDiagram
     INT Id PK "Khoá chính, tự tăng"
     NVARCHAR(30) maLenh UK "Mã lệnh sản xuất"
     INT keHoachId FK "Kế hoạch sản xuất"
-    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    INT toSanXuatId FK "Tổ sản xuất phụ trách (S4)"
     DATETIME2 ngayPhatLenh "Ngày phát lệnh"
     DATETIME2 ngayYeuCau "Ngày yêu cầu hoàn thành"
     INT nguoiPhatLenh FK "Người phát lệnh"

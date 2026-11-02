@@ -32,7 +32,7 @@ export class KeHoachSanXuat extends Model {}
 KeHoachSanXuat.init({
   id: khoaChinh(),
   maKeHoach: { type: DataTypes.STRING(30), allowNull: false, unique: true },
-  toSanXuat: { type: DataTypes.STRING(100), allowNull: false },
+  toSanXuatId: { type: DataTypes.INTEGER, allowNull: false }, // S4 — khoá ngoại ToSanXuat (trước: chuỗi tên tổ)
   ngayLap: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
   nguoiLapId: { type: DataTypes.INTEGER, allowNull: false, field: 'nguoiLap' },
   nguoiDuyetId: { type: DataTypes.INTEGER, allowNull: true, field: 'nguoiDuyet' },
@@ -70,7 +70,8 @@ KHSXNhuCau.init({
   tongCanThiet: so4(),
 }, { sequelize, modelName: 'KHSXNhuCau', tableName: 'KHSX_NhuCau', timestamps: false });
 
-export function lienKetBomKeHoach({ NguoiDung, HangHoa }) {
+export function lienKetBomKeHoach({ NguoiDung, HangHoa, ToSanXuat }) {
+  KeHoachSanXuat.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
   DinhMucBOM.belongsTo(HangHoa, { as: 'thanhPham', foreignKey: 'thanhPhamId' });
   DinhMucBOM.hasMany(DinhMucBOMChiTiet, { as: 'danhSachVatTu', foreignKey: 'bomId' });
   DinhMucBOMChiTiet.belongsTo(HangHoa, { as: 'vatTu', foreignKey: 'vatTuId' });

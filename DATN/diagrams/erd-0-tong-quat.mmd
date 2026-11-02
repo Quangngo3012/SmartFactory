@@ -6,6 +6,8 @@ erDiagram
   HangHoa ||--o{ DinhMucBOM : "thanhPhamId"
   DinhMucBOM ||--o{ DinhMucBOM_ChiTiet : "bomId"
   HangHoa ||--o{ DinhMucBOM_ChiTiet : "vatTuId"
+  ToSanXuat |o--o{ HangHoa : "toSanXuatId"
+  ToSanXuat ||--o{ KeHoachSanXuat : "toSanXuatId"
   LenhSanXuat |o--o{ KiemTraChatLuong : "lenhSanXuatId"
   PhieuDeNghi |o--o{ KiemTraChatLuong : "phieuDeNghiId"
   DoiTac |o--o{ KiemTraChatLuong : "nhaCungCapId"
@@ -16,11 +18,15 @@ erDiagram
   KeHoachSanXuat ||--o{ KHSX_VatTu : "keHoachId"
   HangHoa ||--o{ KHSX_VatTu : "vatTuId"
   KeHoachSanXuat |o--o{ LenhSanXuat : "keHoachId"
+  ToSanXuat ||--o{ LenhSanXuat : "toSanXuatId"
   LenhSanXuat ||--o{ LenhSX_SanPham : "lenhId"
   HangHoa ||--o{ LenhSX_SanPham : "sanPhamId"
   PhieuDeNghi |o--o{ PhieuDeNghi : "phieuXuatGocId"
+  ToSanXuat |o--o{ PhieuDeNghi : "toSanXuatId"
+  Kho ||--o{ PhieuDeNghi : "khoXuatId"
   PhieuDeNghi ||--o{ PhieuDeNghi_ChiTiet : "phieuId"
   HangHoa |o--o{ PhieuDeNghi_ChiTiet : "hangHoaId"
+  ToSanXuat |o--o{ PhieuNhapXuat : "toSanXuatId"
   PhieuNhapXuat ||--o{ PhieuNhapXuat_ChiTiet : "phieuId"
   HangHoa ||--o{ PhieuNhapXuat_ChiTiet : "hangHoaId"
   KiemTraChatLuong ||--o{ QC_ChiTiet : "kiemTraId"
@@ -32,6 +38,4 @@ erDiagram
   PhieuNhapXuat ||--o{ TheKho : "phieuId"
   CauHinhHeThong
   DanhMucMa
-  Kho
   NguoiDung
-  ToSanXuat

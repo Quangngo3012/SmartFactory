@@ -12,7 +12,7 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
     loaiHangHoa: 'VAT_TU',
     donViTinh: '',
     quyCach: '',
-    toSanXuat: '',
+    toSanXuatId: '',
     tonToiThieu: 0,
     giaVon: 0,
     donViMua: '',
@@ -30,7 +30,7 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
         loaiHangHoa: initialData.loaiHangHoa || 'VAT_TU',
         donViTinh: initialData.donViTinh || '',
         quyCach: initialData.quyCach || '',
-        toSanXuat: initialData.toSanXuat || '',
+        toSanXuatId: initialData.toSanXuatId ? String(initialData.toSanXuatId) : '',
         tonToiThieu: initialData.tonToiThieu ?? 0,
         giaVon: initialData.giaVon ?? 0,
         donViMua: initialData.donViMua || '',
@@ -44,7 +44,7 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
         loaiHangHoa: 'VAT_TU',
         donViTinh: '',
         quyCach: '',
-        toSanXuat: '',
+        toSanXuatId: '',
         tonToiThieu: 0,
         giaVon: 0,
         donViMua: '',
@@ -117,6 +117,7 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
           tonToiThieu: soHoa(formData.tonToiThieu),
           giaVon: soHoa(formData.giaVon),
           heSoQuyDoi: soHoa(formData.heSoQuyDoi),
+          toSanXuatId: formData.toSanXuatId ? Number(formData.toSanXuatId) : null, // S4 — khoá ngoại tổ
         })
       });
 
@@ -347,15 +348,16 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
             <div>
               <label style={{ display: 'block', marginBottom: '0.4rem', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Tổ Sản Xuất Phụ Trách</label>
               <select 
-                name="toSanXuat"
-                value={formData.toSanXuat}
+                name="toSanXuatId"
+                value={formData.toSanXuatId}
                 onChange={handleChange}
                 className="input-field"
                 style={{ width: '100%' }}
               >
                 <option value="">-- Chọn tổ phụ trách --</option>
-                {toSanXuatList.map(t => (
-                  <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>
+                {/* Chỉ tổ đang dùng; tổ đã ngừng mà mặt hàng đang gắn thì vẫn hiện để không mất giá trị cũ */}
+                {toSanXuatList.filter(t => t.trangThai || String(t.id) === formData.toSanXuatId).map(t => (
+                  <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai ? '' : ' (ngừng sử dụng)'}</option>
                 ))}
               </select>
               <p style={{ margin: '0.25rem 0 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Dùng để gợi ý sản phẩm nhanh khi lập kế hoạch sản xuất.</p>

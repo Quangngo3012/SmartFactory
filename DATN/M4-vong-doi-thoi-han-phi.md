@@ -126,6 +126,7 @@ Sản xuất mỗi loại 1 cái: *Chỉ cấp 1* dừng ở hai dòng phôi · 
 12. **Quy ước lưu tổ sản xuất.** Theo S4 (chờ GVHD), kế hoạch / hàng hoá / phiếu lưu **tên** tổ — phép đếm "tổ đang được dùng" (MOD-2) cũng so theo tên.
     Khi thử trên trình duyệt phát hiện các ô chọn tổ (hàng hoá, kế hoạch, phiếu kho) lại gửi **mã** tổ → lọc thành phẩm theo tổ ra 0, sửa hàng hoá
     mẫu không tự chọn được tổ. Đã sửa cả 4 ô chọn về gửi tên.
+    → *Cập nhật 02/11:* S4 đã chuyển sang khoá ngoại — các ô chọn gửi **id** tổ (M3 mục 7).
 
 ## 5. Ngoài phần đã làm
 - **Tổng hợp vật tư toàn xưởng** (`tong-hop-vat-tu`) — mở rộng, dùng lại `KHSX_NhuCau`; tab đang ẩn bằng cờ `CO_TONG_HOP_VAT_TU` trong `ProductionPage.jsx`.

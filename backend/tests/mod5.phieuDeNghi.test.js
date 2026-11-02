@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import { api, auth } from './helpers/api.js';
-import { tk, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
+import { tk, dm, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
 
 after(() => sequelize.close());
 before(dangNhapTatCa);
@@ -21,7 +21,7 @@ async function nhapMua(hangHoaId, soLuong, donGia) {
   assert.equal(res.status, 201, res.body.message);
 }
 const lap = (than, token = tk.QUAN_DOC) => api().post('/api/phieudenghi').set(auth(token))
-  .send({ boPhan: 'Tổ May bọc', nguoiDeNghi: 'Tổ trưởng May 1', ...than });
+  .send({ toSanXuatId: dm.toMay, khoXuatId: dm.kho, nguoiDeNghi: 'Tổ trưởng May 1', ...than });
 const sua = (id, than, token = tk.QUAN_DOC) => api().put(`/api/phieudenghi/${id}`).set(auth(token)).send(than);
 const duyet = (id, danhSachHang = [], token = tk.THU_KHO) => api().put(`/api/phieudenghi/${id}/duyet`).set(auth(token)).send({ danhSachHang });
 const tuChoi = (id, lyDo, token = tk.THU_KHO) => api().put(`/api/phieudenghi/${id}/tuchoi`).set(auth(token)).send({ lyDo });
@@ -49,10 +49,11 @@ describe('US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi', () => 
 
   it('US-QD-06 AC1 · lập phiếu Xuất NVL 50 m → PDNX-xxxx Chờ duyệt, chụp mã / tên / ĐVT, CHƯA động kho', async () => {
     const truoc = await ton(vai);
-    const res = await xuatNVL(vai, 50, { khoXuat: 'Kho Dĩ An Bình Dương', lyDo: 'Sản xuất lô lưng ghế 90' });
+    const res = await xuatNVL(vai, 50, { lyDo: 'Sản xuất lô lưng ghế 90' });
     assert.equal(res.status, 201, res.body.message);
     assert.match(res.body.maPhieu, /^PDNX-\d{4}$/);
     assert.equal(res.body.trangThai, 'CHO_DUYET');
+    assert.deepEqual([res.body.toSanXuat.tenTo, res.body.khoXuat.tenKho, res.body.khoNhap], ['Tổ May bọc', 'Kho Dĩ An Bình Dương', null]);
     assert.equal(res.body.nguoiTao.hoTen, 'Quản đốc xưởng');
     const d = res.body.danhSachHang[0];
     assert.deepEqual([d.hangHoaId, d.maHang, d.tenHang, d.dvt, d.slCan, d.thucXuat], [vai, 'VT-QD06-VAI', 'Hàng thử VT-QD06-VAI', 'Met', 50, 0]);
@@ -66,6 +67,38 @@ describe('US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi', () => 
     assert.equal((await api().put(`/api/hanghoa/${hh}`).set(auth(tk.ADMIN)).send({ tenHangHoa: 'Tên mới sau khi lập phiếu' })).status, 200);
     const xem = await api().get(`/api/phieudenghi/${p.id}`).set(auth(tk.QA_QC));
     assert.equal(xem.body.danhSachHang[0].tenHang, 'Hàng thử VT-QD06-DOITEN');
+  });
+
+  it('S4 · bộ phận (tổ) và kho là khoá ngoại: thiếu / sai / trùng theo loại phiếu → đúng câu, không lưu', async () => {
+    const khoKhac = (await api().post('/api/kho').set(auth(tk.ADMIN)).send({ maKho: 'KHO-S4-PDN', tenKho: 'Kho thử S4' })).body.id;
+    const dong = [{ hangHoaId: vai, slCan: 1 }];
+    const ca = [
+      [{ loaiPhieu: 'XUAT_NVL', toSanXuatId: null }, 'Vui lòng chọn tổ sản xuất'],
+      [{ loaiPhieu: 'XUAT_NVL', toSanXuatId: 999999 }, 'Không tìm thấy tổ sản xuất'],
+      [{ loaiPhieu: 'XUAT_NVL', khoXuatId: null }, 'Vui lòng chọn kho xuất'],
+      [{ loaiPhieu: 'NHAP_NVL', khoXuatId: null }, 'Vui lòng chọn kho nhận hàng'],
+      [{ loaiPhieu: 'XUAT_DIEU_CHUYEN' }, 'Vui lòng chọn kho nhập'],
+      [{ loaiPhieu: 'XUAT_DIEU_CHUYEN', khoNhapId: dm.kho }, 'Kho nhập phải khác kho xuất'],
+    ];
+    const [{ n: truoc }] = await chon('SELECT COUNT(*) AS n FROM dbo.PhieuDeNghi');
+    for (const [than, cau] of ca) {
+      const res = await lap({ ...than, danhSachHang: dong });
+      assert.deepEqual([res.status, res.body.message], [400, cau], JSON.stringify(than));
+    }
+    assert.equal((await chon('SELECT COUNT(*) AS n FROM dbo.PhieuDeNghi'))[0].n, truoc);
+
+    // Điều chuyển đúng → có kho nhập; loại khác gửi kho nhập thì bỏ qua (CK_PDN_khoNhap); xuất bán không bắt buộc tổ
+    const dc = await lap({ loaiPhieu: 'XUAT_DIEU_CHUYEN', khoNhapId: khoKhac, danhSachHang: dong });
+    assert.deepEqual([dc.status, dc.body.khoNhap?.tenKho], [201, 'Kho thử S4'], dc.body.message);
+    const ban = await lap({ loaiPhieu: 'XUAT_BAN', toSanXuatId: null, khoNhapId: khoKhac, danhSachHang: dong });
+    assert.deepEqual([ban.status, ban.body.toSanXuatId, ban.body.khoNhapId], [201, null, null], ban.body.message);
+    // Sửa phiếu: đổi tổ được; không gửi kho → giữ kho cũ; tìm theo tên tổ
+    const doi = await sua(dc.body.id, { toSanXuatId: dm.toComp, danhSachHang: dong });
+    assert.deepEqual([doi.status, doi.body.toSanXuat?.tenTo, doi.body.khoXuatId, doi.body.khoNhapId], [200, 'Tổ Composite', dm.kho, khoKhac]);
+    const tim = await api().get('/api/phieudenghi?keyword=Composite&limit=100').set(auth(tk.THU_KHO));
+    assert.ok(tim.body.data.some((p) => p.id === dc.body.id));
+    assert.ok(tim.body.data.every((p) => p.toSanXuat?.tenTo === 'Tổ Composite'));
+    for (const id of [dc.body.id, ban.body.id]) await tuChoi(id, 'Phiếu thử S4');
   });
 
   it('US-QD-06 AC2 · phiếu gốc đã xuất 50 m, trả 8 m "Vải loang màu" → PDTL-xxxx Chờ duyệt, nối với phiếu gốc', async () => {
@@ -198,7 +231,7 @@ describe('US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho', () => {
     assert.deepEqual(await ton(vai), { soLuong: 55, giaTriTon: 605000, donGiaBinhQuan: 11000, soLuongCachLy: 0, giaTriCachLy: 0 });
 
     const [pk] = await chon('SELECT * FROM dbo.PhieuNhapXuat WHERE Id = :id', { id: res.phieuKho.id });
-    assert.deepEqual([pk.phieuThamChieu, pk.toSanXuat, pk.nguoiThucHien], [res.maPhieu, 'Tổ May bọc', 2]);
+    assert.deepEqual([pk.phieuThamChieu, pk.toSanXuatId, pk.doiTac, pk.nguoiThucHien], [res.maPhieu, dm.toMay, 'Tổ May bọc', 2]);
     const [the] = await chon('SELECT * FROM dbo.TheKho WHERE phieuId = :id', { id: res.phieuKho.id });
     assert.deepEqual([the.loaiGiaoDich, the.soLuongGiaoDich, the.tonTruoc, the.tonSau, the.donGiaVon, the.loaiTon],
       ['XUAT', 45, 100, 55, 11000, 'THUONG']);
@@ -272,10 +305,11 @@ describe('US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho', () => {
   });
 
   it('F5.5 · ánh xạ loại phiếu: xuất bán → XUAT_BAN, điều chuyển → XUAT_KHAC (S5), nhập NVL → NHAP_MUA với đơn giá THẬT', async () => {
-    const ban = await diHet(await lap({ loaiPhieu: 'XUAT_BAN', boPhan: 'Đại lý Bình Dương', maSoThue: '3700000000', danhSachHang: [{ hangHoaId: vit, slCan: 1 }] }));
+    const ban = await diHet(await lap({ loaiPhieu: 'XUAT_BAN', toSanXuatId: null, maSoThue: '3700000000', danhSachHang: [{ hangHoaId: vit, slCan: 1 }] }));
     assert.match(ban.maPhieu, /^PDXB-/);
     assert.equal(ban.phieuKho.loaiPhieu, 'XUAT_BAN');
-    const dc = await diHet(await lap({ loaiPhieu: 'XUAT_DIEU_CHUYEN', khoNhap: 'Kho Thành Phẩm', danhSachHang: [{ hangHoaId: vit, slCan: 1 }] }));
+    const khoNhapId = (await api().post('/api/kho').set(auth(tk.ADMIN)).send({ maKho: 'KHO-F55', tenKho: 'Kho Thành Phẩm F5.5' })).body.id;
+    const dc = await diHet(await lap({ loaiPhieu: 'XUAT_DIEU_CHUYEN', khoNhapId, danhSachHang: [{ hangHoaId: vit, slCan: 1 }] }));
     assert.match(dc.maPhieu, /^PDDC-/);
     assert.equal(dc.phieuKho.loaiPhieu, 'XUAT_KHAC');
 
@@ -363,8 +397,9 @@ describe('US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù'
     assert.equal((await duyet(a.id)).status, 200);
     // Phiếu B lọt qua khi lập cùng lúc với A (giả lập bằng cách ghi thẳng CSDL) — bước hoàn tất là chốt chặn cuối
     const [{ id: b }] = await chon(`
-      INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, lyDo, trangThai, nguoiTao, boPhan)
-      OUTPUT INSERTED.Id AS id VALUES ('PDTL-T901', 'TRA_LAI_SX', :goc, N'Lỗi dệt', 'DA_DUYET', 3, N'Tổ May bọc')`, { goc: goc2.id });
+      INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, lyDo, trangThai, nguoiTao, toSanXuatId, khoXuatId)
+      OUTPUT INSERTED.Id AS id VALUES ('PDTL-T901', 'TRA_LAI_SX', :goc, N'Lỗi dệt', 'DA_DUYET', 3, :to, :kho)`,
+    { goc: goc2.id, to: dm.toMay, kho: dm.kho });
     await chon(`INSERT dbo.PhieuDeNghi_ChiTiet (phieuId, hangHoaId, maHang, tenHang, dvt, slCan)
       OUTPUT INSERTED.Id VALUES (:b, :vit, 'VT-TK05-AC6', N'Hàng thử VT-TK05-AC6', N'Cái', 6)`, { b, vit });
 

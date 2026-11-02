@@ -21,7 +21,7 @@ LenhSanXuat.init({
   id: khoaChinh(),
   maLenh: { type: DataTypes.STRING(30), allowNull: false, unique: true },
   keHoachId: khoaNgoai(true),                       // null = đơn gấp, không qua kế hoạch (US-QD-04 AC2)
-  toSanXuat: { type: DataTypes.STRING(100), allowNull: false },
+  toSanXuatId: { type: DataTypes.INTEGER, allowNull: false }, // S4 — khoá ngoại ToSanXuat (trước: chuỗi tên tổ)
   ngayPhatLenh: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
   ngayYeuCau: { type: DataTypes.DATE, allowNull: true },
   nguoiPhatLenhId: khoaNgoai(false, 'nguoiPhatLenh'),
@@ -79,7 +79,8 @@ QCPhieuKhoSinhRa.init({
   phieuNhapXuatId: { type: DataTypes.INTEGER, allowNull: false, primaryKey: true },
 }, { sequelize, modelName: 'QCPhieuKhoSinhRa', tableName: 'QC_PhieuKhoSinhRa', timestamps: false });
 
-export function lienKetSanXuatQC({ NguoiDung, HangHoa, KeHoachSanXuat, PhieuDeNghi, DoiTac, PhieuNhapXuat }) {
+export function lienKetSanXuatQC({ NguoiDung, HangHoa, KeHoachSanXuat, PhieuDeNghi, DoiTac, PhieuNhapXuat, ToSanXuat }) {
+  LenhSanXuat.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
   LenhSanXuat.belongsTo(KeHoachSanXuat, { as: 'keHoach', foreignKey: 'keHoachId' });
   LenhSanXuat.belongsTo(NguoiDung, { as: 'nguoiPhatLenh', foreignKey: 'nguoiPhatLenhId' });
   LenhSanXuat.hasMany(LenhSXSanPham, { as: 'danhSachSanPham', foreignKey: 'lenhId' });

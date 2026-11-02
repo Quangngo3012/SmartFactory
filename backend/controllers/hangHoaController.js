@@ -2,10 +2,14 @@
 import { Op, QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import HangHoa from '../models/HangHoa.js';
+import { ToSanXuat } from '../models/DanhMuc.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { layToSanXuat } from '../utils/danhMucHopLe.js';
 import { mauLike } from '../utils/timKiem.js';
 
-const TRUONG_SUA = ['tenHangHoa', 'loaiHangHoa', 'donViTinh', 'quyCach', 'toSanXuat', 'tonToiThieu', 'giaVon'];
+const TRUONG_SUA = ['tenHangHoa', 'loaiHangHoa', 'donViTinh', 'quyCach', 'tonToiThieu', 'giaVon'];
+// Kèm tổ phụ trách (S4 — khoá ngoại) để giao diện hiện tên tổ, không phải tra lại danh mục
+const KEM_TO = [{ model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] }];
 
 async function timHangHoa(id) {
   const hh = await HangHoa.findByPk(id);
@@ -26,21 +30,21 @@ function chuanHoaQuyDoi({ kieuQuyDoi = 'KHONG', donViMua = '', heSoQuyDoi = 0 })
 
 // F2.1 · GET /api/hanghoa — có ?page → { data, total, page, pages }; không có → mảng (cho các ô chọn)
 export const getDanhSachHangHoa = async (req, res) => {
-  const { keyword, loaiHangHoa, toSanXuat } = req.query;
+  const { keyword, loaiHangHoa, toSanXuatId } = req.query;
   const where = {};
   if (keyword) {
     const mau = mauLike(keyword);
     where[Op.or] = [{ maHangHoa: { [Op.like]: mau } }, { tenHangHoa: { [Op.like]: mau } }];
   }
   if (loaiHangHoa) where.loaiHangHoa = String(loaiHangHoa);
-  if (toSanXuat) where.toSanXuat = String(toSanXuat);
+  if (toSanXuatId) where.toSanXuatId = Number(toSanXuatId) || 0;
   const order = [['createdAt', 'DESC'], ['id', 'DESC']];
 
-  if (!req.query.page) return res.json(await HangHoa.findAll({ where, order }));
+  if (!req.query.page) return res.json(await HangHoa.findAll({ where, order, include: KEM_TO }));
 
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
-  const { count, rows } = await HangHoa.findAndCountAll({ where, order, limit, offset: (page - 1) * limit });
+  const { count, rows } = await HangHoa.findAndCountAll({ where, order, include: KEM_TO, limit, offset: (page - 1) * limit });
   res.json({ data: rows, total: count, page, pages: Math.ceil(count / limit) });
 };
 
@@ -48,6 +52,7 @@ export const getDanhSachHangHoa = async (req, res) => {
 export const taoHangHoa = async (req, res) => {
   const b = req.body;
   if (await HangHoa.count({ where: { maHangHoa: b.maHangHoa } })) throw new LoiNghiepVu(400, 'Mã hàng hoá đã tồn tại');
+  const to = await layToSanXuat(b.toSanXuatId, { batBuoc: false });
 
   const hh = await HangHoa.create({
     maHangHoa: b.maHangHoa,
@@ -55,12 +60,12 @@ export const taoHangHoa = async (req, res) => {
     loaiHangHoa: b.loaiHangHoa,
     donViTinh: b.donViTinh,
     quyCach: b.quyCach ?? '',
-    toSanXuat: b.toSanXuat ?? '',
+    toSanXuatId: to?.id ?? null,
     tonToiThieu: b.tonToiThieu ?? 0,
     giaVon: b.giaVon ?? 0,
     ...chuanHoaQuyDoi(b),
   });
-  res.status(201).json(hh);
+  res.status(201).json(await hh.reload({ include: KEM_TO }));
 };
 
 // F2.1 · PUT /api/hanghoa/:id — ADMIN. Mã hàng KHÔNG đổi được: đã in trên phiếu, thẻ kho, BOM
@@ -72,6 +77,9 @@ export const capNhatHangHoa = async (req, res) => {
   }
 
   for (const truong of TRUONG_SUA) if (b[truong] !== undefined) hh[truong] = b[truong];
+  if (b.toSanXuatId !== undefined) {
+    hh.toSanXuatId = (await layToSanXuat(b.toSanXuatId, { batBuoc: false, hienTai: hh.toSanXuatId }))?.id ?? null;
+  }
   if (b.kieuQuyDoi !== undefined || b.donViMua !== undefined || b.heSoQuyDoi !== undefined) {
     Object.assign(hh, chuanHoaQuyDoi({
       kieuQuyDoi: b.kieuQuyDoi ?? hh.kieuQuyDoi,
@@ -80,7 +88,7 @@ export const capNhatHangHoa = async (req, res) => {
     }));
   }
   await hh.save();
-  res.json(hh);
+  res.json(await hh.reload({ include: KEM_TO }));
 };
 
 // F2.1 · DELETE /api/hanghoa/:id — ADMIN

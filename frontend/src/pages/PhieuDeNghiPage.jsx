@@ -10,13 +10,6 @@ import { API_BASE_URL } from '../services/api';
 
 const PAGE_SIZE = 20;
 
-const KHO_OPTIONS = [
-  'Kho Dĩ An Bình Dương',
-  'Kho Tổng',
-  'Kho Thành Phẩm',
-  'Kho Nguyên Vật Liệu',
-];
-
 const LOAI_OPTIONS = [
   { value: 'XUAT_NVL',         label: 'Xuất NVL / BTP sản xuất' },
   { value: 'XUAT_DIEU_CHUYEN', label: 'Xuất điều chuyển nội bộ' },
@@ -27,6 +20,8 @@ const LOAI_OPTIONS = [
 
 // Loại phiếu làm TĂNG tồn (nhập)
 const LOAI_NHAP = ['NHAP_NVL', 'TRA_LAI_SX'];
+// Loại phiếu bắt buộc chọn tổ (bộ phận) — CSDL: CK_PDN_toBatBuoc
+const LOAI_CAN_TO = ['XUAT_NVL', 'TRA_LAI_SX'];
 
 const TRANG_THAI_MAP = {
   CHO_DUYET:  { label: 'Chờ duyệt',  color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' },
@@ -56,9 +51,9 @@ const emptyForm = () => ({
   loaiPhieu: 'XUAT_NVL',
   ngay: new Date().toISOString().split('T')[0],
   nguoiDeNghi: '',
-  boPhan: '',
-  khoXuat: '',
-  khoNhap: '',
+  toSanXuatId: '',    // S4 — khoá ngoại (chuỗi cho ô chọn)
+  khoXuatId: '',      // kho NHẬN với phiếu nhập
+  khoNhapId: '',      // XUAT_DIEU_CHUYEN
   lyDo: '',
   phuongTienVC: '',
   benChiuPhiVC: '',
@@ -76,29 +71,10 @@ function emptyRow() {
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
-// Dropdown + ô gõ tay "Khác..." — PHẢI khai báo ngoài component trang: khai báo bên trong thì mỗi lần gõ React dựng lại cả form,
-// ô nhập mất con trỏ (cùng lỗi đã gặp ở QAQCPage). Bản cũ còn một lỗi: chọn "Khác..." đặt giá trị rỗng → ô gõ tay không bao giờ hiện.
-const SelectOrInput = ({ options, value, onChange, placeholder = '', style }) => {
-  const [goTay, setGoTay] = useState(false);
-  const laKhac = goTay || (!!value && !options.includes(value));
-  return (
-    <>
-      <select
-        value={laKhac ? 'Khác' : value}
-        onChange={e => { const v = e.target.value; setGoTay(v === 'Khác'); onChange(v === 'Khác' ? '' : v); }}
-        style={style}
-      >
-        <option value="">-- Chọn --</option>
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
-        <option value="Khác">Khác...</option>
-      </select>
-      {laKhac && (
-        <input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-          style={{ ...style, marginTop: '0.4rem' }} autoFocus />
-      )}
-    </>
-  );
-};
+// S4 — tổ / kho là khoá ngoại nên KHÔNG còn ô "Khác..." gõ tay (bản cũ gõ tay → chuỗi tự do, đếm "đang dùng" lệch).
+// Ô chọn: mục đang dùng + mục đang gắn với phiếu (dù đã ngừng) để sửa phiếu cũ không mất giá trị.
+const tuyChon = (ds, dangChon) => ds.filter(x => x.trangThai !== false || String(x.id) === String(dangChon));
+const chuoiId = (id) => (id ? String(id) : '');
 
 const maCua = (ref) => (ref && typeof ref === 'object' ? ref.maPhieu : '') || '';
 
@@ -193,11 +169,11 @@ const PrintView = ({ phieu, congTy }) => {
         <strong>{phieu.nguoiDeNghi || '……………………………………'}</strong>
         &nbsp;&nbsp;&nbsp;
         <span style={s.label}>Bộ phận:</span>
-        <strong>{phieu.boPhan || '………………'}</strong>
+        <strong>{phieu.toSanXuat?.tenTo || '………………'}</strong>
       </div>
       <div style={s.line}>
         <span style={s.label}>Kho {isNhap ? 'nhập' : 'xuất'} hàng:</span>
-        <strong>{phieu.khoXuat || '……………………………………'}</strong>
+        <strong>{phieu.khoXuat?.tenKho || '……………………………………'}</strong>
         {isTraLai && <>&nbsp;&nbsp;<em>(khu cách ly – chờ QC xử lý)</em></>}
       </div>
       {isTraLai && (
@@ -211,7 +187,7 @@ const PrintView = ({ phieu, congTy }) => {
         <>
           <div style={s.line}>
             <span style={s.label}>Kho nhập hàng:</span>
-            <strong>{phieu.khoNhap || '……………………'}</strong>
+            <strong>{phieu.khoNhap?.tenKho || '……………………'}</strong>
             &nbsp;&nbsp;&nbsp;
             <span style={s.label}>Phương tiện VC:</span>
             <strong>{phieu.phuongTienVC || '………………'}</strong>
@@ -399,9 +375,12 @@ const PhieuDeNghiPage = () => {
   const handleFilter = () => fetchList(1, filterLoai, filterTrang, filterFrom, filterTo, keyword);
 
   // ── Form helpers ──────────────────────────────────────────────────────────
+  // Kho mặc định cho phiếu mới: kho đang dùng đầu tiên (S5 — xưởng dùng một kho chung)
+  const khoMacDinh = () => chuoiId(khoList.find(k => k.trangThai !== false)?.id);
+
   const openCreate = () => {
     setEditingPhieu(null);
-    setFormData(emptyForm());
+    setFormData({ ...emptyForm(), khoXuatId: khoMacDinh() });
     fetchNguonLienKet();
     setShowForm(true);
   };
@@ -412,9 +391,9 @@ const PhieuDeNghiPage = () => {
       loaiPhieu:    phieu.loaiPhieu,
       ngay:         phieu.ngay ? new Date(phieu.ngay).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       nguoiDeNghi:  phieu.nguoiDeNghi || '',
-      boPhan:       phieu.boPhan || '',
-      khoXuat:      phieu.khoXuat || '',
-      khoNhap:      phieu.khoNhap || '',
+      toSanXuatId:  chuoiId(phieu.toSanXuatId),
+      khoXuatId:    chuoiId(phieu.khoXuatId),
+      khoNhapId:    chuoiId(phieu.khoNhapId),
       lyDo:         phieu.lyDo || '',
       phuongTienVC: phieu.phuongTienVC || '',
       benChiuPhiVC: phieu.benChiuPhiVC || '',
@@ -457,8 +436,9 @@ const PhieuDeNghiPage = () => {
         ...p,
         phieuXuatGoc: laTraLai ? id : '',
         phieuTraLai:  laTraLai ? '' : id,
-        boPhan:  p.boPhan  || nguon?.boPhan  || '',
-        khoXuat: p.khoXuat || nguon?.khoXuat || '',
+        // Trả lại / xuất bù mặc định cùng tổ, cùng kho với phiếu nguồn
+        toSanXuatId: p.toSanXuatId || chuoiId(nguon?.toSanXuatId),
+        khoXuatId:   p.khoXuatId   || chuoiId(nguon?.khoXuatId),
         ghiChu:  p.ghiChu  || (!laTraLai && nguon?.maPhieu ? `Xuất bù hàng lỗi theo phiếu trả lại ${nguon.maPhieu}` : ''),
         danhSachHang: rows.length ? rows : [emptyRow()],
       }));
@@ -468,7 +448,7 @@ const PhieuDeNghiPage = () => {
   // Lối tắt từ màn chi tiết: "Trả lại hàng lỗi" / "Xuất bù"
   const taoTuPhieu = (loai, nguon) => {
     setEditingPhieu(null);
-    setFormData({ ...emptyForm(), loaiPhieu: loai });
+    setFormData({ ...emptyForm(), loaiPhieu: loai, khoXuatId: khoMacDinh() });
     fetchNguonLienKet();
     setShowDetail(false);
     setShowForm(true);
@@ -514,6 +494,12 @@ const PhieuDeNghiPage = () => {
       if (!formData.phieuXuatGoc) { toast.error('Chọn phiếu xuất NVL gốc của hàng bị lỗi'); return; }
       if (!formData.lyDo.trim())  { toast.error('Ghi lý do trả lại / mô tả lỗi'); return; }
     }
+    if (LOAI_CAN_TO.includes(formData.loaiPhieu) && !formData.toSanXuatId) { toast.error('Chọn bộ phận (tổ sản xuất)'); return; }
+    if (!formData.khoXuatId) { toast.error('Chọn kho'); return; }
+    if (formData.loaiPhieu === 'XUAT_DIEU_CHUYEN') {
+      if (!formData.khoNhapId) { toast.error('Chọn kho nhập'); return; }
+      if (formData.khoNhapId === formData.khoXuatId) { toast.error('Kho nhập phải khác kho xuất'); return; }
+    }
 
     // Phiếu liên kết: bỏ dòng số lượng 0 (không trả / không bù mã đó)
     const validRows = coLienKet
@@ -538,7 +524,10 @@ const PhieuDeNghiPage = () => {
         headers: { ...hdrs, 'Content-Type': 'application/json' },
         // Tên trường theo đặc tả F5.2 (…Id); mã / tên / ĐVT do máy chủ chụp từ danh mục, không gửi
         body: JSON.stringify({
-          ...Object.fromEntries(Object.entries(formData).filter(([k]) => !['phieuXuatGoc', 'phieuTraLai', 'danhSachHang'].includes(k))),
+          ...Object.fromEntries(Object.entries(formData).filter(([k]) => !['phieuXuatGoc', 'phieuTraLai', 'danhSachHang', 'toSanXuatId', 'khoXuatId', 'khoNhapId'].includes(k))),
+          toSanXuatId: formData.toSanXuatId ? Number(formData.toSanXuatId) : null,
+          khoXuatId:   Number(formData.khoXuatId),
+          khoNhapId:   formData.loaiPhieu === 'XUAT_DIEU_CHUYEN' ? Number(formData.khoNhapId) : null,
           phieuXuatGocId: formData.phieuXuatGoc ? Number(formData.phieuXuatGoc) : null,
           phieuTraLaiId:  formData.phieuTraLai ? Number(formData.phieuTraLai) : null,
           danhSachHang: validRows.map(r => ({ hangHoaId: Number(r.hangHoaId), slCan: Number(r.slCan), ghiChu: r.ghiChu || '' })),
@@ -641,12 +630,6 @@ const PhieuDeNghiPage = () => {
   const labelCls = { display: 'block', marginBottom: '0.35rem', fontSize: '0.82rem', color: 'var(--text-secondary)' };
   const chip = (color) => ({ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.2rem 0.55rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, color, background: 'rgba(255,255,255,0.05)', border: `1px solid ${color}40` });
 
-  // Danh mục kho lấy từ API (chỉ kho đang dùng); nếu DB chưa có kho nào thì fallback về danh sách mặc định
-  const khoOptions = (() => {
-    const fromApi = khoList.filter(k => k.trangThai !== false).map(k => k.tenKho);
-    return fromApi.length ? fromApi : KHO_OPTIONS;
-  })();
-
   const FormModal = () => {
     const laTraLai = formData.loaiPhieu === 'TRA_LAI_SX';
     const laNhap = LOAI_NHAP.includes(formData.loaiPhieu);
@@ -689,7 +672,7 @@ const PhieuDeNghiPage = () => {
                 )}
                 {dsNguonXuat.map(x => (
                   <option key={x.id} value={x.id}>
-                    {x.maPhieu} — {x.boPhan || 'không rõ bộ phận'} — {x.ngay ? new Date(x.ngay).toLocaleDateString('vi-VN') : ''}
+                    {x.maPhieu} — {x.toSanXuat?.tenTo || 'không rõ bộ phận'} — {x.ngay ? new Date(x.ngay).toLocaleDateString('vi-VN') : ''}
                   </option>
                 ))}
               </select>
@@ -711,7 +694,7 @@ const PhieuDeNghiPage = () => {
                 )}
                 {dsNguonTraLai.map(x => (
                   <option key={x.id} value={x.id}>
-                    {x.maPhieu} — trả lại từ {maCua(x.phieuXuatGoc)} — {x.boPhan || ''}
+                    {x.maPhieu} — trả lại từ {maCua(x.phieuXuatGoc)} — {x.toSanXuat?.tenTo || ''}
                   </option>
                 ))}
               </select>
@@ -725,39 +708,41 @@ const PhieuDeNghiPage = () => {
               <input value={formData.nguoiDeNghi} onChange={e => setFormData(p => ({ ...p, nguoiDeNghi: e.target.value }))} style={inputCls} placeholder="Họ tên..." />
             </div>
             <div>
-              <label style={labelCls}>Bộ phận</label>
-              <SelectOrInput
-                options={toSanXuatList.map(t => t.tenTo)}
-                value={formData.boPhan}
-                onChange={v => setFormData(p => ({ ...p, boPhan: v }))}
-                placeholder="Nhập tên bộ phận..."
-                style={inputCls}
-              />
+              <label style={labelCls}>
+                Bộ phận (tổ sản xuất){LOAI_CAN_TO.includes(formData.loaiPhieu) && <span style={{ color: 'red' }}> *</span>}
+              </label>
+              <select value={formData.toSanXuatId} onChange={e => setFormData(p => ({ ...p, toSanXuatId: e.target.value }))} style={inputCls}>
+                <option value="">-- Chọn tổ --</option>
+                {tuyChon(toSanXuatList, formData.toSanXuatId).map(t => (
+                  <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai === false ? ' (ngừng sử dụng)' : ''}</option>
+                ))}
+              </select>
             </div>
           </div>
 
           {/* Kho */}
           <div style={{ display: 'grid', gridTemplateColumns: formData.loaiPhieu === 'XUAT_DIEU_CHUYEN' ? '1fr 1fr' : '1fr', gap: '1rem' }}>
             <div>
-              <label style={labelCls}>Kho {laNhap ? 'nhập' : 'xuất'}{laTraLai ? ' (khu cách ly)' : ''}</label>
-              <SelectOrInput
-                options={khoOptions}
-                value={formData.khoXuat}
-                onChange={v => setFormData(p => ({ ...p, khoXuat: v }))}
-                placeholder="Nhập tên kho..."
-                style={inputCls}
-              />
+              <label style={labelCls}>Kho {laNhap ? 'nhập' : 'xuất'}{laTraLai ? ' (khu cách ly)' : ''} <span style={{ color: 'red' }}>*</span></label>
+              <select value={formData.khoXuatId} onChange={e => setFormData(p => ({ ...p, khoXuatId: e.target.value }))} style={inputCls}>
+                <option value="">-- Chọn kho --</option>
+                {tuyChon(khoList, formData.khoXuatId).map(k => (
+                  <option key={k.id} value={k.id}>{k.tenKho}{k.trangThai === false ? ' (ngừng sử dụng)' : ''}</option>
+                ))}
+              </select>
+              {!khoList.length && (
+                <div style={{ fontSize: '0.75rem', color: '#f59e0b', marginTop: '0.35rem' }}>Chưa có kho nào — Quản trị thêm kho ở Cài đặt → Quản lý kho.</div>
+              )}
             </div>
             {formData.loaiPhieu === 'XUAT_DIEU_CHUYEN' && (
               <div>
-                <label style={labelCls}>Kho nhập</label>
-                <SelectOrInput
-                  options={khoOptions}
-                  value={formData.khoNhap}
-                  onChange={v => setFormData(p => ({ ...p, khoNhap: v }))}
-                  placeholder="Nhập tên kho đích..."
-                  style={inputCls}
-                />
+                <label style={labelCls}>Kho nhập <span style={{ color: 'red' }}>*</span></label>
+                <select value={formData.khoNhapId} onChange={e => setFormData(p => ({ ...p, khoNhapId: e.target.value }))} style={inputCls}>
+                  <option value="">-- Chọn kho đích --</option>
+                  {tuyChon(khoList, formData.khoNhapId).filter(k => String(k.id) !== formData.khoXuatId).map(k => (
+                    <option key={k.id} value={k.id}>{k.tenKho}{k.trangThai === false ? ' (ngừng sử dụng)' : ''}</option>
+                  ))}
+                </select>
               </div>
             )}
           </div>
@@ -1049,12 +1034,12 @@ const PhieuDeNghiPage = () => {
                 ['Loại phiếu', LOAI_OPTIONS.find(o => o.value === p.loaiPhieu)?.label + (p.phieuTraLai ? ' (xuất bù)' : '')],
                 ['Ngày', p.ngay ? new Date(p.ngay).toLocaleDateString('vi-VN') : '—'],
                 ['Người đề nghị', p.nguoiDeNghi || '—'],
-                ['Bộ phận', p.boPhan || '—'],
-                [laNhap ? 'Kho nhập' : 'Kho xuất', (p.khoXuat || '—') + (p.loaiPhieu === 'TRA_LAI_SX' ? ' (cách ly)' : '')],
+                ['Bộ phận', p.toSanXuat?.tenTo || '—'],
+                [laNhap ? 'Kho nhập' : 'Kho xuất', (p.khoXuat?.tenKho || '—') + (p.loaiPhieu === 'TRA_LAI_SX' ? ' (cách ly)' : '')],
                 ['Người tạo', p.nguoiTao?.hoTen || '—'],
                 ...(p.phieuXuatGoc ? [['Phiếu xuất gốc', maCua(p.phieuXuatGoc)]] : []),
                 ...(p.phieuTraLai  ? [['Xuất bù cho phiếu', maCua(p.phieuTraLai)]] : []),
-                ...(p.khoNhap    ? [['Kho nhập', p.khoNhap]] : []),
+                ...(p.khoNhap    ? [['Kho nhập', p.khoNhap.tenKho]] : []),
                 ...(p.lyDo      ? [[p.loaiPhieu === 'TRA_LAI_SX' ? 'Mô tả lỗi' : 'Lý do', p.lyDo]] : []),
                 ...(p.nguoiDuyet ? [['Người duyệt', p.nguoiDuyet?.hoTen]] : []),
               ].map(([lbl, val]) => (
@@ -1220,7 +1205,7 @@ const PhieuDeNghiPage = () => {
                   </td>
                   <td style={{ padding: '0.85rem 1rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>{p.ngay ? new Date(p.ngay).toLocaleDateString('vi-VN') : '—'}</td>
                   <td style={{ padding: '0.85rem 1rem', fontSize: '0.82rem' }}>{p.nguoiDeNghi || '—'}</td>
-                  <td style={{ padding: '0.85rem 1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{p.boPhan || '—'}</td>
+                  <td style={{ padding: '0.85rem 1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{p.toSanXuat?.tenTo || '—'}</td>
                   <td style={{ padding: '0.85rem 1rem', fontSize: '0.82rem', textAlign: 'center' }}>{p.danhSachHang?.length || 0}</td>
                   <td style={{ padding: '0.85rem 1rem' }}><StatusBadge s={p.trangThai} /></td>
                   <td style={{ padding: '0.85rem 1rem' }}>

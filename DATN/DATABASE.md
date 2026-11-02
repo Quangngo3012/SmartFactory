@@ -6,6 +6,7 @@
 > Phiên bản 2 (2026-10-05): đã đối chiếu từng model trong `backend/models`, chạy thật trên SQL Server 2019 Express.
 > Phiên bản 3 (2026-10-18): thêm S1 sinh mã bằng SEQUENCE, S2 đơn giá phiếu đề nghị, S3 kiểm vòng lặp BOM (theo `B5-module-ipo.md` mục 8) — **36/36 ca kiểm thử đạt**.
 > Phiên bản 4 (2026-10-29): S5 tách loại phiếu kho `KHAC` → `NHAP_KHAC` / `XUAT_KHAC` — 38/38 ca kiểm thử (ca 37–38).
+> Phiên bản 5 (2026-11-02): S4 — tổ sản xuất, kho chuyển từ **chuỗi tên** sang **khoá ngoại** (`toSanXuatId`, `khoXuatId`, `khoNhapId`) + 2 CHECK theo loại phiếu đề nghị — **43/43 ca** (ca 39–43).
 
 ---
 
@@ -13,10 +14,10 @@
 
 | File | Nội dung |
 |---|---|
-| [`sql/schema.sql`](sql/schema.sql) | 23 bảng nghiệp vụ + bảng `DanhMucMa`, 37 khoá ngoại, 46 CHECK, 23 index, 11 sequence + `sp_SinhMa` / `sp_DongBoSequence` (chạy lại được nhiều lần) |
+| [`sql/schema.sql`](sql/schema.sql) | 23 bảng nghiệp vụ + bảng `DanhMucMa`, 44 khoá ngoại, 48 CHECK, 23 index, 11 sequence + `sp_SinhMa` / `sp_DongBoSequence` (chạy lại được nhiều lần) |
 | [`sql/bom_mrp.sql`](sql/bom_mrp.sql) | Bóc tách BOM đa cấp bằng **CTE đệ quy** + tồn khả dụng (bản SQL của `khsxController.js`) + `fn_VongLapBOM` kiểm vòng lặp khi lưu BOM |
 | [`sql/sample_data.sql`](sql/sample_data.sql) | Dữ liệu mẫu trích từ dữ liệu thật (lưng ghế composite, BOM 2 cấp) + kịch bản tồn khả dụng |
-| [`sql/test_schema.sql`](sql/test_schema.sql) | 38 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
+| [`sql/test_schema.sql`](sql/test_schema.sql) | 43 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
 
 Máy dev: SQL Server 2019 Express, instance `.\SQLEXPRESS`, CSDL `QLSX_XuongGT` (collation `Vietnamese_CI_AS`).
 Chạy script bằng **`sql/chay-sql.ps1`** (PowerShell + `System.Data.SqlClient` có sẵn trong Windows, đăng nhập Windows) — từ 26/10/2026
@@ -25,8 +26,8 @@ máy dev **thiếu ODBC Driver 17** nên `sqlcmd` báo *"Data source name not fo
 
 ```bash
 # trong thư mục backend
-npm run db:test        # tạo lại QLSX_XuongGT_Test: schema → bom_mrp → sample_data (npm test tự chạy trước)
-npm run db:kiemthu     # 38 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 38/38 ca"
+npm run db:test        # tạo lại QLSX_XuongGT_Test: schema → bom_mrp → sample_data ×2 (lần 2 thử đường nạp lại vào CSDL đã có dữ liệu; npm test tự chạy trước)
+npm run db:kiemthu     # 43 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 43/43 ca"
 npm run db:login       # tạo login SQL riêng cho backend + ghi mật khẩu ngẫu nhiên vào backend/.env
 
 # chạy tay trên CSDL chính (xoá / tạo lại CSDL không phải *_Test phải kèm -ChacChan)
@@ -47,6 +48,8 @@ KeHoachSanXuat 1─* LenhSanXuat 1─* LenhSX_SanPham
 KiemTraChatLuong 1─* QC_ChiTiet ;  KiemTraChatLuong *─* PhieuNhapXuat  (qua QC_PhieuKhoSinhRa)
 KiemTraChatLuong *─1 LenhSanXuat | PhieuDeNghi | DoiTac (nhà cung cấp)
 PhieuDeNghi 1─* PhieuDeNghi_ChiTiet ;  PhieuDeNghi *─1 PhieuDeNghi (phieuXuatGoc / phieuTraLai — tự tham chiếu)
+ToSanXuat 1─* HangHoa | KeHoachSanXuat | LenhSanXuat | PhieuNhapXuat | PhieuDeNghi   (toSanXuatId — S4)
+Kho 1─* PhieuDeNghi (khoXuatId, khoNhapId — S4)
 Kho, DoiTac, ToSanXuat, CauHinhHeThong (1 dòng) : danh mục
 ```
 
@@ -94,7 +97,9 @@ Bản Mongo chỉ kiểm tra ở tầng ứng dụng (controller/validator). B�
 | `CK_QCCT_soLuongLoi` | `soLuongLoi = sửa lại + huỷ + trả NCC` (số dẫn xuất không được lệch) | `KiemTraChatLuong.js` |
 | `CK_PDN_traLaiBatBuoc` | phiếu TRẢ LẠI SX bắt buộc có phiếu xuất gốc + lý do | `phieuDeNghiController`, `hangTraLai.js` |
 | `CK_PDN_xuatGoc`, `CK_PDN_traLai` | chỉ TRẢ LẠI SX có phiếu gốc; chỉ XUẤT NVL có phiếu trả lại (xuất bù) | `hangTraLai.js` |
-| Khoá ngoại (35) | không xoá được hàng hoá / người dùng đang được tham chiếu | — |
+| `CK_PDN_toBatBuoc` *(v5)* | phiếu XUẤT NVL / TRẢ LẠI SX bắt buộc có tổ (bộ phận) | `phieuDeNghiController.chuanHoaDanhMuc` |
+| `CK_PDN_khoNhap` *(v5)* | chỉ phiếu ĐIỀU CHUYỂN có kho nhập, và kho nhập ≠ kho xuất | như trên |
+| Khoá ngoại (44) | không xoá được hàng hoá / người dùng / tổ / kho đang được tham chiếu; đổi tên tổ, kho hiện ngay trên mọi chứng từ | — |
 | `ON DELETE CASCADE` | xoá phiếu/BOM/kế hoạch → xoá luôn dòng chi tiết | — |
 
 ### 2.3 Quy tắc vẫn phải kiểm ở tầng ứng dụng (khác bảng / cần ngữ cảnh)

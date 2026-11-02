@@ -4,12 +4,14 @@ import { Op } from 'sequelize';
 import sequelize from '../config/db.js';
 import NguoiDung from '../models/NguoiDung.js';
 import HangHoa from '../models/HangHoa.js';
+import { ToSanXuat } from '../models/DanhMuc.js';
 import {
   PhieuNhapXuat, PhieuNhapXuatChiTiet, LOAI_PHIEU_NHAP, LOAI_PHIEU_XUAT, LOAI_PHIEU_HE_THONG,
 } from '../models/NhapXuatTon.js';
 import { ghiBienDongKho } from '../services/khoService.js';
 import { r4 } from '../services/giaVon.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { layToSanXuat } from '../utils/danhMucHopLe.js';
 import { sinhMa } from '../utils/sinhMa.js';
 import { mauLike } from '../utils/timKiem.js';
 
@@ -61,6 +63,7 @@ function chuanHoaDong(dong, hh, loaiPhieu) {
 
 const BAO_GOM = [
   { model: NguoiDung, as: 'nguoiThucHien', attributes: ['id', 'hoTen'] },
+  { model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] },
   {
     model: PhieuNhapXuatChiTiet,
     as: 'danhSachHang',
@@ -79,20 +82,22 @@ async function taiPhieu(id) {
 
 // F5.1 · POST /api/phieunhapxuat — ADMIN, THU_KHO
 export const createPhieu = async (req, res) => {
-  const { loaiPhieu, phieuThamChieu, ghiChu, toSanXuat, doiTac, danhSachHang } = req.body;
+  const { loaiPhieu, phieuThamChieu, ghiChu, toSanXuatId, doiTac, danhSachHang } = req.body;
   const laNhap = LOAI_PHIEU_NHAP.includes(loaiPhieu);
   const ngayThucHien = docNgayPhieu(req.body.ngayThucHien);
 
   const dsHangHoa = await HangHoa.findAll({ where: { id: [...new Set(danhSachHang.map((d) => d.hangHoaId))] } });
   const theoId = new Map(dsHangHoa.map((h) => [h.id, h]));
   const cacDong = danhSachHang.map((d) => chuanHoaDong(d, theoId.get(d.hangHoaId), loaiPhieu));
+  // Tổ chỉ ghi cho phiếu nhập / xuất SẢN XUẤT (tuỳ chọn); loại khác bỏ qua giá trị gửi lên
+  const to = loaiPhieu.endsWith('SAN_XUAT') ? await layToSanXuat(toSanXuatId, { batBuoc: false }) : null;
 
   // MỘT transaction cho cả phiếu: một dòng thiếu tồn → không dòng nào được ghi (US-TK-01 AC2, TK-02 AC3)
   const id = await sequelize.transaction(async (t) => {
     const maPhieu = await sinhMa(laNhap ? 'PN' : 'PX', t);
     const phieu = await PhieuNhapXuat.create({
       maPhieu, loaiPhieu, ngayThucHien, phieuThamChieu, ghiChu, doiTac,
-      toSanXuat: loaiPhieu.endsWith('SAN_XUAT') ? toSanXuat : null,
+      toSanXuatId: to?.id ?? null,
       nguoiThucHienId: req.user.id,
       trangThai: 'HOAN_THANH',
     }, { transaction: t });

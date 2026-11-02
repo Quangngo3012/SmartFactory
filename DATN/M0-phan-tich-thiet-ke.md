@@ -34,7 +34,7 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | Tiêu chí | Cách đáp ứng |
 |---|---|
 | Bảo mật | JWT; mật khẩu băm bcrypt; phân quyền ở **backend** (không chỉ ẩn menu); Helmet, CORS, rate-limit đăng nhập; truy vấn tham số hoá chống SQL Injection |
-| Toàn vẹn dữ liệu | Transaction cho mọi thao tác ghi kho; 37 khoá ngoại + 46 ràng buộc CHECK ở CSDL (xem `DATABASE.md` mục 2) |
+| Toàn vẹn dữ liệu | Transaction cho mọi thao tác ghi kho; 44 khoá ngoại + 48 ràng buộc CHECK ở CSDL (xem `DATABASE.md` mục 2) |
 | Chính xác số liệu | Số lượng `DECIMAL(18,4)`, tiền `DECIMAL(18,2)`; làm tròn nhu cầu vật tư **một lần** ở cuối |
 | Dễ dùng | Giao diện web tiếng Việt, chạy trên trình duyệt, in phiếu khổ A4 |
 | Truy vết | Thẻ kho ghi mọi biến động (tồn trước / tồn sau / người thực hiện); phiếu trả lại nối phiếu xuất gốc |

@@ -14,7 +14,7 @@ export const taoPhieuValidator = [
   chuoi('phieuThamChieu', 'Phiếu tham chiếu', 1000),
   chuoi('ghiChu', 'Ghi chú', 1000),
   chuoi('doiTac', 'Đối tác', 200),
-  chuoi('toSanXuat', 'Tổ sản xuất', 100),
+  body('toSanXuatId').optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage('Tổ sản xuất không hợp lệ').toInt(),
   body('danhSachHang').isArray({ min: 1 }).withMessage('Danh sách hàng hóa không được để trống'),
   body('danhSachHang.*.hangHoaId').isInt({ min: 1 }).withMessage('Dòng hàng chưa chọn hàng hoá').toInt(),
   body('danhSachHang.*.soLuong').isFloat({ gt: 0, max: 99999999999999 }).withMessage('Số lượng phải lớn hơn 0').toFloat(),

@@ -3,11 +3,13 @@ import { Op, QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import NguoiDung from '../models/NguoiDung.js';
 import HangHoa from '../models/HangHoa.js';
+import { ToSanXuat, Kho } from '../models/DanhMuc.js';
 import PhieuDeNghi, { PhieuDeNghiChiTiet, LOAI_PHIEU_DE_NGHI, TRANG_THAI_PDN, slThuc } from '../models/PhieuDeNghi.js';
 import { TonKho } from '../models/NhapXuatTon.js';
 import { lapPhieuKhoHeThong } from '../services/khoService.js';
 import { khoaPhieu, kiemHanMuc, theoDoiPhieuXuat, theoDoiPhieuTraLai, giaXuatGoc } from '../services/hanMucTraLai.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { layToSanXuat, layKho } from '../utils/danhMucHopLe.js';
 import { sinhMa } from '../utils/sinhMa.js';
 import { mauLike } from '../utils/timKiem.js';
 
@@ -20,9 +22,13 @@ const PHIEU_KHO = {
   NHAP_NVL: { loaiPhieu: 'NHAP_MUA' },
   TRA_LAI_SX: { loaiPhieu: 'NHAP_TRA_LAI', loaiTon: 'CACH_LY' }, // hàng lỗi KHÔNG trộn vào tồn tốt
 };
-const CAC_TRUONG = ['nguoiDeNghi', 'boPhan', 'khoXuat', 'khoNhap', 'lyDo', 'phuongTienVC', 'benChiuPhiVC', 'maSoThue', 'soDienThoai', 'ghiChu'];
+const CAC_TRUONG = ['nguoiDeNghi', 'lyDo', 'phuongTienVC', 'benChiuPhiVC', 'maSoThue', 'soDienThoai', 'ghiChu'];
 
+const KHO = ['id', 'maKho', 'tenKho', 'diaChi'];
 const BAO_GOM = [
+  { model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] },
+  { model: Kho, as: 'khoXuat', attributes: KHO },
+  { model: Kho, as: 'khoNhap', attributes: KHO },
   { model: NguoiDung, as: 'nguoiTao', attributes: ['id', 'hoTen'] },
   { model: NguoiDung, as: 'nguoiDuyet', attributes: ['id', 'hoTen'] },
   { model: PhieuDeNghi, as: 'phieuXuatGoc', attributes: ['id', 'maPhieu', 'trangThai'] },
@@ -47,6 +53,25 @@ async function chuanHoaDong(danhSachHang, transaction) {
     return { hangHoaId: hh.id, maHang: hh.maHangHoa, tenHang: hh.tenHangHoa, dvt: hh.donViTinh, slCan: d.slCan, ghiChu: d.ghiChu || '' };
   });
 }
+// S4 — bộ phận (tổ) và kho là KHOÁ NGOẠI. Kiểm theo loại phiếu để trả đúng câu tiếng Việt; CSDL chặn lần nữa
+// (CK_PDN_toBatBuoc, CK_PDN_khoNhap). Sửa phiếu: trường không gửi giữ giá trị cũ, giá trị cũ trỏ tới tổ / kho đã ngừng vẫn giữ được.
+// Với phiếu NHẬP (nhập NVL, trả lại) cột khoXuatId là kho NHẬN hàng.
+async function chuanHoaDanhMuc(loaiPhieu, than, cu, transaction) {
+  const lay = (k) => (than[k] !== undefined ? than[k] : cu?.[k]) || null;
+  const to = await layToSanXuat(lay('toSanXuatId'), {
+    batBuoc: ['XUAT_NVL', 'TRA_LAI_SX'].includes(loaiPhieu), hienTai: cu?.toSanXuatId, transaction,
+  });
+  const kho = await layKho(lay('khoXuatId'), {
+    nhan: ['NHAP_NVL', 'TRA_LAI_SX'].includes(loaiPhieu) ? 'kho nhận hàng' : 'kho xuất', hienTai: cu?.khoXuatId, transaction,
+  });
+  let khoNhapId = null; // chỉ phiếu điều chuyển có kho nhập
+  if (loaiPhieu === 'XUAT_DIEU_CHUYEN') {
+    const khoNhap = await layKho(lay('khoNhapId'), { nhan: 'kho nhập', hienTai: cu?.khoNhapId, transaction });
+    if (khoNhap.id === kho.id) throw new LoiNghiepVu(400, 'Kho nhập phải khác kho xuất');
+    khoNhapId = khoNhap.id;
+  }
+  return { toSanXuatId: to?.id ?? null, khoXuatId: kho.id, khoNhapId };
+}
 const choHanMuc = (cacDong) => cacDong.map((d) => ({ hangHoaId: d.hangHoaId, maHang: d.maHang, tenHang: d.tenHang, soLuong: slThuc(d) }));
 
 // Phiếu liên kết (gốc / phiếu trả lại) bị KHOÁ trong transaction: hai phiếu cùng trả lại một phiếu gốc phải xét hạn mức lần lượt
@@ -66,7 +91,9 @@ export const getDanhSach = async (req, res) => {
   if (phieuTraLaiId) where.phieuTraLaiId = parseInt(phieuTraLaiId, 10) || 0;
   if (keyword) {
     const mau = mauLike(keyword);
-    where[Op.or] = [{ maPhieu: { [Op.like]: mau } }, { nguoiDeNghi: { [Op.like]: mau } }, { boPhan: { [Op.like]: mau } }];
+    // Bộ phận là khoá ngoại → tìm id các tổ khớp tên trước (điều kiện trên bảng include không dùng được cùng limit + danh sách dòng)
+    const cacTo = await ToSanXuat.findAll({ where: { tenTo: { [Op.like]: mau } }, attributes: ['id'] });
+    where[Op.or] = [{ maPhieu: { [Op.like]: mau } }, { nguoiDeNghi: { [Op.like]: mau } }, { toSanXuatId: cacTo.map((x) => x.id) }];
   }
   if (fromDate && toDate && fromDate > toDate) throw new LoiNghiepVu(400, 'Khoảng thời gian không hợp lệ');
   if (fromDate || toDate) {
@@ -103,9 +130,11 @@ export const taoPhieu = async (req, res) => {
     const cacDong = await chuanHoaDong(req.body.danhSachHang, t);
     await khoaPhieuLienKet({ phieuXuatGocId, phieuTraLaiId }, t);
     await kiemHanMuc({ loaiPhieu, phieuXuatGocId, phieuTraLaiId, cacDong: choHanMuc(cacDong) }, t);
+    const danhMuc = await chuanHoaDanhMuc(loaiPhieu, req.body, null, t);
 
     const phieu = await PhieuDeNghi.create({
       ...Object.fromEntries(CAC_TRUONG.filter((k) => req.body[k] != null).map((k) => [k, req.body[k]])),
+      ...danhMuc,
       maPhieu: await sinhMa(TIEN_TO[loaiPhieu], t), // không trùng kể cả sau khi xoá / rollback (sequence)
       loaiPhieu,
       ngay: req.body.ngay ? new Date(req.body.ngay) : new Date(),
@@ -138,9 +167,11 @@ export const capNhatPhieu = async (req, res) => {
     const cacDong = await chuanHoaDong(req.body.danhSachHang, t);
     await khoaPhieuLienKet(phieu, t);
     await kiemHanMuc({ ...phieu.get(), cacDong: choHanMuc(cacDong), boQuaPhieuId: phieu.id }, t);
+    const danhMuc = await chuanHoaDanhMuc(phieu.loaiPhieu, req.body, phieu, t);
 
     await phieu.update({
       ...Object.fromEntries(CAC_TRUONG.filter((k) => req.body[k] !== undefined).map((k) => [k, req.body[k] ?? ''])),
+      ...danhMuc,
       ...(req.body.ngay && { ngay: new Date(req.body.ngay) }),
     }, { transaction: t });
     await PhieuDeNghiChiTiet.destroy({ where: { phieuId: phieu.id }, transaction: t });
@@ -234,8 +265,8 @@ export const hoanTatPhieu = async (req, res) => {
       nguoiThucHienId: req.user.id,
       phieuThamChieu: phieu.maPhieu,   // giaXuatGoc() tìm phiếu kho của phiếu gốc theo đúng mã này
       ghiChu: `Tự sinh từ phiếu đề nghị ${phieu.maPhieu}`,
-      doiTac: phieu.boPhan || null,
-      toSanXuat: loaiPhieu === 'XUAT_SAN_XUAT' ? phieu.boPhan || null : null,
+      doiTac: phieu.toSanXuat?.tenTo || null,
+      toSanXuatId: loaiPhieu === 'XUAT_SAN_XUAT' ? phieu.toSanXuatId : null,
       dienGiai: phieu.lyDo || `Hoàn tất ${phieu.maPhieu}`,
       cacDong: cacDong.map((d) => ({
         hangHoaId: d.hangHoaId, soLuong: d.soLuong, loaiTon,

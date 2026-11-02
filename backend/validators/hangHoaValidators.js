@@ -10,7 +10,8 @@ const soKhongAm = (truong, ten) => body(truong).optional({ values: 'null' })
 
 const truongChung = [
   chuoi('quyCach', 'Quy cách', 300).optional(),
-  chuoi('toSanXuat', 'Tổ sản xuất', 100).optional(),
+  // S4: khoá ngoại ToSanXuat; null / rỗng = mặt hàng không gắn tổ
+  body('toSanXuatId').optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage('Tổ sản xuất không hợp lệ').toInt(),
   soKhongAm('tonToiThieu', 'Tồn tối thiểu'),
   soKhongAm('giaVon', 'Giá vốn'),
   chuoi('donViMua', 'Đơn vị mua', 30).optional(),

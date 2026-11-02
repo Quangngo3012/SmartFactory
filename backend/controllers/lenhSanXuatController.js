@@ -5,12 +5,15 @@ import NguoiDung from '../models/NguoiDung.js';
 import HangHoa from '../models/HangHoa.js';
 import { KeHoachSanXuat, KHSXThanhPham } from '../models/BomKeHoach.js';
 import { LenhSanXuat, LenhSXSanPham, TRANG_THAI_LENH } from '../models/SanXuatQC.js';
+import { ToSanXuat } from '../models/DanhMuc.js';
 import { khoaLenh, dongBoKetQuaQC, hoanThanhKeHoachCuaLenh } from '../services/dongBoQC.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { layToSanXuat } from '../utils/danhMucHopLe.js';
 import { sinhMa } from '../utils/sinhMa.js';
 
 const HANG = ['id', 'maHangHoa', 'tenHangHoa', 'donViTinh', 'loaiHangHoa'];
 const BAO_GOM = [
+  { model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] },
   { model: KeHoachSanXuat, as: 'keHoach', attributes: ['id', 'maKeHoach', 'trangThai'] },
   { model: NguoiDung, as: 'nguoiPhatLenh', attributes: ['id', 'hoTen'] },
   { model: LenhSXSanPham, as: 'danhSachSanPham', include: [{ model: HangHoa, as: 'sanPham', attributes: HANG }] },
@@ -43,11 +46,11 @@ async function chuanHoaSanPham(danhSach) {
   return [...gop].map(([sanPhamId, soLuongYeuCau]) => ({ sanPhamId, soLuongYeuCau }));
 }
 
-// F4.1 · GET /api/lenhsx — mọi vai trò. ?trangThai=A,B · ?toSanXuat= · ?keHoachId=
+// F4.1 · GET /api/lenhsx — mọi vai trò. ?trangThai=A,B · ?toSanXuatId= · ?keHoachId=
 export const getDanhSachLenh = async (req, res) => {
   const where = {};
   if (req.query.trangThai) where.trangThai = String(req.query.trangThai).split(',').filter((t) => TRANG_THAI_LENH.includes(t));
-  if (req.query.toSanXuat) where.toSanXuat = String(req.query.toSanXuat);
+  if (req.query.toSanXuatId) where.toSanXuatId = parseInt(req.query.toSanXuatId, 10) || 0;
   if (req.query.keHoachId) where.keHoachId = parseInt(req.query.keHoachId, 10) || 0;
   res.json(await LenhSanXuat.findAll({ where, include: BAO_GOM, order: [['ngayPhatLenh', 'DESC'], ['id', 'DESC'], THU_TU_DONG] }));
 };
@@ -61,12 +64,12 @@ export const getChiTietLenh = async (req, res) => {
 export const taoLenh = async (req, res) => {
   const { keHoachId, ngayYeuCau, ghiChu } = req.body;
   const id = await sequelize.transaction(async (t) => {
-    let toSanXuat = req.body.toSanXuat?.trim();
     let danhSach;
+    let toKeHoach = null;
     if (keHoachId) {
       // Khoá dòng kế hoạch: hai người phát lệnh cùng lúc cho một kế hoạch thì người sau phải thấy lệnh của người trước
       const [kh] = await sequelize.query(
-        'SELECT Id, trangThai, toSanXuat FROM dbo.KeHoachSanXuat WITH (UPDLOCK, HOLDLOCK) WHERE Id = :id',
+        'SELECT Id, trangThai, toSanXuatId FROM dbo.KeHoachSanXuat WITH (UPDLOCK, HOLDLOCK) WHERE Id = :id',
         { replacements: { id: keHoachId }, type: QueryTypes.SELECT, transaction: t });
       if (!kh) throw new LoiNghiepVu(404, 'Không tìm thấy kế hoạch sản xuất');
       if (kh.trangThai !== 'DA_DUYET') throw new LoiNghiepVu(400, 'Chỉ phát lệnh từ kế hoạch đã duyệt'); // US-QD-04 AC4 🔧
@@ -75,16 +78,17 @@ export const taoLenh = async (req, res) => {
       // Sản phẩm + số lượng LẤY THEO KẾ HOẠCH (US-QD-04 AC1) — danh sách trình duyệt gửi lên bị bỏ qua
       danhSach = (await KHSXThanhPham.findAll({ where: { keHoachId }, order: [['id', 'ASC']], transaction: t }))
         .map((d) => ({ sanPhamId: d.thanhPhamId, soLuongYeuCau: Number(d.soLuongSanXuat) }));
-      toSanXuat ||= kh.toSanXuat;
+      toKeHoach = kh.toSanXuatId;
     } else {
       danhSach = await chuanHoaSanPham(req.body.danhSachSanPham);
     }
-    if (!toSanXuat) throw new LoiNghiepVu(400, 'Vui lòng chọn tổ sản xuất');
+    // Bỏ trống → tổ của kế hoạch. Tổ của kế hoạch đã duyệt vẫn phát lệnh được dù sau đó tổ bị ngừng sử dụng
+    const to = await layToSanXuat(req.body.toSanXuatId || toKeHoach, { hienTai: toKeHoach, transaction: t });
 
     const lenh = await LenhSanXuat.create({
       maLenh: await sinhMa('LS', t),
       keHoachId: keHoachId || null,
-      toSanXuat,
+      toSanXuatId: to.id,
       ngayYeuCau: ngayYeuCau || null,
       nguoiPhatLenhId: req.user.id,
       ghiChu: ghiChu || '',

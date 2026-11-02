@@ -26,8 +26,9 @@ const anhChupKho = async (hangHoaId) => ({
   soDongTheKho: (await chon('SELECT COUNT(*) AS n FROM dbo.TheKho WHERE hangHoaId = :id', { id: hangHoaId }))[0].n,
 });
 const taoPhieuDeNghi = async (maPhieu, loaiPhieu, trangThai) => (await chon(`
-  INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, trangThai, nguoiTao, boPhan) OUTPUT INSERTED.Id AS id
-  VALUES (:maPhieu, :loaiPhieu, :trangThai, 3, N'Tổ May bọc')`, { maPhieu, loaiPhieu, trangThai }))[0].id;
+  INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, trangThai, nguoiTao, toSanXuatId, khoXuatId) OUTPUT INSERTED.Id AS id
+  VALUES (:maPhieu, :loaiPhieu, :trangThai, 3, (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'),
+          (SELECT Id FROM dbo.Kho WHERE maKho = 'KHO-DA'))`, { maPhieu, loaiPhieu, trangThai }))[0].id;
 
 describe('US-QC-01 · Kiểm tra chất lượng đầu vào', () => {
   let nep;

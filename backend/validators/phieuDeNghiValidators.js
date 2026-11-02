@@ -14,9 +14,10 @@ const so = (truong, ten, dieuKien) => body(truong).optional({ values: 'null' })
 const noiDungPhieu = [
   body('ngay').optional({ values: 'falsy' }).isISO8601().withMessage('Ngày phiếu không đúng định dạng'),
   chuoi('nguoiDeNghi', 'Người đề nghị', 100),
-  chuoi('boPhan', 'Bộ phận', 100),
-  chuoi('khoXuat', 'Kho xuất', 150),
-  chuoi('khoNhap', 'Kho nhập', 150),
+  // S4: khoá ngoại. Bắt buộc theo loại phiếu (tổ với xuất NVL / trả lại, kho nhập với điều chuyển) kiểm trong controller
+  idTuyChon('toSanXuatId', 'Bộ phận (tổ sản xuất)'),
+  idTuyChon('khoXuatId', 'Kho'),
+  idTuyChon('khoNhapId', 'Kho nhập'),
   chuoi('lyDo', 'Lý do', 1000),
   chuoi('phuongTienVC', 'Phương tiện vận chuyển', 150),
   chuoi('benChiuPhiVC', 'Bên chịu phí vận chuyển', 100),

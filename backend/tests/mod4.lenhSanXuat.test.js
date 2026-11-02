@@ -5,7 +5,7 @@ import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import { api, auth } from './helpers/api.js';
 import {
-  tk, dangNhapTatCa, taoHang, taoThanhPhamCoBOM, lapKeHoach, keHoachDaDuyet, phatLenh, capNhatTienDo,
+  tk, dm, dangNhapTatCa, taoHang, taoThanhPhamCoBOM, lapKeHoach, keHoachDaDuyet, phatLenh, capNhatTienDo,
   doiTrangThaiLenh, xemLenh, lenhDaLam, qcDauRa, daCamKet, soCuaDong,
 } from './helpers/sanXuat.js';
 
@@ -31,7 +31,7 @@ describe('US-QD-04 · Phát lệnh sản xuất', () => {
     assert.match(res.body.maLenh, /^LS-\d{4,}$/);
     assert.equal(res.body.trangThai, 'CHUA_THUC_HIEN');
     assert.equal(res.body.keHoach.maKeHoach, kh.maKeHoach);
-    assert.equal(res.body.toSanXuat, 'Tổ May bọc', 'không gửi tổ → lấy tổ của kế hoạch');
+    assert.equal(res.body.toSanXuat.tenTo, 'Tổ May bọc', 'không gửi tổ → lấy tổ của kế hoạch');
     assert.equal(res.body.nguoiPhatLenh.hoTen, 'Quản đốc xưởng');
     assert.deepEqual(res.body.danhSachSanPham.map((d) => [d.sanPham.maHangHoa, d.soLuongYeuCau]), [['TP-QD04', 30]]);
     assert.equal(new Date(res.body.ngayYeuCau).toLocaleDateString('en-CA'), '2026-12-15');
@@ -46,28 +46,28 @@ describe('US-QD-04 · Phát lệnh sản xuất', () => {
 
   it('US-QD-04 AC2 · đơn gấp không qua kế hoạch → tạo được, không gắn kế hoạch; một sản phẩm nhập 2 dòng thì cộng dồn', async () => {
     const res = await phatLenh({
-      toSanXuat: 'Tổ Composite',
+      toSanXuatId: dm.toComp,
       danhSachSanPham: [{ sanPhamId: sp.tp, soLuongYeuCau: 5 }, { sanPhamId: sp.tp, soLuongYeuCau: 3 }],
     });
     assert.equal(res.status, 201, res.body.message);
     assert.equal(res.body.keHoach, null);
-    assert.equal(res.body.toSanXuat, 'Tổ Composite');
+    assert.deepEqual([res.body.toSanXuatId, res.body.toSanXuat.tenTo], [dm.toComp, 'Tổ Composite']);
     assert.deepEqual(res.body.danhSachSanPham.map((d) => d.soLuongYeuCau), [8]);
 
     const khongTo = await phatLenh({ danhSachSanPham: [{ sanPhamId: sp.tp, soLuongYeuCau: 1 }] });
     assert.equal(khongTo.body.message, 'Vui lòng chọn tổ sản xuất');
-    const vatTu = await phatLenh({ toSanXuat: 'Tổ May bọc', danhSachSanPham: [{ sanPhamId: sp.vt, soLuongYeuCau: 1 }] });
+    const vatTu = await phatLenh({ toSanXuatId: dm.toMay, danhSachSanPham: [{ sanPhamId: sp.vt, soLuongYeuCau: 1 }] });
     assert.equal(vatTu.status, 400);
     assert.match(vatTu.body.message, /\[VT-QD04\] .* là vật tư/);
   });
 
   it('US-QD-04 AC3 · chưa có sản phẩm nào → đúng câu; số lượng yêu cầu không nguyên dương → 400', async () => {
     for (const danhSachSanPham of [[], undefined]) {
-      const res = await phatLenh({ toSanXuat: 'Tổ May bọc', danhSachSanPham });
+      const res = await phatLenh({ toSanXuatId: dm.toMay, danhSachSanPham });
       assert.equal(res.status, 400);
       assert.equal(res.body.message, 'Cần có ít nhất một sản phẩm');
     }
-    const am = await phatLenh({ toSanXuat: 'Tổ May bọc', danhSachSanPham: [{ sanPhamId: sp.tp, soLuongYeuCau: 0 }] });
+    const am = await phatLenh({ toSanXuatId: dm.toMay, danhSachSanPham: [{ sanPhamId: sp.tp, soLuongYeuCau: 0 }] });
     assert.match(am.body.message, /^Dữ liệu không hợp lệ.*Số lượng yêu cầu phải là số nguyên dương/);
   });
 
@@ -82,8 +82,26 @@ describe('US-QD-04 · Phát lệnh sản xuất', () => {
     assert.equal(khongCo.status, 404);
   });
 
+  it('S4 · tổ của kế hoạch đã duyệt bị ngừng sử dụng → vẫn phát lệnh theo kế hoạch được; đơn gấp chọn tổ đó thì bị chặn', async () => {
+    const sp2 = await taoThanhPhamCoBOM('QD04-S4', { tonVatTu: 0 }); // hàng riêng: kế hoạch này giữ chỗ vật tư
+    const to = (await api().post('/api/tosanxuat').set(auth(tk.ADMIN)).send({ maTo: 'TO-QD04', tenTo: 'Tổ thử QD04' })).body;
+    const kh3 = await api().post('/api/khsx').set(auth(tk.QUAN_DOC))
+      .send({ toSanXuatId: to.id, trangThai: 'CHO_DUYET', danhSachThanhPham: [{ thanhPhamId: sp2.tp, soLuong: 1 }] });
+    assert.equal(kh3.status, 201, kh3.body.message);
+    assert.equal((await api().patch(`/api/khsx/${kh3.body.id}/status`).set(auth(tk.ADMIN)).send({ trangThai: 'DA_DUYET' })).status, 200);
+    assert.equal((await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ trangThai: false })).status, 200);
+
+    const res = await phatLenh({ keHoachId: kh3.body.id });
+    assert.equal(res.status, 201, res.body.message);
+    assert.equal(res.body.toSanXuat.tenTo, 'Tổ thử QD04');
+    const gap = await phatLenh({ toSanXuatId: to.id, danhSachSanPham: [{ sanPhamId: sp2.tp, soLuongYeuCau: 1 }] });
+    assert.deepEqual([gap.status, gap.body.message], [400, 'Tổ "Tổ thử QD04" đã ngừng sử dụng']);
+    const loc = (await api().get(`/api/lenhsx?toSanXuatId=${to.id}`).set(auth(tk.QA_QC))).body;
+    assert.deepEqual(loc.map((l) => l.maLenh), [res.body.maLenh], 'lọc lệnh theo tổ');
+  });
+
   it('phân quyền: QA/QC, Thủ kho không phát lệnh (403) · mọi vai trò xem danh sách · chi tiết chỉ Quản trị, Quản đốc, Thủ kho', async () => {
-    const than = { toSanXuat: 'Tổ May bọc', danhSachSanPham: [{ sanPhamId: sp.tp, soLuongYeuCau: 1 }] };
+    const than = { toSanXuatId: dm.toMay, danhSachSanPham: [{ sanPhamId: sp.tp, soLuongYeuCau: 1 }] };
     for (const vaiTro of ['QA_QC', 'THU_KHO']) assert.equal((await phatLenh(than, tk[vaiTro])).status, 403, vaiTro);
     for (const vaiTro of ['ADMIN', 'QUAN_DOC', 'THU_KHO', 'QA_QC']) {
       assert.equal((await api().get('/api/lenhsx').set(auth(tk[vaiTro]))).status, 200, vaiTro);

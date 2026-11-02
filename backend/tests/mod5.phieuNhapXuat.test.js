@@ -106,10 +106,11 @@ describe('US-TK-02 · Xuất kho trực tiếp', () => {
   });
 
   it('US-TK-02 AC1 · xuất 30 → 120 / 1.320.000, bình quân giữ 11.000; thẻ kho XUAT 330.000; dòng phiếu ghi giá vốn thực', async () => {
-    const res = await lapPhieu('XUAT_SAN_XUAT', [{ hangHoaId: vt, soLuong: 30 }], { toSanXuat: 'Tổ May bọc' });
+    const [{ toMay }] = await chon("SELECT Id AS toMay FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'");
+    const res = await lapPhieu('XUAT_SAN_XUAT', [{ hangHoaId: vt, soLuong: 30 }], { toSanXuatId: toMay });
     assert.equal(res.status, 201);
     assert.match(res.body.maPhieu, /^PX-\d{4}$/);
-    assert.equal(res.body.toSanXuat, 'Tổ May bọc');
+    assert.deepEqual([res.body.toSanXuatId, res.body.toSanXuat.tenTo], [toMay, 'Tổ May bọc']);
     assert.equal(res.body.danhSachHang[0].donGia, 11000);
     assert.deepEqual(await ton(vt), { soLuong: 120, giaTriTon: 1320000, donGiaBinhQuan: 11000 });
     const the = await theKhoCuoi(vt);

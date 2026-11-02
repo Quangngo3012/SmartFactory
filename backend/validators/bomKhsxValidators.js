@@ -27,8 +27,8 @@ export const bocTachValidator = [
 
 export const luuKeHoachValidator = [
   ...dongThanhPham,
-  body('toSanXuat').optional({ values: 'null' }).isString().withMessage('Tổ sản xuất phải là chuỗi')
-    .isLength({ max: 100 }).withMessage('Tổ sản xuất tối đa 100 ký tự'),
+  // Thiếu tổ → controller báo câu AC "Vui lòng chọn tổ sản xuất" (US-QD-03 AC3); ở đây chỉ chặn sai kiểu
+  body('toSanXuatId').optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage('Tổ sản xuất không hợp lệ').toInt(),
 ];
 
 export const suaKeHoachValidator = [...idValidator, ...luuKeHoachValidator];

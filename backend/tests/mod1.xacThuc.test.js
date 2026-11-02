@@ -246,7 +246,7 @@ describe('F1.4 · Sửa tài khoản (API mới 🔧)', () => {
 describe('US-AD-02 · Khoá / mở khoá / xoá tài khoản', () => {
   it('US-AD-02 AC1 · khoá → thông báo đúng; chứng từ người đó đã lập vẫn giữ tên người lập', async () => {
     const nd = await taoTaiKhoan('khoa');
-    await chon(`INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuat, nguoiLap) VALUES ('KHSX-T-AD02', N'Tổ May bọc', :id);
+    await chon(`INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuatId, nguoiLap) VALUES ('KHSX-T-AD02', (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'), :id);
                 SELECT 1 AS ok`, { id: nd.id });
     const res = await api().put(`/api/auth/users/${nd.id}/status`).set(auth(tokenAdmin));
     assert.equal(res.status, 200);
@@ -272,7 +272,7 @@ describe('US-AD-02 · Khoá / mở khoá / xoá tài khoản', () => {
 
   it('F1.5 · xoá: tài khoản đã có chứng từ → 400 gợi ý khoá; tự xoá mình → 400; chưa có chứng từ → xoá được', async () => {
     const coChungTu = await taoTaiKhoan('coCT');
-    await chon(`INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuat, nguoiLap) VALUES ('KHSX-T-XOA', N'Tổ May bọc', :id);
+    await chon(`INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuatId, nguoiLap) VALUES ('KHSX-T-XOA', (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'), :id);
                 SELECT 1 AS ok`, { id: coChungTu.id });
     const biChan = await api().delete(`/api/auth/users/${coChungTu.id}`).set(auth(tokenAdmin));
     assert.equal(biChan.status, 400);

@@ -4,8 +4,10 @@ import NguoiDung from '../models/NguoiDung.js';
 import HangHoa from '../models/HangHoa.js';
 import { KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, TRANG_THAI_KH } from '../models/BomKeHoach.js';
 import { LenhSanXuat } from '../models/SanXuatQC.js';
+import { ToSanXuat } from '../models/DanhMuc.js';
 import { bocTach, timVongLap, luuNhuCauKeHoach, damBaoNhuCau } from '../services/mrpService.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { layToSanXuat } from '../utils/danhMucHopLe.js';
 import { sinhMa } from '../utils/sinhMa.js';
 import logger from '../utils/logger.js';
 
@@ -23,6 +25,7 @@ const CHUYEN_DUOC = {
 
 const HANG = ['id', 'maHangHoa', 'tenHangHoa', 'donViTinh', 'loaiHangHoa'];
 const BAO_GOM = [
+  { model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] },
   { model: NguoiDung, as: 'nguoiLap', attributes: ['id', 'hoTen'] },
   { model: NguoiDung, as: 'nguoiDuyet', attributes: ['id', 'hoTen'] },
   { model: KHSXThanhPham, as: 'danhSachThanhPham', include: [{ model: HangHoa, as: 'thanhPham', attributes: HANG }] },
@@ -93,15 +96,15 @@ export const getKHSXList = async (req, res) => {
 
 // F3.3 · POST /api/khsx — ADMIN, QUAN_DOC. Bảng vật tư do MÁY CHỦ tự bóc tách (trình duyệt gửi lên cũng bỏ qua)
 export const createKHSX = async (req, res) => {
-  const { toSanXuat, trangThai = 'DANG_LAP', chiCapMot = true } = req.body;
+  const { toSanXuatId, trangThai = 'DANG_LAP', chiCapMot = true } = req.body;
   kiemTrangThaiNguoiLap(trangThai);
-  if (!toSanXuat || !String(toSanXuat).trim()) throw new LoiNghiepVu(400, 'Vui lòng chọn tổ sản xuất');
+  const to = await layToSanXuat(toSanXuatId); // thiếu → "Vui lòng chọn tổ sản xuất" (US-QD-03 AC3)
   const danhSach = await kiemDanhSachThanhPham(req.body.danhSachThanhPham);
 
   const id = await sequelize.transaction(async (t) => {
     const kh = await KeHoachSanXuat.create({
       maKeHoach: await sinhMa('KHSX', t), // không trùng kể cả sau khi xoá (US-QD-03 AC6 🔧)
-      toSanXuat: String(toSanXuat).trim(),
+      toSanXuatId: to.id,
       nguoiLapId: req.user.id,
       trangThai,
     }, { transaction: t });
@@ -115,16 +118,16 @@ export const createKHSX = async (req, res) => {
 export const updateKHSX = async (req, res) => {
   const kh = await taiKeHoach(req.params.id);
   if (!TRANG_THAI_NGUOI_LAP.includes(kh.trangThai)) throw new LoiNghiepVu(400, 'Không thể sửa kế hoạch đã duyệt hoặc hoàn thành');
-  const { toSanXuat, trangThai, chiCapMot = true } = req.body;
+  const { toSanXuatId, trangThai, chiCapMot = true } = req.body;
   kiemTrangThaiNguoiLap(trangThai);
-  if (toSanXuat !== undefined && !String(toSanXuat).trim()) throw new LoiNghiepVu(400, 'Vui lòng chọn tổ sản xuất');
+  const to = toSanXuatId !== undefined ? await layToSanXuat(toSanXuatId, { hienTai: kh.toSanXuatId }) : null;
   const danhSach = req.body.danhSachThanhPham !== undefined
     ? await kiemDanhSachThanhPham(req.body.danhSachThanhPham)
     : kh.danhSachThanhPham.map((d) => ({ thanhPhamId: d.thanhPhamId, soLuong: d.soLuongSanXuat }));
 
   await sequelize.transaction(async (t) => {
     await kh.update({
-      ...(toSanXuat !== undefined && { toSanXuat: String(toSanXuat).trim() }),
+      ...(to && { toSanXuatId: to.id }),
       ...(trangThai !== undefined && { trangThai }),
     }, { transaction: t });
     await luuNhuCauKeHoach(kh.id, danhSach, chiCapMot, t);

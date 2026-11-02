@@ -23,7 +23,7 @@ PhieuNhapXuat.init({
   nguoiThucHienId: { type: DataTypes.INTEGER, allowNull: false, field: 'nguoiThucHien' },
   ngayThucHien: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW },
   phieuThamChieu: { type: DataTypes.STRING(1000), allowNull: true },
-  toSanXuat: { type: DataTypes.STRING(100), allowNull: true },
+  toSanXuatId: { type: DataTypes.INTEGER, allowNull: true }, // phiếu sản xuất — S4, khoá ngoại ToSanXuat
   doiTac: { type: DataTypes.STRING(200), allowNull: true },
   trangThai: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'HOAN_THANH' },
   ghiChu: { type: DataTypes.STRING(1000), allowNull: true },
@@ -73,7 +73,8 @@ TheKho.init({
 }, { sequelize, modelName: 'TheKho', tableName: 'TheKho' });
 
 // Quan hệ — gọi một lần ở models/index.js
-export function lienKetKho({ NguoiDung, HangHoa }) {
+export function lienKetKho({ NguoiDung, HangHoa, ToSanXuat }) {
+  PhieuNhapXuat.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
   PhieuNhapXuat.hasMany(PhieuNhapXuatChiTiet, { as: 'danhSachHang', foreignKey: 'phieuId' });
   PhieuNhapXuat.belongsTo(NguoiDung, { as: 'nguoiThucHien', foreignKey: 'nguoiThucHienId' });
   PhieuNhapXuatChiTiet.belongsTo(HangHoa, { as: 'hangHoa', foreignKey: 'hangHoaId' });

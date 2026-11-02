@@ -43,7 +43,7 @@ const ProductionPage = () => {
   const [bocTachResult, setBocTachResult] = useState(null);
   const [bocTachCapMot, setBocTachCapMot] = useState(true); // true = chỉ cấp 1 (mục chính); false = nổ hết tới NVL
   const [editingKHSXId, setEditingKHSXId] = useState(null);
-  const [toSanXuat, setToSanXuat] = useState('');
+  const [toSanXuatId, setToSanXuatId] = useState(''); // S4 — id tổ (chuỗi cho ô chọn)
 
   // Xem chi tiết KHSX
   const [selectedKHSX, setSelectedKHSX] = useState(null);
@@ -53,7 +53,7 @@ const ProductionPage = () => {
   const [lenhLoading, setLenhLoading] = useState(false);
   const [lenhFilterTrang, setLenhFilterTrang] = useState('');
   const [showTaoLenh, setShowTaoLenh] = useState(false);
-  const [lenhForm, setLenhForm] = useState({ keHoachId: '', toSanXuat: '', ngayYeuCau: '', ghiChu: '', danhSachSanPham: [] });
+  const [lenhForm, setLenhForm] = useState({ keHoachId: '', toSanXuatId: '', ngayYeuCau: '', ghiChu: '', danhSachSanPham: [] });
   const [approvedKhsxList, setApprovedKhsxList] = useState([]);
   const [selectedLenh, setSelectedLenh] = useState(null); // for detail/progress modal
   const [tienDoEdit, setTienDoEdit] = useState({}); // { [sanPhamId]: soLuongDaLam }
@@ -80,7 +80,7 @@ const ProductionPage = () => {
         fetch(`${API_BASE_URL}/api/tosanxuat`, { headers: hdrs }),
         fetch(`${API_BASE_URL}/api/cauhinh`, { headers: hdrs }),
       ]);
-      if (resTo.ok) setToSanXuatListGlobal((await resTo.json()).filter(t => t.trangThai));
+      if (resTo.ok) setToSanXuatListGlobal(await resTo.json());
       if (resCT.ok) setCongTy(await resCT.json());
     } catch (error) { console.error('Lỗi lấy danh mục', error); }
   };
@@ -187,7 +187,7 @@ const ProductionPage = () => {
   };
 
   const handleLuuKeHoach = async () => {
-    if (!toSanXuat) {
+    if (!toSanXuatId) {
       setErrorMsg('Vui lòng chọn Tổ sản xuất.');
       return;
     }
@@ -210,7 +210,7 @@ const ProductionPage = () => {
           danhSachThanhPham: dataToSend,
           chiCapMot: bocTachCapMot,
           trangThai: 'CHO_DUYET',
-          toSanXuat
+          toSanXuatId: Number(toSanXuatId)
         })
       });
 
@@ -250,7 +250,7 @@ const ProductionPage = () => {
     setSelectedTPs([]);
     setBocTachResult(null);
     setEditingKHSXId(null);
-    setToSanXuat('');
+    setToSanXuatId('');
     setErrorMsg('');
   };
 
@@ -278,7 +278,7 @@ const ProductionPage = () => {
 
   const handleEditKHSX = (kh) => {
     setEditingKHSXId(kh.id);
-    setToSanXuat(kh.toSanXuat || '');
+    setToSanXuatId(kh.toSanXuatId ? String(kh.toSanXuatId) : '');
     const rows = (kh.danhSachThanhPham || []).map((item, idx) => ({
       id: Date.now() + idx,
       thanhPhamId: item.thanhPhamId,
@@ -369,7 +369,7 @@ const ProductionPage = () => {
       const all = await res.json();
       setApprovedKhsxList(all.filter(k => k.trangThai === 'DA_DUYET'));
     }
-    setLenhForm({ keHoachId: '', toSanXuat: '', ngayYeuCau: '', ghiChu: '', danhSachSanPham: [] });
+    setLenhForm({ keHoachId: '', toSanXuatId: '', ngayYeuCau: '', ghiChu: '', danhSachSanPham: [] });
     setShowTaoLenh(true);
   };
 
@@ -380,7 +380,7 @@ const ProductionPage = () => {
       setLenhForm(prev => ({
         ...prev,
         keHoachId: khId,
-        toSanXuat: kh.toSanXuat || '',
+        toSanXuatId: kh.toSanXuatId ? String(kh.toSanXuatId) : '',
         danhSachSanPham: (kh.danhSachThanhPham || []).map(item => ({
           sanPhamId: item.thanhPhamId,
           tenHangHoa: item.thanhPham?.tenHangHoa || '',
@@ -395,7 +395,7 @@ const ProductionPage = () => {
   };
 
   const handleLuuLenh = async () => {
-    if (!lenhForm.toSanXuat) { toast.error('Chọn Tổ sản xuất'); return; }
+    if (!lenhForm.toSanXuatId) { toast.error('Chọn Tổ sản xuất'); return; }
     if (!lenhForm.danhSachSanPham.length) { toast.error('Cần ít nhất một sản phẩm'); return; }
     try {
       const res = await fetch(`${API_BASE_URL}/api/lenhsx`, {
@@ -403,7 +403,7 @@ const ProductionPage = () => {
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
         body: JSON.stringify({
           keHoachId: lenhForm.keHoachId ? Number(lenhForm.keHoachId) : null,
-          toSanXuat: lenhForm.toSanXuat,
+          toSanXuatId: Number(lenhForm.toSanXuatId),
           ngayYeuCau: lenhForm.ngayYeuCau || null,
           ghiChu: lenhForm.ghiChu,
           danhSachSanPham: lenhForm.danhSachSanPham.map(s => ({
@@ -510,21 +510,24 @@ const ProductionPage = () => {
     }
   };
 
+  // Ô chọn tổ: tổ đang dùng + tổ đang gắn với chứng từ (dù đã ngừng) để sửa không bị mất giá trị cũ
+  const tuyChonTo = (dangChon) => toSanXuatListGlobal.filter(t => t.trangThai || String(t.id) === String(dangChon));
+
   const getToBadge = (to) => {
     const colors = {
+      'TO-COMP': { bg: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa' },
+      'TO-MAY': { bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' },
       'TO_COMPOSITE': { bg: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa' },
       'TO_MAY': { bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' },
       'TO_PU': { bg: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24' },
       'TO_BOC_GHE': { bg: 'rgba(16, 185, 129, 0.15)', color: '#34d399' },
     };
     
-    const targetTo = toSanXuatListGlobal.find(t => t.maTo === to);
-    const tenTo = targetTo?.tenTo || to || '-';
     
     // Nếu có mapping màu thì dùng, không thì dùng mặc định
-    const c = colors[to] || { bg: 'rgba(148,163,184,0.2)', color: '#94a3b8' };
+    const c = colors[to?.maTo] || { bg: 'rgba(148,163,184,0.2)', color: '#94a3b8' };
     
-    return <span className="badge" style={{ background: c.bg, color: c.color }}>{tenTo}</span>;
+    return <span className="badge" style={{ background: c.bg, color: c.color }}>{to?.tenTo || '-'}</span>;
   };
 
   return (
@@ -602,8 +605,7 @@ const ProductionPage = () => {
                     return (kh.maKeHoach || '').toLowerCase().includes(keyword)
                       || (kh.nguoiLap?.hoTen || '').toLowerCase().includes(keyword)
                       || (statusMap[kh.trangThai] || kh.trangThai || '').toLowerCase().includes(keyword)
-                      || (toSanXuatListGlobal.find(t => t.maTo === kh.toSanXuat)?.tenTo || '').toLowerCase().includes(keyword)
-                      || (kh.toSanXuat || '').toLowerCase().includes(keyword);
+                      || (kh.toSanXuat?.tenTo || '').toLowerCase().includes(keyword);
                   });
                   return filtered.length === 0 ? (
                     <tr><td colSpan={7} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Không tìm thấy kết quả.</td></tr>
@@ -723,7 +725,7 @@ const ProductionPage = () => {
             {/* Thông tin chung */}
             <div className="grid-2" style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
               <div>
-                <p style={{ margin: '0.5rem 0' }}><span style={{ color: 'var(--text-secondary)' }}>Tổ Sản xuất:</span> <strong>{toSanXuatListGlobal.find(t => t.maTo === selectedKHSX.toSanXuat)?.tenTo || selectedKHSX.toSanXuat || '-'}</strong></p>
+                <p style={{ margin: '0.5rem 0' }}><span style={{ color: 'var(--text-secondary)' }}>Tổ Sản xuất:</span> <strong>{selectedKHSX.toSanXuat?.tenTo || '-'}</strong></p>
                 <p style={{ margin: '0.5rem 0' }}><span style={{ color: 'var(--text-secondary)' }}>Người lập:</span> <strong>{selectedKHSX.nguoiLap?.hoTen}</strong></p>
               </div>
               <div>
@@ -800,13 +802,13 @@ const ProductionPage = () => {
               <label className="form-label">Tổ Sản Xuất <span style={{ color: '#ef4444' }}>*</span></label>
               <select 
                 className="form-input" 
-                value={toSanXuat} 
-                onChange={(e) => setToSanXuat(e.target.value)}
-                style={{ border: !toSanXuat ? '1px solid rgba(245,158,11,0.5)' : undefined }}
+                value={toSanXuatId} 
+                onChange={(e) => setToSanXuatId(e.target.value)}
+                style={{ border: !toSanXuatId ? '1px solid rgba(245,158,11,0.5)' : undefined }}
               >
                 <option value="">-- Chọn Tổ sản xuất --</option>
-                {toSanXuatListGlobal.map(t => (
-                  <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>
+                {tuyChonTo(toSanXuatId).map(t => (
+                  <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai ? '' : ' (ngừng sử dụng)'}</option>
                 ))}
               </select>
             </div>
@@ -848,7 +850,7 @@ const ProductionPage = () => {
               const filteredOptions = hangHoaList.filter(h => {
                 // 1. Lọc theo Tổ sản xuất đã chọn (ƯU TIÊN)
                 // Nếu sản phẩm đã được gán tổ, và tổ đó khác tổ đang chọn -> loại
-                if (toSanXuat && h.toSanXuat && h.toSanXuat !== toSanXuat) return false;
+                if (toSanXuatId && h.toSanXuatId && String(h.toSanXuatId) !== toSanXuatId) return false;
 
                 // 2. Lọc theo Phân loại (TP/BTP)
                 if (productCategoryFilter !== 'ALL' && h.loaiHangHoa !== productCategoryFilter) return false;
@@ -871,7 +873,7 @@ const ProductionPage = () => {
                     >
                       <option value="">-- Chọn thành phẩm ({filteredOptions.length}) --</option>
                       {filteredOptions.map(h => (
-                        <option key={h.id} value={h.id}>[{h.maHangHoa}] {h.tenHangHoa} {h.toSanXuat ? `(${toSanXuatListGlobal.find(t=>t.maTo===h.toSanXuat)?.tenTo || h.toSanXuat})` : ''}</option>
+                        <option key={h.id} value={h.id}>[{h.maHangHoa}] {h.tenHangHoa} {h.toSanXuat ? `(${h.toSanXuat.tenTo})` : ''}</option>
                       ))}
                     </select>
                   </div>
@@ -1372,16 +1374,16 @@ const ProductionPage = () => {
                 <select className="form-input" value={lenhForm.keHoachId} onChange={e => handleLenhFormKHSX(e.target.value)}>
                   <option value="">— Phát lệnh độc lập —</option>
                   {approvedKhsxList.map(k => (
-                    <option key={k.id} value={k.id}>{k.maKeHoach} — {toSanXuatListGlobal.find(t=>t.maTo===k.toSanXuat)?.tenTo || k.toSanXuat}</option>
+                    <option key={k.id} value={k.id}>{k.maKeHoach} — {k.toSanXuat?.tenTo}</option>
                   ))}
                 </select>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label className="form-label">Tổ Sản Xuất <span style={{ color: '#ef4444' }}>*</span></label>
-                  <select className="form-input" value={lenhForm.toSanXuat} onChange={e => setLenhForm(p => ({ ...p, toSanXuat: e.target.value }))}>
+                  <select className="form-input" value={lenhForm.toSanXuatId} onChange={e => setLenhForm(p => ({ ...p, toSanXuatId: e.target.value }))}>
                     <option value="">— Chọn tổ —</option>
-                    {toSanXuatListGlobal.map(t => <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>)}
+                    {tuyChonTo(lenhForm.toSanXuatId).map(t => <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai ? '' : ' (ngừng sử dụng)'}</option>)}
                   </select>
                 </div>
                 <div>
@@ -1463,7 +1465,7 @@ const ProductionPage = () => {
             </div>
             <div style={{ padding: '1.5rem' }}>
               <div style={{ marginBottom: '1.25rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                Tổ: <strong style={{ color: 'white' }}>{toSanXuatListGlobal.find(t => t.maTo === selectedLenh.toSanXuat)?.tenTo || selectedLenh.toSanXuat}</strong>
+                Tổ: <strong style={{ color: 'white' }}>{selectedLenh.toSanXuat?.tenTo || '-'}</strong>
                 {selectedLenh.ngayYeuCau && <> &nbsp;·&nbsp; Hạn: <strong style={{ color: 'white' }}>{new Date(selectedLenh.ngayYeuCau).toLocaleDateString('vi-VN')}</strong></>}
               </div>
               <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1.25rem' }}>

@@ -20,7 +20,7 @@ erDiagram
     NVARCHAR(20) loaiHangHoa "Loại: vật tư / bán thành phẩm / thành…"
     NVARCHAR(30) donViTinh "Đơn vị tính tồn kho (đơn vị TỒN KHO (…"
     NVARCHAR(300) quyCach "Quy cách"
-    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    INT toSanXuatId FK "Tổ sản xuất phụ trách (tuỳ chọn — S4)"
     DECIMAL tonToiThieu "Mức tồn tối thiểu để cảnh báo"
     DECIMAL giaVon "Giá vốn định mức (giá vốn ĐỊNH MỨC)"
     NVARCHAR(30) donViMua "Đơn vị mua"
@@ -75,3 +75,4 @@ erDiagram
     DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
   }
   NguoiDung |o--o{ CauHinhHeThong : "nguoiCapNhat"
+  ToSanXuat |o--o{ HangHoa : "toSanXuatId"

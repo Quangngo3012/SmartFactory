@@ -110,6 +110,7 @@ tab kho · tab hệ thống (SQL Server Express 15.0.2000.5, `localhost:1433`, 6
 3. **Kho, tổ lưu dạng tên — kiểm "đang dùng" thế nào?** Đếm theo tên ở mọi cột chứa tên (phiếu đề nghị, tồn kho, kế hoạch, lệnh, hàng hoá…) bằng
    một câu `UNION ALL`, rồi báo **dùng ở đâu, bao nhiêu**. Đây là hệ quả của S4 (chưa chuyển sang khoá ngoại — chờ GVHD); nếu chuyển sang khoá ngoại
    thì CSDL tự chặn như với đối tác ở phiếu QC, bỏ được các câu đếm.
+   → **Đã chuyển sang khoá ngoại ngày 02/11/2026** — xem mục 7.
 4. **Cấu hình chỉ một dòng — ai bảo đảm?** CSDL: `CHECK (Id = 1)` + khoá chính → không thể có dòng thứ hai kể cả khi gọi SQL trực tiếp (có ca kiểm thử).
    Backend: `findOrCreate` — CSDL mới chưa có dòng nào thì tự tạo với giá trị mặc định của schema.
 5. **Vì sao kiểm logo?** Logo được gắn vào thẻ `<img>` của phiếu in. Chỉ nhận URL `http(s)` hoặc ảnh base64 để chuỗi lạ (vd `javascript:…`) không lọt vào trang.
@@ -119,4 +120,44 @@ tab kho · tab hệ thống (SQL Server Express 15.0.2000.5, `localhost:1433`, 6
 
 ## 6. Nội dung cho báo cáo
 - [x] Phân biệt 2 loại giá vốn · ràng buộc dữ liệu · AC → ca kiểm thử (phần A, phần B)
+- [x] S4 — vì sao đổi kho / tổ từ chuỗi tên sang khoá ngoại (mục 7)
 - [ ] Ảnh: danh sách hàng hoá, form thêm / sửa, hộp thoại import (xem trước + báo cáo kết quả), trang Danh mục, Cài đặt (công ty, hệ thống)
+
+## 7. S4 — Kho, tổ sản xuất chuyển sang khoá ngoại (02/11/2026, `schema.sql` v5)
+
+> GVHD chọn phương án **khoá ngoại** cho câu hỏi S4 (SRS mục 0.5). Cả bộ kiểm thử **217/217**, `test_schema.sql` **43/43**, đã thử trên trình duyệt.
+
+**Thay đổi CSDL** (B5 mục 8, S4):
+
+| Bảng | Trước (chuỗi tên) | Sau (khoá ngoại) |
+|---|---|---|
+| `HangHoa` | `toSanXuat` | `toSanXuatId` NULL được (tổ phụ trách là tuỳ chọn) |
+| `KeHoachSanXuat`, `LenhSanXuat` | `toSanXuat` | `toSanXuatId` NOT NULL |
+| `PhieuNhapXuat` | `toSanXuat` | `toSanXuatId` NULL được (chỉ phiếu `*_SAN_XUAT`) |
+| `PhieuDeNghi` | `boPhan`, `khoXuat`, `khoNhap` | `toSanXuatId`, `khoXuatId` NOT NULL, `khoNhapId` |
+
+Thêm 2 CHECK: `CK_PDN_toBatBuoc` (xuất NVL / trả lại phải có tổ) và `CK_PDN_khoNhap` (chỉ điều chuyển có kho nhập, và khác kho xuất).
+Tổng: **44 FK · 48 CHECK**. Giữ dạng chuỗi có chủ đích: `PhieuNhapXuat.doiTac` (đối tác ngoài, nhiều khi khách lẻ không có trong danh mục)
+và `TonKho.viTri` (ô ghi chú vị trí).
+
+**Code:** `utils/danhMucHopLe.js` (`layToSanXuat`, `layKho`) — kiểm tổ / kho có trong danh mục và **đang dùng**, trả câu tiếng Việt; dùng ở
+hàng hoá, kế hoạch, lệnh, phiếu nhập xuất, phiếu đề nghị. API trả kèm `toSanXuat: { id, maTo, tenTo }`, `khoXuat`, `khoNhap` để giao diện hiện tên
+không phải tra lại danh mục. Giao diện gửi **id**; ô *"Khác…"* gõ tay bộ phận / kho ở phiếu đề nghị bị bỏ.
+
+### Giải thích để phản biện
+
+1. **Chuỗi tên sai ở đâu?** (a) Đổi tên tổ thì phiếu cũ vẫn mang tên cũ, báo cáo theo tổ tách làm hai. (b) Gõ "Tổ may bọc" với "Tổ May Bọc" là hai tổ
+   trong mắt người đọc báo cáo (dù SQL so không phân biệt hoa thường). (c) Ô *"Khác…"* cho gõ tay bất cứ gì → bộ phận / kho "ma" không có trong danh mục.
+   (d) Xoá tổ phải tự đếm theo tên ở 5 bảng; quên một bảng là xoá mất "chủ" của chứng từ. Khoá ngoại xử lý cả bốn: CSDL tự chặn xoá, đổi tên hiện ngay mọi nơi.
+2. **Thế còn "phiếu in phải giữ nguyên như lúc lập"?** Áp dụng cho **hàng hoá** trên dòng phiếu (mã / tên / ĐVT vẫn chụp lại lúc lập — F5.2). Tên tổ / kho
+   là tên đơn vị nội bộ, đổi tên thường là sửa cho đúng → hiện tên mới là đúng ý. Ai cần tên lúc đó vẫn có `PhieuNhapXuat.doiTac` (chụp lúc ghi kho).
+3. **Ngừng sử dụng tổ / kho thì chứng từ cũ ra sao?** Không chọn được cho chứng từ **mới**; chứng từ cũ đang trỏ tới vẫn sửa được phần khác (truyền
+   `hienTai` = id đang lưu để không kiểm lại trạng thái). Kế hoạch đã duyệt của một tổ vừa ngừng vẫn phát lệnh được — tổ là của kế hoạch, đã duyệt rồi.
+4. **Vì sao vẫn kiểm ở ứng dụng khi CSDL đã có FK?** FK chỉ biết "có / không tồn tại", không biết "đang dùng / ngừng dùng" và trả lỗi tiếng Anh.
+   Ứng dụng kiểm trước để báo đúng câu; CSDL là chốt cuối (có ca `test_schema.sql` 39–43 gọi SQL trực tiếp).
+5. **Lỗi lộ ra khi làm:** (a) Phần include dùng chung một object cho hai nhánh (`lenhSanXuat.toSanXuat` và `phieuDeNghi.toSanXuat`) → Sequelize sao chép
+   giữ tham chiếu chung, hai nhánh thành một → 500 ở mọi API QC. Cùng bài học mục 3 ý 1 ("3 cột trỏ về 1 cột") — đổi sang hàm tạo `kemTo()`.
+   (b) `sample_data.sql` xoá `ToSanXuat` trước `HangHoa` → nạp lại mẫu vào CSDL đã có dữ liệu bị FK chặn. `db:test` luôn tạo CSDL mới nên không thấy;
+   nay `db:test` nạp mẫu **hai lần** để lần hai đi đúng đường đó.
+6. **Chuyển dữ liệu thật của xưởng:** dữ liệu Mongo lưu tên → khi chuyển, tra `ToSanXuat` / `Kho` theo tên (không phân biệt hoa thường, bỏ khoảng trắng thừa);
+   tên không khớp thì tạo tổ / kho mới ở trạng thái *ngừng sử dụng* để không mất dữ liệu, rồi Quản trị gộp tay. Script chuyển dữ liệu chưa viết (M8).

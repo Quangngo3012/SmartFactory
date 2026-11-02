@@ -38,10 +38,11 @@ describe('US-AD-05 · Kho, tổ sản xuất, đối tác', () => {
     }
   });
 
-  it('US-AD-05 AC4 · kho đã có phiếu dùng tới → không xoá, gợi ý Ngừng sử dụng; chuyển ngừng dùng thì được', async () => {
-    const [{ id }] = await chon("SELECT Id AS id FROM dbo.Kho WHERE maKho = 'KHO-DA'");
-    await chon(`INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuat) VALUES ('PDNX-T-KHO', 'XUAT_NVL', 1, N'Kho Dĩ An Bình Dương');
-                SELECT 1 AS ok`);
+  it('US-AD-05 AC4 · kho đã có phiếu dùng tới → không xoá, gợi ý Ngừng sử dụng; ngừng rồi thì phiếu mới không chọn được (S4)', async () => {
+    const [{ id, toMay, hang }] = await chon(`SELECT (SELECT Id FROM dbo.Kho WHERE maKho = 'KHO-DA') AS id,
+      (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY') AS toMay, (SELECT Id FROM dbo.HangHoa WHERE maHangHoa = 'GT01-10004') AS hang`);
+    await chon(`INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuatId, toSanXuatId) VALUES ('PDNX-T-KHO', 'XUAT_NVL', 1, :id, :toMay);
+                SELECT 1 AS ok`, { id, toMay });
     const xoa = await api().delete(`/api/kho/${id}`).set(auth(tk.ADMIN));
     assert.equal(xoa.status, 400);
     assert.match(xoa.body.message, /^Kho "Kho Dĩ An Bình Dương" đang được sử dụng \(1 phiếu đề nghị\), hãy chuyển sang Ngừng sử dụng$/);
@@ -49,13 +50,45 @@ describe('US-AD-05 · Kho, tổ sản xuất, đối tác', () => {
     const ngung = await api().put(`/api/kho/${id}`).set(auth(tk.ADMIN)).send({ trangThai: false });
     assert.equal(ngung.status, 200);
     assert.equal(ngung.body.trangThai, false);
+    try {
+      const moi = await api().post('/api/phieudenghi').set(auth(tk.QUAN_DOC)).send({
+        loaiPhieu: 'XUAT_NVL', toSanXuatId: toMay, khoXuatId: id, danhSachHang: [{ hangHoaId: hang, slCan: 1 }],
+      });
+      assert.deepEqual([moi.status, moi.body.message], [400, 'Kho "Kho Dĩ An Bình Dương" đã ngừng sử dụng']);
+    } finally { // các file kiểm thử sau còn lập phiếu vào kho mẫu này
+      assert.equal((await api().put(`/api/kho/${id}`).set(auth(tk.ADMIN)).send({ trangThai: true })).status, 200);
+    }
+  });
+
+  it('S4 · tổ ngừng sử dụng: không gắn MỚI được; mặt hàng đang gắn vẫn sửa được phần khác; tổ không có → 400', async () => {
+    const to = (await api().post('/api/tosanxuat').set(auth(tk.ADMIN)).send({ maTo: 'TO-S4', tenTo: 'Tổ thử S4' })).body;
+    const tao = (ma) => api().post('/api/hanghoa').set(auth(tk.ADMIN))
+      .send({ maHangHoa: ma, tenHangHoa: `Hàng ${ma}`, loaiHangHoa: 'THANH_PHAM', donViTinh: 'Cái', toSanXuatId: to.id });
+    const hh = await tao('HH-S4-1');
+    assert.equal(hh.status, 201, hh.body.message);
+    assert.deepEqual([hh.body.toSanXuatId, hh.body.toSanXuat.tenTo], [to.id, 'Tổ thử S4']);
+
+    assert.equal((await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ trangThai: false })).status, 200);
+    const moi = await tao('HH-S4-2');
+    assert.deepEqual([moi.status, moi.body.message], [400, 'Tổ "Tổ thử S4" đã ngừng sử dụng']);
+    const suaHang = await api().put(`/api/hanghoa/${hh.body.id}`).set(auth(tk.ADMIN))
+      .send({ tenHangHoa: 'Hàng S4 đổi tên', toSanXuatId: to.id });
+    assert.equal(suaHang.status, 200, suaHang.body.message);
+    const khongCo = await api().put(`/api/hanghoa/${hh.body.id}`).set(auth(tk.ADMIN)).send({ toSanXuatId: 999999 });
+    assert.deepEqual([khongCo.status, khongCo.body.message], [400, 'Không tìm thấy tổ sản xuất']);
+
+    const xoa = await api().delete(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN));
+    assert.equal(xoa.body.message, 'Tổ sản xuất "Tổ thử S4" đang được sử dụng (1 mặt hàng), hãy chuyển sang Ngừng sử dụng');
+    const boTo = await api().put(`/api/hanghoa/${hh.body.id}`).set(auth(tk.ADMIN)).send({ toSanXuatId: null });
+    assert.deepEqual([boTo.status, boTo.body.toSanXuatId], [200, null]);
+    assert.equal((await api().delete(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN))).status, 200, 'hết chỗ dùng → xoá được');
   });
 
   it('US-AD-05 AC4 · tổ đang gắn với mặt hàng, đối tác đang có phiếu nhập → không xoá được, nêu rõ dùng ở đâu', async () => {
     const [to] = await chon("SELECT Id AS id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'");
     const xoaTo = await api().delete(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN));
     assert.equal(xoaTo.status, 400);
-    assert.match(xoaTo.body.message, /^Tổ sản xuất "Tổ May bọc" đang được sử dụng \(.*\d+ kế hoạch sản xuất.*\d+ mặt hàng\), hãy chuyển sang Ngừng sử dụng$/);
+    assert.match(xoaTo.body.message, /^Tổ sản xuất "Tổ May bọc" đang được sử dụng \(.*\d+ kế hoạch sản xuất.*\d+ mặt hàng.*\), hãy chuyển sang Ngừng sử dụng$/);
 
     const [dt] = await chon("SELECT Id AS id FROM dbo.DoiTac WHERE maDoiTac = 'NCC-DEMO'");
     const xoaDt = await api().delete(`/api/doitac/${dt.id}`).set(auth(tk.ADMIN));
@@ -77,13 +110,20 @@ describe('US-AD-05 · Kho, tổ sản xuất, đối tác', () => {
     }
   });
 
-  it('đổi tên tổ đang được dùng vẫn cho phép (chứng từ cũ giữ tên cũ — S4); mã đổi sang mã đã có → 400', async () => {
+  it('đổi tên tổ đang được dùng → mọi nơi trỏ khoá ngoại hiện tên mới ngay (S4); mã đổi sang mã đã có → 400', async () => {
     const [to] = await chon("SELECT Id AS id FROM dbo.ToSanXuat WHERE maTo = 'TO-COMP'");
-    const res = await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ tenTo: 'Tổ Composite 1', moTa: 'Đúc phôi' });
+    const res = await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ tenTo: 'Tổ Composite 1' });
     assert.equal(res.status, 200);
     assert.equal(res.body.tenTo, 'Tổ Composite 1');
-    const trung = await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ maTo: 'TO-MAY' });
-    assert.equal(trung.body.message, 'Mã tổ đã tồn tại');
+    try {
+      const hang = await api().get(`/api/hanghoa?toSanXuatId=${to.id}`).set(auth(tk.QUAN_DOC));
+      assert.ok(hang.body.length >= 2, 'mẫu có 2 phôi thuộc Tổ Composite');
+      assert.ok(hang.body.every((h) => h.toSanXuat.tenTo === 'Tổ Composite 1'));
+      const trung = await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ maTo: 'TO-MAY' });
+      assert.equal(trung.body.message, 'Mã tổ đã tồn tại');
+    } finally { // trả lại tên mẫu cho các file kiểm thử sau
+      await api().put(`/api/tosanxuat/${to.id}`).set(auth(tk.ADMIN)).send({ tenTo: 'Tổ Composite' });
+    }
   });
 
   it('dữ liệu sai: tên trống / loại đối tác lạ / email sai / trạng thái không phải đúng-sai → 400; id không có → 404', async () => {

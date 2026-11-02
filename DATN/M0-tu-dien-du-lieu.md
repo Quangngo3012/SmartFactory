@@ -1,7 +1,7 @@
 # Từ điển dữ liệu — CSDL `QLSX_XuongGT` (SQL Server)
 
 > **Sinh tự động** từ catalog SQL Server bằng `DATN/diagrams/gen-erd.mjs` — không sửa tay; sửa `sql/schema.sql` rồi chạy lại.
-> 24 bảng · 37 khoá ngoại · 46 ràng buộc CHECK · 14 ràng buộc UNIQUE.
+> 24 bảng · 44 khoá ngoại · 48 ràng buộc CHECK · 14 ràng buộc UNIQUE.
 
 Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy nhất.
 
@@ -50,7 +50,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 4 | `loaiHangHoa` | NVARCHAR(20) |  |  |  | Loại: vật tư / bán thành phẩm / thành phẩm |
 | 5 | `donViTinh` | NVARCHAR(30) |  |  |  | Đơn vị tính tồn kho (đơn vị TỒN KHO (đơn vị cơ sở)) |
 | 6 | `quyCach` | NVARCHAR(300) |  |  | `''` | Quy cách |
-| 7 | `toSanXuat` | NVARCHAR(100) |  |  | `''` | Tổ sản xuất phụ trách |
+| 7 | `toSanXuatId` | INT | ✓ | FK |  | Tổ sản xuất phụ trách (tuỳ chọn — S4) → `ToSanXuat.Id` |
 | 8 | `tonToiThieu` | DECIMAL(18,4) |  |  | `0` | Mức tồn tối thiểu để cảnh báo |
 | 9 | `giaVon` | DECIMAL(18,4) |  |  | `0` | Giá vốn định mức (giá vốn ĐỊNH MỨC) |
 | 10 | `donViMua` | NVARCHAR(30) |  |  | `''` | Đơn vị mua |
@@ -123,7 +123,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | # | Cột | Kiểu dữ liệu | NULL | Khoá | Mặc định | Ý nghĩa |
 |---|---|---|:-:|:-:|---|---|
 | 1 | `Id` | INT |  | PK | `1` | Khoá chính, tự tăng |
-| 2 | `tenCongTy` | NVARCHAR(200) |  |  | `'CONG TY TNHH GIA THAI'` | Tên công ty (in trên phiếu) |
+| 2 | `tenCongTy` | NVARCHAR(200) |  |  | `'CÔNG TY TNHH GIA THÁI'` | Tên công ty (in trên phiếu) |
 | 3 | `maSoThue` | NVARCHAR(30) |  |  | `''` | Mã số thuế |
 | 4 | `diaChi` | NVARCHAR(255) |  |  | `''` | Địa chỉ |
 | 5 | `soDienThoai` | NVARCHAR(30) |  |  | `''` | Số điện thoại |
@@ -172,7 +172,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 |---|---|---|:-:|:-:|---|---|
 | 1 | `Id` | INT IDENTITY |  | PK |  | Khoá chính, tự tăng |
 | 2 | `maKeHoach` | NVARCHAR(30) |  | UK |  | Mã kế hoạch |
-| 3 | `toSanXuat` | NVARCHAR(100) |  |  |  | Tổ sản xuất phụ trách |
+| 3 | `toSanXuatId` | INT |  | FK |  | Tổ sản xuất phụ trách (S4) → `ToSanXuat.Id` |
 | 4 | `ngayLap` | DATETIME2 |  |  | `sysdatetime()` | Ngày lập |
 | 5 | `nguoiLap` | INT |  | FK |  | Người lập → `NguoiDung.Id` |
 | 6 | `nguoiDuyet` | INT | ✓ | FK |  | Người duyệt → `NguoiDung.Id` |
@@ -233,7 +233,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 1 | `Id` | INT IDENTITY |  | PK |  | Khoá chính, tự tăng |
 | 2 | `maLenh` | NVARCHAR(30) |  | UK |  | Mã lệnh sản xuất |
 | 3 | `keHoachId` | INT | ✓ | FK |  | Kế hoạch sản xuất → `KeHoachSanXuat.Id` |
-| 4 | `toSanXuat` | NVARCHAR(100) |  |  |  | Tổ sản xuất phụ trách |
+| 4 | `toSanXuatId` | INT |  | FK |  | Tổ sản xuất phụ trách (S4) → `ToSanXuat.Id` |
 | 5 | `ngayPhatLenh` | DATETIME2 |  |  | `sysdatetime()` | Ngày phát lệnh |
 | 6 | `ngayYeuCau` | DATETIME2 | ✓ |  |  | Ngày yêu cầu hoàn thành |
 | 7 | `nguoiPhatLenh` | INT |  | FK |  | Người phát lệnh → `NguoiDung.Id` |
@@ -330,7 +330,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 4 | `nguoiThucHien` | INT |  | FK |  | Người thực hiện → `NguoiDung.Id` |
 | 5 | `ngayThucHien` | DATETIME2 |  |  | `sysdatetime()` | Ngày thực hiện |
 | 6 | `phieuThamChieu` | NVARCHAR(1000) | ✓ |  |  | Tham chiếu tự do (mã chứng từ, link) (chuỗi tự do: mã KHSX, link Gmail/Drive...) |
-| 7 | `toSanXuat` | NVARCHAR(100) | ✓ |  |  | Tổ sản xuất phụ trách |
+| 7 | `toSanXuatId` | INT | ✓ | FK |  | Tổ sản xuất phụ trách (chỉ phiếu *_SAN_XUAT — S4) → `ToSanXuat.Id` |
 | 8 | `doiTac` | NVARCHAR(200) | ✓ |  |  | Tên đối tác (chuỗi tự do) (tên đối tác (chuỗi, chưa phải FK)) |
 | 9 | `trangThai` | NVARCHAR(20) |  |  | `'HOAN_THANH'` | Trạng thái |
 | 10 | `ghiChu` | NVARCHAR(1000) | ✓ |  |  | Ghi chú |
@@ -371,7 +371,7 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 5 | `giaTriTon` | DECIMAL(18,2) |  |  | `0` | ≈ soLuong × donGiaBinhQuan |
 | 6 | `soLuongCachLy` | DECIMAL(18,4) |  |  | `0` | tồn CÁCH LY |
 | 7 | `giaTriCachLy` | DECIMAL(18,2) |  |  | `0` |  |
-| 8 | `viTri` | NVARCHAR(100) |  |  | `'Kho T?ng'` | Vị trí kho |
+| 8 | `viTri` | NVARCHAR(100) |  |  | `'Kho Tổng'` | Vị trí kho |
 | 9 | `createdAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm tạo bản ghi |
 | 10 | `updatedAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm cập nhật gần nhất |
 
@@ -417,9 +417,9 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 5 | `phieuTraLaiId` | INT | ✓ | FK |  | → `PhieuDeNghi.Id` |
 | 6 | `ngay` | DATETIME2 |  |  | `sysdatetime()` | Ngày lập phiếu |
 | 7 | `nguoiDeNghi` | NVARCHAR(100) |  |  | `''` | Người đề nghị |
-| 8 | `boPhan` | NVARCHAR(100) |  |  | `''` | Bộ phận đề nghị |
-| 9 | `khoXuat` | NVARCHAR(150) |  |  | `'Kho Di An B�nh Duong'` | Kho xuất |
-| 10 | `khoNhap` | NVARCHAR(150) |  |  | `''` | Kho nhập (điều chuyển) (XUAT_DIEU_CHUYEN) |
+| 8 | `toSanXuatId` | INT | ✓ | FK |  | Tổ sản xuất phụ trách (= bộ phận đề nghị; bắt buộc với XUAT_NVL / TRA_LAI_SX — S4) → `ToSanXuat.Id` |
+| 9 | `khoXuatId` | INT |  | FK |  | Kho xuất (với NHAP_NVL / TRA_LAI_SX là kho NHẬN — S4) → `Kho.Id` |
+| 10 | `khoNhapId` | INT | ✓ | FK |  | Kho nhập (điều chuyển) (chỉ XUAT_DIEU_CHUYEN, khác kho xuất — S4) → `Kho.Id` |
 | 11 | `lyDo` | NVARCHAR(1000) |  |  | `''` | Lý do |
 | 12 | `phuongTienVC` | NVARCHAR(150) |  |  | `''` | Phương tiện vận chuyển (XUAT_DIEU_CHUYEN) |
 | 13 | `benChiuPhiVC` | NVARCHAR(100) |  |  | `''` | Bên chịu phí vận chuyển (XUAT_DIEU_CHUYEN) |
@@ -434,7 +434,9 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 22 | `updatedAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm cập nhật gần nhất |
 
 **Ràng buộc:**
+- `CK_PDN_khoNhap`: `(loaiPhieu='XUAT_DIEU_CHUYEN' AND khoNhapId IS NOT NULL AND khoNhapId<>khoXuatId OR loaiPhieu<>'XUAT_DIEU_CHUYEN' AND khoNhapId IS NULL)`
 - `CK_PDN_loai`: `(loaiPhieu='TRA_LAI_SX' OR loaiPhieu='NHAP_NVL' OR loaiPhieu='XUAT_BAN' OR loaiPhieu='XUAT_DIEU_CHUYEN' OR loaiPhieu='XUAT_NVL')`
+- `CK_PDN_toBatBuoc`: `(NOT (loaiPhieu='TRA_LAI_SX' OR loaiPhieu='XUAT_NVL') OR toSanXuatId IS NOT NULL)`
 - `CK_PDN_traLai`: `(phieuTraLaiId IS NULL OR loaiPhieu='XUAT_NVL')`
 - `CK_PDN_traLaiBatBuoc`: `(loaiPhieu<>'TRA_LAI_SX' OR phieuXuatGocId IS NOT NULL AND len(ltrim(rtrim(lyDo)))>(0))`
 - `CK_PDN_trangThai`: `(trangThai='TU_CHOI' OR trangThai='HOAN_THANH' OR trangThai='DA_DUYET' OR trangThai='CHO_DUYET')`

@@ -10,6 +10,7 @@ after(() => sequelize.close());
 
 const chon = (sql, replacements) => sequelize.query(sql, { type: QueryTypes.SELECT, replacements });
 const tk = {};
+const dm = {}; // id tổ mẫu — tổ là khoá ngoại (S4)
 const SO = ['tongCanThiet', 'tonKhoHienTai', 'daCamKet', 'tonKhaDung', 'canMuaThem'];
 const dong = (bang, ma) => bang.find((d) => d.vatTu.maHangHoa === ma);
 const soCuaDong = (bang, ma) => Object.fromEntries(SO.map((k) => [k, dong(bang, ma)?.[k]]));
@@ -36,7 +37,7 @@ async function nhapTon(hangHoaId, soLuong) {
 const bocTach = (danhSachThanhPham, them = {}, token = tk.QUAN_DOC) =>
   api().post('/api/khsx/boc-tach').set(auth(token)).send({ danhSachThanhPham, ...them });
 const lapKH = (danhSachThanhPham, them = {}, token = tk.QUAN_DOC) =>
-  api().post('/api/khsx').set(auth(token)).send({ toSanXuat: 'Tổ May bọc', danhSachThanhPham, ...them });
+  api().post('/api/khsx').set(auth(token)).send({ toSanXuatId: dm.toMay, danhSachThanhPham, ...them });
 const suaKH = (id, them, token = tk.QUAN_DOC) => api().put(`/api/khsx/${id}`).set(auth(token)).send(them);
 const doiTrangThai = (id, trangThai, token = tk.ADMIN) =>
   api().patch(`/api/khsx/${id}/status`).set(auth(token)).send({ trangThai });
@@ -45,6 +46,8 @@ const datTrangThaiSQL = (id, trangThai) =>
 
 before(async () => {
   for (const [vaiTro, email] of Object.entries(TK)) tk[vaiTro] = await dangNhap(email);
+  Object.assign(dm, (await chon(`SELECT (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY') AS toMay,
+    (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-COMP') AS toComp`))[0]);
 });
 
 describe('US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng', () => {
@@ -165,7 +168,7 @@ describe('US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất', () => {
     kh = res.body;
     assert.match(kh.maKeHoach, /^KHSX-\d{3,}$/);
     assert.equal(kh.trangThai, 'CHO_DUYET');
-    assert.equal(kh.toSanXuat, 'Tổ May bọc');
+    assert.deepEqual([kh.toSanXuatId, kh.toSanXuat.tenTo], [dm.toMay, 'Tổ May bọc']);
     assert.equal(kh.nguoiLap.hoTen, 'Quản đốc xưởng');
     assert.equal(kh.danhSachThanhPham[0].thanhPham.maHangHoa, 'TP-QD03');
     assert.equal(kh.danhSachThanhPham[0].soLuongSanXuat, 10);
@@ -191,21 +194,24 @@ describe('US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất', () => {
     assert.equal(nc.find((d) => d.cap === 'CAP_1' && d.maHangHoa === 'BTP-QD03').tongCanThiet, 40);
     assert.equal(nc.find((d) => d.cap === 'NVL_GOC' && d.maHangHoa === 'VT-QD03-NHUA').tongCanThiet, 60);
 
-    const chiDoiTo = await suaKH(kh.id, { toSanXuat: 'Tổ Composite' });
+    const chiDoiTo = await suaKH(kh.id, { toSanXuatId: dm.toComp });
     assert.equal(chiDoiTo.status, 200, chiDoiTo.body.message);
-    assert.equal(chiDoiTo.body.toSanXuat, 'Tổ Composite');
+    assert.equal(chiDoiTo.body.toSanXuat.tenTo, 'Tổ Composite');
     assert.equal(chiDoiTo.body.danhSachThanhPham[0].soLuongSanXuat, 20, 'không gửi danh sách → giữ danh sách cũ');
   });
 
   it('US-QD-03 AC3 · chưa chọn tổ sản xuất → đúng câu, không lưu', async () => {
     const truoc = await dem('KeHoachSanXuat');
-    for (const toSanXuat of ['', '   ', null]) {
-      const res = await lapKH([{ thanhPhamId: tp, soLuong: 1 }], { toSanXuat });
-      assert.equal(res.status, 400, JSON.stringify(toSanXuat));
+    for (const toSanXuatId of ['', null, 0]) {
+      const res = await lapKH([{ thanhPhamId: tp, soLuong: 1 }], { toSanXuatId });
+      assert.equal(res.status, 400, JSON.stringify(toSanXuatId));
       assert.equal(res.body.message, 'Vui lòng chọn tổ sản xuất');
     }
+    // S4 — tổ là khoá ngoại: id không có trong danh mục / gửi tên thay vì id → chặn, không lưu
+    assert.equal((await lapKH([{ thanhPhamId: tp, soLuong: 1 }], { toSanXuatId: 999999 })).body.message, 'Không tìm thấy tổ sản xuất');
+    assert.equal((await lapKH([{ thanhPhamId: tp, soLuong: 1 }], { toSanXuatId: 'Tổ May bọc' })).status, 400);
     assert.equal(await dem('KeHoachSanXuat'), truoc);
-    const sua = await suaKH(kh.id, { toSanXuat: '' });
+    const sua = await suaKH(kh.id, { toSanXuatId: null });
     assert.equal(sua.body.message, 'Vui lòng chọn tổ sản xuất');
   });
 

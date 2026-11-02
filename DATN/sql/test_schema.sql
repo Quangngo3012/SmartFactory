@@ -14,6 +14,9 @@ SET XACT_ABORT OFF;   -- lỗi ràng buộc chỉ huỷ câu lệnh, không hu�
 BEGIN TRAN;
 
 DECLARE @KQ TABLE (stt INT IDENTITY, ca NVARCHAR(200), mongDoi NVARCHAR(10), dat BIT, chiTiet NVARCHAR(400));
+-- v5 (S4): tổ / kho là khoá ngoại — lấy Id theo mã trong dữ liệu mẫu
+DECLARE @toMay INT = (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'),
+        @kho   INT = (SELECT Id FROM dbo.Kho WHERE maKho = 'KHO-DA');
 DECLARE @loi NVARCHAR(400);
 
 /* Macro thủ công: mỗi ca = 1 khối TRY/CATCH */
@@ -71,9 +74,9 @@ BEGIN TRY INSERT dbo.CauHinhHeThong (Id) VALUES (2);
 BEGIN CATCH INSERT @KQ VALUES (N'Cấu hình công ty dòng thứ 2 (singleton)', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
 -- Chuẩn bị: 1 lệnh SX + 1 phiếu xuất NVL để test QC / phiếu đề nghị
-INSERT dbo.LenhSanXuat (maLenh, keHoachId, toSanXuat, nguoiPhatLenh) VALUES ('LSX-TEST', 1, N'Tổ May bọc', 3);
+INSERT dbo.LenhSanXuat (maLenh, keHoachId, toSanXuatId, nguoiPhatLenh) VALUES ('LSX-TEST', 1, @toMay, 3);
 DECLARE @lenh INT = SCOPE_IDENTITY();
-INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao) VALUES ('PDNX-TEST', 'XUAT_NVL', 2);
+INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, toSanXuatId, khoXuatId) VALUES ('PDNX-TEST', 'XUAT_NVL', 2, @toMay, @kho);
 DECLARE @pdnx INT = SCOPE_IDENTITY();
 
 -- 11. QC đầu vào gắn lệnh SX
@@ -104,22 +107,22 @@ BEGIN TRY INSERT dbo.QC_ChiTiet (kiemTraId, hangHoaId, soLuongKiemTra, soLuongDa
 BEGIN CATCH INSERT @KQ VALUES (N'Dòng QC: số lỗi ≠ sửa lại + huỷ + trả NCC', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
 -- 16. Phiếu trả lại SX thiếu phiếu xuất gốc
-BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, lyDo, nguoiTao) VALUES ('PDTL-T1', 'TRA_LAI_SX', N'Lỗi bọt khí', 3);
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, lyDo, nguoiTao, toSanXuatId, khoXuatId) VALUES ('PDTL-T1', 'TRA_LAI_SX', N'Lỗi bọt khí', 3, @toMay, @kho);
   INSERT @KQ VALUES (N'Phiếu TRẢ LẠI SX không có phiếu xuất gốc', N'PHẢI_CHẶN', 0, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Phiếu TRẢ LẠI SX không có phiếu xuất gốc', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
 -- 17. Phiếu trả lại SX thiếu lý do
-BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, lyDo, nguoiTao) VALUES ('PDTL-T2', 'TRA_LAI_SX', @pdnx, N'   ', 3);
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, lyDo, nguoiTao, toSanXuatId, khoXuatId) VALUES ('PDTL-T2', 'TRA_LAI_SX', @pdnx, N'   ', 3, @toMay, @kho);
   INSERT @KQ VALUES (N'Phiếu TRẢ LẠI SX lý do để trống', N'PHẢI_CHẶN', 0, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Phiếu TRẢ LẠI SX lý do để trống', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
 -- 18. Phiếu trả lại SX hợp lệ
-BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, lyDo, nguoiTao) VALUES ('PDTL-T3', 'TRA_LAI_SX', @pdnx, N'Lỗi bọt khí', 3);
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, lyDo, nguoiTao, toSanXuatId, khoXuatId) VALUES ('PDTL-T3', 'TRA_LAI_SX', @pdnx, N'Lỗi bọt khí', 3, @toMay, @kho);
   INSERT @KQ VALUES (N'Phiếu TRẢ LẠI SX đủ phiếu gốc + lý do', N'PHẢI_CHO', 1, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Phiếu TRẢ LẠI SX đủ phiếu gốc + lý do', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
 
 -- 19. Phiếu xuất bán lại gắn phiếu xuất gốc
-BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, nguoiTao) VALUES ('PDXB-T1', 'XUAT_BAN', @pdnx, 2);
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, phieuXuatGocId, nguoiTao, khoXuatId) VALUES ('PDXB-T1', 'XUAT_BAN', @pdnx, 2, @kho);
   INSERT @KQ VALUES (N'Phiếu XUẤT BÁN gắn phiếu xuất gốc', N'PHẢI_CHẶN', 0, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Phiếu XUẤT BÁN gắn phiếu xuất gốc', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
@@ -219,10 +222,10 @@ INSERT @KQ VALUES (N'sp_SinhMa: 2 lần gọi → 2 mã liên tiếp dạng PDNX
 
 -- 32. Xoá chứng từ rồi tạo mới → KHÔNG trùng mã đã xoá (lỗi của cách "đếm + 1")
 EXEC dbo.sp_SinhMa 'KHSX', @ma1 OUTPUT;
-INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuat, nguoiLap) VALUES (@ma1, N'Tổ May bọc', 3);
+INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuatId, nguoiLap) VALUES (@ma1, @toMay, 3);
 DELETE dbo.KeHoachSanXuat WHERE maKeHoach = @ma1;
 EXEC dbo.sp_SinhMa 'KHSX', @ma2 OUTPUT;
-BEGIN TRY INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuat, nguoiLap) VALUES (@ma2, N'Tổ May bọc', 3);
+BEGIN TRY INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuatId, nguoiLap) VALUES (@ma2, @toMay, 3);
   INSERT @KQ VALUES (N'Xoá kế hoạch rồi lập mới → mã mới khác mã đã xoá', N'PHẢI_CHO',
                      CASE WHEN @ma1 <> @ma2 THEN 1 ELSE 0 END, N'Đã xoá ' + @ma1 + N', mới ' + @ma2); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Xoá kế hoạch rồi lập mới → mã mới khác mã đã xoá', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
@@ -233,7 +236,7 @@ BEGIN TRY EXEC dbo.sp_SinhMa 'XYZ', @ma1 OUTPUT;
 BEGIN CATCH INSERT @KQ VALUES (N'sp_SinhMa với loại mã không có trong danh mục', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
 -- 34. Đồng bộ sau khi chuyển dữ liệu cũ: đã có PDXB-0957 → mã kế tiếp phải là PDXB-0958
-INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao) VALUES ('PDXB-0957', 'XUAT_BAN', 2);
+INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuatId) VALUES ('PDXB-0957', 'XUAT_BAN', 2, @kho);
 EXEC dbo.sp_DongBoSequence;
 EXEC dbo.sp_SinhMa 'PDXB', @ma1 OUTPUT;
 INSERT @KQ VALUES (N'sp_DongBoSequence: có PDXB-0957 → mã mới PDXB-0958', N'PHẢI_CHO',
@@ -263,6 +266,33 @@ BEGIN CATCH INSERT @KQ VALUES (N'Phiếu kho loại KHAC (mơ hồ nhập / xu�
 BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien) VALUES ('PN-T-38', 'NHAP_KHAC', 1), ('PX-T-38', 'XUAT_KHAC', 1);
   INSERT @KQ VALUES (N'Phiếu kho NHAP_KHAC và XUAT_KHAC', N'PHẢI_CHO', 1, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Phiếu kho NHAP_KHAC và XUAT_KHAC', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
+
+/* ---------- Phiên bản 5: S4 tổ sản xuất / kho là khoá ngoại ---------- */
+-- 39. Xoá tổ đang được kế hoạch / lệnh / mặt hàng dùng → CSDL chặn (trước đây lưu tên: xoá được, chứng từ cũ trỏ vào tên không còn)
+BEGIN TRY DELETE dbo.ToSanXuat WHERE Id = @toMay;
+  INSERT @KQ VALUES (N'Xoá tổ sản xuất đang được dùng', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Xoá tổ sản xuất đang được dùng', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 40. Kế hoạch trỏ tới tổ không tồn tại → chặn
+BEGIN TRY INSERT dbo.KeHoachSanXuat (maKeHoach, toSanXuatId, nguoiLap) VALUES ('KHSX-T40', 999999, 3);
+  INSERT @KQ VALUES (N'Kế hoạch gắn tổ không tồn tại', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Kế hoạch gắn tổ không tồn tại', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 41. Phiếu xuất NVL không ghi tổ nhận hàng → chặn (CK_PDN_toBatBuoc)
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuatId) VALUES ('PDNX-T41', 'XUAT_NVL', 3, @kho);
+  INSERT @KQ VALUES (N'Phiếu xuất NVL không có tổ', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu xuất NVL không có tổ', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 42. Điều chuyển: thiếu kho nhập / kho nhập trùng kho xuất → chặn (CK_PDN_khoNhap)
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuatId, khoNhapId) VALUES ('PDDC-T42', 'XUAT_DIEU_CHUYEN', 2, @kho, @kho);
+  INSERT @KQ VALUES (N'Điều chuyển sang chính kho xuất', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Điều chuyển sang chính kho xuất', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 43. Điều chuyển sang kho khác → cho
+INSERT dbo.Kho (maKho, tenKho) VALUES ('KHO-T43', N'Kho thử 43');
+BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuatId, khoNhapId) VALUES ('PDDC-T43', 'XUAT_DIEU_CHUYEN', 2, @kho, SCOPE_IDENTITY());
+  INSERT @KQ VALUES (N'Điều chuyển sang kho khác', N'PHẢI_CHO', 1, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Điều chuyển sang kho khác', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
 
 ROLLBACK;   -- trả CSDL về đúng dữ liệu mẫu
 

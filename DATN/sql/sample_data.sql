@@ -33,8 +33,9 @@ DELETE dbo.PhieuNhapXuat_ChiTiet; DELETE dbo.PhieuNhapXuat;
 DELETE dbo.LenhSX_SanPham;      DELETE dbo.LenhSanXuat;
 DELETE dbo.KHSX_NhuCau;         DELETE dbo.KHSX_VatTu;          DELETE dbo.KHSX_ThanhPham;    DELETE dbo.KeHoachSanXuat;
 DELETE dbo.DinhMucBOM_ChiTiet;  DELETE dbo.DinhMucBOM;
-DELETE dbo.CauHinhHeThong;      DELETE dbo.ToSanXuat;         DELETE dbo.DoiTac;
-DELETE dbo.Kho;                 DELETE dbo.HangHoa;           DELETE dbo.NguoiDung;
+-- S4: HangHoa trỏ tới ToSanXuat (FK_HangHoa_To) → xoá hàng hoá TRƯỚC tổ (lỗi lộ ra khi nạp lại mẫu vào CSDL chính đã có dữ liệu)
+DELETE dbo.CauHinhHeThong;      DELETE dbo.HangHoa;           DELETE dbo.ToSanXuat;
+DELETE dbo.DoiTac;              DELETE dbo.Kho;               DELETE dbo.NguoiDung;
 
 /* ---------- Người dùng — 4 tài khoản demo, mỗi vai trò một ----------
    Mật khẩu demo của cả 4 tài khoản: Demo@2026  (hash bcrypt, salt 10 — giống cách backend băm).
@@ -52,27 +53,30 @@ INSERT dbo.CauHinhHeThong (nguoiCapNhat) VALUES (1);   -- Id mặc định = 1, 
 /* ---------- Danh mục ---------- */
 INSERT dbo.Kho (maKho, tenKho) VALUES ('KHO-DA', N'Kho Dĩ An Bình Dương');
 INSERT dbo.ToSanXuat (maTo, tenTo) VALUES ('TO-COMP', N'Tổ Composite'), ('TO-MAY', N'Tổ May bọc');
+-- S4 (schema v5): tổ là khoá ngoại. Lấy Id theo mã — IDENTITY không quay lại sau DELETE, chạy lại file thì Id đổi
+DECLARE @toComp INT = (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-COMP'),
+        @toMay  INT = (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY');
 INSERT dbo.DoiTac (maDoiTac, tenDoiTac, loaiDoiTac) VALUES ('NCC-DEMO', N'Nhà cung cấp hoá chất (mẫu)', 'NCC');
 
 SET IDENTITY_INSERT dbo.HangHoa ON;
-INSERT dbo.HangHoa (Id, maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, toSanXuat, tonToiThieu) VALUES
+INSERT dbo.HangHoa (Id, maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, toSanXuatId, tonToiThieu) VALUES
  -- Thành phẩm
- ( 1, 'GT01-10004', N'Lưng ghế 90 dày simili màu Vàng',                 'THANH_PHAM',     N'Cái', N'Tổ May bọc',   0),
- ( 2, 'GT01-10014', N'Lưng ghế 135 mỏng size lớn đứng simili màu nho',  'THANH_PHAM',     N'Cái', N'Tổ May bọc',   0),
+ ( 1, 'GT01-10004', N'Lưng ghế 90 dày simili màu Vàng',                 'THANH_PHAM',     N'Cái', @toMay,  0),
+ ( 2, 'GT01-10014', N'Lưng ghế 135 mỏng size lớn đứng simili màu nho',  'THANH_PHAM',     N'Cái', @toMay,  0),
  -- Bán thành phẩm (phôi composite)
- ( 3, 'GT03-50001', N'Phôi Ghế 90 dày',                                 'BAN_THANH_PHAM', N'Cái', N'Tổ Composite', 0),
- ( 4, 'GT03-DEMO2', N'Phôi Ghế 135 mỏng (mẫu)',                         'BAN_THANH_PHAM', N'Cái', N'Tổ Composite', 0),
+ ( 3, 'GT03-50001', N'Phôi Ghế 90 dày',                                 'BAN_THANH_PHAM', N'Cái', @toComp, 0),
+ ( 4, 'GT03-DEMO2', N'Phôi Ghế 135 mỏng (mẫu)',                         'BAN_THANH_PHAM', N'Cái', @toComp, 0),
  -- Nguyên vật liệu
- ( 5, 'GT05-50001', N'Keo Polyester',                                   'VAT_TU', N'kg',  '', 100),
- ( 6, 'GT05-50002', N'Chất xúc tác Butanox M50',                        'VAT_TU', N'kg',  '', 2),
- ( 7, 'GT05-50003', N'Gel coat trong (LB 9888)',                        'VAT_TU', N'kg',  '', 50),
- ( 8, 'GT05-50013', N'Sợi thủy tinh ER13-240-180',                      'VAT_TU', N'kg',  '', 50),
- ( 9, 'GT05-20009', N'Simili màu vàng',                                 'VAT_TU', N'Met', '', 50),
- (10, 'GT05-DEMO1', N'Simili màu nho (mẫu)',                            'VAT_TU', N'Met', '', 50),
- (11, 'GT05-10010', N'Mouse 8ly',                                       'VAT_TU', N'm2',  '', 20),
- (12, 'GT05-30023', N'Chỉ may số 3 - Vàng',                             'VAT_TU', N'Met', '', 1000),
- (13, 'GT05-60010', N'Vít 3 phân',                                      'VAT_TU', N'Cái', '', 500),
- (14, 'GT05-70039', N'Logo simily 135',                                 'VAT_TU', N'Cái', '', 50);
+ ( 5, 'GT05-50001', N'Keo Polyester',                                   'VAT_TU', N'kg',  NULL, 100),
+ ( 6, 'GT05-50002', N'Chất xúc tác Butanox M50',                        'VAT_TU', N'kg',  NULL, 2),
+ ( 7, 'GT05-50003', N'Gel coat trong (LB 9888)',                        'VAT_TU', N'kg',  NULL, 50),
+ ( 8, 'GT05-50013', N'Sợi thủy tinh ER13-240-180',                      'VAT_TU', N'kg',  NULL, 50),
+ ( 9, 'GT05-20009', N'Simili màu vàng',                                 'VAT_TU', N'Met', NULL, 50),
+ (10, 'GT05-DEMO1', N'Simili màu nho (mẫu)',                            'VAT_TU', N'Met', NULL, 50),
+ (11, 'GT05-10010', N'Mouse 8ly',                                       'VAT_TU', N'm2',  NULL, 20),
+ (12, 'GT05-30023', N'Chỉ may số 3 - Vàng',                             'VAT_TU', N'Met', NULL, 1000),
+ (13, 'GT05-60010', N'Vít 3 phân',                                      'VAT_TU', N'Cái', NULL, 500),
+ (14, 'GT05-70039', N'Logo simily 135',                                 'VAT_TU', N'Cái', NULL, 50);
 SET IDENTITY_INSERT dbo.HangHoa OFF;
 
 /* ---------- Định mức BOM (2 cấp) ---------- */
@@ -138,9 +142,9 @@ FROM @TonDau;
 
 /* ---------- Kế hoạch 1: ĐÃ DUYỆT → vật tư của nó là "đã cam kết" ---------- */
 SET IDENTITY_INSERT dbo.KeHoachSanXuat ON;
-INSERT dbo.KeHoachSanXuat (Id, maKeHoach, toSanXuat, ngayLap, nguoiLap, nguoiDuyet, ngayDuyet, trangThai) VALUES
- (1, 'KH-DEMO-01', N'Tổ May bọc', '2026-10-02T09:00:00', 3, 1, '2026-10-02T15:00:00', 'DA_DUYET'),
- (2, 'KH-DEMO-02', N'Tổ May bọc', '2026-10-05T09:00:00', 3, NULL, NULL,                 'DANG_LAP');
+INSERT dbo.KeHoachSanXuat (Id, maKeHoach, toSanXuatId, ngayLap, nguoiLap, nguoiDuyet, ngayDuyet, trangThai) VALUES
+ (1, 'KH-DEMO-01', @toMay, '2026-10-02T09:00:00', 3, 1, '2026-10-02T15:00:00', 'DA_DUYET'),
+ (2, 'KH-DEMO-02', @toMay, '2026-10-05T09:00:00', 3, NULL, NULL,                 'DANG_LAP');
 SET IDENTITY_INSERT dbo.KeHoachSanXuat OFF;
 
 INSERT dbo.KHSX_ThanhPham (keHoachId, thanhPhamId, soLuongSanXuat) VALUES (1, 1, 100), (2, 2, 60);

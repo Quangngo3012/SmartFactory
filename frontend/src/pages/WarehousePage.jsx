@@ -101,7 +101,7 @@ const WarehousePage = () => {
   const [doiTac, setDoiTac]                   = useState('');
   const [danhSachHang, setDanhSachHang]       = useState([]);
   const [selectedPhieu, setSelectedPhieu]     = useState(null);
-  const [toSanXuatPhieu, setToSanXuatPhieu]   = useState('');
+  const [toSanXuatIdPhieu, setToSanXuatIdPhieu] = useState(''); // S4 — id tổ
   const [ngayThucHien, setNgayThucHien]       = useState(today.toISOString().split('T')[0]);
   const [errorMsg, setErrorMsg]               = useState('');
 
@@ -250,7 +250,7 @@ const WarehousePage = () => {
     setGhiChu('');
     setDoiTac('');
     setDanhSachHang([]);
-    setToSanXuatPhieu('');
+    setToSanXuatIdPhieu('');
     setNgayThucHien(new Date().toISOString().split('T')[0]);
     setErrorMsg('');
     closeViewDetails();
@@ -306,7 +306,7 @@ const WarehousePage = () => {
           ghiChu,
           doiTac,
           ngayThucHien,
-          toSanXuat: loaiPhieu.includes('SAN_XUAT') ? toSanXuatPhieu : undefined,
+          toSanXuatId: loaiPhieu.includes('SAN_XUAT') && toSanXuatIdPhieu ? Number(toSanXuatIdPhieu) : null,
           danhSachHang: payloadItems,
         }),
       });
@@ -451,7 +451,7 @@ const WarehousePage = () => {
                       <td style={{ padding: '0.85rem 1rem', textAlign: 'center', fontWeight: 600 }}>{phieu.danhSachHang?.length || 0}</td>
                       <td style={{ padding: '0.85rem 1rem' }}>
                         <div style={{ fontWeight: 500, fontSize: '0.88rem' }}>
-                          {phieu.doiTac || (phieu.toSanXuat ? (toSanXuatListGlobal.find(t => t.maTo === phieu.toSanXuat)?.tenTo || phieu.toSanXuat) : '—')}
+                          {phieu.doiTac || phieu.toSanXuat?.tenTo || '—'}
                         </div>
                         {phieu.phieuThamChieu && (
                           isPhieuDeNghiRef(phieu.phieuThamChieu) ? (
@@ -604,9 +604,9 @@ const WarehousePage = () => {
             {loaiPhieu.includes('SAN_XUAT') && (
               <div style={{ marginBottom: '1rem' }}>
                 <label className="form-label">Tổ Sản Xuất Liên Quan</label>
-                <select className="form-input" style={{ maxWidth: '340px' }} value={toSanXuatPhieu} onChange={e => setToSanXuatPhieu(e.target.value)}>
+                <select className="form-input" style={{ maxWidth: '340px' }} value={toSanXuatIdPhieu} onChange={e => setToSanXuatIdPhieu(e.target.value)}>
                   <option value="">-- Chọn Tổ SX --</option>
-                  {toSanXuatListGlobal.map(t => <option key={t.maTo} value={t.tenTo}>{t.tenTo}</option>)}
+                  {toSanXuatListGlobal.map(t => <option key={t.id} value={t.id}>{t.tenTo}</option>)}
                 </select>
               </div>
             )}
@@ -765,7 +765,7 @@ const WarehousePage = () => {
             <div className="info-grid">
               <div>
                 <p><b>{selectedPhieu.loaiPhieu.includes('NHAP') ? 'Đơn vị giao / Nhà Cung Cấp:' : 'Khách hàng / Đơn vị nhận:'}</b>{' '}
-                  {selectedPhieu.doiTac || (selectedPhieu.toSanXuat ? (toSanXuatListGlobal.find(t => t.maTo === selectedPhieu.toSanXuat)?.tenTo || selectedPhieu.toSanXuat) : '................')}
+                  {selectedPhieu.doiTac || selectedPhieu.toSanXuat?.tenTo || '................'}
                 </p>
                 <p><b>Loại phiếu:</b> {selectedPhieu.loaiPhieu.replace(/_/g,' ')}</p>
               </div>

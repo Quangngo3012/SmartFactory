@@ -20,7 +20,7 @@ erDiagram
   KeHoachSanXuat {
     INT Id PK "Khoá chính, tự tăng"
     NVARCHAR(30) maKeHoach UK "Mã kế hoạch"
-    NVARCHAR(100) toSanXuat "Tổ sản xuất phụ trách"
+    INT toSanXuatId FK "Tổ sản xuất phụ trách (S4)"
     DATETIME2 ngayLap "Ngày lập"
     INT nguoiLap FK "Người lập"
     INT nguoiDuyet FK "Người duyệt"

@@ -6,7 +6,7 @@ import sequelize from '../config/db.js';
 import { KiemTraChatLuong, QCChiTiet } from '../models/SanXuatQC.js';
 import { khoaPhieu } from '../services/hanMucTraLai.js';
 import { api, auth } from './helpers/api.js';
-import { tk, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
+import { tk, dm, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
 
 after(() => sequelize.close());
 
@@ -21,7 +21,7 @@ async function nhapMua(hangHoaId, soLuong, donGia) {
   assert.equal(res.status, 201, res.body.message);
 }
 async function diHet(than) {
-  const lap = await api().post('/api/phieudenghi').set(auth(tk.QUAN_DOC)).send({ boPhan: 'Tổ May bọc', ...than });
+  const lap = await api().post('/api/phieudenghi').set(auth(tk.QUAN_DOC)).send({ toSanXuatId: dm.toMay, khoXuatId: dm.kho, ...than });
   assert.equal(lap.status, 201, lap.body.message);
   assert.equal((await api().put(`/api/phieudenghi/${lap.body.id}/duyet`).set(auth(tk.THU_KHO)).send({})).status, 200);
   const xong = await api().put(`/api/phieudenghi/${lap.body.id}/hoantat`).set(auth(tk.THU_KHO));
@@ -152,7 +152,8 @@ describe('US-QC-04 · Xử lý NVL lỗi trả lại', () => {
     const xuat = (await api().get('/api/phieudenghi?loaiPhieu=XUAT_NVL&trangThai=HOAN_THANH&limit=1').set(auth(tk.THU_KHO))).body.data[0];
     assert.equal((await lapQC(xuLy(xuat, h5.vt, { kiem: 1, dat: 1 }))).body.message, 'Phiếu được xử lý phải là phiếu Trả lại sản xuất');
     const choDuyet = await api().post('/api/phieudenghi').set(auth(tk.QUAN_DOC)).send({
-      loaiPhieu: 'TRA_LAI_SX', phieuXuatGocId: h5.tl.phieuXuatGocId, lyDo: 'Lỗi', danhSachHang: [{ hangHoaId: h5.vt, slCan: 1 }],
+      loaiPhieu: 'TRA_LAI_SX', phieuXuatGocId: h5.tl.phieuXuatGocId, toSanXuatId: dm.toMay, khoXuatId: dm.kho, lyDo: 'Lỗi',
+      danhSachHang: [{ hangHoaId: h5.vt, slCan: 1 }],
     });
     assert.equal(choDuyet.status, 201, choDuyet.body.message);
     assert.equal((await lapQC(xuLy(choDuyet.body, h5.vt, { kiem: 1, dat: 1 }))).body.message,

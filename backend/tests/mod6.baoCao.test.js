@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import { api, auth, TK } from './helpers/api.js';
-import { tk, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
+import { tk, dm, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
 
 after(() => sequelize.close());
 before(dangNhapTatCa);
@@ -17,7 +17,7 @@ async function phieuKho(loaiPhieu, hangHoaId, soLuong, ngayThucHien, donGia = 11
   assert.equal(res.status, 201, res.body.message);
 }
 async function diHet(than) {
-  const lap = await api().post('/api/phieudenghi').set(auth(tk.QUAN_DOC)).send({ boPhan: 'Tổ May bọc', ...than });
+  const lap = await api().post('/api/phieudenghi').set(auth(tk.QUAN_DOC)).send({ toSanXuatId: dm.toMay, khoXuatId: dm.kho, ...than });
   assert.equal(lap.status, 201, lap.body.message);
   assert.equal((await api().put(`/api/phieudenghi/${lap.body.id}/duyet`).set(auth(tk.THU_KHO)).send({})).status, 200);
   const xong = await api().put(`/api/phieudenghi/${lap.body.id}/hoantat`).set(auth(tk.THU_KHO));
