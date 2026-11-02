@@ -206,9 +206,15 @@
    - 10 ca (cả bộ **204/204**). Ca hai phiếu QC cùng lúc: **bỏ khoá PDTL → phiếu B cũng lưu được (201), kết luận 16 m cho 8 m hàng** (đã thử).
    - Thử trên trình duyệt (QA/QC): chọn PDTL → kết luận 2 / 3 / 1 → sinh `PCL-0001`, 2 `PX`; cách ly về 0. Nạp lại dữ liệu mẫu.
    - R14 giữ **58/61** (F4.6 dùng lại API F4.4).
-9. **Tiếp theo theo SRS mục 0.6: MOD-6 Báo cáo** — F6.1–F6.3 (báo cáo nhập – xuất – tồn theo kỳ, thẻ kho / lịch sử, tồn kho + dashboard; lọc thẻ kho
-   `loaiTon <> CACH_LY` ở báo cáo NXT), story US-CH-03…; giao diện `TonKhoPage.jsx`, `Dashboard.jsx`. Bắt đầu bằng bước kế hoạch.
-10. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-11. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-12. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+9. **MOD-6 Báo cáo** — ✅ xong 02/11 (chi tiết + AC → ca kiểm thử + 6 câu phản biện: `M6-tra-cuu-bao-cao-nhap-xuat.md` mục 6; SV duyệt 4 quyết định):
+   - 3/3 API (`/api/tonkho`, `/lichsu`, `/baocao`) + `/api/dashboard` (làm thêm, ngoài 61). → **ĐỦ 61/61 API CỦA SRS.**
+   - Quyết định: giữ tên trường giao diện (D4) · thẻ kho sắp theo **thứ tự ghi sổ** (Id), không theo ngày chứng từ (ghi lùi ngày làm đứt liên hoàn)
+     · báo cáo NXT bỏ mã không có số liệu trong kỳ · làm luôn dashboard (trang chủ đang 404).
+   - 10 ca (cả bộ **214/214**), có ca **K4**: báo cáo tới hôm nay = `TonKho.soLuong` của mọi mặt hàng (chạy sau cùng trên dữ liệu 14 bộ trước).
+   - Giao diện: bỏ *Nhập CSV* tồn kho (SRS 0.4), cảnh báo theo tồn tối thiểu từng mã, khoảng ngày sai báo lỗi thay vì trắng trang.
+10. **Tiếp theo (đề xuất):** **M8** — rà soát toàn hệ thống trên giao diện theo 4 user flow B4 + chụp ảnh cho báo cáo; các phần mở rộng còn treo:
+   tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 11).
+11. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+12. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+13. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

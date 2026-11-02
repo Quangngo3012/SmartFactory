@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { PackageSearch, AlertTriangle, PackageOpen, LayoutGrid, Search, Filter, Printer, Upload, FileDown, FileText, Calendar, History, ArrowDownCircle, ArrowUpCircle, ChevronLeft, ChevronRight, RefreshCw, Activity } from 'lucide-react';
+import { PackageSearch, AlertTriangle, PackageOpen, LayoutGrid, Search, Filter, Printer, FileDown, FileText, Calendar, History, ArrowDownCircle, ArrowUpCircle, ChevronLeft, ChevronRight, RefreshCw, Activity } from 'lucide-react';
 import { API_BASE_URL } from '../services/api';
 
 const TonKhoPage = () => {
@@ -20,7 +20,6 @@ const TonKhoPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('ALL');
-  const fileInputRef = useRef(null);
 
   // States cho Báo cáo N-X-T
   const [reportData, setReportData] = useState([]);
@@ -35,7 +34,6 @@ const TonKhoPage = () => {
   const [toDate, setToDate] = useState(today.toISOString().split('T')[0]);
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-  const hasImportPermission = ['ADMIN', 'THU_KHO'].includes(userInfo?.vaiTro);
 
   useEffect(() => {
     fetchTonKho();
@@ -66,6 +64,7 @@ const TonKhoPage = () => {
         headers: { 'Authorization': `Bearer ${userInfo?.token}` }
       });
       const data = await res.json();
+      if (!res.ok) { toast.error(data.message || 'Lỗi lấy dữ liệu tồn kho'); return; }
       setTonKhoList(data);
     } catch (error) {
       console.error('Lỗi lấy dữ liệu tồn kho:', error);
@@ -81,6 +80,7 @@ const TonKhoPage = () => {
         headers: { 'Authorization': `Bearer ${userInfo?.token}` }
       });
       const data = await res.json();
+      if (!res.ok) { toast.error(data.message || 'Lỗi khi tải báo cáo'); return; } // US-CH-03 AC4: "Khoảng thời gian không hợp lệ"
       setReportData(data);
     } catch (error) {
       toast.error('Lỗi khi tải báo cáo');
@@ -139,90 +139,6 @@ const TonKhoPage = () => {
     a.download = `BaoCaoNXT_${fromDate}_${toDate}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-  };
-
-  const downloadTemplate = () => {
-    const csvContent = "\uFEFFMaHang,SoLuong,ViTri\nHANG001,100,Kho A\nHANG002,250,Kho B";
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.setAttribute("href", url);
-    link.setAttribute("download", "mau_nhap_ton_kho.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleImportCSV = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const text = event.target.result;
-      const lines = text.split('\n').filter(l => l.trim());
-      if (lines.length < 2) {
-        toast.error('File không chứa dữ liệu');
-        return;
-      }
-
-      const headerLine = lines[0].trim();
-      const headers = headerLine.includes(';') ? headerLine.split(';') : headerLine.split(',');
-      
-      const idxMa = headers.findIndex(h => h.trim().toLowerCase().includes('mahang'));
-      const idxSL = headers.findIndex(h => h.trim().toLowerCase().includes('soluong'));
-      const idxVT = headers.findIndex(h => h.trim().toLowerCase().includes('vitri'));
-
-      if (idxMa === -1 || idxSL === -1) {
-        toast.error('File thiếu cột "MaHang" hoặc "SoLuong"');
-        return;
-      }
-
-      const items = [];
-      for (let i = 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        const parts = headerLine.includes(';') ? line.split(';') : line.split(',');
-        
-        if (parts[idxMa]) {
-          items.push({
-            maHangHoa: parts[idxMa].trim(),
-            soLuong: Number(parts[idxSL]?.trim() || 0),
-            viTri: idxVT !== -1 && parts[idxVT] ? parts[idxVT].trim() : 'Kho Tổng'
-          });
-        }
-      }
-
-      if (items.length === 0) {
-        toast.error('File không chứa dữ liệu hợp lệ');
-        return;
-      }
-
-      setLoading(true);
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/tonkho/import-bulk`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${userInfo?.token}`
-          },
-          body: JSON.stringify({ items })
-        });
-
-        const data = await res.json();
-        if (res.ok) {
-          toast.success(`Đã nhập thành công ${data.total} mặt hàng!`);
-          fetchTonKho();
-        } else {
-          toast.error(data.message || 'Lỗi khi nhập dữ liệu');
-        }
-      } catch (err) {
-        toast.error('Lỗi kết nối server');
-      } finally {
-        setLoading(false);
-        e.target.value = '';
-      }
-    };
-    reader.readAsText(file);
   };
 
   const getLoaiHangBadge = (loai) => {
@@ -302,7 +218,7 @@ const TonKhoPage = () => {
                   dataList.map(item => {
                     const noBienDong = item.nhapTrongKy === 0 && item.xuatTrongKy === 0;
                     return (
-                      <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)', opacity: noBienDong ? 0.65 : 1 }} className="table-row-hover">
+                      <tr key={item.hangHoaId} style={{ borderBottom: '1px solid var(--glass-border)', opacity: noBienDong ? 0.65 : 1 }} className="table-row-hover">
                         <td style={{ padding: '0.85rem 1rem', fontWeight: 600, fontSize: '0.88rem' }}>{item.maHangHoa}</td>
                         <td style={{ padding: '0.85rem 1rem', fontSize: '0.88rem' }}>{item.tenHangHoa}</td>
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.donViTinh}</td>
@@ -397,23 +313,6 @@ const TonKhoPage = () => {
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem' }}>
-                {hasImportPermission && (
-                  <>
-                    <input 
-                      type="file" 
-                      ref={fileInputRef} 
-                      style={{ display: 'none' }} 
-                      accept=".csv"
-                      onChange={handleImportCSV} 
-                    />
-                    <button className="btn btn-secondary" onClick={downloadTemplate} title="Tải file mẫu CSV">
-                      <FileDown size={18} /> Mẫu
-                    </button>
-                    <button className="btn btn-secondary" onClick={() => fileInputRef.current.click()}>
-                      <Upload size={18} /> Nhập CSV
-                    </button>
-                  </>
-                )}
                 <button className="btn btn-primary" onClick={handlePrint}>
                   <Printer size={18} /> In Báo Cáo
                 </button>
@@ -447,17 +346,17 @@ const TonKhoPage = () => {
                     <tr><td colSpan="5" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}><PackageOpen size={48} opacity={0.5} style={{ margin: '0 auto 1rem' }} />Không tìm thấy hàng hóa nào phù hợp.</td></tr>
                   ) : (
                     filteredList.map(item => {
-                      const isLowStock = item.soLuong < 50 && item.hangHoa?.loaiHangHoa === 'VAT_TU';
+                      const isLowStock = item.duoiToiThieu;
                       
                       return (
-                        <tr key={item._id} style={{ borderBottom: '1px solid var(--glass-border)' }} className="table-row-hover">
+                        <tr key={item.hangHoaId} style={{ borderBottom: '1px solid var(--glass-border)' }} className="table-row-hover">
                           <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>{item.hangHoa?.maHangHoa}</td>
                           <td style={{ padding: '1rem 1.5rem' }}>{item.hangHoa?.tenHangHoa}</td>
                           <td style={{ padding: '1rem 1.5rem' }}>{getLoaiHangBadge(item.hangHoa?.loaiHangHoa)}</td>
                           <td style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>{item.viTri}</td>
                           <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                              {isLowStock && <AlertTriangle size={16} color="#ef4444" title="Sắp hết hàng!" />}
+                              {isLowStock && <AlertTriangle size={16} color="#ef4444" title={`Dưới tồn tối thiểu (${item.hangHoa?.tonToiThieu})`} />}
                               <span style={{ 
                                 fontSize: '1.1rem', 
                                 fontWeight: 'bold', 
@@ -628,6 +527,11 @@ const TonKhoPage = () => {
                     <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-primary)' }}>
                       {tkData.tonHienTai} <span style={{ fontSize: '0.85rem', fontWeight: 400 }}>{tkData.hangHoa?.donViTinh}</span>
                     </div>
+                    {tkData.tonCachLy > 0 && (
+                      <div style={{ fontSize: '0.78rem', color: '#f97316' }} title="Hàng lỗi chờ QC — không xuất được">
+                        + {tkData.tonCachLy} cách ly
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -652,7 +556,7 @@ const TonKhoPage = () => {
                       {tkData.transactions.length === 0 ? (
                         <tr><td colSpan={8} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Không có giao dịch nào trong khoảng thời gian này</td></tr>
                       ) : tkData.transactions.map(tx => (
-                        <tr key={tx._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }} className="table-row-hover">
+                        <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }} className="table-row-hover">
                           <td style={{ padding: '0.75rem 1rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
                             {new Date(tx.ngayGiaoDich).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                           </td>

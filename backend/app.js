@@ -20,6 +20,8 @@ import khsxRoutes from './routes/khsxRoutes.js';
 import lenhSanXuatRoutes from './routes/lenhSanXuatRoutes.js';
 import qaqcRoutes from './routes/qaqcRoutes.js';
 import phieuDeNghiRoutes from './routes/phieuDeNghiRoutes.js';
+import tonKhoRoutes from './routes/tonKhoRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
 
 const app = express();
 
@@ -65,6 +67,8 @@ app.use('/api/khsx', khsxRoutes); // MOD-3 · Kế hoạch sản xuất + bóc t
 app.use('/api/lenhsx', lenhSanXuatRoutes); // MOD-4 · Lệnh sản xuất (F4.1–F4.3)
 app.use('/api/qaqc', qaqcRoutes); // MOD-4 · Kiểm tra chất lượng (F4.4, F4.5)
 app.use('/api/phieudenghi', phieuDeNghiRoutes); // MOD-5 · Phiếu đề nghị xuất / nhập (F5.2–F5.6)
+app.use('/api/tonkho', tonKhoRoutes); // MOD-6 · Tồn kho, thẻ kho, báo cáo nhập – xuất – tồn (F6.1–F6.3)
+app.use('/api/dashboard', dashboardRoutes); // MOD-6 · Trang chủ
 
 app.use(notFound);
 app.use(errorHandler);

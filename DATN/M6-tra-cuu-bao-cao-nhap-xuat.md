@@ -4,7 +4,8 @@
 > - ✅ **MOD-5 phần lõi** — F5.0 điểm ghi kho duy nhất + giá vốn, F5.1 phiếu nhập / xuất trực tiếp: 3/3 API, 22 ca kiểm thử (cả bộ **105/105**),
 >   đã thử trên trình duyệt. Kèm thay đổi CSDL **S5** (tách `KHAC` → `NHAP_KHAC` / `XUAT_KHAC`, `test_schema.sql` 38/38).
 > - ✅ **MOD-5 phần sau** (29/10) — phiếu đề nghị F5.2–F5.6: 8/8 API, 26 ca kiểm thử (cả bộ **194/194**), đã thử trên trình duyệt — xem mục 5.
-> - ⬜ MOD-6 báo cáo.
+> - ✅ **MOD-6 báo cáo** (02/11) — tồn kho, thẻ kho, nhập – xuất – tồn theo kỳ (F6.1–F6.3) + trang chủ: 3/3 API (+ dashboard ngoài 61),
+>   10 ca kiểm thử (cả bộ **214/214**), đã thử trên trình duyệt — xem mục 6. **Đủ 61/61 API của SRS.**
 > Đặc tả: `SRS.md` Bước 5 F5.0–F5.6, F6.1–F6.3 · story US-TK-01…05, US-QD-06, US-CH-03.
 
 ## 1. Thành phần (phần lõi)
@@ -187,11 +188,71 @@ tồn khả dụng cho kế hoạch (MOD-3) không tăng ảo, giá vốn hàng 
    có phiếu gốc (`CK_PDN_traLaiBatBuoc`). Trước giờ CSDL chính chưa có phiếu trả lại nên không lộ; nay xoá phiếu trả lại trước rồi mới xoá phần còn lại.
    Script chạy trong transaction với `XACT_ABORT ON` nên lần lỗi đó không làm hỏng dữ liệu (rollback toàn bộ).
 
-## 6. Phần còn lại của chương (làm sau)
-- QC kết luận hàng trong cách ly (đạt → về tồn thường, trả NCC, huỷ) — **F4.6**, ngay sau phần này · Báo cáo NXT, thẻ kho, tồn kho — F6.1–F6.3.
+## 6. Báo cáo kho (MOD-6, F6.1–F6.3) + trang chủ
+
+### 6.1 Thành phần
+| Lớp | File |
+|---|---|
+| API | `routes/tonKhoRoutes.js` → `controllers/tonKhoController.js` (`getTonKho`, `getTheKho`, `getBaoCaoNXT`, kiểm khoảng ngày `docKhoangNgay`) · `routes/dashboardRoutes.js` → `controllers/dashboardController.js` |
+| Giao diện | `TonKhoPage.jsx` — khoá dòng theo `hangHoaId`, cảnh báo theo **tồn tối thiểu của từng mã**, thẻ kho hiện cả tồn cách ly, báo lỗi khoảng ngày thay vì trắng trang, **bỏ nút Nhập CSV** (SRS 0.4) · `Dashboard.jsx` — không phải sửa (giữ hình dạng JSON) |
+| Kiểm thử | `tests/mod6.baoCao.test.js` (10 ca) — chạy **sau cùng** trong bộ kiểm thử nên ca K4 có dữ liệu của mọi module trước |
+
+Chỉ đọc, **mọi vai trò** đã đăng nhập: `GET /api/tonkho`, `/api/tonkho/lichsu`, `/api/tonkho/baocao`, `/api/dashboard`. Không có API ghi:
+bản gốc còn `POST /init`, `/import-bulk`, `/update` (nạp tồn thẳng) — SRS 0.4 bỏ vì đó là đường ghi kho thứ hai, trái D8.
+
+### 6.2 Ví dụ số — báo cáo theo kỳ và thẻ kho khi ghi lùi ngày (có ca kiểm thử)
+Vải có 4 phiếu, **ghi sổ không theo thứ tự ngày** (phiếu 20/09 được ghi sau cùng):
+
+| Thứ tự ghi sổ | Ngày chứng từ | Giao dịch | Tồn trước → sau |
+|--:|---|---|---|
+| 1 | 20/08 | nhập 100 | 0 → 100 |
+| 2 | 05/09 | xuất 30 | 100 → 70 |
+| 3 | 03/10 | xuất 20 | 70 → 50 |
+| 4 | 20/09 | nhập 50 | 50 → 100 |
+
+- **Thẻ kho** sắp theo thứ tự ghi sổ (mới trước: 4, 3, 2, 1) → tồn trước dòng này = tồn sau dòng kế dưới, liên hoàn trọn vẹn. Nếu sắp theo ngày
+  chứng từ (20/08, 05/09, 20/09, 03/10) thì sau dòng 05/09 (tồn 70) là dòng 20/09 có tồn trước 50 → **đứt** — lý do chọn thứ tự ghi sổ.
+- **Báo cáo kỳ 01/09 – 30/09** (theo ngày chứng từ): đầu kỳ 100 (phiếu 20/08) · nhập 50 (20/09) · xuất 30 (05/09) · **cuối 120**.
+  Phiếu 03/10 nằm ngoài kỳ. Kỳ tới hôm nay: cuối 100 = tồn kho hiện tại (K4).
+- **Hàng cách ly không vào báo cáo:** mã nhập 100, xuất 50, tổ trả lại 8 m vào cách ly → báo cáo: đầu 0 · nhập 100 · xuất 50 · **cuối 50**
+  (không phải 58); màn tồn kho hiện *50 thường + 8 cách ly*.
+
+### 6.3 Đối chiếu AC → ca kiểm thử
+| AC | Ca kiểm thử | |
+|---|---|:-:|
+| US-CH-03 AC1 | thẻ kho 4 giao dịch (ví dụ 6.2): đủ 4 dòng, mới ghi sổ trước, có phiếu, người thực hiện, ô tồn, ngày chứng từ giữ đúng 20/09; **tồn sau dòng trước = tồn trước dòng sau** ở mọi cặp | ✅ |
+| (F6.2) | lọc theo ngày chứng từ tháng 9 → 2 dòng · phân trang 3 / trang → trang 2 có 1 dòng · lọc ô cách ly → `0 → 8` · mã không có → 404 đúng câu · thiếu mã → 400 | ✅ |
+| AC2 | kỳ 01/09 – 30/09: 100 + 50 − 30 = 120; mọi dòng thoả đầu + nhập − xuất = cuối · hàng cách ly **không** cộng vào (cuối 50, không phải 58) | ✅ |
+| (F6.3) | bỏ mã không có số liệu trong kỳ (mã mới tạo; mã chỉ có giao dịch sau kỳ) | ✅ |
+| AC3 | tồn kho tách thường / cách ly: 50 / 550.000 và 8 / 88.000 | ✅ |
+| (F6.1) | mã chưa từng nhập vẫn hiện tồn 0 · `duoiToiThieu` theo tồn tối thiểu của mã (0 = không cảnh báo) · lọc dưới tối thiểu, lọc loại · phân trang | ✅ |
+| AC4 | từ > đến · tháng 13 · ngày 30/02 · chuỗi lạ → *"Khoảng thời gian không hợp lệ"* (cả báo cáo lẫn thẻ kho) | ✅ |
+| **K4** | báo cáo từ đầu tới hôm nay: tồn cuối kỳ = `TonKho.soLuong` của **mọi** mặt hàng trong CSDL kiểm thử (dữ liệu của cả 14 bộ kiểm thử trước) | ✅ |
+| (Dashboard) | thêm một mã chưa nhập có tồn tối thiểu → số cảnh báo tăng 1 · top 10 giảm dần · đếm kế hoạch / lệnh đủ trạng thái, tổng khớp CSDL · chất lượng chỉ phiếu đã kết luận | ✅ |
+| (Quyền) | 4 vai trò × 4 đường dẫn → 200 · chưa đăng nhập → 401 | ✅ |
+
+**Đã thử trên trình duyệt** (CSDL chính, sau đó nạp lại dữ liệu mẫu): trang chủ hiện số liệu (trước đó 404) — 1 mã dưới tồn tối thiểu (Simili nho 40 < 50),
+top 10 tồn. Trang Tồn kho: 14 mã (cả thành phẩm chưa nhập), Simili vàng *130 Met +5 cách ly*, không còn nút *Nhập CSV*; thẻ kho Simili vàng 3 dòng mới
+trước, dòng cách ly có nhãn, đầu trang *130 Met + 5 cách ly*; báo cáo 31/10 – 02/11: Simili vàng đầu 150 · xuất 20 · cuối 130; chọn từ 30/11 đến 01/11 →
+thông báo *"Khoảng thời gian không hợp lệ"*, trang giữ nguyên (bản gốc đổ thẳng lỗi vào bảng → trắng trang).
+
+### 6.4 Giải thích để phản biện
+1. **Vì sao báo cáo tính từ thẻ kho chứ không từ bảng tồn kho?** Bảng tồn chỉ có số **hiện tại**; tồn tại một ngày trong quá khứ phải cộng dồn các dòng
+   thẻ kho trước ngày đó. Một câu SQL `SUM(CASE …) GROUP BY` thay cho aggregation pipeline của MongoDB — đúng thế mạnh tổng hợp của SQL.
+2. **Làm sao biết báo cáo đúng?** Ca K4: kỳ tới hôm nay thì tồn cuối phải khớp `TonKho` của **mọi** mặt hàng — hai con số đi hai đường khác nhau (cộng dồn
+   thẻ kho / số dư do F5.0 ghi), lệch là có lỗi ở ghi kho. Chạy sau cùng trên dữ liệu của cả bộ kiểm thử.
+3. **Thẻ kho sắp theo thứ tự ghi sổ — có trái chuẩn kế toán?** Ngày chứng từ vẫn hiển thị và báo cáo theo kỳ vẫn dùng ngày chứng từ. Thứ tự ghi sổ là thứ tự
+   tồn trước / tồn sau thật sự được tính (CSDL kiểm liên hoàn khi ghi) — ví dụ 6.2 cho thấy sắp theo ngày thì số tồn bị đứt khi có phiếu ghi lùi ngày.
+4. **Vì sao báo cáo bỏ hàng cách ly?** Báo cáo nhập – xuất – tồn để biết hàng **dùng được**; hàng cách ly chưa có kết luận QC. Khi QC kết luận đạt, hàng về
+   tồn thường qua phiếu `GIAI_PHONG_CACH_LY` và báo cáo ghi nhận là một lần nhập. Màn tồn kho vẫn hiện riêng số cách ly để không "mất" hàng.
+5. **Vì sao kiểm ngày ở máy chủ?** Giao diện có ô chọn ngày, nhưng API vẫn có thể bị gọi thẳng; ngày lạ (30/02, tháng 13) mà đưa xuống SQL sẽ lỗi 500 hoặc
+   bị chuyển ngầm thành ngày khác. Kiểm định dạng + ngày có thật + từ ≤ đến → 400 đúng câu, không chạy truy vấn.
+6. **Cảnh báo tồn thấp.** Bản gốc tô đỏ cứng "vật tư dưới 50" cho mọi mã — cuộn vải 30 m và hộp vít 30 cái bị đối xử như nhau. Nay theo **tồn tối thiểu
+   từng mã** (khai ở danh mục hàng hoá), và trang chủ đếm cả mã **chưa từng nhập** (bản gốc chỉ đếm mã đã có dòng tồn nên bỏ sót).
 
 ## 7. Nội dung cho báo cáo
 - [x] Ví dụ số minh hoạ bình quân gia quyền liên hoàn (mục 2) · giải thích vì sao thao tác kho cần transaction và khoá (mục 4)
 - [x] Ví dụ số hàng trả lại vào cách ly không pha giá vốn (mục 5.2) · sơ đồ luồng phiếu đề nghị dạng chữ (mục 5.1)
-- [ ] Ảnh: danh sách phiếu, form lập phiếu nhập (có quy đổi), màn chi tiết phiếu đề nghị có truy vết, phiếu in A4
-- [ ] Vẽ lại sơ đồ luồng phiếu đề nghị thành hình · câu truy vấn SQL báo cáo NXT (MOD-6)
+- [x] Câu SQL báo cáo NXT (B5 F6.3) + ví dụ thẻ kho khi ghi lùi ngày (mục 6.2)
+- [ ] Ảnh: danh sách phiếu, form lập phiếu nhập (có quy đổi), màn chi tiết phiếu đề nghị có truy vết, phiếu in A4, trang chủ, báo cáo NXT, thẻ kho
+- [ ] Vẽ lại sơ đồ luồng phiếu đề nghị thành hình

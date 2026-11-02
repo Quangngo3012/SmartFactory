@@ -572,40 +572,53 @@
 ### F6.1 Tồn kho hiện tại
 `GET /api/tonkho` · Quyền: mọi vai trò · Story: US-CH-03 AC3
 
-- **Input:** `?keyword=&loaiHangHoa=&page=`.
-- **Processing:** `HangHoa LEFT JOIN TonKho`; trả **tách** tồn thường và tồn cách ly; đánh dấu dòng `soLuong < tonToiThieu` (khi `tonToiThieu > 0`).
-- **Output:** `200 { data: [{ maHangHoa, tenHangHoa, dvt, soLuong, donGiaBinhQuan, giaTriTon, soLuongCachLy, giaTriCachLy, duoiToiThieu }], total, page, pages }`
+- **Input:** `?keyword=&loaiHangHoa=&duoiToiThieu=1&page=&limit=` — không có `page` → trả mảng (cùng quy ước các danh sách khác).
+- **Processing:** `HangHoa LEFT JOIN TonKho` — mặt hàng chưa từng nhập cũng hiện (tồn 0); trả **tách** tồn thường và tồn cách ly;
+  đánh dấu `duoiToiThieu` khi `tonToiThieu > 0` và tồn thường < tồn tối thiểu (bản gốc tô đỏ cứng "vật tư < 50" 🔧). Sắp theo loại, mã.
+- **Output:** `200 [{ hangHoaId, hangHoa: { id, maHangHoa, tenHangHoa, donViTinh, loaiHangHoa, tonToiThieu }, soLuong, donGiaBinhQuan, giaTriTon,
+  soLuongCachLy, giaTriCachLy, viTri, duoiToiThieu }]` · có `page` → `{ data, total, page, pages }`.
+  Giữ hình dạng giao diện đang dùng (`item.hangHoa.maHangHoa`) — D4.
 
 ### F6.2 Thẻ kho một mặt hàng
 `GET /api/tonkho/lichsu?maHangHoa=` · Quyền: mọi vai trò · Story: US-CH-03 AC1
 
-- **Input:** `maHangHoa`, `?fromDate=&toDate=`.
-- **Processing:** `TheKho JOIN PhieuNhapXuat JOIN NguoiDung WHERE hangHoaId = @id ORDER BY ngayGiaoDich, Id`.
-  Tính liên hoàn đã được CSDL bảo đảm khi ghi (`CK_TheKho_lienHoan`) → **tồn sau dòng trước = tồn trước dòng sau** trong cùng ô tồn.
-- **Output:** `200 { hangHoa, tonThuong, tonCachLy, lichSu: [{ ngay, maPhieu, loaiGiaoDich, loaiTon, tonTruoc, soLuong, tonSau, donGiaVon, thanhTienVon, dienGiai, nguoiThucHien }] }` · `404` *"Không tìm thấy mã hàng hoá"*
+- **Input:** `maHangHoa` (bắt buộc), `?fromDate=&toDate=` (ngày chứng từ), `?loaiTon=THUONG|CACH_LY`, `?page=&limit=` (mặc định 25).
+- **Processing:** `TheKho JOIN PhieuNhapXuat JOIN NguoiDung WHERE hangHoaId = @id ORDER BY Id DESC` — **thứ tự ghi sổ, mới ghi trước** 🔧.
+  Không sắp theo ngày chứng từ: phiếu được ghi lùi ngày (F5.1) → sắp theo ngày thì tồn trước / tồn sau không còn nối tiếp.
+  Tính liên hoàn đã được CSDL bảo đảm khi ghi (`CK_TheKho_lienHoan`) → **tồn sau dòng trước = tồn trước dòng sau** trong **cùng ô tồn**
+  (thẻ kho có cả dòng ô thường lẫn ô cách ly — cột `loaiTon`). Khoảng ngày sai → 400 như F6.3.
+- **Output:** `200 { hangHoa, tonHienTai, tonCachLy, total, page, pages, transactions: [{ id, ngayGiaoDich, loaiGiaoDich, loaiTon, soLuongGiaoDich,
+  tonTruoc, tonSau, donGiaVon, thanhTienVon, phieuThamChieu, dienGiai, phieu: { id, maPhieu, loaiPhieu }, nguoiThucHien: { hoTen } }] }` —
+  `tonHienTai = null` khi mặt hàng chưa từng có giao dịch · `400` *"Vui lòng nhập mã hàng hoá"* / *"Khoảng thời gian không hợp lệ"* ·
+  `404` *"Không tìm thấy mã hàng hoá"*
 
 ### F6.3 Báo cáo nhập – xuất – tồn theo kỳ
 `GET /api/tonkho/baocao?fromDate=&toDate=` · Quyền: mọi vai trò · Story: US-CH-03 AC2, AC4
 
-- **Input:** `fromDate`, `toDate` (YYYY-MM-DD); mặc định từ đầu tới hôm nay.
+- **Input:** `fromDate`, `toDate` (YYYY-MM-DD, ngày chứng từ); mặc định từ đầu tới hôm nay.
 - **Processing:**
-  1. Ngày sai định dạng hoặc `fromDate > toDate` → 400 🔧.
-  2. **Một câu SQL** thay cho aggregation pipeline của MongoDB, **chỉ lấy `loaiTon = 'THUONG'`** (hàng cách ly không phải tồn dùng được):
+  1. Ngày sai định dạng / không có thật (vd 30/02) hoặc `fromDate > toDate` → 400, không chạy truy vấn 🔧.
+  2. **Một câu SQL** thay cho aggregation pipeline của MongoDB, **chỉ lấy `loaiTon = 'THUONG'`** (hàng cách ly không phải tồn dùng được;
+     hàng đạt QC về tồn thường — `GIAI_PHONG_CACH_LY` — là một lần nhập):
      ```sql
-     SELECT hh.maHangHoa, hh.tenHangHoa,
-            SUM(CASE WHEN tk.ngayGiaoDich <  @tu THEN IIF(tk.loaiGiaoDich='NHAP', 1, -1) * tk.soLuongGiaoDich ELSE 0 END) AS tonDau,
-            SUM(CASE WHEN tk.ngayGiaoDich >= @tu AND tk.loaiGiaoDich='NHAP' THEN tk.soLuongGiaoDich ELSE 0 END)     AS nhap,
-            SUM(CASE WHEN tk.ngayGiaoDich >= @tu AND tk.loaiGiaoDich='XUAT' THEN tk.soLuongGiaoDich ELSE 0 END)     AS xuat
-     FROM   HangHoa hh LEFT JOIN TheKho tk
-            ON tk.hangHoaId = hh.Id AND tk.loaiTon = 'THUONG' AND tk.ngayGiaoDich < DATEADD(DAY, 1, @den)
-     GROUP BY hh.Id, hh.maHangHoa, hh.tenHangHoa;
-     -- tonCuoi = tonDau + nhap − xuat
+     WITH Ky AS (
+       SELECT hh.Id AS hangHoaId, hh.maHangHoa, hh.tenHangHoa, hh.donViTinh, hh.loaiHangHoa,
+              ISNULL(SUM(CASE WHEN tk.ngayGiaoDich <  @tu THEN IIF(tk.loaiGiaoDich='NHAP', 1, -1) * tk.soLuongGiaoDich END), 0) AS tonDauKy,
+              ISNULL(SUM(CASE WHEN tk.ngayGiaoDich >= @tu AND tk.loaiGiaoDich='NHAP' THEN tk.soLuongGiaoDich END), 0)    AS nhapTrongKy,
+              ISNULL(SUM(CASE WHEN tk.ngayGiaoDich >= @tu AND tk.loaiGiaoDich='XUAT' THEN tk.soLuongGiaoDich END), 0)    AS xuatTrongKy
+       FROM   HangHoa hh LEFT JOIN TheKho tk
+              ON tk.hangHoaId = hh.Id AND tk.loaiTon = 'THUONG' AND tk.ngayGiaoDich < DATEADD(DAY, 1, @den)
+       GROUP BY hh.Id, hh.maHangHoa, hh.tenHangHoa, hh.donViTinh, hh.loaiHangHoa)
+     SELECT *, tonDauKy + nhapTrongKy - xuatTrongKy AS tonCuoiKy
+     FROM Ky WHERE tonDauKy <> 0 OR nhapTrongKy <> 0 OR xuatTrongKy <> 0   -- bỏ mã không có số liệu gì trong kỳ
      ```
-  3. Kiểm chéo: với kỳ kết thúc hôm nay, `tonCuoi` phải bằng `TonKho.soLuong` (chỉ số **K4** ở Bước 1).
-- **Output:** `200 [{ maHangHoa, tenHangHoa, dvt, tonDau, nhap, xuat, tonCuoi }]` · `400` *"Khoảng thời gian không hợp lệ"*. Giao diện cho **xuất CSV** (UTF-8 có BOM để Excel đọc đúng tiếng Việt).
+  3. Kiểm chéo: với kỳ kết thúc hôm nay, `tonCuoiKy` phải bằng `TonKho.soLuong` (chỉ số **K4** ở Bước 1) — có ca kiểm thử trên toàn CSDL.
+- **Output:** `200 [{ hangHoaId, maHangHoa, tenHangHoa, donViTinh, loaiHangHoa, tonDauKy, nhapTrongKy, xuatTrongKy, tonCuoiKy }]` (tên trường giữ như
+  giao diện đang dùng — D4) · `400` *"Khoảng thời gian không hợp lệ"*. Giao diện cho **xuất CSV** (UTF-8 có BOM để Excel đọc đúng tiếng Việt).
 
-> Dashboard (`GET /api/dashboard`: số mặt hàng, số dưới tồn tối thiểu, top 10 tồn kho, giá trị tồn) thuộc MOD-6 nhưng không có story riêng —
-> làm sau cùng nếu còn thời gian (Bước 1, mục 2.2).
+> **Dashboard** (`GET /api/dashboard`) — thuộc MOD-6, không có story riêng, **không tính** vào 61 API; đã làm cùng F6.1–F6.3 (02/11) vì là trang chủ
+> mọi người vào đầu tiên (trước đó 404). Trả `{ tonKhoThap (top 10 tồn nhiều nhất), soMucCanhBao (dưới tồn tối thiểu — tính cả mã chưa từng
+> nhập), giaTriTon: { thuong, cachLy }, khsxCount, lenhCount (đủ các trạng thái), qaqcStats (chỉ phiếu QC đã kết luận) }`; hình dạng giữ như bản gốc.
 
 ---
 

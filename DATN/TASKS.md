@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), tiếp **MOD-6 Báo cáo** (3 API cuối)
+  - [x] Khâu 4 (xong 02/11 — **đủ 61/61 API**, 214/214 ca kiểm thử): code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), MOD-6 ✅ (02/11)
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -78,7 +78,7 @@
 - [x] Giá vốn bình quân gia quyền liên hoàn — `services/giaVon.js`, đúng số AC; S5 tách NHAP_KHAC / XUAT_KHAC (schema v4, 38/38)
 - [x] Tồn cách ly — hàng trả lại vào ô cách ly theo giá lúc xuất gốc, không pha bình quân (F5.5) ✅ 29/10
 - [x] Phiếu đề nghị (xuất / nhập / điều chuyển / bán / trả lại / xuất bù) — F5.2–F5.6, 26 ca kiểm thử, cả bộ 194/194 ✅ 29/10
-- [ ] Báo cáo NXT theo kỳ + Dashboard KPI
+- [x] Báo cáo NXT theo kỳ, thẻ kho, tồn kho (F6.1–F6.3) + Dashboard — 10 ca (có K4 trên toàn CSDL), cả bộ 214/214 ✅ 02/11
 
 ## M7 — AI (tuỳ chọn)
 - [ ] Chọn 1 tính năng khả thi (chatbot tra cứu / gợi ý đặt mua / dự báo tồn)
