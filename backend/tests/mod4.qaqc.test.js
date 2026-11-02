@@ -87,9 +87,9 @@ describe('US-QC-01 · Kiểm tra chất lượng đầu vào', () => {
     assert.equal(res.body.message, 'Chỉ phiếu kiểm ĐẦU RA mới gắn được với lệnh sản xuất');
   });
 
-  it('dữ liệu sai: danh sách rỗng, loại Hàng trả lại (F4.6 — làm sau), trả NCC, nhà cung cấp → 400', async () => {
+  it('dữ liệu sai: danh sách rỗng, loại lạ, trả NCC, nhà cung cấp ở phiếu đầu vào → 400', async () => {
     assert.match((await lapQC({ loaiKiemDinh: 'DAU_VAO', danhSachKiemTra: [] })).body.message, /Danh sách kiểm tra không được để trống/);
-    assert.match((await lapQC(dauVao(nep, {}, { loaiKiemDinh: 'HANG_TRA_LAI' }))).body.message, /Loại kiểm định không hợp lệ/);
+    assert.match((await lapQC(dauVao(nep, {}, { loaiKiemDinh: 'LUNG_TUNG' }))).body.message, /Loại kiểm định không hợp lệ/);
     assert.equal((await lapQC(dauVao(nep, { soLuongDat: 45, soLuongTraNCC: 5 }))).body.message,
       'Dòng 1: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp');
     assert.equal((await lapQC(dauVao(nep, {}, { nhaCungCapId: 1 }))).body.message, 'Chỉ phiếu xử lý hàng trả lại mới chọn nhà cung cấp');
@@ -143,7 +143,8 @@ describe('US-QC-02 · Kiểm hàng xuất kho cho sản xuất', () => {
     for (const id of [pdnn, 999999]) assert.equal((await lapQC(xuatKho(id))).body.message, 'Phiếu được kiểm phải là phiếu Xuất NVL');
     assert.equal((await lapQC(xuatKho(choDuyet))).body.message, 'Phiếu PDNX-T902 chưa được duyệt xuất');
     // Phiếu đầu vào không được gắn phiếu đề nghị
-    assert.equal((await lapQC(dauVao(vai, {}, { phieuDeNghiId: pdnx }))).body.message, 'Chỉ phiếu kiểm hàng xuất kho mới gắn được phiếu đề nghị');
+    assert.equal((await lapQC(dauVao(vai, {}, { phieuDeNghiId: pdnx }))).body.message,
+      'Chỉ phiếu kiểm hàng xuất kho hoặc xử lý hàng trả lại mới gắn được phiếu đề nghị');
   });
 });
 

@@ -1,7 +1,7 @@
 // F4.1–F4.4 — kiểm định dạng lệnh sản xuất và phiếu QC. Câu nghiệp vụ nguyên văn AC (cần ít nhất một sản phẩm,
 // số đã làm 0…yêu cầu, đạt + sửa + huỷ = kiểm…) kiểm trong controller vì cần dữ liệu CSDL; ở đây chỉ chặn sai KIỂU.
 import { body, param } from 'express-validator';
-import { TRANG_THAI_LENH, HINH_THUC_KIEM, KET_QUA_QC } from '../models/SanXuatQC.js';
+import { TRANG_THAI_LENH, LOAI_KIEM_DINH, HINH_THUC_KIEM, KET_QUA_QC } from '../models/SanXuatQC.js';
 
 export const idValidator = [param('id').isInt({ min: 1 }).withMessage('Mã bản ghi (id) không hợp lệ')];
 
@@ -35,9 +35,9 @@ export const trangThaiLenhValidator = [
   body('trangThai').isIn(TRANG_THAI_LENH).withMessage('Trạng thái không hợp lệ'),
 ];
 
-// HANG_TRA_LAI (xử lý hàng NVL trả lại, ghi kho) là F4.6 — làm sau MOD-5 phiếu đề nghị (SRS 0.6)
+// HANG_TRA_LAI = F4.6 (xử lý hàng NVL trả lại, có ghi kho) — kiểm nghiệp vụ trong controller
 export const phieuQCValidator = [
-  body('loaiKiemDinh').isIn(['DAU_VAO', 'XUAT_KHO', 'DAU_RA']).withMessage('Loại kiểm định không hợp lệ'),
+  body('loaiKiemDinh').isIn(LOAI_KIEM_DINH).withMessage('Loại kiểm định không hợp lệ'),
   body('hinhThucKiem').optional({ values: 'falsy' }).isIn(HINH_THUC_KIEM).withMessage('Hình thức kiểm không hợp lệ'),
   body('ketQua').optional({ values: 'falsy' }).isIn(KET_QUA_QC).withMessage('Kết quả kiểm định không hợp lệ'),
   idTuyChon('lenhSanXuatId', 'Lệnh sản xuất'),

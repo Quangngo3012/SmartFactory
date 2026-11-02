@@ -5,7 +5,8 @@
 > **Trạng thái (29/10/2026):**
 > - ✅ **MOD-4 F4.1–F4.5** — phát lệnh, tiến độ, đổi trạng thái / xoá lệnh, phiếu QC đầu vào / xuất kho / đầu ra, đồng bộ kết quả QC vào lệnh:
 >   9/9 API, 36 ca kiểm thử (cả bộ **168/168**, `test_schema.sql` 38/38), đã thử trên trình duyệt.
-> - ⬜ **F4.6** xử lý hàng NVL trả lại (QC có ghi kho) — làm sau MOD-5 phiếu đề nghị (SRS 0.6). Loại *Hàng trả lại* đang ẩn trên form QC.
+> - ✅ **F4.6** (02/11) xử lý hàng NVL trả lại — QC kết luận hàng trong cách ly có ghi kho: 10 ca kiểm thử (cả bộ **204/204**), đã thử trên
+>   trình duyệt — xem mục 7. Dùng lại `POST` / `PUT /api/qaqc`, không thêm API.
 > Đặc tả: `SRS.md` Bước 5 F4.1–F4.6 · story US-QD-04, US-QD-05, US-QC-01…04.
 
 ## 1. Thành phần
@@ -134,13 +135,78 @@ ngay lúc phát lệnh → vải thôi giữ chỗ trong khi tổ chưa lĩnh). 
     dạng chỉ đọc "từ KHSX", không chọn được sản phẩm. Đổi điều kiện theo "có chọn kế hoạch hay không".
 
 ## 5. Ngoài phần đã làm
-- **F4.6** QC xử lý hàng NVL trả lại (ghi kho cách ly / trả NCC / huỷ) — sau MOD-5 phiếu đề nghị.
-- **Kiểm hàng xuất kho** chạy được qua API (ca kiểm thử chèn phiếu PDNX vào CSDL kiểm thử), nhưng ô chọn phiếu trên giao diện còn trống tới khi
-  có API phiếu đề nghị (MOD-5).
 - Giao diện QC gốc **chưa có** lưu nháp / sửa phiếu — API đã hỗ trợ (`ketQua: CHO_KIEM_TRA`, `PUT /api/qaqc/:id`).
 - ⚠️ Hoàn thành lệnh **chưa** tự nhập kho thành phẩm — thuộc bước kết chuyển giá thành (hướng phát triển, ngoài SRS).
+- Tồn kho không theo lô / nhà cung cấp → khi trả NCC, QC phải **tự chọn** nhà cung cấp (hệ thống không biết lô hàng lỗi mua của ai).
 
 ## 6. Nội dung cho báo cáo
 - [x] Ví dụ số nghiệm thu nhiều lượt + chống đếm trùng (mục 2) · giải thích khoá + deadlock khi bỏ khoá (mục 4)
+- [x] Ví dụ số QC hàng trả lại: giá trị chuyển từ ô cách ly sang ô thường (mục 7.2)
 - [ ] Sơ đồ trạng thái lệnh (mục 1) vẽ lại thành hình · sơ đồ tuần tự: tổ báo số → QC kết luận → lệnh + kế hoạch *Hoàn thành*
-- [ ] Ảnh: danh sách lệnh, hộp tiến độ có dòng QC, form phiếu QC đầu ra
+- [ ] Ảnh: danh sách lệnh, hộp tiến độ có dòng QC, form phiếu QC đầu ra, form xử lý hàng trả lại + phiếu kho sinh ra
+
+## 7. F4.6 — QC xử lý hàng NVL trả lại trong khu cách ly (story US-QC-04)
+
+### 7.1 Thành phần
+| Lớp | File |
+|---|---|
+| CSDL | `models/SanXuatQC.js` + `QCPhieuKhoSinhRa` (bảng nối phiếu QC ↔ phiếu kho sinh ra, quan hệ `phieuKhoSinhRa`) |
+| Lõi | `controllers/qaqcController.js` — `kiemPhieu()` thêm nhánh hàng trả lại, `ghiKhoKetLuan()`, `giuNguyenSoLieu()` · `services/khoService.js → lapPhieuKhoHeThong()` thêm loại **chuyển ô** `GIAI_PHONG_CACH_LY` · dùng lại `services/hanMucTraLai.js` (chờ QC, khoá phiếu) |
+| Giao diện | `QAQCPage.jsx` — bật lại loại *Xử lý hàng SX trả lại* (luồng có sẵn: chọn phiếu PDTL → nạp hàng, mặc định dồn vào "sửa lại", hỏi xác nhận trước khi ghi kho, hiện phiếu kho sinh ra) |
+| Kiểm thử | `tests/mod4.hangTraLai.test.js` (10 ca) — cập nhật 2 ca ở `mod4.qaqc.test.js` (loại *Hàng trả lại* nay hợp lệ, câu báo phiếu đề nghị đổi) |
+
+```
+PDTL hoàn tất → hàng nằm ô CÁCH LY ──► QC kết luận (một transaction, xong thì KHOÁ phiếu):
+     đạt     → PCL-xxxx  GIAI_PHONG_CACH_LY : xuất cách ly + nhập tồn thường (đúng giá đang nằm trong cách ly)
+     trả NCC → PX-xxxx   XUAT_TRA_NCC       : xuất cách ly, ghi tên NCC
+     huỷ     → PX-xxxx   XUAT_HUY           : xuất cách ly
+     sửa lại → không sinh phiếu, nằm lại cách ly → lập phiếu QC mới để kiểm lại
+```
+
+### 7.2 Ví dụ số (US-QC-04 AC1, có ca kiểm thử)
+Vải: nhập 100 × 11.000 → xuất 50 (giá 11.000) → nhập 50 × 14.000 → tồn thường **100 / 1.250.000 / bình quân 12.500**; trả lại 8 m → cách ly **8 / 88.000**.
+QC kết luận 8 m: đạt 3, trả NCC 4, huỷ 1.
+
+| Phiếu kho | Ô cách ly (SL / giá trị) | Ô thường (SL / giá trị / bình quân) |
+|---|---|---|
+| `PCL-xxxx` giải phóng 3 m | 8 → 5 / 88.000 → 55.000 | 100 → **103** / 1.250.000 → **1.283.000** / **12.456,3107** |
+| `PX` trả NCC 4 m | 5 → 1 | không đổi |
+| `PX` huỷ 1 m | 1 → **0 / 0** | không đổi |
+
+3 m hàng đạt quay về ô thường **đúng giá lúc nó rời kho (11.000)**, không phải bình quân hiện tại (12.500) → bình quân mới 1.283.000 / 103.
+Thẻ kho phiếu `PCL` có 2 dòng: `XUAT CACH_LY 8 → 5` và `NHAP THUONG 100 → 103`, cùng giá 11.000.
+
+### 7.3 Đối chiếu AC → ca kiểm thử
+| AC | Ca kiểm thử | |
+|---|---|:-:|
+| US-QC-04 AC1 | ví dụ 7.2: 3 phiếu kho đúng loại / mã (`PCL-`, `PX-`), cách ly về 0, tồn thường + bình quân đúng số, 2 dòng thẻ kho của `PCL`, phiếu trả NCC ghi tên NCC, phiếu QC `daGhiKho`, số lỗi máy chủ tính = 5 | ✅ |
+| (F5.6) | theo dõi phiếu trả lại sau QC: đạt 3 · trả NCC 4 · huỷ 1 · chờ QC 0; đủ 4 phiếu kho (nhập cách ly + 3 phiếu QC sinh) | ✅ |
+| AC2 | dồn hết 6 m vào "sửa lại" → **không** sinh phiếu kho, cách ly giữ 6, chờ QC vẫn 6, phiếu vẫn khoá → phiếu kiểm lại đạt 6 → `PCL`, tồn thường +6, cách ly 0 | ✅ |
+| AC3 | có trả NCC mà chưa chọn NCC → đúng câu · chọn một **đại lý** làm NCC → 400 · bị từ chối thì cách ly không đổi | ✅ |
+| AC4 | đã kết luận 3/8 → kiểm 6 → *"kiểm 6 vượt số đang chờ xử lý 5"* | ✅ |
+| AC5 | đổi số liệu phiếu đã ghi kho → đúng câu · gửi lại đúng số cũ + ghi chú mới → 200, ghi chú cập nhật, **không** ghi kho lần hai | ✅ |
+| AC6 | phiếu đầu vào ghi trả NCC → đúng câu | ✅ |
+| (F4.6) | kiểm xác suất · thiếu phiếu PDTL · chọn phiếu xuất thay vì phiếu trả lại · PDTL chưa hoàn tất · mặt hàng không có trong PDTL · tổng 4 kết cục ≠ số kiểm → đều 400, cách ly không đổi | ✅ |
+| (F4.6) | phiếu **nháp** không động kho, không trừ chờ QC → sửa thành *Đạt* → ghi kho đúng lúc đó, một lần | ✅ |
+| (F4.6) | **hai phiếu QC cùng lúc** trên một PDTL: A giữ khoá phiếu PDTL rồi kết luận 8, B gửi kết luận 8 qua API → B chờ ≥ 0,45 giây, rồi bị chặn *"vượt số đang chờ xử lý 0"*, cách ly không bị xả | ✅ |
+
+**Đã thử trên trình duyệt** (CSDL chính, sau đó nạp lại dữ liệu mẫu): dựng `PDNX-0003` xuất 20 m → `PDTL-0002` trả 6 m vào cách ly. *QA/QC* chọn loại
+*Xử lý hàng SX trả lại* → chọn `PDTL-0002` → form tự nạp 6 m, khoá *kiểm toàn bộ*, mặc định dồn vào sửa lại → nhập trả NCC 3, huỷ 1 (đạt tự bù 2), chọn NCC
+→ hộp xác nhận liệt kê đủ 4 hướng → lưu `QC-004`, *"sinh 3 phiếu kho"*; màn chi tiết hiện `PCL-0001 · về tồn thường`, `PX-0003 · trả NCC`, `PX-0004 · xuất huỷ`.
+CSDL: tồn thường 130 → **132**, cách ly 6 → 4 → 1 → **0**, phiếu trả NCC ghi đúng tên NCC.
+
+### 7.4 Giải thích để phản biện
+1. **Vì sao kết luận QC lại ghi kho ngay?** Kết luận "đạt / trả NCC / huỷ" là quyết định cuối cho hàng trong cách ly; để thủ kho lập thêm phiếu kho bằng tay
+   thì dễ quên hoặc ghi lệch số với kết luận. Ghi trong **cùng transaction** với phiếu QC: hoặc cả phiếu QC lẫn phiếu kho cùng có, hoặc không có gì.
+2. **Vì sao khoá phiếu QC sau khi ghi kho?** Phiếu QC đã sinh phiếu kho; cho sửa số thì phiếu kho và phiếu QC lệch nhau. Sai sót xử lý bằng phiếu kho
+   điều chỉnh (có dấu vết), không sửa lùi lịch sử. Chỉ ghi chú được sửa — bằng chính `PUT` với số liệu giữ nguyên (không thêm API ngoài SRS).
+3. **Giá hàng đạt khi về tồn thường?** Giá đang nằm trong cách ly = giá lúc hàng rời kho ở phiếu gốc; về tồn thường như một lần nhập với giá đó (ví dụ 7.2).
+   Tổng giá trị tồn của mặt hàng không đổi — chỉ chuyển từ ô này sang ô kia.
+4. **"Sửa lại" thì sao?** Không sinh phiếu kho, hàng nằm lại cách ly, vẫn tính là *chờ QC*; kiểm lại bằng phiếu QC mới. Cùng nguyên tắc chống đếm trùng
+   như nghiệm thu lệnh: chỉ đạt / huỷ / trả NCC là kết cục cuối.
+5. **Hai phiếu QC cùng lúc trên một phiếu trả lại?** Mỗi phiếu tính *chờ QC* trước khi ghi; không khoá thì cả hai cùng thấy 8 m chờ và cùng kết luận 8 m.
+   Khoá dòng phiếu PDTL đầu transaction: người sau chờ người trước xong rồi mới tính. Ca kiểm thử tất định; đã thử **bỏ khoá**: phiếu B được lưu (201) →
+   16 m kết luận cho 8 m hàng. Có khoá → B bị chặn.
+6. **Vì sao bắt kiểm toàn bộ?** Hàng trả lại là hàng đã biết có lỗi, số lượng nhỏ; mỗi cái phải có một kết luận (về kho / trả NCC / huỷ) mới ghi kho đúng
+   được — kiểm xác suất không cho biết từng cái đi đâu. CSDL cũng chặn (`CK_QC_traLaiToanBo`).
+7. **Vì sao NCC phải là đối tác loại NCC?** Phiếu trả NCC là căn cứ đòi tiền / đổi hàng với nhà cung cấp; bản gốc chọn nhầm một đại lý vẫn lưu được.

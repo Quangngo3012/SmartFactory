@@ -14,7 +14,7 @@ import {
   DinhMucBOM, DinhMucBOMChiTiet, KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, KHSXNhuCau, lienKetBomKeHoach,
 } from './BomKeHoach.js'; // MOD-3
 import {
-  LenhSanXuat, LenhSXSanPham, KiemTraChatLuong, QCChiTiet, lienKetSanXuatQC,
+  LenhSanXuat, LenhSXSanPham, KiemTraChatLuong, QCChiTiet, QCPhieuKhoSinhRa, lienKetSanXuatQC,
 } from './SanXuatQC.js'; // MOD-4
 import PhieuDeNghi, { PhieuDeNghiChiTiet, lienKetPhieuDeNghi } from './PhieuDeNghi.js'; // MOD-5 (MOD-4 đọc phần đầu phiếu)
 
@@ -22,7 +22,7 @@ const models = {
   NguoiDung, HangHoa, Kho, ToSanXuat, DoiTac, CauHinhHeThong,
   PhieuNhapXuat, PhieuNhapXuatChiTiet, TonKho, TheKho,
   DinhMucBOM, DinhMucBOMChiTiet, KeHoachSanXuat, KHSXThanhPham, KHSXVatTu, KHSXNhuCau,
-  LenhSanXuat, LenhSXSanPham, KiemTraChatLuong, QCChiTiet, PhieuDeNghi, PhieuDeNghiChiTiet,
+  LenhSanXuat, LenhSXSanPham, KiemTraChatLuong, QCChiTiet, QCPhieuKhoSinhRa, PhieuDeNghi, PhieuDeNghiChiTiet,
 };
 
 for (const model of Object.values(models)) {

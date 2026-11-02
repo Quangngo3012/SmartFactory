@@ -18,7 +18,7 @@
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), tiếp **MOD-4 F4.6 QC hàng trả lại** → MOD-6
+  - [ ] Khâu 4: code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), tiếp **MOD-6 Báo cáo** (3 API cuối)
   - [ ] Hỏi xưởng / GVHD Q1–Q4 + S4 — đang code theo **mặc định tạm** (SRS mục 0.5)
 
 ## Nền tảng / chuyển SQL
@@ -71,7 +71,7 @@
 - [x] Phát lệnh (từ kế hoạch: máy chủ lấy số theo kế hoạch; đơn gấp), cập nhật tiến độ (âm / vượt yêu cầu → báo lỗi, không cắt âm thầm)
 - [x] Phiếu QC đầu vào / xuất kho / đầu ra — chỉ phiếu đã kết luận mới cộng vào lệnh; mặt hàng phải thuộc lệnh
 - [x] Vòng nghiệm thu: CHO_QC → HOAN_THANH khi đạt + huỷ ≥ đã làm; lệnh xong → kế hoạch xong (Q1); khoá lệnh khi ghi (bỏ khoá → deadlock, đã thử)
-- [ ] F4.6 QC xử lý hàng NVL trả lại (ghi kho) — sau MOD-5 phiếu đề nghị
+- [x] F4.6 QC xử lý hàng NVL trả lại — đạt về tồn thường (PCL) / trả NCC / huỷ / sửa lại, ghi kho rồi khoá phiếu; 10 ca, cả bộ 204/204 ✅ 02/11
 
 ## M6 — Kho, Nhập–Xuất & Báo cáo (SRS MOD-5 + MOD-6 — chi tiết: `M6-tra-cuu-bao-cao-nhap-xuat.md`)
 - [x] Phiếu nhập/xuất + transaction cập nhật TonKho/TheKho — F5.0 điểm ghi kho duy nhất (khoá UPDLOCK + HOLDLOCK, kiểm thử tất định), F5.1 ✅ 29/10

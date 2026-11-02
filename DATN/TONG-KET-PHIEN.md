@@ -1,4 +1,4 @@
-# Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-10-29)
+# Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-11-02)
 
 > Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc QLSX-SQL) tự nạp `DATN/SYSTEM-PROMPT.md`;
 > nghiệp vụ đầy đủ ở `DATN/SRS.md`.
@@ -199,9 +199,16 @@
      `FormModal`/`DetailModal`/`PrintModal` dùng như component (form remount) · `SelectOrInput` chọn *Khác...* không hiện ô gõ · thực xuất chuyển sang
      lúc duyệt · hỏi lý do từ chối. Sửa `sample_data.sql` (dọn phiếu trả lại vi phạm `CK_PDN_traLaiBatBuoc`).
    - Tiến độ API (R14): **58/61**.
-8. **Tiếp theo theo SRS mục 0.6: MOD-4 F4.6 — QC xử lý hàng NVL trả lại** (đạt → `GIAI_PHONG_CACH_LY` về tồn thường, trả NCC, huỷ, sửa lại;
-   ghi kho qua `lapPhieuKhoHeThong()`, khoá phiếu QC sau khi ghi; story US-QC-04) → rồi **MOD-6** báo cáo (3 API cuối). Bắt đầu bằng bước kế hoạch.
-9. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-10. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-11. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+8. **MOD-4 F4.6 — QC xử lý hàng NVL trả lại** — ✅ xong 02/11 (chi tiết + AC → ca kiểm thử + 7 câu phản biện: `M5-nhac-han-thong-bao.md` mục 7;
+   SV duyệt 2 quyết định: sửa ghi chú bằng `PUT` sẵn có khi số liệu giữ nguyên · NCC phải là đối tác loại NCC đang hoạt động):
+   - Không thêm API. `QCPhieuKhoSinhRa`; `lapPhieuKhoHeThong()` thêm loại chuyển ô `GIAI_PHONG_CACH_LY` (mã `PCL`, mỗi dòng 2 dòng thẻ kho);
+     mỗi hướng một phiếu kho, `phieuThamChieu` = mã PDTL; khoá phiếu PDTL khi lưu QC, khoá phiếu QC khi sửa.
+   - 10 ca (cả bộ **204/204**). Ca hai phiếu QC cùng lúc: **bỏ khoá PDTL → phiếu B cũng lưu được (201), kết luận 16 m cho 8 m hàng** (đã thử).
+   - Thử trên trình duyệt (QA/QC): chọn PDTL → kết luận 2 / 3 / 1 → sinh `PCL-0001`, 2 `PX`; cách ly về 0. Nạp lại dữ liệu mẫu.
+   - R14 giữ **58/61** (F4.6 dùng lại API F4.4).
+9. **Tiếp theo theo SRS mục 0.6: MOD-6 Báo cáo** — F6.1–F6.3 (báo cáo nhập – xuất – tồn theo kỳ, thẻ kho / lịch sử, tồn kho + dashboard; lọc thẻ kho
+   `loaiTon <> CACH_LY` ở báo cáo NXT), story US-CH-03…; giao diện `TonKhoPage.jsx`, `Dashboard.jsx`. Bắt đầu bằng bước kế hoạch.
+10. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+11. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+12. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

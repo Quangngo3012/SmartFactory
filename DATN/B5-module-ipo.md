@@ -369,7 +369,7 @@
   `ketQua` ∈ `DAT | KHONG_DAT | DUYET_MOT_PHAN | CHO_KIEM_TRA`; số lượng nguyên ≥ 0, `soLuongKiemTra` ≥ 1.
 - **Processing:**
   1. Danh sách rỗng → 400. Có `lenhSanXuatId` mà loại khác `DAU_RA` → 400 (CSDL: `CK_QC_lenhChiDauRa`). Lệnh không tồn tại → 400.
-     `phieuDeNghiId` chỉ cho `XUAT_KHO`, `nhaCungCapId` / `soLuongTraNCC` chỉ cho `HANG_TRA_LAI` (F4.6) → 400.
+     `phieuDeNghiId` chỉ cho `XUAT_KHO` / `HANG_TRA_LAI`, `nhaCungCapId` / `soLuongTraNCC` chỉ cho `HANG_TRA_LAI` (F4.6) → 400.
   2. `XUAT_KHO`: bắt buộc `phieuDeNghiId` (CSDL: `CK_QC_xuatKhoCanPDN`), phiếu phải là `XUAT_NVL` và đã `DA_DUYET` trở đi.
   3. Gắn lệnh (`DAU_RA`): lệnh `DA_HUY` → 400; lệnh **`HOAN_THANH` → khoá**, không thêm / sửa phiếu gắn lệnh đó 🔧 (kế hoạch của nó đã
      *Hoàn thành* — trạng thái cuối, mở lại lệnh sẽ làm hai bên lệch nhau). Mặt hàng **không thuộc lệnh** → 400 🔧 (bản gốc âm thầm bỏ qua dòng đó).
@@ -408,18 +408,31 @@
 
 - **Input:** như F4.4, cộng `phieuDeNghiId` (phiếu `PDTL`), `nhaCungCapId?`, mỗi dòng thêm `soLuongTraNCC`. Bắt buộc `hinhThucKiem = 'TOAN_BO'` (CSDL: `CK_QC_traLaiToanBo`).
 - **Processing — một transaction, khoá phiếu sau khi ghi kho:**
-  1. Sửa phiếu đã `daGhiKho = 1` → 400 (chỉ được sửa ghi chú).
-  2. Phiếu `PDTL` phải tồn tại, đúng loại `TRA_LAI_SX`, đã `HOAN_THANH` (hàng đã vào cách ly).
-  3. Mỗi mặt hàng phải có trong phiếu `PDTL`; `soLuongKiemTra ≤ choQC`, với
-     `choQC = đã trả − Σ(đạt + huỷ + trả NCC)` của các phiếu QC đã kết luận khác.
-  4. Có `soLuongTraNCC > 0` mà không chọn NCC → 400. `soLuongTraNCC` chỉ hợp lệ ở loại này (CSDL: `CK_QC_nccChiTraLai`).
-  5. Phiếu **đã kết luận** → gọi **F5.0** cho từng hướng xử lý, sinh phiếu kho:
-     - đạt → `GIAI_PHONG_CACH_LY` (mã `PCL-xxxx`): **xuất ô cách ly + nhập ô thường**, giá theo giá trị đang nằm trong cách ly;
-     - trả NCC → `XUAT_TRA_NCC` (xuất ô cách ly);
+  1. Sửa (`PUT`): khoá dòng phiếu QC trước khi đọc (hai lần lưu cùng lúc một phiếu nháp không ghi kho hai lần). Phiếu đã `daGhiKho = 1`:
+     gửi lại **đúng số liệu cũ** (loại, kết luận, phiếu liên kết, NCC, từng dòng hàng + số) thì chỉ cập nhật ghi chú; khác bất cứ chỗ nào → 400 🔧
+     (không thêm API riêng cho ghi chú).
+  2. **Khoá phiếu `PDTL`** (`UPDLOCK, HOLDLOCK`) trước khi tính: hai phiếu QC cùng lúc không cùng "thấy" một lượng chờ QC (bỏ khoá: cả hai cùng
+     kết luận đủ số — đã thử). Phiếu `PDTL` phải tồn tại, đúng loại `TRA_LAI_SX`, đã `HOAN_THANH` (hàng đã vào cách ly).
+  3. Mỗi mặt hàng phải có trong phiếu `PDTL`; Σ `soLuongKiemTra` theo mã ≤ `choQC`, với
+     `choQC = đã trả − Σ(đạt + huỷ + trả NCC)` của các phiếu QC đã kết luận khác ("sửa lại" vẫn là chờ). Phiếu đã kết luận:
+     `đạt + sửa lại + huỷ + trả NCC = số kiểm tra`; máy chủ tự tính `soLuongLoi = sửa lại + huỷ + trả NCC`.
+  4. Có `soLuongTraNCC > 0` mà không chọn NCC → 400; NCC phải là đối tác **loại NCC đang hoạt động** 🔧 (bản gốc chỉ kiểm có tồn tại).
+     `soLuongTraNCC` chỉ hợp lệ ở loại này (CSDL: `CK_QC_nccChiTraLai`).
+  5. Phiếu **đã kết luận** → mỗi hướng xử lý sinh **một** phiếu kho qua `lapPhieuKhoHeThong()` (→ **F5.0**), `phieuThamChieu = mã PDTL`:
+     - đạt → `GIAI_PHONG_CACH_LY` (mã `PCL-xxxx`): mỗi dòng **xuất ô cách ly + nhập ô thường** đúng bằng giá vừa xuất ra (giá đang nằm trong cách ly
+       = giá lúc xuất gốc) → giá trị chuyển từ ô này sang ô kia, bình quân tồn thường tính lại như một lần nhập;
+     - trả NCC → `XUAT_TRA_NCC` (xuất ô cách ly, `doiTac` = tên NCC);
      - huỷ → `XUAT_HUY` (xuất ô cách ly);
      - sửa lại → **không sinh phiếu**, hàng vẫn nằm cách ly chờ phiếu kiểm lại.
-  6. Ghi `QC_PhieuKhoSinhRa`, đặt `daGhiKho = 1`, commit.
-- **Output:** `201 / 200 { …phieu, phieuKhoSinhRa: [maPhieu…] }` · `400` *"Có hàng trả nhà cung cấp — phải chọn nhà cung cấp"* / *"[ma] ten: kiểm X vượt số đang chờ xử lý Y"* / *"Phiếu PDTL-… chưa hoàn tất — hàng chưa vào khu cách ly"* / *"Phiếu đã ghi kho (đã sinh phiếu nhập/xuất) — chỉ sửa được ghi chú. Sai sót thì lập phiếu kho điều chỉnh."* / *"Dòng n: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp"*
+     Phiếu **nháp** (`CHO_KIEM_TRA`) không động kho; sửa thành kết luận thì ghi kho đúng lúc đó.
+  6. Ghi `QC_PhieuKhoSinhRa`, đặt `daGhiKho = 1` (kể cả khi toàn bộ là "sửa lại" — kiểm lại bằng phiếu mới), commit.
+- **Output:** `201 / 200 { …phieu, nhaCungCap: { id, maDoiTac, tenDoiTac }, daGhiKho, phieuKhoSinhRa: [{ id, maPhieu, loaiPhieu }] }` ·
+  `400` *"Có hàng trả nhà cung cấp — phải chọn nhà cung cấp"* / *"[ma] ten: kiểm X vượt số đang chờ xử lý Y"* /
+  *"Phiếu PDTL-… chưa hoàn tất — hàng chưa vào khu cách ly"* / *"Phiếu đã ghi kho (đã sinh phiếu nhập/xuất) — chỉ sửa được ghi chú. Sai sót thì lập phiếu kho điều chỉnh."* /
+  *"Dòng n: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp"* / *"Phiếu xử lý hàng trả lại phải chọn phiếu trả lại (PDTL)"* /
+  *"Phiếu được xử lý phải là phiếu Trả lại sản xuất"* / *"Phiếu xử lý hàng trả lại phải kiểm toàn bộ — từng cái đều cần kết luận"* /
+  *"Nhà cung cấp phải là đối tác loại NCC đang hoạt động"* / *"Dòng n: [ma] ten không có trong phiếu PDTL-…"* /
+  *"Dòng n: đạt (…) + sửa lại (…) + huỷ (…) + trả NCC (…) phải bằng số kiểm tra (…)"*
 
 ---
 

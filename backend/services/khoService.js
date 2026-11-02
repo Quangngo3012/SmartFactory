@@ -75,20 +75,26 @@ export async function ghiBienDongKho({
 // Phiếu kho DO HỆ THỐNG sinh — hoàn tất phiếu đề nghị (F5.5), kết luận QC hàng trả lại (F4.6): phiếu + dòng + ghi kho từng dòng
 // qua ghiBienDongKho(), trong transaction của người gọi. Dòng phiếu lưu đơn giá vốn THỰC TẾ lúc ghi (như phiếu lập tay F5.1).
 //   cacDong: [{ hangHoaId, soLuong, loaiTon = 'THUONG', donGiaNhap }]
+// GIAI_PHONG_CACH_LY (F4.6, QC kết luận hàng trả lại đạt): mỗi dòng là HAI biến động — xuất ô cách ly rồi nhập ô thường đúng bằng giá vừa
+// xuất ra (giá đang nằm trong cách ly = giá lúc xuất gốc); giá trị đi từ ô này sang ô kia, tổng giá trị tồn của mặt hàng không đổi.
 export async function lapPhieuKhoHeThong({
   loaiPhieu, cacDong, nguoiThucHienId, phieuThamChieu, ghiChu = null, doiTac = null, toSanXuat = null, dienGiai = '',
 }, transaction) {
+  const chuyenO = loaiPhieu === 'GIAI_PHONG_CACH_LY';
   const laNhap = loaiPhieu.startsWith('NHAP');
   const phieu = await PhieuNhapXuat.create({
-    maPhieu: await sinhMa(laNhap ? 'PN' : 'PX', transaction),
+    maPhieu: await sinhMa(chuyenO ? 'PCL' : laNhap ? 'PN' : 'PX', transaction),
     loaiPhieu, nguoiThucHienId, phieuThamChieu, ghiChu, doiTac, toSanXuat,
     trangThai: 'HOAN_THANH',
   }, { transaction });
+  const chung = { phieuId: phieu.id, nguoiThucHienId, phieuThamChieu: phieu.maPhieu, dienGiai };
   for (const { hangHoaId, soLuong, loaiTon = 'THUONG', donGiaNhap = 0 } of cacDong) {
     const { dongTheKho } = await ghiBienDongKho({
-      hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap,
-      phieuId: phieu.id, nguoiThucHienId, phieuThamChieu: phieu.maPhieu, dienGiai,
+      ...chung, hangHoaId, soLuong, laNhap: chuyenO ? false : laNhap, loaiTon: chuyenO ? 'CACH_LY' : loaiTon, donGiaNhap,
     }, transaction);
+    if (chuyenO) {
+      await ghiBienDongKho({ ...chung, hangHoaId, soLuong, laNhap: true, loaiTon: 'THUONG', donGiaNhap: dongTheKho.donGiaVon }, transaction);
+    }
     await PhieuNhapXuatChiTiet.create({ phieuId: phieu.id, hangHoaId, soLuong, donGia: dongTheKho.donGiaVon }, { transaction });
   }
   return phieu;

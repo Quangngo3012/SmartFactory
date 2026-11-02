@@ -22,9 +22,6 @@ const LOAI_KD = {
   DAU_RA:       { label: 'Đầu ra',       full: 'Đầu ra (Thành phẩm)',                color: '#8b5cf6' },
 };
 
-// Xử lý hàng trả lại (ghi kho) là F4.6 — làm sau phiếu đề nghị MOD-5 (SRS 0.6) → tạm ẩn khỏi form lập phiếu
-const CO_HANG_TRA_LAI = false;
-
 const LOAI_PHIEU_KHO = {
   GIAI_PHONG_CACH_LY: 'về tồn thường',
   XUAT_HUY: 'xuất huỷ',
@@ -379,8 +376,7 @@ const QAQCPage = () => {
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Loại Kiểm Định</label>
               <select className="form-input" value={loaiKiemDinh} onChange={e => doiLoaiKiemDinh(e.target.value)}>
-                {Object.entries(LOAI_KD).filter(([k]) => CO_HANG_TRA_LAI || k !== 'HANG_TRA_LAI')
-                  .map(([k, v]) => <option key={k} value={k}>{v.full}</option>)}
+                {Object.entries(LOAI_KD).map(([k, v]) => <option key={k} value={k}>{v.full}</option>)}
               </select>
             </div>
             <div>

@@ -72,7 +72,14 @@ QCChiTiet.init({
   loaiLoi: { type: DataTypes.STRING(300), allowNull: true },
 }, { sequelize, modelName: 'QCChiTiet', tableName: 'QC_ChiTiet', timestamps: false });
 
-export function lienKetSanXuatQC({ NguoiDung, HangHoa, KeHoachSanXuat, PhieuDeNghi, DoiTac }) {
+// F4.6 — phiếu kho mà một phiếu QC hàng trả lại đã sinh ra (khoá chính 2 cột, không có cột Id)
+export class QCPhieuKhoSinhRa extends Model {}
+QCPhieuKhoSinhRa.init({
+  kiemTraId: { type: DataTypes.INTEGER, allowNull: false, primaryKey: true },
+  phieuNhapXuatId: { type: DataTypes.INTEGER, allowNull: false, primaryKey: true },
+}, { sequelize, modelName: 'QCPhieuKhoSinhRa', tableName: 'QC_PhieuKhoSinhRa', timestamps: false });
+
+export function lienKetSanXuatQC({ NguoiDung, HangHoa, KeHoachSanXuat, PhieuDeNghi, DoiTac, PhieuNhapXuat }) {
   LenhSanXuat.belongsTo(KeHoachSanXuat, { as: 'keHoach', foreignKey: 'keHoachId' });
   LenhSanXuat.belongsTo(NguoiDung, { as: 'nguoiPhatLenh', foreignKey: 'nguoiPhatLenhId' });
   LenhSanXuat.hasMany(LenhSXSanPham, { as: 'danhSachSanPham', foreignKey: 'lenhId' });
@@ -83,5 +90,8 @@ export function lienKetSanXuatQC({ NguoiDung, HangHoa, KeHoachSanXuat, PhieuDeNg
   KiemTraChatLuong.belongsTo(PhieuDeNghi, { as: 'phieuDeNghi', foreignKey: 'phieuDeNghiId' });
   KiemTraChatLuong.belongsTo(DoiTac, { as: 'nhaCungCap', foreignKey: 'nhaCungCapId' });
   KiemTraChatLuong.hasMany(QCChiTiet, { as: 'danhSachKiemTra', foreignKey: 'kiemTraId' });
+  KiemTraChatLuong.belongsToMany(PhieuNhapXuat, {
+    as: 'phieuKhoSinhRa', through: QCPhieuKhoSinhRa, foreignKey: 'kiemTraId', otherKey: 'phieuNhapXuatId',
+  });
   QCChiTiet.belongsTo(HangHoa, { as: 'hangHoa', foreignKey: 'hangHoaId' });
 }
