@@ -181,6 +181,11 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 
 Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổng 5175 (thêm `preview` vào `vite.config.js` cho khớp CORS).
 
+**Kiểm chứng repo đủ file (03/11):** `git clone` sang thư mục trống → `npm install` (backend, frontend) → `npm test` **302/302** →
+`npm run db:kiemthu` **47/47** → `npm run build` thành công. Chỉ chép thêm `backend/.env` vì máy đã có login `qlsx_app`
+(máy mới thì chạy `npm run db:login` như hướng dẫn mục 4). Các trang sửa ở M8 (Cài đặt → Thông tin hệ thống, Phiếu đề nghị, QC)
+đã mở lại trên trình duyệt: hiển thị đúng, không có lỗi console.
+
 ## 4. Rà soát giao diện theo luồng B4 + ảnh chụp ⏳
 
 Đi lại trên trình duyệt 4 luồng của B4 bằng đúng tài khoản demo, chụp ảnh lưu `DATN/anh-giao-dien/` (đánh số theo thứ tự):
