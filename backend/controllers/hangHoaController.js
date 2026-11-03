@@ -40,11 +40,14 @@ export const getDanhSachHangHoa = async (req, res) => {
   if (toSanXuatId) where.toSanXuatId = Number(toSanXuatId) || 0;
   const order = [['createdAt', 'DESC'], ['id', 'DESC']];
 
-  if (!req.query.page) return res.json(await HangHoa.findAll({ where, order, include: KEM_TO }));
+  // Tổ trưởng chỉ cần chọn hàng cho phiếu đề nghị — không xem giá vốn định mức (Q3)
+  const attributes = req.user.vaiTro === 'TO_TRUONG' ? { exclude: ['giaVon'] } : undefined;
+
+  if (!req.query.page) return res.json(await HangHoa.findAll({ where, order, attributes, include: KEM_TO }));
 
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
-  const { count, rows } = await HangHoa.findAndCountAll({ where, order, include: KEM_TO, limit, offset: (page - 1) * limit });
+  const { count, rows } = await HangHoa.findAndCountAll({ where, order, attributes, include: KEM_TO, limit, offset: (page - 1) * limit });
   res.json({ data: rows, total: count, page, pages: Math.ceil(count / limit) });
 };
 

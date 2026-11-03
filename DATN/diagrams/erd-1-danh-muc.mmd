@@ -9,6 +9,7 @@ erDiagram
     NVARCHAR(100) email UK "Email"
     NVARCHAR(255) matKhau "Mật khẩu (bcrypt hash (60 ký tự))"
     NVARCHAR(20) vaiTro "Vai trò phân quyền"
+    INT toSanXuatId FK "Tổ sản xuất phụ trách (tổ của tổ trưở…"
     NVARCHAR(20) trangThai "Trạng thái"
     DATETIME2 createdAt "Thời điểm tạo bản ghi"
     DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
@@ -76,3 +77,4 @@ erDiagram
   }
   NguoiDung |o--o{ CauHinhHeThong : "nguoiCapNhat"
   ToSanXuat |o--o{ HangHoa : "toSanXuatId"
+  ToSanXuat |o--o{ NguoiDung : "toSanXuatId"

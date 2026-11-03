@@ -34,11 +34,12 @@ DELETE dbo.LenhSX_SanPham;      DELETE dbo.LenhSanXuat;
 DELETE dbo.KHSX_NhuCau;         DELETE dbo.KHSX_VatTu;          DELETE dbo.KHSX_ThanhPham;    DELETE dbo.KeHoachSanXuat;
 DELETE dbo.DinhMucBOM_ChiTiet;  DELETE dbo.DinhMucBOM;
 -- S4: HangHoa trỏ tới ToSanXuat (FK_HangHoa_To) → xoá hàng hoá TRƯỚC tổ (lỗi lộ ra khi nạp lại mẫu vào CSDL chính đã có dữ liệu)
-DELETE dbo.CauHinhHeThong;      DELETE dbo.HangHoa;           DELETE dbo.ToSanXuat;
-DELETE dbo.DoiTac;              DELETE dbo.Kho;               DELETE dbo.NguoiDung;
+-- v6: NguoiDung cũng trỏ tới ToSanXuat (tổ của tổ trưởng) → xoá người dùng trước tổ
+DELETE dbo.CauHinhHeThong;      DELETE dbo.HangHoa;           DELETE dbo.NguoiDung;
+DELETE dbo.ToSanXuat;           DELETE dbo.DoiTac;            DELETE dbo.Kho;
 
-/* ---------- Người dùng — 4 tài khoản demo, mỗi vai trò một ----------
-   Mật khẩu demo của cả 4 tài khoản: Demo@2026  (hash bcrypt, salt 10 — giống cách backend băm).
+/* ---------- Người dùng — 5 tài khoản demo, mỗi vai trò một (tổ trưởng chèn sau khi có tổ, xem dưới) ----------
+   Mật khẩu demo của cả 5 tài khoản: Demo@2026  (hash bcrypt, salt 10 — giống cách backend băm).
    CHỈ dùng trên máy dev / CSDL kiểm thử; triển khai thật thì Quản trị đổi mật khẩu ngay (US-CH-02). */
 SET IDENTITY_INSERT dbo.NguoiDung ON;
 INSERT dbo.NguoiDung (Id, maNhanVien, hoTen, email, matKhau, vaiTro) VALUES
@@ -56,6 +57,12 @@ INSERT dbo.ToSanXuat (maTo, tenTo) VALUES ('TO-COMP', N'Tổ Composite'), ('TO-M
 -- S4 (schema v5): tổ là khoá ngoại. Lấy Id theo mã — IDENTITY không quay lại sau DELETE, chạy lại file thì Id đổi
 DECLARE @toComp INT = (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-COMP'),
         @toMay  INT = (SELECT Id FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY');
+
+-- Q3 (v6): tổ trưởng phải gắn tổ (CK_NguoiDung_toTruong) → chèn sau khi đã có tổ
+SET IDENTITY_INSERT dbo.NguoiDung ON;
+INSERT dbo.NguoiDung (Id, maNhanVien, hoTen, email, matKhau, vaiTro, toSanXuatId) VALUES
+ (5, 'NV005', N'Tổ trưởng May bọc', 'totruong@demo.local', '$2b$10$WtMe65F2NMTShEQfxIoJQ.UPmH/ccvErFr2.5BHy2lQcldBJuW9DS', 'TO_TRUONG', @toMay);
+SET IDENTITY_INSERT dbo.NguoiDung OFF;
 INSERT dbo.DoiTac (maDoiTac, tenDoiTac, loaiDoiTac) VALUES ('NCC-DEMO', N'Nhà cung cấp hoá chất (mẫu)', 'NCC');
 
 SET IDENTITY_INSERT dbo.HangHoa ON;

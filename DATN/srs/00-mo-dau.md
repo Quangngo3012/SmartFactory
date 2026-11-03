@@ -45,7 +45,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 
 **Khi hai phần nói khác nhau**, căn cứ theo thứ tự:
 
-1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 43/43 ca).
+1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 47/47 ca).
 2. **AC ở Phần 3** — hành vi người dùng thấy được, kể cả câu thông báo nguyên văn.
 3. **Phần 5** — cách hiện thực.
 4. Phần 1, 2, 4.
@@ -100,14 +100,14 @@ Câu hỏi ở cuối Bước 3 lúc viết SRS chưa có trả lời của xư�
 trả lời khác thì sửa đúng các chỗ ở cột cuối.
 
 > **Đã có trả lời (2026-11-02):** Q1 — **không** (giữ mặc định) · Q2 — **không** (giữ mặc định) ·
-> Q3 — **tổ trưởng được lập phiếu đề nghị** (khác mặc định → thêm vai trò Tổ trưởng, *chưa làm*) ·
+> Q3 — **tổ trưởng được lập phiếu đề nghị**, không báo tiến độ (khác mặc định → đã làm: vai trò `TO_TRUONG`, `schema.sql` v6, US-TT-01…03, F6.4) ·
 > S4 — **chuyển sang khoá ngoại** (khác mặc định → đã làm, `schema.sql` v5). Q4 chưa có trả lời, giữ mặc định.
 
 | # | Câu hỏi | Mặc định tạm | Nếu đổi, sửa ở |
 |---|---|---|---|
 | Q1 | Phát lệnh có giải phóng vật tư đã giữ chỗ không? ✅ *Trả lời: không* | **Không.** Kế hoạch giữ `DA_DUYET` (vật tư vẫn giữ chỗ) tới khi lệnh của nó `HOAN_THANH`; mỗi kế hoạch một lệnh còn hiệu lực. Thà tạm báo thiếu (phần đã xuất vẫn bị giữ chỗ tới khi lệnh xong) còn hơn hứa trùng một lượng vật tư cho hai kế hoạch. Cách chính xác hơn — giữ chỗ tới khi **phiếu xuất NVL của lệnh** hoàn tất — cần nối phiếu đề nghị với lệnh (thêm khoá ngoại `lenhSanXuatId`) → hướng phát triển | F3.4, F4.1, F4.3, F4.5 |
 | Q2 | Có cho làm vượt số yêu cầu không? ✅ *Trả lời: không* | **Không** — báo lỗi rõ ràng | F4.2 bước 2, US-QD-05 AC5 |
-| Q3 | Ai được lập phiếu đề nghị? Tổ trưởng có tài khoản không? ✅ *Trả lời: tổ trưởng được lập phiếu đề nghị* | Quản trị, Quản đốc, Thủ kho; tổ trưởng **không** có tài khoản, Quản đốc lập thay — **đang dùng tới khi làm vai trò Tổ trưởng** | F5.2 dòng Quyền, B2 (actor mới), B3 (story mới), M0 ma trận quyền |
+| Q3 | Ai được lập phiếu đề nghị? Tổ trưởng có tài khoản không? ✅ *Trả lời: tổ trưởng được lập phiếu đề nghị* | ~~Quản trị, Quản đốc, Thủ kho; tổ trưởng không có tài khoản~~ → **thêm vai trò Tổ trưởng** (v6): lập / theo dõi phiếu xuất NVL, trả lại hàng lỗi **của tổ mình**; xem tiến độ tổ (F6.4); **không** báo tiến độ, không xem tồn kho / kế hoạch / QC | F1.3, F1.4, F1.6, F5.2, F5.6, F6.4; B2, B3 (US-TT-01…03), M0 ma trận quyền, UC15 |
 | Q4 | Thiếu thời gian thì giữ gì? | Giữ trọn 2 luồng: US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03 và US-TK-01 → TK-02 → TK-04 | B1 mục 2.2 |
 | S4 | Kho, tổ sản xuất lưu chuỗi tên hay khoá ngoại? ✅ *Trả lời: khoá ngoại — đã làm (v5)* | ~~Giữ chuỗi~~ → **khoá ngoại** `toSanXuatId`, `khoXuatId`, `khoNhapId`: CSDL tự chặn xoá tổ / kho đang dùng, đổi tên hiện ngay trên mọi chứng từ; tổ / kho *ngừng sử dụng* không gắn mới được | B5 mục 8 S4, F2.1, F2.3, F3.3, F4.1, F5.1, F5.2, F5.5 |
 

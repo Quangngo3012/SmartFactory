@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="606" viewBox="0 0 940 606" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="mui" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/></marker></defs>
+<rect width="940" height="606" fill="#ffffff"/>
+<text x="470" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Use-case tác nhân Tổ trưởng</text>
+<rect x="210" y="65" width="690" height="456" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+<text x="555" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">Hệ thống quản lý sản xuất &amp; kho</text>
+<line x1="117" y1="307" x2="341.23637131423055" y2="166.43391648958684" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="307" x2="309.90154366220474" y2="245.09875837705368" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="307" x2="250.32468091477187" y2="305.01007938933174" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="307" x2="304.8308938420189" y2="361.66720044655773" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="307" x2="339.2936970908028" y2="439.71265497958376" stroke="#334155" stroke-width="1.3"/>
+<line x1="590" y1="139" x2="520" y2="139" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
+<text x="569" y="132" text-anchor="middle" font-size="13" font-style="italic" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«extend»</text>
+<ellipse cx="385" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="135" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu đề nghị xuất NVL cho</text>
+<text x="385" y="153" text-anchor="middle" font-size="15" fill="#0f172a">tổ mình</text>
+<ellipse cx="725" cy="139" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="725" y="144" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu xuất bù hàng lỗi</text>
+<ellipse cx="385" cy="221" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="226" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu trả lại NVL lỗi</text>
+<ellipse cx="385" cy="303" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="308" text-anchor="middle" font-size="15" fill="#0f172a">Sửa phiếu đề nghị còn chờ duyệt</text>
+<ellipse cx="385" cy="385" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="390" text-anchor="middle" font-size="15" fill="#0f172a">Theo dõi phiếu đề nghị của tổ</text>
+<ellipse cx="385" cy="467" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="472" text-anchor="middle" font-size="15" fill="#0f172a">Xem tiến độ lệnh sản xuất của tổ</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="95" cy="269" r="12" fill="#fff"/><line x1="95" y1="281" x2="95" y2="315"/><line x1="75" y1="293" x2="115" y2="293"/><line x1="95" y1="315" x2="79" y2="341"/><line x1="95" y1="315" x2="111" y2="341"/></g>
+<text x="95" y="363" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Tổ trưởng</text>
+</svg>

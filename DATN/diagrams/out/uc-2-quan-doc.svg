@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="940" height="934" viewBox="0 0 940 934" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1016" viewBox="0 0 940 1016" font-family="Arial, Helvetica, sans-serif">
 <defs><marker id="mui" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/></marker></defs>
-<rect width="940" height="934" fill="#ffffff"/>
+<rect width="940" height="1016" fill="#ffffff"/>
 <text x="470" y="38" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Use-case tác nhân Quản đốc</text>
-<rect x="210" y="65" width="690" height="784" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+<rect x="210" y="65" width="690" height="866" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
 <text x="555" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">Hệ thống quản lý sản xuất &amp; kho</text>
-<line x1="117" y1="471" x2="361.93457255193357" y2="167.57358922670917" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="354.70489222737075" y2="249.26036172819892" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="341.23637131423055" y2="330.4339164895868" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="309.90154366220474" y2="409.0987583770537" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="250.32468091477187" y2="469.01007938933174" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="304.8308938420189" y2="525.6672004465578" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="339.2936970908028" y2="603.7126549795838" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="353.7562295588165" y2="684.7873416165432" stroke="#334155" stroke-width="1.3"/>
-<line x1="117" y1="471" x2="361.38228279278013" y2="766.4472374061969" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="364.40737522167143" y2="167.6606307549125" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="358.79990075146895" y2="249.4486152288154" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="349.1486627785927" y2="330.95869208684377" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="329.2625273363888" y2="411.41290682193517" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="278.6374608151651" y2="484.8593815795432" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="271.4323607171142" y2="533.3208856213927" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="326.207777073973" y2="604.8944980291149" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="347.8280089252796" y2="685.1210066939598" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="358.08830508013" y2="766.582053498794" stroke="#334155" stroke-width="1.3"/>
+<line x1="117" y1="512" x2="363.9668712488222" y2="848.354134350075" stroke="#334155" stroke-width="1.3"/>
 <line x1="590" y1="139" x2="520" y2="139" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
 <text x="569" y="132" text-anchor="middle" font-size="13" font-style="italic" fill="#334155" stroke="#f8fafc" stroke-width="4" paint-order="stroke">«extend»</text>
 <line x1="520" y1="221" x2="590" y2="221" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#mui)"/>
@@ -40,6 +41,8 @@
 <text x="385" y="718" text-anchor="middle" font-size="15" fill="#0f172a">Lập phiếu trả lại NVL lỗi</text>
 <ellipse cx="385" cy="795" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
 <text x="385" y="800" text-anchor="middle" font-size="15" fill="#0f172a">Tra cứu tồn kho</text>
-<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="95" cy="433" r="12" fill="#fff"/><line x1="95" y1="445" x2="95" y2="479"/><line x1="75" y1="457" x2="115" y2="457"/><line x1="95" y1="479" x2="79" y2="505"/><line x1="95" y1="479" x2="111" y2="505"/></g>
-<text x="95" y="527" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Quản đốc</text>
+<ellipse cx="385" cy="877" rx="135" ry="29" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+<text x="385" y="882" text-anchor="middle" font-size="15" fill="#0f172a">Xem tiến độ từng tổ</text>
+<g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="95" cy="474" r="12" fill="#fff"/><line x1="95" y1="486" x2="95" y2="520"/><line x1="75" y1="498" x2="115" y2="498"/><line x1="95" y1="520" x2="79" y2="546"/><line x1="95" y1="520" x2="111" y2="546"/></g>
+<text x="95" y="568" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f172a">Quản đốc</text>
 </svg>

@@ -50,7 +50,7 @@ Cần thư viện mới → nêu lý do + phương án không cần thư viện,
 
 ## 4. Schema — CỐ ĐỊNH
 
-- CSDL do `DATN/sql/schema.sql` + `bom_mrp.sql` tạo, đã có **43/43 ca kiểm thử ràng buộc** (v5 — kho / tổ là khoá ngoại `toSanXuatId`, `khoXuatId`, `khoNhapId`; API nhận **id**, không nhận tên) (`test_schema.sql`). Model Sequelize phải **khớp đúng** bảng có sẵn:
+- CSDL do `DATN/sql/schema.sql` + `bom_mrp.sql` tạo, đã có **47/47 ca kiểm thử ràng buộc** (v5 — kho / tổ là khoá ngoại `toSanXuatId`, `khoXuatId`, `khoNhapId`; API nhận **id**, không nhận tên · v6 — vai trò `TO_TRUONG` gắn `NguoiDung.toSanXuatId`) (`test_schema.sql`). Model Sequelize phải **khớp đúng** bảng có sẵn:
   `tableName` đúng tên bảng, `timestamps` khớp cột `createdAt` / `updatedAt` (bảng nào không có thì tắt), khoá chính khai báo `id: { field: 'Id' }`.
 - Kiểu số: số lượng / đơn giá `DECIMAL(18,4)`, tiền `DECIMAL(18,2)` — không ép về số thực rồi cộng dồn trong vòng lặp.
 - Thuật toán đã viết bằng SQL thì **gọi, không viết lại bằng JS**: `fn_BocTachBOM`, `fn_DaCamKet`, `fn_NhuCauVatTu`, `fn_LamTronTheoDVT`,
@@ -66,6 +66,8 @@ Cần thư viện mới → nêu lý do + phương án không cần thư viện,
 1. Đặt tên theo code sẵn có: tiếng Việt không dấu, camelCase (`phieuDeNghi`, `soLuongDaLam`, `ghiBienDongKho`).
 2. Thông báo lỗi: tiếng Việt có dấu, **đúng nguyên văn AC** ở Bước 3 / Output ở Bước 5; mã HTTP theo bảng ở Bước 5 mục 0.
 3. Phân quyền **ở từng route** bằng `protect` + `authorizeRoles(...)` / `admin`, đúng dòng "Quyền" của chức năng. Ẩn menu không phải bảo mật.
+   API "4 vai trò văn phòng xem" dùng `vanPhong` — **không** để route chỉ có `protect` (thêm vai trò mới sẽ tự được vào). Tổ trưởng chỉ trong
+   phạm vi **tổ của tài khoản**: kiểm theo dòng dữ liệu ở controller (`req.user.toSanXuatId`), không tin tổ trình duyệt gửi lên.
 4. Mọi truy vấn **tham số hoá** (`replacements` / `bind` của Sequelize); từ khoá tìm kiếm escape `%`, `_`, `[` trước khi đưa vào `LIKE`.
 5. Thao tác nhiều bảng = **một** `sequelize.transaction()`; truyền `{ transaction }` cho mọi câu bên trong. Đọc tồn để ghi: `WITH (UPDLOCK, ROWLOCK)`.
    Hạn mức kiểm lại **bên trong** transaction.

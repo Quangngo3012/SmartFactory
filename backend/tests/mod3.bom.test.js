@@ -3,7 +3,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
-import { api, auth, dangNhap, TK } from './helpers/api.js';
+import { api, auth, dangNhap, TK, VAN_PHONG } from './helpers/api.js';
 
 after(() => sequelize.close());
 
@@ -130,11 +130,12 @@ describe('F3.1 · Phân quyền và xoá BOM', () => {
     bomId = res.body.id;
   });
 
-  it('QA/QC, Thủ kho không lưu được BOM (403); mọi vai trò đều xem được', async () => {
+  it('QA/QC, Thủ kho không lưu được BOM (403); 4 vai trò văn phòng xem được, tổ trưởng không (403)', async () => {
     for (const vaiTro of ['QA_QC', 'THU_KHO']) {
       assert.equal((await luuBOM(tp, [{ vatTuId: vt, soLuong: 9 }], tk[vaiTro])).status, 403, vaiTro);
     }
-    for (const vaiTro of Object.keys(TK)) {
+    assert.equal((await api().get('/api/bom').set(auth(tk.TO_TRUONG))).status, 403);
+    for (const vaiTro of VAN_PHONG) {
       const res = await api().get('/api/bom').set(auth(tk[vaiTro]));
       assert.equal(res.status, 200, vaiTro);
       assert.ok(res.body.some((b) => b.id === bomId));

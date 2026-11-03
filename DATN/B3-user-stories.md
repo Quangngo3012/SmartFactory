@@ -7,7 +7,8 @@
 
 ## Quy ước
 
-- **Mã story:** `US-<nhóm>-<số>` — `CH` dùng chung mọi tác nhân, `AD` Quản trị, `QD` Quản đốc, `TK` Thủ kho, `QC` QA/QC.
+- **Mã story:** `US-<nhóm>-<số>` — `CH` dùng chung mọi tác nhân, `AD` Quản trị, `QD` Quản đốc, `TK` Thủ kho, `QC` QA/QC,
+  `TT` Tổ trưởng *(thêm 02/11/2026 — trả lời câu hỏi mở 3)*.
 - **Truy vết:** mỗi story ghi use case (bảng 4.2 trong `M0-phan-tich-thiet-ke.md`) và API → để Bước 5 (I-P-O) và kiểm thử đối chiếu được.
 - **Nguồn AC:** lấy từ code đang chạy thật (`backend/controllers`, `validators`, `routes`, `utils`), câu thông báo lỗi giữ nguyên văn.
 - **🔧 Khác bản đang chạy:** AC đánh dấu này là hành vi **bản đồ án sẽ sửa cho đúng** — bản MongoDB hiện tại chưa làm
@@ -19,19 +20,23 @@
 
 | Tác nhân | Story riêng | + Dùng chung | Tổng | Số AC |
 |---|:-:|:-:|:-:|:-:|
-| Quản trị (`ADMIN`) | 5 | 3 | 8 | 20 + 12 |
+| Quản trị (`ADMIN`) | 5 | 3 | 8 | 22 + 12 |
 | Quản đốc (`QUAN_DOC`) | 6 | 3 | 9 | 32 + 12 |
 | Thủ kho (`THU_KHO`) | 5 | 3 | 8 | 24 + 12 |
 | QA/QC (`QA_QC`) | 4 | 3 | 7 | 19 + 12 |
-| **Cộng (không đếm trùng)** | **20** | **3** | **23** | **107** (46 happy · 61 error) |
+| Tổ trưởng (`TO_TRUONG`) | 3 | 2 | 5 | 15 + 8 |
+| **Cộng (không đếm trùng)** | **23** | **3** | **26** | **124** (53 happy · 71 error) |
 
-> Kiểm tra tự động: cả 23 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
+> Kiểm tra tự động: cả 26 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
 
 > Quản trị được làm mọi chức năng của các vai trò khác; bảng chỉ đếm story **riêng** của từng vai trò.
+> Tổ trưởng chỉ dùng chung US-CH-01, CH-02 — **không** xem tồn kho / báo cáo (US-CH-03).
 
 ---
 
 ## Nhóm dùng chung (mọi tác nhân)
+
+> US-CH-03 (tồn kho, báo cáo) chỉ áp dụng cho 4 vai trò văn phòng — tổ trưởng chỉ thấy dữ liệu của tổ mình (US-TT-02 AC4).
 
 ### US-CH-01 · Đăng nhập
 *Use case: UC01 · API: `POST /api/auth/login`*
@@ -77,7 +82,7 @@
 ## Tác nhân: Quản trị hệ thống (`ADMIN`)
 
 ### US-AD-01 · Tạo tài khoản và gán vai trò
-*Use case: UC02 · API: `POST /api/auth/register`, `PUT /api/auth/users/:id`*
+*Use case: UC02 · API: `POST /api/auth/register`, `PUT /api/auth/users/:id`, `GET /api/auth/users`*
 
 > **Là** Quản trị, **tôi muốn** tạo tài khoản cho từng nhân viên và gán đúng một vai trò,
 > **để** mỗi người chỉ làm được phần việc của mình (xưởng không cho tự đăng ký).
@@ -88,6 +93,8 @@
 | AC2 | Error | **Given** email đã có người dùng; **When** tạo tài khoản trùng email; **Then** báo *"Email đã tồn tại"*. |
 | AC3 | Error | **Given** form tạo tài khoản; **When** email sai định dạng, họ tên trống hoặc mật khẩu < 6 ký tự; **Then** báo lỗi dữ liệu, không tạo. |
 | AC4 | Error | **Given** người đăng nhập là *Thủ kho*; **When** gọi chức năng tạo tài khoản; **Then** 403 *"Chỉ Admin mới có quyền thực hiện hành động này"*. |
+| AC5 | Happy | **Given** tổ *Composite* đang dùng; **When** Quản trị tạo tài khoản vai trò *Tổ trưởng* và chọn tổ *Composite*; **Then** tài khoản gắn với tổ đó, đăng nhập thấy tên tổ trên đầu trang và chỉ có menu *Tiến độ tổ*, *Phiếu đề nghị*; tổ đang có tổ trưởng thì không xoá được (*"… đang được sử dụng (1 tài khoản tổ trưởng) …"*). |
+| AC6 | Error | **Given** form tài khoản; **When** chọn vai trò *Tổ trưởng* mà không chọn tổ (tạo mới hoặc đổi vai trò); **Then** báo *"Tài khoản tổ trưởng phải chọn tổ sản xuất"*, không lưu. Vai trò khác gửi kèm tổ → không gắn; đổi tổ trưởng sang vai trò khác → tự bỏ gắn tổ. |
 
 ### US-AD-02 · Khoá / mở khoá tài khoản
 *Use case: UC02 · API: `PUT /api/auth/users/:id/status`*
@@ -365,6 +372,55 @@
 
 ---
 
+## Tác nhân: Tổ trưởng (`TO_TRUONG`)
+
+> Thêm ngày 02/11/2026 theo trả lời câu hỏi mở 3: *tổ trưởng được lập phiếu đề nghị*. SV chốt thêm: tổ trưởng **không** báo tiến độ
+> (số đã làm vẫn do Quản đốc xác nhận), menu chỉ có *Tiến độ tổ* và *Phiếu đề nghị*. Mọi việc chỉ trong phạm vi **tổ của tài khoản**.
+
+### US-TT-01 · Lập phiếu đề nghị xuất NVL / trả lại hàng lỗi cho tổ mình
+*Use case: UC12 · API: `POST /api/phieudenghi`*
+
+> **Là** tổ trưởng, **tôi muốn** tự lập phiếu đề nghị xuất NVL và phiếu trả lại NVL lỗi cho tổ mình,
+> **để** không phải chờ Quản đốc lập thay — tổ biết rõ nhất mình cần gì và hàng nào lỗi.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** tổ trưởng *Tổ May bọc* đăng nhập; **When** lập phiếu *Xuất NVL* 30 m vải, **không chọn bộ phận**; **Then** phiếu `PDNX-xxxx` *Chờ duyệt*, bộ phận = *Tổ May bọc* (tổ của tài khoản), người tạo = tổ trưởng; chưa động kho. |
+| AC2 | Happy | **Given** phiếu xuất NVL của tổ đã hoàn tất; **When** lập phiếu *Trả lại SX* 5 m, ghi lý do; **Then** `PDTL-xxxx` *Chờ duyệt* nối phiếu gốc (hạn mức như US-QD-06); sau khi Thủ kho hoàn tất, tổ trưởng lập được phiếu **xuất bù** gắn phiếu trả lại. |
+| AC3 | Error | **Given** tổ trưởng; **When** lập phiếu *xuất bán*, *điều chuyển* hoặc *nhập NVL* (kể cả gọi thẳng API); **Then** 403 *"Tổ trưởng chỉ lập phiếu xuất NVL hoặc trả lại hàng lỗi"*, không lưu. |
+| AC4 | Error | **Given** tổ trưởng *Tổ May bọc*; **When** chọn bộ phận là *Tổ Composite*; **Then** 403 *"Tổ trưởng chỉ lập phiếu cho tổ của mình"* — không âm thầm đổi về tổ mình, không lưu. |
+| AC5 | Error | **Given** phiếu xuất NVL của *Tổ Composite* đã hoàn tất; **When** tổ trưởng *Tổ May bọc* lập phiếu trả lại từ phiếu đó; **Then** 403 *"Phiếu liên kết thuộc tổ khác — tổ trưởng chỉ trả lại / xuất bù hàng của tổ mình"*. |
+| AC6 | Error | **Given** phiếu của tổ mình đang *Chờ duyệt*; **When** tổ trưởng gọi duyệt / từ chối / hoàn tất; **Then** 403 — người lập không tự duyệt, phiếu giữ nguyên *Chờ duyệt*. |
+
+### US-TT-02 · Theo dõi phiếu đề nghị của tổ mình
+*Use case: UC12 · API: `GET /api/phieudenghi`, `GET /api/phieudenghi/:id`, `GET /api/phieudenghi/:id/theo-doi`, `PUT /api/phieudenghi/:id`*
+
+> **Là** tổ trưởng, **tôi muốn** xem các phiếu của tổ đã được duyệt / xuất chưa, hàng trả lại đã trả được bao nhiêu và sửa phiếu còn chờ duyệt,
+> **để** biết khi nào nhận được vật tư mà không phải hỏi kho.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** tổ có phiếu do tổ trưởng và do Quản đốc lập; tổ khác cũng có phiếu; **When** tổ trưởng mở danh sách phiếu đề nghị; **Then** chỉ thấy phiếu có bộ phận = tổ mình (kể cả phiếu Quản đốc lập cho tổ); tìm theo tên tổ khác → rỗng. |
+| AC2 | Happy | **Given** phiếu của tổ đang *Chờ duyệt*; **When** sửa số lượng; **Then** lưu được. Theo dõi phiếu xuất của tổ → thấy đã xuất / đã trả / còn trả được theo từng mã. |
+| AC3 | Error | **Given** phiếu của tổ khác; **When** xem chi tiết, theo dõi hoặc sửa (kể cả gọi thẳng API bằng id); **Then** 403 *"Tổ trưởng chỉ xem và sửa được phiếu của tổ mình"*. Phiếu xuất bán của tổ mình (Quản đốc lập) → xem được nhưng sửa bị 403 *"Tổ trưởng chỉ sửa phiếu xuất NVL hoặc trả lại hàng lỗi"*. |
+| AC4 | Error | **Given** tổ trưởng; **When** gọi API ngoài phạm vi (tồn kho, trang chủ chung, lệnh, kế hoạch, BOM, QC, đối tác, phiếu kho, tài khoản); **Then** 403. Danh sách hàng hoá (để chọn hàng cho phiếu) vẫn đọc được nhưng **không có giá vốn**. |
+
+### US-TT-03 · Xem tiến độ sản xuất của tổ mình
+*Use case: UC15 · API: `GET /api/dashboard/tien-do-to`*
+
+> **Là** tổ trưởng, **tôi muốn** xem các lệnh đang mở của tổ: đã làm bao nhiêu, QC đã đạt bao nhiêu, lệnh nào quá hạn,
+> **để** sắp xếp người làm cho kịp hạn mà không phải hỏi Quản đốc.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** lệnh của tổ yêu cầu 20, đã làm 12, QC đạt 8 / huỷ 1 / sửa lại 1; **When** mở *Tiến độ tổ*; **Then** thấy lệnh đó với từng sản phẩm: yêu cầu / đã làm / đạt / huỷ / đang sửa lại, **đã làm 60 % · QC đạt 40 %**; 4 thẻ số: lệnh đang làm, chờ QC, hoàn thành trong tháng, phiếu chờ duyệt; lệnh của tổ khác không có. |
+| AC2 | Happy | **Given** lệnh có hạn đã qua; phiếu trả lại của tổ đã nhập 3 m vào cách ly, chưa QC; **When** xem trang; **Then** lệnh được đánh dấu **quá hạn**; phiếu trả lại hiện *"còn 3 chờ QC"*. |
+| AC3 | Error | **Given** tổ trưởng *Tổ May bọc*; **When** gọi API kèm `?toSanXuatId=` của tổ khác; **Then** máy chủ **bỏ qua** tham số, vẫn chỉ trả *Tổ May bọc* — không xem được tổ khác. |
+| AC4 | Error | **Given** tổ trưởng; **When** gọi báo tiến độ, đổi trạng thái hoặc xem chi tiết lệnh; **Then** 403 — số đã làm không đổi (tổ trưởng chỉ xem, SV chốt). |
+| AC5 | Error | **Given** Quản đốc / Quản trị xem tiến độ một tổ; **When** không chọn tổ / tổ không tồn tại / vai trò Thủ kho, QA/QC gọi API; **Then** lần lượt *"Vui lòng chọn tổ sản xuất"* (400), *"Không tìm thấy tổ sản xuất"* (404), 403. |
+
+---
+
 ## Khác biệt so với bản đang chạy (phát hiện khi viết AC)
 
 | # | Story | Bản đang chạy (MongoDB) | Bản đồ án (SQL Server) |
@@ -396,5 +452,7 @@
    Phương án: giữ chỗ tới khi phiếu xuất NVL của lệnh hoàn tất.
 2. **Có cho làm vượt số yêu cầu không?** (US-QD-05 AC5) — nếu xưởng hay làm dư để bù hàng lỗi thì nên cho vượt và ghi nhận, thay vì chặn.
 3. **Ai được lập phiếu đề nghị?** Hiện Quản trị, Quản đốc, Thủ kho đều lập được. Tổ trưởng có cần tài khoản riêng không, hay Quản đốc lập thay?
-4. **Phạm vi đồ án:** 23 story / 107 AC là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
+   ✅ *Trả lời 02/11:* tổ trưởng **được** lập phiếu đề nghị (không báo tiến độ) → thêm tác nhân Tổ trưởng, US-TT-01…03.
+   Câu 1, 2 trả lời **không** (giữ mặc định tạm) — xem `SRS.md` mục 0.5.
+4. **Phạm vi đồ án:** 26 story / 124 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
    **US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03** (kế hoạch → lệnh → nghiệm thu) và **US-TK-01 → TK-02 → TK-04** (kho + giá vốn).

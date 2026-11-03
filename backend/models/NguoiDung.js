@@ -1,13 +1,18 @@
-// Bảng dbo.NguoiDung (schema.sql) — tài khoản nhân viên, 4 vai trò. MOD-1, SRS Bước 5 F1.1–F1.6.
+// Bảng dbo.NguoiDung (schema.sql) — tài khoản nhân viên, 5 vai trò. MOD-1, SRS Bước 5 F1.1–F1.6.
+// TO_TRUONG (v6, Q3): chỉ lập / theo dõi phiếu đề nghị và xem tiến độ của TỔ MÌNH (toSanXuatId).
 import { DataTypes, Model } from 'sequelize';
 import bcrypt from 'bcryptjs';
 import sequelize from '../config/db.js';
 
-export const VAI_TRO = ['ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC'];
+export const VAI_TRO = ['ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC', 'TO_TRUONG'];
 export const TRANG_THAI = ['HoatDong', 'TamKhoa'];
 const SALT = 10;
 
 class NguoiDung extends Model {
+  static lienKet({ ToSanXuat }) {
+    NguoiDung.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
+  }
+
   static bamMatKhau(matKhau) {
     return bcrypt.hash(matKhau, SALT);
   }
@@ -31,6 +36,7 @@ NguoiDung.init({
   matKhau: { type: DataTypes.STRING(255), allowNull: false },
   vaiTro: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'THU_KHO', validate: { isIn: [VAI_TRO] } },
   trangThai: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'HoatDong', validate: { isIn: [TRANG_THAI] } },
+  toSanXuatId: { type: DataTypes.INTEGER, allowNull: true }, // chỉ tổ trưởng — CK_NguoiDung_toTruong
 }, {
   sequelize,
   modelName: 'NguoiDung',

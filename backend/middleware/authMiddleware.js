@@ -36,3 +36,8 @@ export const authorizeRoles = (...vaiTro) => (req, res, next) => {
   }
   next();
 };
+
+// Q3 (v6): các API "mọi vai trò xem" trước đây chỉ có protect → thêm vai trò mới là nó tự được vào.
+// Tổ trưởng chỉ dùng phiếu đề nghị + tiến độ tổ, nên những API đó đổi sang 4 vai trò văn phòng.
+export const VAI_TRO_VAN_PHONG = ['ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC'];
+export const vanPhong = authorizeRoles(...VAI_TRO_VAN_PHONG);

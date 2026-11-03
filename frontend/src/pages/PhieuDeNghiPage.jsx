@@ -20,7 +20,7 @@ const LOAI_OPTIONS = [
 
 // Loại phiếu làm TĂNG tồn (nhập)
 const LOAI_NHAP = ['NHAP_NVL', 'TRA_LAI_SX'];
-// Loại phiếu bắt buộc chọn tổ (bộ phận) — CSDL: CK_PDN_toBatBuoc
+// Loại phiếu bắt buộc chọn tổ (bộ phận) — CSDL: CK_PDN_toBatBuoc. Cũng là 2 loại TỔ TRƯỞNG được lập (Q3)
 const LOAI_CAN_TO = ['XUAT_NVL', 'TRA_LAI_SX'];
 
 const TRANG_THAI_MAP = {
@@ -275,6 +275,10 @@ const PrintView = ({ phieu, congTy }) => {
 const PhieuDeNghiPage = () => {
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   const isKho = ['ADMIN', 'THU_KHO'].includes(userInfo?.vaiTro);
+  // Q3 (v6): tổ trưởng chỉ lập xuất NVL / trả lại cho TỔ MÌNH — máy chủ cũng chặn, ở đây chỉ để form không cho chọn sai
+  const laToTruong = userInfo?.vaiTro === 'TO_TRUONG';
+  const toCuaToi = laToTruong ? chuoiId(userInfo.toSanXuatId) : '';
+  const loaiDuocLap = laToTruong ? LOAI_OPTIONS.filter(o => LOAI_CAN_TO.includes(o.value)) : LOAI_OPTIONS;
   const hdrs = { 'Authorization': `Bearer ${userInfo?.token}` };
 
   const [list, setList]         = useState([]);
@@ -380,7 +384,7 @@ const PhieuDeNghiPage = () => {
 
   const openCreate = () => {
     setEditingPhieu(null);
-    setFormData({ ...emptyForm(), khoXuatId: khoMacDinh() });
+    setFormData({ ...emptyForm(), khoXuatId: khoMacDinh(), toSanXuatId: toCuaToi });
     fetchNguonLienKet();
     setShowForm(true);
   };
@@ -448,7 +452,7 @@ const PhieuDeNghiPage = () => {
   // Lối tắt từ màn chi tiết: "Trả lại hàng lỗi" / "Xuất bù"
   const taoTuPhieu = (loai, nguon) => {
     setEditingPhieu(null);
-    setFormData({ ...emptyForm(), loaiPhieu: loai, khoXuatId: khoMacDinh() });
+    setFormData({ ...emptyForm(), loaiPhieu: loai, khoXuatId: khoMacDinh(), toSanXuatId: toCuaToi });
     fetchNguonLienKet();
     setShowDetail(false);
     setShowForm(true);
@@ -651,7 +655,7 @@ const PhieuDeNghiPage = () => {
             <div>
               <label style={labelCls}>Loại phiếu <span style={{ color: 'red' }}>*</span></label>
               <select value={formData.loaiPhieu} onChange={e => doiLoaiPhieu(e.target.value)} style={inputCls} disabled={!!editingPhieu}>
-                {LOAI_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {(editingPhieu ? LOAI_OPTIONS : loaiDuocLap).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>
             <div>
@@ -711,7 +715,8 @@ const PhieuDeNghiPage = () => {
               <label style={labelCls}>
                 Bộ phận (tổ sản xuất){LOAI_CAN_TO.includes(formData.loaiPhieu) && <span style={{ color: 'red' }}> *</span>}
               </label>
-              <select value={formData.toSanXuatId} onChange={e => setFormData(p => ({ ...p, toSanXuatId: e.target.value }))} style={inputCls}>
+              <select value={formData.toSanXuatId} onChange={e => setFormData(p => ({ ...p, toSanXuatId: e.target.value }))} style={inputCls}
+                disabled={laToTruong} title={laToTruong ? 'Tổ trưởng chỉ lập phiếu cho tổ của mình' : undefined}>
                 <option value="">-- Chọn tổ --</option>
                 {tuyChon(toSanXuatList, formData.toSanXuatId).map(t => (
                   <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai === false ? ' (ngừng sử dụng)' : ''}</option>
@@ -1015,7 +1020,7 @@ const PhieuDeNghiPage = () => {
                   <Plus size={15} /> Tạo phiếu xuất bù
                 </button>
               )}
-              {p.trangThai === 'CHO_DUYET' && (
+              {p.trangThai === 'CHO_DUYET' && (!laToTruong || LOAI_CAN_TO.includes(p.loaiPhieu)) && (
                 <button onClick={() => openEdit(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>
                   Sửa
                 </button>

@@ -21,6 +21,7 @@ erDiagram
   ToSanXuat ||--o{ LenhSanXuat : "toSanXuatId"
   LenhSanXuat ||--o{ LenhSX_SanPham : "lenhId"
   HangHoa ||--o{ LenhSX_SanPham : "sanPhamId"
+  ToSanXuat |o--o{ NguoiDung : "toSanXuatId"
   PhieuDeNghi |o--o{ PhieuDeNghi : "phieuXuatGocId"
   ToSanXuat |o--o{ PhieuDeNghi : "toSanXuatId"
   Kho ||--o{ PhieuDeNghi : "khoXuatId"
@@ -38,4 +39,3 @@ erDiagram
   PhieuNhapXuat ||--o{ TheKho : "phieuId"
   CauHinhHeThong
   DanhMucMa
-  NguoiDung

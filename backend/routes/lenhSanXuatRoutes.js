@@ -4,7 +4,7 @@ import express from 'express';
 import {
   getDanhSachLenh, getChiTietLenh, taoLenh, capNhatTienDo, capNhatTrangThai, xoaLenh,
 } from '../controllers/lenhSanXuatController.js';
-import { protect, admin, authorizeRoles } from '../middleware/authMiddleware.js';
+import { protect, admin, authorizeRoles, vanPhong } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
   idValidator, taoLenhValidator, tienDoValidator, trangThaiLenhValidator,
@@ -14,7 +14,7 @@ const router = express.Router();
 const quanDoc = authorizeRoles('ADMIN', 'QUAN_DOC');
 
 router.route('/')
-  .get(protect, getDanhSachLenh)
+  .get(protect, vanPhong, getDanhSachLenh) // tổ trưởng xem lệnh của tổ mình qua /api/dashboard/tien-do-to
   .post(protect, quanDoc, taoLenhValidator, validateRequest, taoLenh);
 
 router.patch('/:id/tiendo', protect, quanDoc, tienDoValidator, validateRequest, capNhatTienDo);

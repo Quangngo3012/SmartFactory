@@ -8,7 +8,7 @@ const UC_SPECS = [
     name: 'uc-0-tong-quat',
     title: 'Biểu đồ use-case tổng quát',
     left: [{ id: 'ad', name: 'Quản trị hệ thống' }, { id: 'qd', name: 'Quản đốc' }],
-    right: [{ id: 'tk', name: 'Thủ kho' }, { id: 'qc', name: 'Nhân viên QA/QC' }],
+    right: [{ id: 'tk', name: 'Thủ kho' }, { id: 'qc', name: 'Nhân viên QA/QC' }, { id: 'tt', name: 'Tổ trưởng' }],
     ucs: [
       ['dn', 'Đăng nhập, đổi mật khẩu'],
       ['nd', 'Quản lý người dùng & phân quyền'],
@@ -23,13 +23,15 @@ const UC_SPECS = [
       ['pdn', 'Lập phiếu đề nghị xuất / nhập / trả lại'],
       ['dpdn', 'Duyệt & hoàn tất phiếu đề nghị'],
       ['bc', 'Tra cứu tồn kho, báo cáo nhập – xuất – tồn'],
+      ['tdt', 'Theo dõi tiến độ tổ'],
     ],
     links: [
-      ['ad', 'dn'], ['qd', 'dn'], ['tk', 'dn'], ['qc', 'dn'],
+      ['ad', 'dn'], ['qd', 'dn'], ['tk', 'dn'], ['qc', 'dn'], ['tt', 'dn'],
       ['ad', 'nd'], ['ad', 'ch'], ['ad', 'hh'], ['tk', 'hh'], ['ad', 'dkh'],
       ['qd', 'bom'], ['qd', 'kh'], ['qd', 'lsx'], ['qd', 'pdn'], ['qd', 'bc'],
       ['tk', 'nx'], ['tk', 'pdn'], ['tk', 'dpdn'], ['tk', 'bc'],
       ['qc', 'qcu'], ['qc', 'bc'],
+      ['qd', 'tdt'], ['tt', 'pdn'], ['tt', 'tdt'],
     ],
     rels: [],
     note: 'Quản trị hệ thống được thực hiện mọi chức năng của các tác nhân khác (không vẽ để sơ đồ gọn).',
@@ -72,8 +74,9 @@ const UC_SPECS = [
       ['pdn', 'Lập phiếu đề nghị xuất NVL'],
       ['ptl', 'Lập phiếu trả lại NVL lỗi'],
       ['tc', 'Tra cứu tồn kho'],
+      ['tdt', 'Xem tiến độ từng tổ'],
     ],
-    links: [['qd', 'bom'], ['qd', 'kh'], ['qd', 'skh'], ['qd', 'th'], ['qd', 'lsx'], ['qd', 'td'], ['qd', 'pdn'], ['qd', 'ptl'], ['qd', 'tc']],
+    links: [['qd', 'bom'], ['qd', 'kh'], ['qd', 'skh'], ['qd', 'th'], ['qd', 'lsx'], ['qd', 'td'], ['qd', 'pdn'], ['qd', 'ptl'], ['qd', 'tc'], ['qd', 'tdt']],
     rels: [['ibom', 'bom', 'extend'], ['kh', 'bt', 'include']],
   },
   {
@@ -115,6 +118,23 @@ const UC_SPECS = [
     ],
     links: [['qc', 'dv'], ['qc', 'xk'], ['qc', 'nt'], ['qc', 'tl'], ['qc', 'xl'], ['qc', 'tc']],
     rels: [['nt', 'db', 'include'], ['tl', 'gk', 'include']],
+  },
+  {
+    // Q3 (v6): tổ trưởng chỉ làm việc với TỔ MÌNH — không xem tồn kho, kế hoạch, QC, không báo tiến độ
+    name: 'uc-5-to-truong',
+    title: 'Use-case tác nhân Tổ trưởng',
+    left: [{ id: 'tt', name: 'Tổ trưởng' }],
+    right: [],
+    ucs: [
+      ['pdn', 'Lập phiếu đề nghị xuất NVL cho tổ mình'],
+      ['xb', 'Lập phiếu xuất bù hàng lỗi'],
+      ['ptl', 'Lập phiếu trả lại NVL lỗi'],
+      ['sua', 'Sửa phiếu đề nghị còn chờ duyệt'],
+      ['tdp', 'Theo dõi phiếu đề nghị của tổ'],
+      ['tdt', 'Xem tiến độ lệnh sản xuất của tổ'],
+    ],
+    links: [['tt', 'pdn'], ['tt', 'ptl'], ['tt', 'sua'], ['tt', 'tdp'], ['tt', 'tdt']],
+    rels: [['xb', 'pdn', 'extend']],
   },
 ];
 

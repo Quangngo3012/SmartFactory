@@ -1,7 +1,7 @@
 # Từ điển dữ liệu — CSDL `QLSX_XuongGT` (SQL Server)
 
 > **Sinh tự động** từ catalog SQL Server bằng `DATN/diagrams/gen-erd.mjs` — không sửa tay; sửa `sql/schema.sql` rồi chạy lại.
-> 24 bảng · 44 khoá ngoại · 48 ràng buộc CHECK · 14 ràng buộc UNIQUE.
+> 24 bảng · 45 khoá ngoại · 49 ràng buộc CHECK · 14 ràng buộc UNIQUE.
 
 Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy nhất.
 
@@ -30,13 +30,15 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 4 | `email` | NVARCHAR(100) |  | UK |  | Email |
 | 5 | `matKhau` | NVARCHAR(255) |  |  |  | Mật khẩu (bcrypt hash (60 ký tự)) |
 | 6 | `vaiTro` | NVARCHAR(20) |  |  | `'THU_KHO'` | Vai trò phân quyền |
-| 7 | `trangThai` | NVARCHAR(20) |  |  | `'HoatDong'` | Trạng thái |
-| 8 | `createdAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm tạo bản ghi |
-| 9 | `updatedAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm cập nhật gần nhất |
+| 7 | `toSanXuatId` | INT | ✓ | FK |  | Tổ sản xuất phụ trách (tổ của tổ trưởng — v6) → `ToSanXuat.Id` |
+| 8 | `trangThai` | NVARCHAR(20) |  |  | `'HoatDong'` | Trạng thái |
+| 9 | `createdAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm tạo bản ghi |
+| 10 | `updatedAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm cập nhật gần nhất |
 
 **Ràng buộc:**
+- `CK_NguoiDung_toTruong`: `(vaiTro='TO_TRUONG' AND toSanXuatId IS NOT NULL OR vaiTro<>'TO_TRUONG' AND toSanXuatId IS NULL)`
 - `CK_NguoiDung_trangThai`: `(trangThai='TamKhoa' OR trangThai='HoatDong')`
-- `CK_NguoiDung_vaiTro`: `(vaiTro='QA_QC' OR vaiTro='QUAN_DOC' OR vaiTro='THU_KHO' OR vaiTro='ADMIN')`
+- `CK_NguoiDung_vaiTro`: `(vaiTro='TO_TRUONG' OR vaiTro='QA_QC' OR vaiTro='QUAN_DOC' OR vaiTro='THU_KHO' OR vaiTro='ADMIN')`
 - `UQ_NguoiDung_email`: UNIQUE (email)
 - `UQ_NguoiDung_ma`: UNIQUE (maNhanVien)
 

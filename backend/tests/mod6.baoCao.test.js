@@ -3,7 +3,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
-import { api, auth, TK } from './helpers/api.js';
+import { api, auth, TK, VAN_PHONG } from './helpers/api.js';
 import { tk, dm, dangNhapTatCa, taoHang } from './helpers/sanXuat.js';
 
 after(() => sequelize.close());
@@ -151,8 +151,9 @@ describe('Dashboard + phân quyền', () => {
     assert.ok(sau.giaTriTon.thuong > 0);
   });
 
-  it('mọi vai trò đã đăng nhập đều xem được báo cáo và trang chủ; chưa đăng nhập → 401', async () => {
-    for (const vaiTro of Object.keys(TK)) {
+  it('4 vai trò văn phòng xem được báo cáo và trang chủ; tổ trưởng → 403 (Q3); chưa đăng nhập → 401', async () => {
+    for (const duong of ['/api/tonkho', '/api/tonkho/baocao', '/api/dashboard']) assert.equal((await xem(duong, tk.TO_TRUONG)).status, 403, duong);
+    for (const vaiTro of VAN_PHONG) {
       for (const duong of ['/api/tonkho', '/api/tonkho/baocao', '/api/tonkho/lichsu?maHangHoa=VT-CH03-VAI', '/api/dashboard']) {
         assert.equal((await xem(duong, tk[vaiTro])).status, 200, `${vaiTro} ${duong}`);
       }

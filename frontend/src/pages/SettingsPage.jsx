@@ -350,7 +350,7 @@ const TaiKhoanTab = ({ jsonHdrs, user, login, userInfo }) => {
     finally { setSavingPw(false); }
   };
 
-  const ROLE_LABEL = { ADMIN: 'Quản trị viên', THU_KHO: 'Thủ kho', QUAN_DOC: 'Quản đốc', QA_QC: 'QA / QC' };
+  const ROLE_LABEL = { ADMIN: 'Quản trị viên', THU_KHO: 'Thủ kho', QUAN_DOC: 'Quản đốc', QA_QC: 'QA / QC', TO_TRUONG: 'Tổ trưởng' };
 
   return (
     <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>

@@ -2,14 +2,14 @@
   {
     "ten": "erd-0-tong-quat",
     "ok": true,
-    "w": 1962,
-    "h": 1584
+    "w": 1982,
+    "h": 1461
   },
   {
     "ten": "erd-1-danh-muc",
     "ok": true,
-    "w": 2659,
-    "h": 1035
+    "w": 2293,
+    "h": 1522
   },
   {
     "ten": "erd-2-bom-ke-hoach",
@@ -105,7 +105,7 @@
     "ten": "uc-2-quan-doc",
     "ok": true,
     "w": 940,
-    "h": 934
+    "h": 1016
   },
   {
     "ten": "uc-3-thu-kho",
@@ -118,5 +118,11 @@
     "ok": true,
     "w": 940,
     "h": 688
+  },
+  {
+    "ten": "uc-5-to-truong",
+    "ok": true,
+    "w": 940,
+    "h": 606
   }
 ]

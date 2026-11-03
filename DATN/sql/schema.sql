@@ -27,6 +27,10 @@
      + khoXuatId / khoNhapId → Kho ở PhieuDeNghi
      + CK_PDN_toBatBuoc (xuất NVL / trả lại phải có tổ), CK_PDN_khoNhap (điều chuyển phải có kho nhập khác kho xuất)
      Đổi tên tổ / kho không còn làm "mất dấu" chứng từ cũ; xoá tổ / kho đang dùng bị CSDL chặn.
+   Phiên bản 6 (2026-11-02): Q3 — vai trò TỔ TRƯỞNG (lập phiếu đề nghị, xem tiến độ của tổ mình):
+     + NguoiDung.vaiTro thêm 'TO_TRUONG'; NguoiDung.toSanXuatId → ToSanXuat (tổ của tổ trưởng)
+     + CK_NguoiDung_toTruong: tổ trưởng bắt buộc gắn đúng 1 tổ, vai trò khác không gắn tổ
+     + ToSanXuat tạo TRƯỚC NguoiDung (NguoiDung trỏ tới nó)
    ------------------------------------------------------------
    Ghi chú chuyển hệ:
      - NVARCHAR  → VARCHAR (MySQL/PostgreSQL nếu dùng utf8)
@@ -69,15 +73,27 @@ IF OBJECT_ID('dbo.DinhMucBOM_ChiTiet','U')    IS NOT NULL DROP TABLE dbo.DinhMuc
 IF OBJECT_ID('dbo.DinhMucBOM','U')            IS NOT NULL DROP TABLE dbo.DinhMucBOM;
 IF OBJECT_ID('dbo.CauHinhHeThong','U')        IS NOT NULL DROP TABLE dbo.CauHinhHeThong;
 IF OBJECT_ID('dbo.HangHoa','U')               IS NOT NULL DROP TABLE dbo.HangHoa;
-IF OBJECT_ID('dbo.ToSanXuat','U')             IS NOT NULL DROP TABLE dbo.ToSanXuat;
 IF OBJECT_ID('dbo.DoiTac','U')                IS NOT NULL DROP TABLE dbo.DoiTac;
 IF OBJECT_ID('dbo.Kho','U')                   IS NOT NULL DROP TABLE dbo.Kho;
 IF OBJECT_ID('dbo.NguoiDung','U')             IS NOT NULL DROP TABLE dbo.NguoiDung;
+IF OBJECT_ID('dbo.ToSanXuat','U')             IS NOT NULL DROP TABLE dbo.ToSanXuat;
 GO
 
 /* ============================================================
    1. DANH MỤC
    ============================================================ */
+
+-- Tạo trước NguoiDung: tài khoản tổ trưởng trỏ tới tổ của mình (v6)
+CREATE TABLE dbo.ToSanXuat (
+    Id        INT IDENTITY(1,1) PRIMARY KEY,
+    maTo      NVARCHAR(20)  NOT NULL CONSTRAINT UQ_ToSX_ma UNIQUE,
+    tenTo     NVARCHAR(150) NOT NULL,
+    moTa      NVARCHAR(255) NULL,
+    trangThai BIT           NOT NULL CONSTRAINT DF_ToSX_tt DEFAULT 1,
+    createdAt DATETIME2 NOT NULL CONSTRAINT DF_ToSX_c DEFAULT SYSDATETIME(),
+    updatedAt DATETIME2 NOT NULL CONSTRAINT DF_ToSX_u DEFAULT SYSDATETIME()
+);
+GO
 
 CREATE TABLE dbo.NguoiDung (
     Id          INT IDENTITY(1,1) PRIMARY KEY,
@@ -86,11 +102,14 @@ CREATE TABLE dbo.NguoiDung (
     email       NVARCHAR(100) NOT NULL CONSTRAINT UQ_NguoiDung_email UNIQUE,
     matKhau     NVARCHAR(255) NOT NULL,                 -- bcrypt hash (60 ký tự)
     vaiTro      NVARCHAR(20)  NOT NULL CONSTRAINT DF_NguoiDung_vaiTro DEFAULT 'THU_KHO'
-        CONSTRAINT CK_NguoiDung_vaiTro CHECK (vaiTro IN ('ADMIN','THU_KHO','QUAN_DOC','QA_QC')),
+        CONSTRAINT CK_NguoiDung_vaiTro CHECK (vaiTro IN ('ADMIN','THU_KHO','QUAN_DOC','QA_QC','TO_TRUONG')),
+    toSanXuatId INT NULL CONSTRAINT FK_NguoiDung_To FOREIGN KEY REFERENCES dbo.ToSanXuat(Id),  -- tổ của tổ trưởng — v6
     trangThai   NVARCHAR(20)  NOT NULL CONSTRAINT DF_NguoiDung_trangThai DEFAULT 'HoatDong'
         CONSTRAINT CK_NguoiDung_trangThai CHECK (trangThai IN ('HoatDong','TamKhoa')),
     createdAt   DATETIME2 NOT NULL CONSTRAINT DF_NguoiDung_c DEFAULT SYSDATETIME(),
-    updatedAt   DATETIME2 NOT NULL CONSTRAINT DF_NguoiDung_u DEFAULT SYSDATETIME()
+    updatedAt   DATETIME2 NOT NULL CONSTRAINT DF_NguoiDung_u DEFAULT SYSDATETIME(),
+    CONSTRAINT CK_NguoiDung_toTruong CHECK ((vaiTro = 'TO_TRUONG' AND toSanXuatId IS NOT NULL)
+                                         OR (vaiTro <> 'TO_TRUONG' AND toSanXuatId IS NULL))
 );
 GO
 
@@ -119,17 +138,6 @@ CREATE TABLE dbo.DoiTac (
     trangThai   BIT           NOT NULL CONSTRAINT DF_DoiTac_tt DEFAULT 1,
     createdAt   DATETIME2 NOT NULL CONSTRAINT DF_DoiTac_c DEFAULT SYSDATETIME(),
     updatedAt   DATETIME2 NOT NULL CONSTRAINT DF_DoiTac_u DEFAULT SYSDATETIME()
-);
-GO
-
-CREATE TABLE dbo.ToSanXuat (
-    Id        INT IDENTITY(1,1) PRIMARY KEY,
-    maTo      NVARCHAR(20)  NOT NULL CONSTRAINT UQ_ToSX_ma UNIQUE,
-    tenTo     NVARCHAR(150) NOT NULL,
-    moTa      NVARCHAR(255) NULL,
-    trangThai BIT           NOT NULL CONSTRAINT DF_ToSX_tt DEFAULT 1,
-    createdAt DATETIME2 NOT NULL CONSTRAINT DF_ToSX_c DEFAULT SYSDATETIME(),
-    updatedAt DATETIME2 NOT NULL CONSTRAINT DF_ToSX_u DEFAULT SYSDATETIME()
 );
 GO
 

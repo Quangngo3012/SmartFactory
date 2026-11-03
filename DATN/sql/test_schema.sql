@@ -294,6 +294,29 @@ BEGIN TRY INSERT dbo.PhieuDeNghi (maPhieu, loaiPhieu, nguoiTao, khoXuatId, khoNh
   INSERT @KQ VALUES (N'Điều chuyển sang kho khác', N'PHẢI_CHO', 1, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Điều chuyển sang kho khác', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
 
+/* ---------- v6 (Q3): vai trò tổ trưởng ---------- */
+-- 44. Tổ trưởng không gắn tổ → chặn (CK_NguoiDung_toTruong)
+BEGIN TRY INSERT dbo.NguoiDung (maNhanVien, hoTen, email, matKhau, vaiTro) VALUES ('T44', N'Tổ trưởng thiếu tổ', 't44@x', 'h', 'TO_TRUONG');
+  INSERT @KQ VALUES (N'Tổ trưởng không gắn tổ', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Tổ trưởng không gắn tổ', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 45. Vai trò khác mà gắn tổ → chặn (tổ chỉ dùng để giới hạn phạm vi của tổ trưởng)
+BEGIN TRY INSERT dbo.NguoiDung (maNhanVien, hoTen, email, matKhau, vaiTro, toSanXuatId) VALUES ('T45', N'Thủ kho gắn tổ', 't45@x', 'h', 'THU_KHO', @toMay);
+  INSERT @KQ VALUES (N'Thủ kho gắn tổ', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Thủ kho gắn tổ', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 46. Tổ trưởng gắn đúng một tổ → cho
+INSERT dbo.ToSanXuat (maTo, tenTo) VALUES ('TO-T46', N'Tổ thử 46');
+DECLARE @to46 INT = SCOPE_IDENTITY();
+BEGIN TRY INSERT dbo.NguoiDung (maNhanVien, hoTen, email, matKhau, vaiTro, toSanXuatId) VALUES ('T46', N'Tổ trưởng 46', 't46@x', 'h', 'TO_TRUONG', @to46);
+  INSERT @KQ VALUES (N'Tổ trưởng gắn tổ', N'PHẢI_CHO', 1, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Tổ trưởng gắn tổ', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
+
+-- 47. Xoá tổ đang có tổ trưởng → chặn (FK_NguoiDung_To)
+BEGIN TRY DELETE dbo.ToSanXuat WHERE Id = @to46;
+  INSERT @KQ VALUES (N'Xoá tổ đang có tổ trưởng', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Xoá tổ đang có tổ trưởng', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
 ROLLBACK;   -- trả CSDL về đúng dữ liệu mẫu
 
 /* ---------- Báo cáo ---------- */

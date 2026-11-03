@@ -10,7 +10,8 @@ import {
   Settings,
   Layers,
   Archive,
-  FileText
+  FileText,
+  Activity
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -23,7 +24,8 @@ const Sidebar = ({ isOpen, onClose }) => {
     { name: 'Định mức BOM', path: '/bom', icon: <Layers size={20} />, roles: ['ADMIN', 'THU_KHO', 'QUAN_DOC'] },
     { name: 'Tồn Kho', path: '/inventory', icon: <ClipboardList size={20} />, roles: ['ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC'] },
     { name: 'Xuất / Nhập Kho', path: '/warehouse', icon: <Archive size={20} />, roles: ['ADMIN', 'THU_KHO', 'QUAN_DOC'] },
-    { name: 'Phiếu Đề Nghị', path: '/phieudenghi', icon: <FileText size={20} />, roles: ['ADMIN', 'THU_KHO', 'QUAN_DOC'] },
+    { name: 'Tiến Độ Tổ', path: '/tien-do-to', icon: <Activity size={20} />, roles: ['ADMIN', 'QUAN_DOC', 'TO_TRUONG'] },
+    { name: 'Phiếu Đề Nghị', path: '/phieudenghi', icon: <FileText size={20} />, roles: ['ADMIN', 'THU_KHO', 'QUAN_DOC', 'TO_TRUONG'] },
     { name: 'Sản Xuất', path: '/production', icon: <ClipboardList size={20} />, roles: ['ADMIN', 'QUAN_DOC', 'THU_KHO', 'QA_QC'] },
     { name: 'Kiểm Định (QA-QC)', path: '/qaqc', icon: <CheckSquare size={20} />, roles: ['ADMIN', 'QA_QC'] },
     { name: 'Nhân Sự', path: '/users', icon: <Users size={20} />, roles: ['ADMIN'] },

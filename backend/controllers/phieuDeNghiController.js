@@ -72,6 +72,33 @@ async function chuanHoaDanhMuc(loaiPhieu, than, cu, transaction) {
   }
   return { toSanXuatId: to?.id ?? null, khoXuatId: kho.id, khoNhapId };
 }
+// Q3 (v6) — TỔ TRƯỞNG: chỉ phiếu xuất NVL (cả xuất bù) / trả lại hàng lỗi, chỉ của TỔ MÌNH. Phân quyền theo vai trò ở route
+// không đủ (cùng vai trò nhưng khác tổ) → kiểm thêm theo dòng dữ liệu ở đây.
+const LOAI_TO_TRUONG = ['XUAT_NVL', 'TRA_LAI_SX'];
+const laToTruong = (user) => user.vaiTro === 'TO_TRUONG';
+function chanNgoaiTo(user, phieu) {
+  if (laToTruong(user) && phieu.toSanXuatId !== user.toSanXuatId) {
+    throw new LoiNghiepVu(403, 'Tổ trưởng chỉ xem và sửa được phiếu của tổ mình');
+  }
+}
+// Tổ trưởng không gửi tổ → lấy tổ của tài khoản; gửi tổ khác → chặn (không âm thầm đổi)
+function toCuaToTruong(user, than) {
+  if (!laToTruong(user)) return than;
+  if (than.toSanXuatId && Number(than.toSanXuatId) !== user.toSanXuatId) {
+    throw new LoiNghiepVu(403, 'Tổ trưởng chỉ lập phiếu cho tổ của mình');
+  }
+  return { ...than, toSanXuatId: user.toSanXuatId };
+}
+// Trả lại / xuất bù: phiếu nguồn cũng phải của tổ mình (không trả lại hàng tổ khác đã nhận)
+async function chanLienKetNgoaiTo(user, { phieuXuatGocId, phieuTraLaiId }, transaction) {
+  if (!laToTruong(user)) return;
+  for (const id of [phieuXuatGocId, phieuTraLaiId].filter(Boolean)) {
+    const lk = await PhieuDeNghi.findByPk(id, { attributes: ['id', 'toSanXuatId'], transaction });
+    if (lk && lk.toSanXuatId !== user.toSanXuatId) {
+      throw new LoiNghiepVu(403, 'Phiếu liên kết thuộc tổ khác — tổ trưởng chỉ trả lại / xuất bù hàng của tổ mình');
+    }
+  }
+}
 const choHanMuc = (cacDong) => cacDong.map((d) => ({ hangHoaId: d.hangHoaId, maHang: d.maHang, tenHang: d.tenHang, soLuong: slThuc(d) }));
 
 // Phiếu liên kết (gốc / phiếu trả lại) bị KHOÁ trong transaction: hai phiếu cùng trả lại một phiếu gốc phải xét hạn mức lần lượt
@@ -87,6 +114,7 @@ export const getDanhSach = async (req, res) => {
   const where = {};
   if (LOAI_PHIEU_DE_NGHI.includes(loaiPhieu)) where.loaiPhieu = loaiPhieu;
   if (trangThai) where.trangThai = String(trangThai).split(',').filter((t) => TRANG_THAI_PDN.includes(t));
+  if (laToTruong(req.user)) where.toSanXuatId = req.user.toSanXuatId; // tổ trưởng chỉ thấy phiếu của tổ mình
   if (phieuXuatGocId) where.phieuXuatGocId = parseInt(phieuXuatGocId, 10) || 0;
   if (phieuTraLaiId) where.phieuTraLaiId = parseInt(phieuTraLaiId, 10) || 0;
   if (keyword) {
@@ -116,12 +144,18 @@ export const getDanhSach = async (req, res) => {
 
 // F5.2 · GET /api/phieudenghi/:id
 export const getChiTiet = async (req, res) => {
-  res.json(await taiPhieu(req.params.id));
+  const phieu = await taiPhieu(req.params.id);
+  chanNgoaiTo(req.user, phieu);
+  res.json(phieu);
 };
 
-// F5.2 · POST /api/phieudenghi — ADMIN, THU_KHO, QUAN_DOC. Chỉ ghi phiếu, KHÔNG động kho
+// F5.2 · POST /api/phieudenghi — ADMIN, THU_KHO, QUAN_DOC, TO_TRUONG (tổ mình). Chỉ ghi phiếu, KHÔNG động kho
 export const taoPhieu = async (req, res) => {
   const { loaiPhieu, phieuXuatGocId, phieuTraLaiId } = req.body;
+  if (laToTruong(req.user) && !LOAI_TO_TRUONG.includes(loaiPhieu)) {
+    throw new LoiNghiepVu(403, 'Tổ trưởng chỉ lập phiếu xuất NVL hoặc trả lại hàng lỗi');
+  }
+  const than = toCuaToTruong(req.user, req.body);
   if (loaiPhieu === 'TRA_LAI_SX') { // US-QD-06 AC4 (CSDL: CK_PDN_traLaiBatBuoc)
     if (!req.body.lyDo?.trim()) throw new LoiNghiepVu(400, 'Phiếu trả lại phải ghi lý do / mô tả lỗi');
     if (!phieuXuatGocId) throw new LoiNghiepVu(400, 'Phiếu trả lại phải chọn phiếu xuất NVL gốc');
@@ -129,8 +163,9 @@ export const taoPhieu = async (req, res) => {
   const id = await sequelize.transaction(async (t) => {
     const cacDong = await chuanHoaDong(req.body.danhSachHang, t);
     await khoaPhieuLienKet({ phieuXuatGocId, phieuTraLaiId }, t);
+    await chanLienKetNgoaiTo(req.user, { phieuXuatGocId, phieuTraLaiId }, t);
     await kiemHanMuc({ loaiPhieu, phieuXuatGocId, phieuTraLaiId, cacDong: choHanMuc(cacDong) }, t);
-    const danhMuc = await chuanHoaDanhMuc(loaiPhieu, req.body, null, t);
+    const danhMuc = await chuanHoaDanhMuc(loaiPhieu, than, null, t);
 
     const phieu = await PhieuDeNghi.create({
       ...Object.fromEntries(CAC_TRUONG.filter((k) => req.body[k] != null).map((k) => [k, req.body[k]])),
@@ -149,11 +184,16 @@ export const taoPhieu = async (req, res) => {
   res.status(201).json(await taiPhieu(id));
 };
 
-// F5.2 · PUT /api/phieudenghi/:id — ADMIN, THU_KHO, QUAN_DOC. Chỉ phiếu Chờ duyệt; loại phiếu và phiếu liên kết không đổi được
+// F5.2 · PUT /api/phieudenghi/:id — ADMIN, THU_KHO, QUAN_DOC, TO_TRUONG (phiếu xuất NVL / trả lại của tổ mình).
+// Chỉ phiếu Chờ duyệt; loại phiếu và phiếu liên kết không đổi được
 export const capNhatPhieu = async (req, res) => {
   await sequelize.transaction(async (t) => {
     if (!await khoaPhieu(req.params.id, t)) throw new LoiNghiepVu(404, 'Không tìm thấy phiếu đề nghị');
     const phieu = await PhieuDeNghi.findByPk(req.params.id, { transaction: t });
+    chanNgoaiTo(req.user, phieu);
+    if (laToTruong(req.user) && !LOAI_TO_TRUONG.includes(phieu.loaiPhieu)) {
+      throw new LoiNghiepVu(403, 'Tổ trưởng chỉ sửa phiếu xuất NVL hoặc trả lại hàng lỗi');
+    }
     // US-TK-04 AC5 🔧 — bản gốc cho sửa cả phiếu đã duyệt → số đã duyệt bị thay mà không ai duyệt lại
     if (phieu.trangThai !== 'CHO_DUYET') throw new LoiNghiepVu(400, 'Chỉ sửa được phiếu đang chờ duyệt');
     for (const [truong, cot] of [['loaiPhieu', 'loaiPhieu'], ['phieuXuatGocId', 'phieuXuatGocId'], ['phieuTraLaiId', 'phieuTraLaiId']]) {
@@ -167,7 +207,7 @@ export const capNhatPhieu = async (req, res) => {
     const cacDong = await chuanHoaDong(req.body.danhSachHang, t);
     await khoaPhieuLienKet(phieu, t);
     await kiemHanMuc({ ...phieu.get(), cacDong: choHanMuc(cacDong), boQuaPhieuId: phieu.id }, t);
-    const danhMuc = await chuanHoaDanhMuc(phieu.loaiPhieu, req.body, phieu, t);
+    const danhMuc = await chuanHoaDanhMuc(phieu.loaiPhieu, toCuaToTruong(req.user, req.body), phieu, t);
 
     await phieu.update({
       ...Object.fromEntries(CAC_TRUONG.filter((k) => req.body[k] !== undefined).map((k) => [k, req.body[k] ?? ''])),
@@ -284,6 +324,7 @@ export const hoanTatPhieu = async (req, res) => {
 export const getTheoDoi = async (req, res) => {
   const phieu = await PhieuDeNghi.findByPk(req.params.id);
   if (!phieu) throw new LoiNghiepVu(404, 'Không tìm thấy phiếu đề nghị');
+  chanNgoaiTo(req.user, phieu);
   const chon = (sql) => sequelize.query(sql, { replacements: { id: phieu.id, ma: phieu.maPhieu }, type: QueryTypes.SELECT });
   // Phiếu kho sinh ra: khi hoàn tất phiếu này (tham chiếu = mã phiếu) + khi QC kết luận hàng trả lại (F4.6)
   const phieuKho = await chon(`

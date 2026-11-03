@@ -23,7 +23,7 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 ### 2.1 Yêu cầu chức năng
 | Nhóm | Chức năng chính | Module |
 |---|---|---|
-| Hệ thống | Đăng nhập, đổi mật khẩu, quản lý tài khoản, phân quyền 4 vai trò, cấu hình công ty | M2, M3 |
+| Hệ thống | Đăng nhập, đổi mật khẩu, quản lý tài khoản, phân quyền 5 vai trò (tổ trưởng chỉ thấy dữ liệu tổ mình), cấu hình công ty | M2, M3 |
 | Danh mục | Hàng hoá (vật tư / bán thành phẩm / thành phẩm), đối tác, kho, tổ sản xuất, import giá vốn CSV | M3 |
 | Sản xuất | BOM đa cấp có hao hụt; lập – duyệt kế hoạch; bóc tách nhu cầu theo **tồn khả dụng**; tổng hợp nhu cầu toàn xưởng; lệnh sản xuất | M4, M5 |
 | Chất lượng | Kiểm tra đầu vào, kiểm hàng xuất kho, nghiệm thu lệnh SX (đạt / sửa lại / huỷ), xử lý hàng trả lại | M5 |
@@ -47,6 +47,7 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | Quản đốc | `QUAN_DOC` | Lập BOM, kế hoạch, lệnh sản xuất; cập nhật tiến độ; đề nghị xuất NVL |
 | Thủ kho | `THU_KHO` | Nhập/xuất kho; duyệt & hoàn tất phiếu đề nghị; quản lý đối tác; báo cáo kho |
 | Nhân viên QA/QC | `QA_QC` | Kiểm tra chất lượng đầu vào / xuất kho / đầu ra; xử lý hàng lỗi trả lại |
+| Tổ trưởng *(v6, Q3)* | `TO_TRUONG` | Lập / theo dõi phiếu đề nghị xuất NVL, trả lại hàng lỗi **của tổ mình**; xem tiến độ lệnh của tổ. Không báo tiến độ, không xem tồn kho / kế hoạch / QC |
 
 ## 4. Biểu đồ use-case
 
@@ -57,26 +58,35 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | Use-case Quản đốc | `diagrams/out/uc-2-quan-doc.png` |
 | Use-case Thủ kho | `diagrams/out/uc-3-thu-kho.png` |
 | Use-case Nhân viên QA/QC | `diagrams/out/uc-4-qa-qc.png` |
+| Use-case Tổ trưởng | `diagrams/out/uc-5-to-truong.png` |
 
 ### 4.1 Ma trận phân quyền (theo `backend/routes`)
 
-| Chức năng | ADMIN | QUAN_DOC | THU_KHO | QA_QC |
-|---|:-:|:-:|:-:|:-:|
-| Xem hàng hoá, tồn kho, dashboard | ✓ | ✓ | ✓ | ✓ |
-| Thêm/sửa/xoá hàng hoá, import giá vốn | ✓ | | | |
-| Thêm/sửa đối tác | ✓ | | ✓ | |
-| Kho, tổ sản xuất, cấu hình công ty, tài khoản | ✓ | | | |
-| Thêm/sửa BOM, import BOM | ✓ | ✓ | | |
-| Xoá BOM | ✓ | | | |
-| Lập / sửa / xoá kế hoạch, bóc tách | ✓ | ✓ | | |
-| Duyệt kế hoạch (đổi trạng thái) | ✓ | | | |
-| Tổng hợp nhu cầu vật tư | ✓ | ✓ | ✓ | |
-| Phát lệnh, cập nhật tiến độ | ✓ | ✓ | | |
-| Xem danh sách lệnh SX | ✓ | ✓ | ✓ | ✓ |
-| Phiếu nhập/xuất kho (tạo) | ✓ | | ✓ | |
-| Phiếu kiểm tra chất lượng | ✓ | | | ✓ |
-| Lập phiếu đề nghị | ✓ | ✓ | ✓ | |
-| Duyệt / từ chối / hoàn tất phiếu đề nghị | ✓ | | ✓ | |
+| Chức năng | ADMIN | QUAN_DOC | THU_KHO | QA_QC | TO_TRUONG |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Xem hàng hoá (danh sách để chọn) | ✓ | ✓ | ✓ | ✓ | ✓ *(không kèm giá vốn)* |
+| Xem tồn kho, báo cáo, dashboard, BOM, đối tác | ✓ | ✓ | ✓ | ✓ | |
+| Thêm/sửa/xoá hàng hoá, import giá vốn | ✓ | | | | |
+| Thêm/sửa đối tác | ✓ | | ✓ | | |
+| Kho, tổ sản xuất, cấu hình công ty, tài khoản | ✓ | | | | |
+| Thêm/sửa BOM, import BOM | ✓ | ✓ | | | |
+| Xoá BOM | ✓ | | | | |
+| Lập / sửa / xoá kế hoạch, bóc tách | ✓ | ✓ | | | |
+| Duyệt kế hoạch (đổi trạng thái) | ✓ | | | | |
+| Tổng hợp nhu cầu vật tư | ✓ | ✓ | ✓ | | |
+| Phát lệnh, cập nhật tiến độ | ✓ | ✓ | | | |
+| Xem danh sách lệnh SX | ✓ | ✓ | ✓ | ✓ | |
+| Xem tiến độ tổ (F6.4) | ✓ | ✓ | | | ✓ *(tổ mình)* |
+| Phiếu nhập/xuất kho (tạo) | ✓ | | ✓ | | |
+| Phiếu kiểm tra chất lượng | ✓ | | | ✓ | |
+| Lập phiếu đề nghị | ✓ | ✓ | ✓ | | ✓ *(xuất NVL / trả lại, tổ mình)* |
+| Xem / theo dõi phiếu đề nghị | ✓ | ✓ | ✓ | ✓ | ✓ *(tổ mình)* |
+| Duyệt / từ chối / hoàn tất phiếu đề nghị | ✓ | | ✓ | | |
+
+> **Tổ trưởng (v6):** phân quyền theo vai trò ở route **chưa đủ** — hai tổ trưởng cùng vai trò nhưng khác tổ. Phạm vi "tổ mình"
+> kiểm thêm theo **dòng dữ liệu** trong controller (`phieuDeNghiController`: lọc danh sách, chặn xem / sửa / liên kết phiếu tổ khác;
+> `getTienDoTo`: bỏ qua tổ trình duyệt gửi lên). Các API "mọi vai trò xem" trước đây chỉ có `protect` nay thêm `vanPhong` (4 vai trò cũ) —
+> nếu không, thêm vai trò mới là nó tự được xem tồn kho, BOM, đối tác…
 
 > ⚠️ **Phát hiện khi phân tích:** ở bản đang chạy, route phiếu đề nghị (`phieuDeNghiRoutes.js`) chỉ kiểm tra
 > **đã đăng nhập**, không kiểm vai trò — giao diện ẩn menu nhưng tài khoản QA/QC vẫn gọi thẳng API duyệt/hoàn tất
@@ -97,9 +107,10 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | UC09 | Phát lệnh & cập nhật tiến độ sản xuất | Quản trị, Quản đốc |
 | UC10 | Kiểm tra chất lượng / nghiệm thu lệnh SX | Quản trị, QA/QC |
 | UC11 | Nhập / xuất kho | Quản trị, Thủ kho |
-| UC12 | Lập phiếu đề nghị xuất / nhập / trả lại | Quản trị, Quản đốc, Thủ kho |
+| UC12 | Lập phiếu đề nghị xuất / nhập / trả lại | Quản trị, Quản đốc, Thủ kho, Tổ trưởng *(xuất NVL / trả lại của tổ mình)* |
 | UC13 | Duyệt & hoàn tất phiếu đề nghị | Quản trị, Thủ kho |
-| UC14 | Tra cứu tồn kho, báo cáo nhập – xuất – tồn | Tất cả |
+| UC14 | Tra cứu tồn kho, báo cáo nhập – xuất – tồn | Quản trị, Quản đốc, Thủ kho, QA/QC |
+| UC15 | Theo dõi tiến độ tổ *(v6)* | Tổ trưởng *(tổ mình)*, Quản đốc, Quản trị |
 
 ## 5. Đặc tả use case quan trọng
 

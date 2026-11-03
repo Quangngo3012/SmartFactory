@@ -6,7 +6,9 @@ import jwt from 'jsonwebtoken';
 import { Op } from 'sequelize';
 import sequelize from '../config/db.js';
 import NguoiDung from '../models/NguoiDung.js';
+import { ToSanXuat } from '../models/DanhMuc.js';
 import { LoiNghiepVu } from '../utils/loi.js';
+import { layToSanXuat } from '../utils/danhMucHopLe.js';
 
 const HAN_TOKEN = '30d'; // SRS D10
 const SAI_DANG_NHAP = 'Email hoặc mật khẩu không hợp lệ';
@@ -15,12 +17,23 @@ const HASH_GIA = bcrypt.hashSync(randomUUID(), 10);
 
 const taoToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: HAN_TOKEN });
 
+const KEM_TO = [{ model: ToSanXuat, as: 'toSanXuat', attributes: ['id', 'maTo', 'tenTo'] }];
+// Tổ trưởng: giao diện cần tên tổ để khoá ô "Bộ phận" và đặt tiêu đề trang Tiến độ tổ
 const thongTinCongKhai = (nd) => ({
   id: nd.id, maNhanVien: nd.maNhanVien, hoTen: nd.hoTen, email: nd.email, vaiTro: nd.vaiTro,
+  toSanXuatId: nd.toSanXuatId ?? null, toSanXuat: nd.toSanXuat ?? null,
 });
 
+// Q3 (v6): tổ trưởng bắt buộc gắn đúng một tổ đang dùng; vai trò khác không gắn tổ (CK_NguoiDung_toTruong).
+// Sửa tài khoản tổ trưởng đang gắn tổ đã ngừng → vẫn giữ được (hienTai)
+async function toCuaVaiTro(vaiTro, toSanXuatId, hienTai = null) {
+  if (vaiTro !== 'TO_TRUONG') return null;
+  if (!toSanXuatId) throw new LoiNghiepVu(400, 'Tài khoản tổ trưởng phải chọn tổ sản xuất');
+  return (await layToSanXuat(toSanXuatId, { hienTai })).id;
+}
+
 async function timTheoId(id) {
-  const nd = await NguoiDung.findByPk(id);
+  const nd = await NguoiDung.findByPk(id, { include: KEM_TO }); // hồ sơ của tổ trưởng trả kèm tên tổ
   if (!nd) throw new LoiNghiepVu(404, 'Không tìm thấy người dùng');
   return nd;
 }
@@ -33,7 +46,7 @@ async function chanEmailTrung(email, boQuaId = null) {
 // F1.1 · POST /api/auth/login — công khai, giới hạn 100 lần / 15 phút / IP (ở route)
 export const loginUser = async (req, res) => {
   const { email, matKhau } = req.body;
-  const nd = await NguoiDung.unscoped().findOne({ where: { email } });
+  const nd = await NguoiDung.unscoped().findOne({ where: { email }, include: KEM_TO });
 
   let khop = false;
   if (nd) khop = await nd.khopMatKhau(matKhau);
@@ -50,6 +63,7 @@ export const loginUser = async (req, res) => {
 export const registerUser = async (req, res) => {
   const { hoTen, email, matKhau, vaiTro } = req.body;
   await chanEmailTrung(email);
+  const toSanXuatId = await toCuaVaiTro(vaiTro, req.body.toSanXuatId);
   const matKhauBam = await NguoiDung.bamMatKhau(matKhau);
 
   // Mã nhân viên = 'NV' + Id: Id do CSDL cấp (IDENTITY) và không bao giờ cấp lại → mã của người đã xoá không bị trao cho
@@ -57,7 +71,7 @@ export const registerUser = async (req, res) => {
   // cả hai bước trong MỘT transaction — không ai thấy mã tạm.
   const nd = await sequelize.transaction(async (t) => {
     const moi = await NguoiDung.create(
-      { maNhanVien: `TMP-${randomUUID().slice(0, 16)}`, hoTen, email, matKhau: matKhauBam, vaiTro },
+      { maNhanVien: `TMP-${randomUUID().slice(0, 16)}`, hoTen, email, matKhau: matKhauBam, vaiTro, toSanXuatId },
       { transaction: t },
     );
     moi.maNhanVien = `NV${String(moi.id).padStart(3, '0')}`;
@@ -65,12 +79,13 @@ export const registerUser = async (req, res) => {
     return moi;
   });
 
+  await nd.reload({ include: KEM_TO });
   res.status(201).json({ ...thongTinCongKhai(nd), trangThai: nd.trangThai });
 };
 
 // F1.4 · GET /api/auth/users — ADMIN. Mặc định model không đọc cột matKhau.
 export const getUsers = async (req, res) => {
-  const ds = await NguoiDung.findAll({ order: [['maNhanVien', 'ASC']] });
+  const ds = await NguoiDung.findAll({ include: KEM_TO, order: [['maNhanVien', 'ASC']] });
   res.json(ds);
 };
 
@@ -86,11 +101,17 @@ export const updateUser = async (req, res) => {
 
   if (hoTen !== undefined) nd.hoTen = hoTen;
   if (email) nd.email = email;
+  // Đổi vai trò khỏi tổ trưởng → tự bỏ gắn tổ; vẫn là tổ trưởng mà không gửi tổ → giữ tổ cũ
+  if (vaiTro !== undefined || req.body.toSanXuatId !== undefined) {
+    const vaiTroMoi = vaiTro || nd.vaiTro;
+    const toGui = req.body.toSanXuatId !== undefined ? req.body.toSanXuatId : nd.toSanXuatId;
+    nd.toSanXuatId = await toCuaVaiTro(vaiTroMoi, toGui, nd.toSanXuatId);
+  }
   if (vaiTro) nd.vaiTro = vaiTro;
   if (matKhau) nd.set('matKhau', await NguoiDung.bamMatKhau(matKhau));
   await nd.save();
 
-  res.json(nd); // toJSON() bỏ matKhau
+  res.json(await nd.reload({ include: KEM_TO })); // toJSON() bỏ matKhau
 };
 
 // F1.5 · PUT /api/auth/users/:id/status — ADMIN. Khoá ⇄ mở khoá, KHÔNG xoá → giữ lịch sử chứng từ

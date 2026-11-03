@@ -16,13 +16,17 @@ const vaiTro = () => body('vaiTro').isIn(VAI_TRO).withMessage(`Vai trò phải l
 
 export const loginValidator = [email(), matKhau('matKhau')];
 
-export const registerValidator = [hoTen(), email(), matKhau('matKhau'), vaiTro()];
+// Q3 (v6): tổ của tổ trưởng — bắt buộc hay không tuỳ vai trò, kiểm trong controller
+const toSanXuatId = () => body('toSanXuatId').optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage('Tổ sản xuất không hợp lệ').toInt();
+
+export const registerValidator = [hoTen(), email(), matKhau('matKhau'), vaiTro(), toSanXuatId()];
 
 export const updateUserValidator = [
   param('id').isInt({ min: 1 }).withMessage('Mã tài khoản không hợp lệ'),
   hoTen().optional(),
   email().optional(),
   vaiTro().optional(),
+  toSanXuatId(),
   matKhau('matKhau').optional({ values: 'falsy' }), // để trống = không đổi mật khẩu
 ];
 

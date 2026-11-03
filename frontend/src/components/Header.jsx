@@ -16,7 +16,8 @@ const Header = ({ onToggleSidebar }) => {
     'ADMIN': 'Quản Trị Viên',
     'THU_KHO': 'Thủ Kho',
     'QUAN_DOC': 'Quản Đốc',
-    'QA_QC': 'Nhân viên QA-QC'
+    'QA_QC': 'Nhân viên QA-QC',
+    'TO_TRUONG': 'Tổ Trưởng'
   };
 
   return (
@@ -36,7 +37,7 @@ const Header = ({ onToggleSidebar }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', paddingLeft: '1.5rem', borderLeft: '1px solid var(--glass-border)' }}>
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{user?.hoTen || 'Guest'}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--accent-primary)' }}>{roleNames[user?.vaiTro] || 'Unknown'}</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--accent-primary)' }}>{roleNames[user?.vaiTro] || 'Unknown'}{user?.toSanXuat ? ` · ${user.toSanXuat.tenTo}` : ''}</div>
           </div>
           <UserCircle size={36} color="var(--text-secondary)" />
           

@@ -197,6 +197,50 @@ describe('US-AD-01 · Tạo tài khoản và gán vai trò', () => {
     assert.equal(res.body.message, 'Chỉ Admin mới có quyền thực hiện hành động này');
   });
 
+  it('US-AD-01 AC5 · tạo tài khoản Tổ trưởng gắn Tổ Composite → đăng nhập trả kèm tổ; tổ có tổ trưởng không xoá được', async () => {
+    const [{ toComp }] = await chon("SELECT Id AS toComp FROM dbo.ToSanXuat WHERE maTo = 'TO-COMP'");
+    const res = await api().post('/api/auth/register').set(auth(tokenAdmin)).send({
+      hoTen: 'Tổ trưởng Composite', email: 'tt.comp@demo.local', matKhau: MAT_KHAU_DEMO, vaiTro: 'TO_TRUONG', toSanXuatId: toComp,
+    });
+    assert.equal(res.status, 201, res.body.message);
+    assert.deepEqual([res.body.vaiTro, res.body.toSanXuatId, res.body.toSanXuat.tenTo], ['TO_TRUONG', toComp, 'Tổ Composite']);
+    const dn = await api().post('/api/auth/login').send({ email: 'tt.comp@demo.local', matKhau: MAT_KHAU_DEMO });
+    assert.deepEqual([dn.body.vaiTro, dn.body.toSanXuat?.tenTo], ['TO_TRUONG', 'Tổ Composite']);
+    const ds = (await api().get('/api/auth/users').set(auth(tokenAdmin))).body;
+    assert.equal(ds.find((u) => u.email === 'tt.comp@demo.local').toSanXuat.tenTo, 'Tổ Composite');
+
+    // Tổ chỉ có một tài khoản tổ trưởng trỏ tới → xoá tổ bị chặn, báo rõ lý do
+    const to = (await api().post('/api/tosanxuat').set(auth(tokenAdmin)).send({ maTo: 'TO-AD01', tenTo: 'Tổ thử AD01' })).body;
+    const tt = await api().post('/api/auth/register').set(auth(tokenAdmin)).send({
+      hoTen: 'Tổ trưởng AD01', email: 'tt.ad01@demo.local', matKhau: MAT_KHAU_DEMO, vaiTro: 'TO_TRUONG', toSanXuatId: to.id,
+    });
+    assert.equal(tt.status, 201, tt.body.message);
+    const xoa = await api().delete(`/api/tosanxuat/${to.id}`).set(auth(tokenAdmin));
+    assert.equal(xoa.body.message, 'Tổ sản xuất "Tổ thử AD01" đang được sử dụng (1 tài khoản tổ trưởng), hãy chuyển sang Ngừng sử dụng');
+  });
+
+  it('US-AD-01 AC6 · Tổ trưởng không chọn tổ → 400; vai trò khác gửi kèm tổ → không gắn; đổi khỏi Tổ trưởng → tự bỏ tổ', async () => {
+    const [{ toMay }] = await chon("SELECT Id AS toMay FROM dbo.ToSanXuat WHERE maTo = 'TO-MAY'");
+    const thieu = await api().post('/api/auth/register').set(auth(tokenAdmin))
+      .send({ hoTen: 'Thiếu tổ', email: 'tt.thieu@demo.local', matKhau: MAT_KHAU_DEMO, vaiTro: 'TO_TRUONG' });
+    assert.deepEqual([thieu.status, thieu.body.message], [400, 'Tài khoản tổ trưởng phải chọn tổ sản xuất']);
+    assert.equal((await chon("SELECT COUNT(*) AS n FROM dbo.NguoiDung WHERE email = 'tt.thieu@demo.local'"))[0].n, 0);
+
+    const thuKho = await api().post('/api/auth/register').set(auth(tokenAdmin))
+      .send({ hoTen: 'Thủ kho gửi tổ', email: 'tk.to@demo.local', matKhau: MAT_KHAU_DEMO, vaiTro: 'THU_KHO', toSanXuatId: toMay });
+    assert.deepEqual([thuKho.status, thuKho.body.toSanXuatId], [201, null]);
+
+    const nd = await taoTaiKhoan('doiVaiTro', 'QA_QC');
+    const len = await api().put(`/api/auth/users/${nd.id}`).set(auth(tokenAdmin)).send({ vaiTro: 'TO_TRUONG' });
+    assert.deepEqual([len.status, len.body.message], [400, 'Tài khoản tổ trưởng phải chọn tổ sản xuất']);
+    const lenDu = await api().put(`/api/auth/users/${nd.id}`).set(auth(tokenAdmin)).send({ vaiTro: 'TO_TRUONG', toSanXuatId: toMay });
+    assert.deepEqual([lenDu.status, lenDu.body.toSanXuat?.tenTo], [200, 'Tổ May bọc'], lenDu.body.message);
+    const doiTen = await api().put(`/api/auth/users/${nd.id}`).set(auth(tokenAdmin)).send({ hoTen: 'Vẫn tổ trưởng' });
+    assert.equal(doiTen.body.toSanXuatId, toMay, 'sửa phần khác → giữ tổ');
+    const xuong = await api().put(`/api/auth/users/${nd.id}`).set(auth(tokenAdmin)).send({ vaiTro: 'QA_QC' });
+    assert.deepEqual([xuong.status, xuong.body.vaiTro, xuong.body.toSanXuatId], [200, 'QA_QC', null]);
+  });
+
   it('US-AD-01 · mã nhân viên của người đã xoá KHÔNG bị cấp lại cho người mới 🔧', async () => {
     const a = await taoTaiKhoan('xoa1');
     await api().delete(`/api/auth/users/${a.id}`).set(auth(tokenAdmin)).expect(200);

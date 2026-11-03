@@ -84,7 +84,8 @@ export const toSanXuat = taoDanhMuc({
     UNION ALL SELECT N'lệnh sản xuất', COUNT(*) FROM dbo.LenhSanXuat WHERE toSanXuatId = :id
     UNION ALL SELECT N'mặt hàng', COUNT(*) FROM dbo.HangHoa WHERE toSanXuatId = :id
     UNION ALL SELECT N'phiếu nhập / xuất', COUNT(*) FROM dbo.PhieuNhapXuat WHERE toSanXuatId = :id
-    UNION ALL SELECT N'phiếu đề nghị (bộ phận)', COUNT(*) FROM dbo.PhieuDeNghi WHERE toSanXuatId = :id`,
+    UNION ALL SELECT N'phiếu đề nghị (bộ phận)', COUNT(*) FROM dbo.PhieuDeNghi WHERE toSanXuatId = :id
+    UNION ALL SELECT N'tài khoản tổ trưởng', COUNT(*) FROM dbo.NguoiDung WHERE toSanXuatId = :id`,
 });
 
 // Đối tác: phiếu kho lưu TÊN (chuỗi), phiếu QC trả hàng lưu KHOÁ NGOẠI nhaCungCapId → đếm cả hai

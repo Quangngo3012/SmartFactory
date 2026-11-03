@@ -81,3 +81,45 @@
 - [x] Bảng phân quyền theo vai trò (mục 2) · bảng AC → ca kiểm thử (mục 3) · giải thích JWT & bcrypt (mục 4)
 - [ ] Sơ đồ tuần tự đăng nhập (client → API → DB → JWT) — có thể dựa trên UF1a, UF1b
 - [ ] Ảnh chụp: màn hình đăng nhập, danh sách tài khoản, form sửa tài khoản, kết quả `npm test`
+
+## 6. Vai trò Tổ trưởng (02/11/2026 — trả lời câu hỏi mở Q3, `schema.sql` v6)
+
+> SV trả lời Q3: *tổ trưởng được lập phiếu đề nghị*; chốt thêm: tổ trưởng **không** báo tiến độ, menu chỉ có **Tiến độ tổ** và **Phiếu đề nghị**.
+> Cả bộ kiểm thử **234/234** (17 ca mới), `test_schema.sql` **47/47**, đã thử trên trình duyệt (tài khoản tổ trưởng + quản trị).
+> Đặc tả: `SRS.md` F1.3, F1.4, F1.6, F5.2, F5.6, **F6.4** (API mới) · story US-AD-01 AC5–AC6, **US-TT-01…03**.
+
+**CSDL (S6):** `NguoiDung.vaiTro` thêm `TO_TRUONG`; cột `NguoiDung.toSanXuatId` → `ToSanXuat`; `CK_NguoiDung_toTruong` — tổ trưởng gắn đúng
+một tổ, vai trò khác không gắn. `ToSanXuat` phải tạo **trước** `NguoiDung` (và xoá sau). Tài khoản demo `totruong@demo.local` (Tổ May bọc).
+
+**Phân quyền:**
+
+| Việc | Tổ trưởng | Ở đâu kiểm |
+|---|---|---|
+| Lập / sửa phiếu xuất NVL (cả xuất bù), trả lại hàng lỗi | ✓ — chỉ **tổ mình**, phiếu còn chờ duyệt | route `lap` + `phieuDeNghiController` (loại phiếu, tổ, phiếu liên kết) |
+| Xem / theo dõi phiếu đề nghị | ✓ — chỉ tổ mình (danh sách tự lọc) | route `xem` + controller (`chanNgoaiTo`) |
+| Tiến độ tổ (F6.4) | ✓ — luôn tổ của tài khoản, tham số tổ bị bỏ qua | `getTienDoTo` |
+| Danh sách hàng hoá (chọn hàng cho phiếu) | ✓ — **không kèm giá vốn** | `hangHoaController` |
+| Duyệt / từ chối / hoàn tất phiếu, báo tiến độ lệnh | ✗ 403 | route |
+| Tồn kho, báo cáo, dashboard, BOM, đối tác, danh sách lệnh, kế hoạch, QC, phiếu kho, tài khoản | ✗ 403 | route (`vanPhong` / vai trò cụ thể) |
+
+**AC → ca kiểm thử:** US-AD-01 AC5–AC6 → `mod1.xacThuc.test.js` · US-TT-01 AC1–AC6, US-TT-02 AC1–AC4 → `mod5.toTruong.test.js` ·
+US-TT-03 AC1–AC5 → `mod6.tienDoTo.test.js` · "tổ trưởng 403 ở BOM / báo cáo / trang chủ" → `mod3.bom`, `mod6.baoCao`.
+Kiểm chứng test bắt được lỗi: tạm bỏ dòng lọc danh sách phiếu theo tổ → US-TT-02 AC1 đỏ; cho tiến độ tổ nhận tham số của tổ trưởng → US-TT-03 AC3 đỏ.
+
+### Giải thích để phản biện
+
+1. **Vì sao không đủ nếu chỉ phân quyền theo vai trò?** Hai tổ trưởng có **cùng** vai trò nhưng khác tổ. `authorizeRoles` chỉ trả lời "vai trò này
+   có được gọi API không"; câu "phiếu này có phải của tổ anh không" phải kiểm trên **dòng dữ liệu** — nên controller so `phieu.toSanXuatId` với
+   `req.user.toSanXuatId`. Đây là phân quyền theo dữ liệu (row-level), khác phân quyền theo chức năng.
+2. **Vì sao lấy tổ từ tài khoản, không từ trình duyệt?** Tham số trình duyệt gửi ai cũng sửa được (gọi thẳng API). `req.user` do `protect` đọc lại
+   từ CSDL mỗi request — đổi tổ của tổ trưởng là có hiệu lực ngay, không phải đăng nhập lại.
+3. **Gửi tổ khác thì sao không tự đổi về tổ mình cho tiện?** Âm thầm sửa dữ liệu người dùng gửi lên làm người dùng tưởng đã lập phiếu cho tổ khác.
+   Báo 403 rõ ràng thì sai ở đâu biết ở đó. Riêng **không gửi** tổ thì mặc định tổ mình — giao diện khoá sẵn ô Bộ phận.
+4. **`vanPhong` để làm gì?** Trước đây các API "mọi vai trò xem" chỉ có `protect` — đúng khi chỉ có 4 vai trò văn phòng. Thêm vai trò thứ 5 là nó
+   **tự** được xem tồn kho, BOM, đối tác. Đổi sang danh sách vai trò tường minh: thêm vai trò mới thì mặc định **không** được gì (an toàn khi quên).
+5. **Vì sao tổ trưởng không xem giá vốn?** Chỉ cần chọn hàng cho phiếu; giá vốn là thông tin quản trị. Ẩn ở API (không trả cột), không chỉ ẩn trên giao diện.
+6. **"Hoàn thành trong tháng" lấy từ đâu khi bảng lệnh không có cột ngày hoàn thành?** Từ `updatedAt`: lệnh chỉ chuyển `HOAN_THANH` qua
+   `lenh.update()` (Sequelize ghi `updatedAt`) và sau đó **không sửa được nữa** → `updatedAt` chính là thời điểm hoàn thành. Muốn chắc tuyệt đối
+   thì thêm cột `ngayHoanThanh` (hướng phát triển).
+7. **Lỗi gặp khi làm:** hai hook `before` cấp gốc trong một file test không chờ nhau → dữ liệu dựng trước khi đăng nhập xong ("token hỏng").
+   Gộp thành một hook.

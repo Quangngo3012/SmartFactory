@@ -11,8 +11,9 @@ import {
 } from '../validators/phieuDeNghiValidators.js';
 
 const router = express.Router();
-const xem = authorizeRoles('ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC');
-const lap = authorizeRoles('ADMIN', 'THU_KHO', 'QUAN_DOC');
+// Q3 (v6): tổ trưởng lập / xem phiếu của TỔ MÌNH — phạm vi kiểm trong controller (phamViToTruong)
+const xem = authorizeRoles('ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC', 'TO_TRUONG');
+const lap = authorizeRoles('ADMIN', 'THU_KHO', 'QUAN_DOC', 'TO_TRUONG');
 const kho = authorizeRoles('ADMIN', 'THU_KHO');
 
 router.route('/')

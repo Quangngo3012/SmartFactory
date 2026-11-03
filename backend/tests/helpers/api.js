@@ -9,7 +9,10 @@ export const TK = {
   THU_KHO: 'thukho@demo.local',
   QUAN_DOC: 'quandoc@demo.local',
   QA_QC: 'qc@demo.local',
+  TO_TRUONG: 'totruong@demo.local', // v6 (Q3) — Tổ May bọc
 };
+// 4 vai trò "văn phòng" — tổ trưởng chỉ dùng phiếu đề nghị + tiến độ tổ
+export const VAN_PHONG = ['ADMIN', 'THU_KHO', 'QUAN_DOC', 'QA_QC'];
 
 export const api = () => request(app);
 export const auth = (token) => ({ Authorization: `Bearer ${token}` });

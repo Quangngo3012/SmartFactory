@@ -12,15 +12,16 @@
   - [x] Dùng chung 3 · Quản trị 5 · Quản đốc 6 · Thủ kho 5 · QA/QC 4
   - [ ] Hỏi xưởng / GVHD 4 câu hỏi mở cuối file
 - [x] B4 — User Flow 4 sơ đồ: đăng nhập, phiên làm việc, lập kế hoạch & bóc tách, nghiệm thu QC (`B4-user-flow.md`, `diagrams/out/uf-*.png`)
-- [x] B5 — 6 module / 32 chức năng I-P-O + ma trận truy vết + 4 thay đổi CSDL S1–S4 (`B5-module-ipo.md`)
+- [x] B5 — 6 module / 32 chức năng I-P-O + ma trận truy vết + 4 thay đổi CSDL S1–S4 (`B5-module-ipo.md`); sau Q3: 33 chức năng (F6.4), S5–S6
 - [ ] B6 — Vibe Coding có kiểm soát
   - [x] Khâu 2 (2026-10-26): gộp B1–B5 → `SRS.md`, sinh tự động bằng `srs/build-srs.mjs` + rà soát 13 tiêu chí (0 lỗi, 0 cảnh báo);
         10 xung đột đã xử lý (SRS Phần 0 mục 0.4), quyết định kỹ thuật D1–D11 (mục 0.3)
   - [x] Khâu 3 (2026-10-26): `SYSTEM-PROMPT.md` — vai trò, tech stack, schema cố định; `CLAUDE.md` nạp tự động
         (bản mô tả MongoDB cũ chuyển sang `docs/CLAUDE-ban-goc-mongodb.md`)
-  - [x] Khâu 4 (xong 02/11 — **đủ 61/61 API**, 214/214 ca kiểm thử; sau S4: **217/217**): code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), MOD-6 ✅ (02/11)
+  - [x] Khâu 4 (xong 02/11 — **đủ 61/61 API**, 214/214 ca kiểm thử; sau S4: **217/217**; sau vai trò Tổ trưởng: **62/62 API, 234/234**): code từng module theo SRS mục 0.6 (CSDL → API → UI), đối chiếu AC — M1 ✅, MOD-1 ✅ (26/10), MOD-2 ✅ (28/10), MOD-5 lõi ✅ (29/10), MOD-3 ✅ (29/10), MOD-4 F4.1–F4.5 ✅ (29/10), MOD-5 phiếu đề nghị ✅ (29/10), MOD-4 F4.6 ✅ (02/11), MOD-6 ✅ (02/11)
   - [x] Hỏi xưởng / GVHD Q1–Q3 + S4 — đã trả lời 02/11 (SRS mục 0.5): Q1 không · Q2 không · Q3 tổ trưởng được lập phiếu đề nghị · S4 khoá ngoại
-  - [ ] Q3 — vai trò **Tổ trưởng** (lập / theo dõi phiếu đề nghị của tổ mình) — *chưa làm, chờ SV duyệt kế hoạch (Phần B)*
+  - [x] Q3 — vai trò **Tổ trưởng** (02/11, schema v6): lập / theo dõi phiếu đề nghị **tổ mình**, trang **Tiến độ tổ** (F6.4, API mới), không báo tiến độ;
+        US-TT-01…03 (26 story / 124 AC), `vanPhong` cho API "mọi vai trò xem", 17 ca mới — M2 mục 6
   - [ ] Q4 (thiếu thời gian thì giữ gì) — chưa có trả lời, giữ mặc định
 
 ## Nền tảng / chuyển SQL
@@ -30,6 +31,7 @@
 - [x] Dữ liệu mẫu + 26 ca kiểm thử ràng buộc, 26/26 đạt (`sql/sample_data.sql`, `sql/test_schema.sql`)
 - [x] Schema v3 (2026-10-18): S1 SEQUENCE sinh mã, S2 đơn giá phiếu đề nghị, S3 `fn_VongLapBOM` — 36/36 test đạt
 - [x] S4 (schema v5, 02/11): kho / tổ sản xuất chuyển từ chuỗi tên sang **khoá ngoại** — 44 FK · 48 CHECK · `test_schema` 43/43 · cả bộ 217/217; ERD + từ điển dữ liệu sinh lại (`gen-erd.mjs` bỏ phụ thuộc sqlcmd) — M3 mục 7
+- [x] S6 (schema v6, 02/11): `NguoiDung.toSanXuatId` + `CK_NguoiDung_toTruong` — 45 FK · 49 CHECK · `test_schema` 47/47 · cả bộ 234/234; use case tổ trưởng `uc-5`
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
 - [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10

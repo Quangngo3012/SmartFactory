@@ -113,23 +113,30 @@
 ### F1.3 Tạo tài khoản
 `POST /api/auth/register` · Quyền: `ADMIN` · Story: US-AD-01
 
-- **Input:** `{ hoTen, email, matKhau, vaiTro }` — `vaiTro` ∈ `ADMIN | THU_KHO | QUAN_DOC | QA_QC`.
+- **Input:** `{ hoTen, email, matKhau, vaiTro, toSanXuatId? }` — `vaiTro` ∈ `ADMIN | THU_KHO | QUAN_DOC | QA_QC | TO_TRUONG` (v6, Q3).
 - **Processing:**
   1. Kiểm định dạng → 400.
   2. Email đã có → 400 *"Email đã tồn tại"* (CSDL còn chặn bằng `UQ_NguoiDung_email`).
-  3. Băm mật khẩu (bcrypt, salt 10).
-  4. `INSERT NguoiDung` → lấy `Id` vừa sinh → `maNhanVien = 'NV' + Id` (3 chữ số) 🔧 *(bản đang chạy lấp "số trống nhỏ nhất" → mã của người đã xoá bị cấp lại cho người mới, rối lịch sử)*.
-- **Output:** `201 { id, maNhanVien, hoTen, email, vaiTro }` — **không bao giờ trả `matKhau`** · `400` · `403` *"Chỉ Admin mới có quyền thực hiện hành động này"*
+  3. **Tổ trưởng** bắt buộc chọn tổ đang dùng → thiếu: 400 *"Tài khoản tổ trưởng phải chọn tổ sản xuất"*; tổ không có / đã ngừng → 400.
+     Vai trò khác: bỏ qua `toSanXuatId` gửi lên, lưu `NULL` (CSDL: `CK_NguoiDung_toTruong`).
+  4. Băm mật khẩu (bcrypt, salt 10).
+  5. `INSERT NguoiDung` → lấy `Id` vừa sinh → `maNhanVien = 'NV' + Id` (3 chữ số) 🔧 *(bản đang chạy lấp "số trống nhỏ nhất" → mã của người đã xoá bị cấp lại cho người mới, rối lịch sử)*.
+- **Output:** `201 { id, maNhanVien, hoTen, email, vaiTro, toSanXuatId, toSanXuat: { id, maTo, tenTo } | null }` — **không bao giờ trả `matKhau`** ·
+  `400` *"Tài khoản tổ trưởng phải chọn tổ sản xuất"* · `403` *"Chỉ Admin mới có quyền thực hiện hành động này"*.
+  Đăng nhập (F1.1) cũng trả kèm `toSanXuat` — giao diện tổ trưởng dùng để khoá ô *Bộ phận* và đặt tiêu đề trang Tiến độ tổ.
 
 ### F1.4 Danh sách & sửa tài khoản
 `GET /api/auth/users`, `PUT /api/auth/users/:id` 🔧 · Quyền: `ADMIN` · Story: US-AD-01
 
 - *API sửa là **API mới**: bản đang chạy chỉ có tạo / khoá / xoá tài khoản → Quản trị không đổi được vai trò, không đặt lại được mật khẩu
   (phát hiện nhờ rà soát tự động R9, `srs/build-srs.mjs`).*
-- **Input:** sửa: `{ hoTen?, email?, vaiTro?, matKhau? }` (mật khẩu chỉ khi Quản trị đặt lại).
+- **Input:** sửa: `{ hoTen?, email?, vaiTro?, toSanXuatId?, matKhau? }` (mật khẩu chỉ khi Quản trị đặt lại).
 - **Processing:** danh sách `SELECT` **bỏ cột `matKhau`**, sắp theo `maNhanVien`. Sửa: email mới trùng người khác → 400; có `matKhau` → băm lại.
   Quản trị **không tự hạ vai trò của chính mình** (tránh mất quản trị viên cuối cùng) 🔧.
-- **Output:** `200 [ … ]` / `200 { … }` · `400` *"Email đã tồn tại"* / *"Bạn không thể tự hạ vai trò của chính mình"* · `404` *"Không tìm thấy người dùng"*
+  Tổ của tổ trưởng (v6): đổi **sang** Tổ trưởng phải kèm tổ → thiếu 400; vẫn là tổ trưởng mà không gửi tổ → giữ tổ cũ (tổ cũ đã ngừng vẫn giữ được);
+  đổi **khỏi** Tổ trưởng → tự bỏ gắn tổ. Danh sách trả kèm `toSanXuat`.
+- **Output:** `200 [ … ]` / `200 { … }` · `400` *"Email đã tồn tại"* / *"Bạn không thể tự hạ vai trò của chính mình"* / *"Tài khoản tổ trưởng phải chọn tổ sản xuất"* ·
+  `404` *"Không tìm thấy người dùng"*
 
 ### F1.5 Khoá / mở khoá tài khoản
 `PUT /api/auth/users/:id/status`, `DELETE /api/auth/users/:id` · Quyền: `ADMIN` · Story: US-AD-02
@@ -145,12 +152,15 @@
   · Xoá: `200 { message: "Đã xóa tài khoản vĩnh viễn" }` · `400` *"Không thể tự xóa tài khoản của chính mình"* / *"Tài khoản đã có chứng từ — hãy khoá thay vì xoá"*
 
 ### F1.6 Middleware bảo vệ & phân quyền *(dùng chung, không phải API)*
-`protect`, `authorizeRoles(...vaiTro)`, `admin` · Story: US-CH-01 AC5, mọi AC 403
+`protect`, `authorizeRoles(...vaiTro)`, `admin`, `vanPhong` · Story: US-CH-01 AC5, US-TT-02 AC4, mọi AC 403
 
 - **Input:** header `Authorization`.
 - **Processing:** không có header → 401 *"…không có token"*; `jwt.verify` lỗi / hết hạn → 401 *"…token hỏng"*; đọc người dùng theo `id`, không có hoặc `TamKhoa` → 401;
   gắn `req.user`. `authorizeRoles`: `req.user.vaiTro` không thuộc danh sách → 403 *"Quyền truy cập bị từ chối. Chỉ vai trò … mới được phép."*;
   `admin` (dùng cho các route chỉ Quản trị như F1.3) → 403 *"Chỉ Admin mới có quyền thực hiện hành động này"*.
+  `vanPhong` (v6) = `authorizeRoles` 4 vai trò `ADMIN, THU_KHO, QUAN_DOC, QA_QC` — gắn vào các API "mọi vai trò xem" trước đây chỉ có `protect`
+  (tồn kho, dashboard, BOM, đối tác, danh sách lệnh): thêm vai trò mới mà quên điểm này thì vai trò đó tự được xem hết.
+  Phạm vi **tổ mình** của tổ trưởng **không** kiểm được ở middleware (cùng vai trò, khác tổ) → kiểm theo dòng dữ liệu trong controller (F5.2, F5.6, F6.4).
 - **Output:** cho đi tiếp (`next()`) · `401` · `403`. Phía giao diện: bộ chặn `fetch` toàn cục gặp 401 (trừ chính API đăng nhập) → xoá phiên → về trang đăng nhập (sơ đồ UF1b).
 
 ---
@@ -158,7 +168,7 @@
 ## MOD-2 · Danh mục
 
 ### F2.1 Quản lý hàng hoá
-`GET/POST /api/hanghoa`, `PUT/DELETE /api/hanghoa/:id` · Quyền: xem — mọi vai trò; thêm / sửa / xoá — `ADMIN` · Story: US-AD-04
+`GET/POST /api/hanghoa`, `PUT/DELETE /api/hanghoa/:id` · Quyền: xem — mọi vai trò (tổ trưởng: **không kèm giá vốn**, v6); thêm / sửa / xoá — `ADMIN` · Story: US-AD-04
 
 - **Input:** `{ maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach?, toSanXuatId?, tonToiThieu?, giaVon?, donViMua?, kieuQuyDoi?, heSoQuyDoi? }`
   — `loaiHangHoa` ∈ `VAT_TU | BAN_THANH_PHAM | THANH_PHAM`; `kieuQuyDoi` ∈ `KHONG | CO_DINH | BIEN_THIEN`; số ≥ 0.
@@ -187,7 +197,7 @@
 - **Output:** `200 { message: "Đã cập nhật N mã hàng.", updated, notFound: [ma…], dongLoi: [{ dong, ma, lyDo }] }` · `400`
 
 ### F2.3 Danh mục kho, tổ sản xuất, đối tác
-`GET/POST /api/kho`, `PUT/DELETE /api/kho/:id`, `GET/POST /api/tosanxuat`, `PUT/DELETE /api/tosanxuat/:id`, `GET/POST /api/doitac`, `PUT/DELETE /api/doitac/:id` · Quyền: xem — mọi vai trò; kho, tổ — `ADMIN`; đối tác thêm / sửa — `ADMIN, THU_KHO`, xoá — `ADMIN` · Story: US-AD-05
+`GET/POST /api/kho`, `PUT/DELETE /api/kho/:id`, `GET/POST /api/tosanxuat`, `PUT/DELETE /api/tosanxuat/:id`, `GET/POST /api/doitac`, `PUT/DELETE /api/doitac/:id` · Quyền: xem kho, tổ — mọi vai trò (form phiếu cần); xem đối tác — 4 vai trò văn phòng (v6); kho, tổ — `ADMIN`; đối tác thêm / sửa — `ADMIN, THU_KHO`, xoá — `ADMIN` · Story: US-AD-05
 
 - **Input:** kho `{ maKho, tenKho, diaChi?, moTa?, trangThai? }` · tổ `{ maTo, tenTo, moTa?, trangThai? }` · đối tác `{ maDoiTac, tenDoiTac, loaiDoiTac, soDienThoai?, diaChi?, email?, ghiChu?, trangThai? }`, `loaiDoiTac` ∈ `NCC | DAI_LY | KHACH_LE`.
 - **Processing:** mã kho, mã tổ tự viết HOA; mã trùng → 400. Danh sách trả cả dòng ngừng dùng; ô chọn trên phiếu chỉ lấy dòng `trangThai = 1`.
@@ -219,7 +229,7 @@
 ## MOD-3 · BOM & Kế hoạch sản xuất (MRP)
 
 ### F3.1 Lưu định mức BOM
-`GET /api/bom(/:id)`, `POST /api/bom`, `DELETE /api/bom/:id` · Quyền: xem — mọi vai trò; lưu — `ADMIN, QUAN_DOC`; xoá — `ADMIN` · Story: US-QD-01
+`GET /api/bom(/:id)`, `POST /api/bom`, `DELETE /api/bom/:id` · Quyền: xem — 4 vai trò văn phòng (v6); lưu — `ADMIN, QUAN_DOC`; xoá — `ADMIN` · Story: US-QD-01
 
 - **Input:** `{ thanhPhamId, danhSachVatTu: [{ vatTuId, soLuong, haoHut_PhanTram }] }` — ≥ 1 dòng; `soLuong` > 0; hao hụt 0–100.
 - **Processing:**
@@ -319,7 +329,7 @@
 ## MOD-4 · Sản xuất & Kiểm tra chất lượng
 
 ### F4.1 Phát lệnh sản xuất
-`GET /api/lenhsx(/:id)`, `POST /api/lenhsx` · Quyền: xem danh sách — mọi vai trò; xem chi tiết — `ADMIN, QUAN_DOC, THU_KHO`; phát lệnh — `ADMIN, QUAN_DOC` · Story: US-QD-04
+`GET /api/lenhsx(/:id)`, `POST /api/lenhsx` · Quyền: xem danh sách — 4 vai trò văn phòng (v6 — tổ trưởng xem lệnh của tổ qua F6.4); xem chi tiết — `ADMIN, QUAN_DOC, THU_KHO`; phát lệnh — `ADMIN, QUAN_DOC` · Story: US-QD-04
 
 - **Input:** `{ keHoachId?, toSanXuatId?, ngayYeuCau?, ghiChu?, danhSachSanPham?: [{ sanPhamId, soLuongYeuCau }] }` — `soLuongYeuCau` nguyên ≥ 1.
   Có `keHoachId` → sản phẩm + số lượng **lấy theo kế hoạch** (`KHSX_ThanhPham`), danh sách trình duyệt gửi bị bỏ qua 🔧; thiếu tổ thì lấy tổ của kế hoạch
@@ -484,7 +494,7 @@
 - **Output:** `201 { …phieu, danhSachHang }` · `400` *"Phiếu nhập mua bắt buộc nhập đơn giá lớn hơn 0"* / *"Số lượng phải lớn hơn 0"* / *"Danh sách hàng hóa không được để trống"* / *"Hàng hoá [ma] … không đủ tồn kho (Hiện có: X, Cần: Y)"* · `404`
 
 ### F5.2 Lập / sửa phiếu đề nghị
-`POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `GET /api/phieudenghi(/:id)` · Quyền: `ADMIN, THU_KHO, QUAN_DOC` 🔧 (QA_QC chỉ **đọc** để chọn phiếu khi kiểm) · Story: US-QD-06, TK-05 AC2, AC4, AC5
+`POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `GET /api/phieudenghi(/:id)` · Quyền: `ADMIN, THU_KHO, QUAN_DOC` 🔧, `TO_TRUONG` (v6 — tổ mình) (QA_QC chỉ **đọc** để chọn phiếu khi kiểm) · Story: US-QD-06, TK-05 AC2, AC4, AC5, US-TT-01, US-TT-02
 
 - **Input:** `{ loaiPhieu, ngay?, nguoiDeNghi, toSanXuatId, khoXuatId, lyDo, ghiChu?, khoNhapId?, phuongTienVC?, benChiuPhiVC?, maSoThue?, soDienThoai?, phieuXuatGocId?, phieuTraLaiId?, danhSachHang: [{ hangHoaId, slCan, ghiChu? }] }`
   — S4: **bộ phận = tổ sản xuất** (`toSanXuatId`, bắt buộc với `XUAT_NVL` / `TRA_LAI_SX` — `CK_PDN_toBatBuoc`); `khoXuatId` bắt buộc
@@ -506,10 +516,18 @@
      `số bù ≤ còn bù được = đã trả − Σ xuất bù (đã hoàn tất + đang chờ)` — **không chờ QC**.
      Số lượng mỗi dòng trong phép tính = `thucXuat > 0 ? thucXuat : slCan`. Lõi: `services/hanMucTraLai.js`.
   6. Tạo: `maPhieu` theo loại — `PDNX`, `PDDC`, `PDXB`, `PDNN`, `PDTL` + số từ sequence riêng; `trangThai = 'CHO_DUYET'`; **không động kho**.
-  7. Sửa: chỉ khi `CHO_DUYET` 🔧; `loaiPhieu`, `phieuXuatGocId`, `phieuTraLaiId` **không sửa được** (muốn đổi → từ chối, lập phiếu mới); kiểm lại hạn mức.
+  7. **Tổ trưởng** (v6, Q3) — kiểm theo dòng dữ liệu, sau khi route đã cho vai trò đi qua:
+     - Lập: chỉ `XUAT_NVL` (cả xuất bù) / `TRA_LAI_SX` → loại khác 403; không gửi tổ → lấy tổ của tài khoản; gửi tổ khác → 403 (không âm thầm đổi);
+       phiếu liên kết (`phieuXuatGocId` / `phieuTraLaiId`) phải của tổ mình → 403.
+     - Danh sách: tự lọc `toSanXuatId = tổ của tài khoản` (kể cả phiếu Quản đốc lập cho tổ). Xem / sửa phiếu tổ khác → 403;
+       sửa phiếu loại khác (vd xuất bán có bộ phận = tổ mình) → 403. Duyệt / từ chối / hoàn tất: route chỉ `ADMIN, THU_KHO` (F5.3–F5.5).
+  8. Sửa: chỉ khi `CHO_DUYET` 🔧; `loaiPhieu`, `phieuXuatGocId`, `phieuTraLaiId` **không sửa được** (muốn đổi → từ chối, lập phiếu mới); kiểm lại hạn mức.
 - **Output:** `201 / 200 { id, maPhieu, loaiPhieu, trangThai, …, toSanXuat: { id, maTo, tenTo }, khoXuat: { id, maKho, tenKho, diaChi }, khoNhap,
   nguoiTao: { id, hoTen }, nguoiDuyet, phieuXuatGoc: { id, maPhieu, trangThai },
   phieuTraLai: { id, maPhieu, … }, danhSachHang: [{ hangHoaId, maHang, tenHang, dvt, slCan, thucXuat, donGia, ghiChu }] }` · danh sách: `{ data, total, page, pages }` ·
+  `403` *"Tổ trưởng chỉ lập phiếu xuất NVL hoặc trả lại hàng lỗi"* / *"Tổ trưởng chỉ lập phiếu cho tổ của mình"* /
+  *"Phiếu liên kết thuộc tổ khác — tổ trưởng chỉ trả lại / xuất bù hàng của tổ mình"* / *"Tổ trưởng chỉ xem và sửa được phiếu của tổ mình"* /
+  *"Tổ trưởng chỉ sửa phiếu xuất NVL hoặc trả lại hàng lỗi"* ·
   `400` *"Vui lòng chọn tổ sản xuất"* / *"Vui lòng chọn kho xuất"* (phiếu nhập: *"… kho nhận hàng"*) / *"Vui lòng chọn kho nhập"* /
   *"Kho nhập phải khác kho xuất"* / *"Không tìm thấy tổ sản xuất"* / *"Kho "…" đã ngừng sử dụng"* / *"Danh sách hàng không được để trống"* / *"Phiếu trả lại phải ghi lý do / mô tả lỗi"* / *"Phiếu trả lại phải chọn phiếu xuất NVL gốc"* /
   *"[ma] ten: trả X vượt số còn trả được Y (đã xuất …, đã/đang trả …)"* / *"Phiếu … chưa hoàn tất xuất kho — chưa có hàng để trả lại"* /
@@ -569,7 +587,7 @@
 - Sau đó giao diện in phiếu A4: đầu phiếu lấy từ F2.4, tối thiểu 10 dòng, 4 ô ký.
 
 ### F5.6 Theo dõi phiếu xuất / phiếu trả lại
-`GET /api/phieudenghi/:id/theo-doi` · Quyền: `ADMIN, THU_KHO, QUAN_DOC, QA_QC` · Story: US-TK-05 AC3
+`GET /api/phieudenghi/:id/theo-doi` · Quyền: `ADMIN, THU_KHO, QUAN_DOC, QA_QC`, `TO_TRUONG` (phiếu tổ mình — khác → 403) · Story: US-TK-05 AC3, US-TT-02 AC2
 
 - **Input:** `:id`.
 - **Processing:**
@@ -586,7 +604,7 @@
 ## MOD-6 · Báo cáo *(chỉ đọc)*
 
 ### F6.1 Tồn kho hiện tại
-`GET /api/tonkho` · Quyền: mọi vai trò · Story: US-CH-03 AC3
+`GET /api/tonkho` · Quyền: 4 vai trò văn phòng (`vanPhong` — tổ trưởng 403) · Story: US-CH-03 AC3
 
 - **Input:** `?keyword=&loaiHangHoa=&duoiToiThieu=1&page=&limit=` — không có `page` → trả mảng (cùng quy ước các danh sách khác).
 - **Processing:** `HangHoa LEFT JOIN TonKho` — mặt hàng chưa từng nhập cũng hiện (tồn 0); trả **tách** tồn thường và tồn cách ly;
@@ -596,7 +614,7 @@
   Giữ hình dạng giao diện đang dùng (`item.hangHoa.maHangHoa`) — D4.
 
 ### F6.2 Thẻ kho một mặt hàng
-`GET /api/tonkho/lichsu?maHangHoa=` · Quyền: mọi vai trò · Story: US-CH-03 AC1
+`GET /api/tonkho/lichsu?maHangHoa=` · Quyền: 4 vai trò văn phòng · Story: US-CH-03 AC1
 
 - **Input:** `maHangHoa` (bắt buộc), `?fromDate=&toDate=` (ngày chứng từ), `?loaiTon=THUONG|CACH_LY`, `?page=&limit=` (mặc định 25).
 - **Processing:** `TheKho JOIN PhieuNhapXuat JOIN NguoiDung WHERE hangHoaId = @id ORDER BY Id DESC` — **thứ tự ghi sổ, mới ghi trước** 🔧.
@@ -609,7 +627,7 @@
   `404` *"Không tìm thấy mã hàng hoá"*
 
 ### F6.3 Báo cáo nhập – xuất – tồn theo kỳ
-`GET /api/tonkho/baocao?fromDate=&toDate=` · Quyền: mọi vai trò · Story: US-CH-03 AC2, AC4
+`GET /api/tonkho/baocao?fromDate=&toDate=` · Quyền: 4 vai trò văn phòng · Story: US-CH-03 AC2, AC4
 
 - **Input:** `fromDate`, `toDate` (YYYY-MM-DD, ngày chứng từ); mặc định từ đầu tới hôm nay.
 - **Processing:**
@@ -632,7 +650,24 @@
 - **Output:** `200 [{ hangHoaId, maHangHoa, tenHangHoa, donViTinh, loaiHangHoa, tonDauKy, nhapTrongKy, xuatTrongKy, tonCuoiKy }]` (tên trường giữ như
   giao diện đang dùng — D4) · `400` *"Khoảng thời gian không hợp lệ"*. Giao diện cho **xuất CSV** (UTF-8 có BOM để Excel đọc đúng tiếng Việt).
 
-> **Dashboard** (`GET /api/dashboard`) — thuộc MOD-6, không có story riêng, **không tính** vào 61 API; đã làm cùng F6.1–F6.3 (02/11) vì là trang chủ
+### F6.4 Tiến độ tổ *(v6 — trả lời Q3)*
+`GET /api/dashboard/tien-do-to` 🔧 · Quyền: `TO_TRUONG` (tổ mình), `QUAN_DOC`, `ADMIN` · Story: US-TT-03
+
+- *API **mới**: bản đang chạy không có vai trò tổ trưởng. Chỉ đọc — tổ trưởng **không** báo tiến độ (SV chốt), số đã làm vẫn do Quản đốc cập nhật (F4.2).*
+- **Input:** Quản trị / Quản đốc: `?toSanXuatId=` (bắt buộc). Tổ trưởng: **bỏ qua** tham số, luôn lấy `req.user.toSanXuatId` — không xem được tổ khác.
+- **Processing:**
+  1. Không có tổ → 400; tổ không tồn tại → 404.
+  2. Đếm: lệnh đang làm (`CHUA_THUC_HIEN` + `DANG_THUC_HIEN`), chờ QC, **hoàn thành trong tháng** (theo `updatedAt` — lệnh chỉ chuyển
+     `HOAN_THANH` qua `lenh.update()` và sau đó không sửa được nữa), phiếu đề nghị của tổ đang chờ duyệt.
+  3. Lệnh đang mở của tổ kèm từng sản phẩm: yêu cầu / đã làm / đạt / huỷ / sửa lại; `phanTramDaLam = Σ đã làm / Σ yêu cầu`,
+     `phanTramDat = Σ đạt / Σ yêu cầu`; `quaHan` = hạn yêu cầu đã qua. Sắp theo hạn gần nhất, lệnh không hạn xuống cuối.
+  4. 8 phiếu đề nghị gần nhất của tổ; phiếu trả lại đã hoàn tất kèm `choQC` (cùng phép tính F5.6).
+- **Output:** `200 { to: { id, maTo, tenTo }, soLieu: { lenhDangLam, lenhChoQC, lenhHoanThanhThang, phieuChoDuyet },
+  lenhDangMo: [{ id, maLenh, trangThai, keHoach, ngayPhatLenh, ngayYeuCau, quaHan, phanTramDaLam, phanTramDat,
+  danhSachSanPham: [{ sanPham, soLuongYeuCau, soLuongDaLam, soLuongDat, soLuongHuy, soLuongSuaLai }] }],
+  phieuGanDay: [{ id, maPhieu, loaiPhieu, ngay, trangThai, choQC }] }` · `400` *"Vui lòng chọn tổ sản xuất"* · `403` · `404` *"Không tìm thấy tổ sản xuất"*
+
+> **Dashboard** (`GET /api/dashboard`, 4 vai trò văn phòng) — thuộc MOD-6, không có story riêng, **không tính** vào số API của SRS; đã làm cùng F6.1–F6.3 (02/11) vì là trang chủ
 > mọi người vào đầu tiên (trước đó 404). Trả `{ tonKhoThap (top 10 tồn nhiều nhất), soMucCanhBao (dưới tồn tối thiểu — tính cả mã chưa từng
 > nhập), giaTriTon: { thuong, cachLy }, khsxCount, lenhCount (đủ các trạng thái), qaqcStats (chỉ phiếu QC đã kết luận) }`; hình dạng giữ như bản gốc.
 
@@ -655,7 +690,8 @@ Mọi story của Bước 3 đều có chức năng hiện thực — dùng bả
 | US-QD-01 | F3.1 | | US-QC-01 | F4.4 |
 | US-QD-02 | F3.2 | | US-QC-02 | F4.4 |
 | US-QD-03 | F3.3, F3.5 | | US-QC-03 | F4.4, F4.5 |
-| | | | US-QC-04 | F4.6, F5.0 |
+| US-TT-01 | F5.2 | | US-QC-04 | F4.6, F5.0 |
+| US-TT-02 | F5.2, F5.6, F1.6 | | US-TT-03 | F6.4 |
 
 **Thứ tự hiện thực (Bước 6)** — theo phụ thuộc, module sau chỉ cần module trước:
 `MOD-1 → MOD-2 → MOD-5 (F5.0, F5.1) → MOD-3 → MOD-4 (F4.1–F4.5) → MOD-5 (F5.2–F5.6) → MOD-4 (F4.6) → MOD-6`.
@@ -666,7 +702,7 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 ## 8. Thay đổi CSDL phát sinh khi đặc tả
 
 > ✅ **S1–S3 đã làm (2026-10-18)** — `schema.sql` v3 + `bom_mrp.sql`. ✅ **S5 (2026-10-29)** — v4. ✅ **S4 (2026-11-02)** — v5, chuyển sang khoá ngoại.
-> Cả bộ **43/43** ca kiểm thử đạt.
+> ✅ **S6 (2026-11-02)** — v6, vai trò Tổ trưởng. Cả bộ **47/47** ca kiểm thử đạt.
 > Backend gọi: `EXEC dbo.sp_SinhMa @loai, @ma OUTPUT` (S1) · `SELECT duongDi FROM dbo.fn_VongLapBOM(@thanhPhamId, @vatTuId)` (S3).
 
 | # | Thay đổi | Vì sao | Chức năng |
@@ -674,7 +710,9 @@ F5.0 làm sớm vì là lõi dùng chung; F4.6 làm sau F5.5 vì cần hàng đ�
 | S1 | Tạo `SEQUENCE` cho từng loại mã: `seq_KHSX`, `seq_LS`, `seq_QC`, `seq_PN`, `seq_PX`, `seq_PCL`, `seq_PDNX`, `seq_PDDC`, `seq_PDXB`, `seq_PDNN`, `seq_PDTL` | Mã không trùng kể cả sau khi xoá; an toàn khi hai người tạo cùng lúc | F3.3, F4.1, F4.4, F5.1, F5.2, F5.5 |
 | S2 | Thêm cột `donGia DECIMAL(18,4) NOT NULL DEFAULT 0` + `CHECK (donGia >= 0)` vào `PhieuDeNghi_ChiTiet` | Phiếu đề nghị nhập NVL phải mang giá mua thật | F5.3, F5.5 |
 | S3 | Hàm / thủ tục kiểm vòng lặp BOM khi lưu (CTE đệ quy đi xuôi từ vật tư) | Chặn vòng lặp ngay lúc nhập thay vì lúc bóc tách | F3.1 |
-| S4 | ✅ *(v5)* Kho, tổ sản xuất chuyển từ **chuỗi tên** sang **khoá ngoại** (NO ACTION): `toSanXuatId` ở `HangHoa` (NULL được), `KeHoachSanXuat`, `LenhSanXuat` (NOT NULL), `PhieuNhapXuat` (NULL được); `PhieuDeNghi.boPhan / khoXuat / khoNhap` → `toSanXuatId`, `khoXuatId` (NOT NULL), `khoNhapId`. Thêm `CK_PDN_toBatBuoc` (xuất NVL / trả lại phải có tổ) và `CK_PDN_khoNhap` (chỉ điều chuyển có kho nhập, khác kho xuất). Sau v5: 44 FK · 48 CHECK | Chuỗi tên: đổi tên tổ / kho không cập nhật phiếu cũ, gõ sai một chữ là thành "tổ khác", xoá phải tự đếm theo tên. Khoá ngoại: CSDL tự chặn xoá khi đang dùng, đổi tên hiện ngay mọi nơi. Giữ cách cũ cho `PhieuNhapXuat.doiTac` (đối tác ngoài, tự do) và `TonKho.viTri` (ô ghi chú vị trí) | F2.1, F2.3, F3.3, F4.1, F5.1, F5.2, F5.5 |
+| S4 | ✅ *(v5)* Kho, tổ sản xuất chuyển từ **chuỗi tên** sang **khoá ngoại** (NO ACTION): `toSanXuatId` ở `HangHoa` (NULL được), `KeHoachSanXuat`, `LenhSanXuat` (NOT NULL), `PhieuNhapXuat` (NULL được); `PhieuDeNghi.boPhan / khoXuat / khoNhap` → `toSanXuatId`, `khoXuatId` (NOT NULL), `khoNhapId`. Thêm `CK_PDN_toBatBuoc` (xuất NVL / trả lại phải có tổ) và `CK_PDN_khoNhap` (chỉ điều chuyển có kho nhập, khác kho xuất). Thêm bảy khoá ngoại và hai CHECK so với v4 | Chuỗi tên: đổi tên tổ / kho không cập nhật phiếu cũ, gõ sai một chữ là thành "tổ khác", xoá phải tự đếm theo tên. Khoá ngoại: CSDL tự chặn xoá khi đang dùng, đổi tên hiện ngay mọi nơi. Giữ cách cũ cho `PhieuNhapXuat.doiTac` (đối tác ngoài, tự do) và `TonKho.viTri` (ô ghi chú vị trí) | F2.1, F2.3, F3.3, F4.1, F5.1, F5.2, F5.5 |
 | S5 | Tách loại phiếu kho `KHAC` thành **`NHAP_KHAC`** (mã PN) và **`XUAT_KHAC`** (mã PX) trong `CK_PNX_loai` | Bản gốc: giao diện có cả "Nhập khác" lẫn "Xuất khác" nhưng cùng gửi `KHAC`, backend luôn coi là **xuất** → chọn "Nhập khác" lại bị **trừ kho**. Cần phiếu nhập khác cho kiểm kê thừa, tồn đầu kỳ. Chuyển dữ liệu cũ: `KHAC` → `XUAT_KHAC` (đúng cách bản gốc đã ghi kho) | F5.1, F5.5 |
 
-Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38 · S4: ca 39–43.
+| S6 | ✅ *(v6)* `NguoiDung.vaiTro` thêm `TO_TRUONG`; cột `NguoiDung.toSanXuatId` → `ToSanXuat` + `CK_NguoiDung_toTruong` (tổ trưởng gắn đúng một tổ, vai trò khác không gắn); `ToSanXuat` tạo trước `NguoiDung` | Trả lời Q3: tổ trưởng được lập phiếu đề nghị — cần biết tài khoản thuộc tổ nào để giới hạn phạm vi; tổ đang có tổ trưởng thì CSDL chặn xoá | F1.3, F1.4, F5.2, F5.6, F6.4 |
+
+Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38 · S4: ca 39–43 · S6: ca 44–47.

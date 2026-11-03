@@ -221,9 +221,18 @@
      lệnh, QC, hàng hoá) rồi nạp lại mẫu.
    - Lỗi lộ ra: include dùng chung object → 500 ở QC; `sample_data.sql` xoá tổ trước hàng hoá (FK chặn khi nạp lại) → `db:test` nay nạp mẫu 2 lần.
    - `gen-erd.mjs` đọc catalog bằng SqlClient (bỏ sqlcmd) → sinh lại ERD + từ điển dữ liệu, xuất lại ảnh ERD.
-11. **Tiếp theo (đề xuất):** **Phần B — vai trò Tổ trưởng** (Q3, chờ SV duyệt) rồi **M8** — rà soát toàn hệ thống trên giao diện theo 4 user flow B4 + chụp ảnh cho báo cáo; các phần mở rộng còn treo:
-   tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 12).
-12. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
-13. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-14. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+11. **Phần B — vai trò Tổ trưởng (Q3)** — ✅ xong 02–03/11 (chi tiết + 7 câu phản biện: `M2-xac-thuc-phan-quyen.md` mục 6):
+   - SV chốt: tổ trưởng **không** báo tiến độ; menu chỉ *Tiến độ tổ* + *Phiếu đề nghị*.
+   - `schema.sql` v6 (S6): `NguoiDung.toSanXuatId`, `CK_NguoiDung_toTruong` → 45 FK · 49 CHECK; `test_schema` 47/47. Demo `totruong@demo.local`.
+   - Backend: `vanPhong` (4 vai trò văn phòng) thay `protect` trơn ở tồn kho / dashboard / BOM / đối tác / danh sách lệnh; phạm vi **tổ mình**
+     kiểm theo dòng dữ liệu trong `phieuDeNghiController`; hàng hoá trả cho tổ trưởng không kèm giá vốn; API mới **F6.4**
+     `GET /api/dashboard/tien-do-to` → **62/62 API**. 17 ca mới → **234/234**; đã thử đột biến (bỏ lọc tổ) → đúng 2 AC đỏ.
+   - Giao diện: `TienDoToPage` (4 thẻ số, lệnh đang mở + thanh %, quá hạn, phiếu gần đây), form phiếu khoá bộ phận, Nhân sự chọn tổ.
+   - Tài liệu: B2 (tác nhân), B3 (US-AD-01 AC5–6, US-TT-01…03 → 26 story / 124 AC), B5 (F1.3/1.4/1.6, F5.2/5.6, F6.4, S6), M0 (ma trận 5 cột,
+     UC15, `uc-5-to-truong`), DATABASE v6, SRS build 0 lỗi / 0 cảnh báo.
+12. **Tiếp theo (đề xuất):** **M8** — rà soát toàn hệ thống trên giao diện theo 4 user flow B4 + chụp ảnh cho báo cáo; các phần mở rộng còn treo:
+   tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 13).
+13. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
+14. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
+15. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

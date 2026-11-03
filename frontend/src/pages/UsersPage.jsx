@@ -7,8 +7,22 @@ const VAI_TRO_OPTIONS = [
   ['THU_KHO', 'Thủ Kho (Quản lý Tồn kho)'],
   ['QUAN_DOC', 'Quản Đốc (Sản xuất)'],
   ['QA_QC', 'QA/QC (Kiểm định)'],
+  ['TO_TRUONG', 'Tổ trưởng (Phiếu đề nghị + tiến độ tổ)'],
   ['ADMIN', 'Admin (Toàn quyền)'],
 ];
+
+// Q3 (v6): tổ trưởng bắt buộc gắn một tổ — ô chọn tổ chỉ hiện khi chọn vai trò này (vai trò khác máy chủ tự bỏ tổ)
+const ChonTo = ({ dsTo, value, onChange }) => (
+  <div>
+    <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Tổ phụ trách <span style={{ color: '#ef4444' }}>*</span></label>
+    <select required value={value} onChange={e => onChange(e.target.value)} style={{ ...inputStyle, background: '#1e293b' }}>
+      <option value="">-- Chọn tổ --</option>
+      {dsTo.filter(t => t.trangThai || String(t.id) === String(value)).map(t => (
+        <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai ? '' : ' (ngừng sử dụng)'}</option>
+      ))}
+    </select>
+  </div>
+);
 const inputStyle = { width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' };
 
 const UsersPage = () => {
@@ -19,15 +33,20 @@ const UsersPage = () => {
     hoTen: '',
     email: '',
     matKhau: '',
-    vaiTro: 'THU_KHO'
+    vaiTro: 'THU_KHO',
+    toSanXuatId: '',
   });
-  const [editForm, setEditForm] = useState(null); // { id, maNhanVien, hoTen, email, vaiTro, matKhau }
+  const [dsTo, setDsTo] = useState([]);
+  const [editForm, setEditForm] = useState(null); // { id, maNhanVien, hoTen, email, vaiTro, toSanXuatId, matKhau }
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const idCuaToi = JSON.parse(localStorage.getItem('userInfo'))?.id;
 
   useEffect(() => {
     fetchUsers();
+    const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    fetch(`${API_BASE_URL}/api/tosanxuat`, { headers: { Authorization: `Bearer ${userInfo?.token}` } })
+      .then(r => (r.ok ? r.json() : [])).then(setDsTo).catch(() => {});
   }, []);
 
   const fetchUsers = async () => {
@@ -61,13 +80,13 @@ const UsersPage = () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${userInfo?.token}`
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, toSanXuatId: formData.toSanXuatId ? Number(formData.toSanXuatId) : null }),
       });
       const data = await res.json();
       
       if (res.ok) {
         setSuccess('Tạo tài khoản thành công!');
-        setFormData({ hoTen: '', email: '', matKhau: '', vaiTro: 'THU_KHO' });
+        setFormData({ hoTen: '', email: '', matKhau: '', vaiTro: 'THU_KHO', toSanXuatId: '' });
         setShowAddForm(false);
         fetchUsers();
       } else {
@@ -85,11 +104,11 @@ const UsersPage = () => {
       setError('');
       setSuccess('');
       const userInfo = JSON.parse(localStorage.getItem('userInfo'));
-      const { id, hoTen, email, vaiTro, matKhau } = editForm;
+      const { id, hoTen, email, vaiTro, toSanXuatId, matKhau } = editForm;
       const res = await fetch(`${API_BASE_URL}/api/auth/users/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
-        body: JSON.stringify({ hoTen, email, vaiTro, ...(matKhau ? { matKhau } : {}) }),
+        body: JSON.stringify({ hoTen, email, vaiTro, toSanXuatId: toSanXuatId ? Number(toSanXuatId) : null, ...(matKhau ? { matKhau } : {}) }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -149,6 +168,7 @@ const UsersPage = () => {
       case 'QUAN_DOC': return { bg: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b', icon: <Layers size={14} />, label: 'Quản Đốc' };
       case 'THU_KHO': return { bg: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6', icon: <Package size={14} />, label: 'Thủ Kho' };
       case 'QA_QC': return { bg: 'rgba(16, 185, 129, 0.2)', color: '#10b981', icon: <CheckCircle size={14} />, label: 'QA/QC' };
+      case 'TO_TRUONG': return { bg: 'rgba(168, 85, 247, 0.2)', color: '#c084fc', icon: <Users size={14} />, label: 'Tổ trưởng' };
       default: return { bg: 'rgba(255, 255, 255, 0.1)', color: 'white', label: role };
     }
   };
@@ -193,6 +213,9 @@ const UsersPage = () => {
                 {VAI_TRO_OPTIONS.map(([v, nhan]) => <option key={v} value={v}>{nhan}</option>)}
               </select>
             </div>
+            {formData.vaiTro === 'TO_TRUONG' && (
+              <ChonTo dsTo={dsTo} value={formData.toSanXuatId} onChange={v => setFormData({ ...formData, toSanXuatId: v })} />
+            )}
             <div style={{ display: 'flex', alignItems: 'flex-end' }}>
               <button type="submit" className="btn" style={{ width: '100%', padding: '0.75rem' }}>Tạo tài khoản</button>
             </div>
@@ -229,6 +252,7 @@ const UsersPage = () => {
                         <span style={{ background: badge.bg, color: badge.color, padding: '0.25rem 0.75rem', borderRadius: '99px', fontSize: '0.875rem', display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
                           {badge.icon} {badge.label}
                         </span>
+                        {u.toSanXuat && <span style={{ marginLeft: '0.5rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{u.toSanXuat.tenTo}</span>}
                       </td>
                       <td style={{ padding: '1rem 1.5rem' }}>
                         {u.trangThai === 'HoatDong' ? (
@@ -239,7 +263,7 @@ const UsersPage = () => {
                       </td>
                       <td style={{ padding: '1rem 1.5rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <button
-                          onClick={() => setEditForm({ id: u.id, maNhanVien: u.maNhanVien, hoTen: u.hoTen, email: u.email, vaiTro: u.vaiTro, matKhau: '' })}
+                          onClick={() => setEditForm({ id: u.id, maNhanVien: u.maNhanVien, hoTen: u.hoTen, email: u.email, vaiTro: u.vaiTro, toSanXuatId: u.toSanXuatId ? String(u.toSanXuatId) : '', matKhau: '' })}
                           style={{ background: 'transparent', border: 'none', color: 'var(--accent-primary)', cursor: 'pointer', padding: '0.5rem', marginRight: '0.5rem' }}
                           title="Sửa tài khoản / đặt lại mật khẩu"
                         >
@@ -298,6 +322,9 @@ const UsersPage = () => {
                 </select>
                 {editForm.id === idCuaToi && <small style={{ color: 'var(--text-secondary)' }}>Không tự đổi vai trò của chính mình (tránh mất quyền Quản trị).</small>}
               </div>
+              {editForm.vaiTro === 'TO_TRUONG' && (
+                <ChonTo dsTo={dsTo} value={editForm.toSanXuatId} onChange={v => setEditForm({ ...editForm, toSanXuatId: v })} />
+              )}
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Đặt lại mật khẩu</label>
                 <input type="password" minLength={6} maxLength={128} placeholder="Để trống = giữ mật khẩu cũ" value={editForm.matKhau} onChange={e => setEditForm({ ...editForm, matKhau: e.target.value })} style={inputStyle} />
