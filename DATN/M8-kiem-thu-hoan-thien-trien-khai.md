@@ -2,7 +2,7 @@
 
 > **Trạng thái (03/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **302/302** · AC **124/124** · ràng buộc CSDL **47/47** ·
 > phân quyền 62 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
-> hướng dẫn cài đặt đã chạy lại từng bước. **Còn lại:** rà giao diện theo 4 luồng B4 + chụp ảnh (mục 4); quyết định `npm audit fix` (mục 2.2).
+> hướng dẫn cài đặt đã chạy lại từng bước · `npm audit fix` đã chạy và kiểm lại (mục 2.2). **Còn lại:** rà giao diện theo 4 luồng B4 + chụp ảnh (mục 4).
 >
 > Kết quả chi tiết **sinh tự động** từ lần chạy thật, không gõ tay:
 > [`M8-bang-ca-kiem-thu.md`](M8-bang-ca-kiem-thu.md) (từng AC / từng ca) · [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md) (K6) ·
@@ -37,7 +37,7 @@ không dùng CSDL giả lập trong bộ nhớ, vì phần lớn quy tắc nghi�
 | K3 | Đúng giá vốn | Lệch 0 đ; xuất hết tồn → giá trị tồn = 0 | ✅ US-TK-01, TK-02 + 5 ca đơn vị `tinhGiaVon()` | mục 2 (US-TK-01, 02), mục 3 |
 | K4 | Toàn vẹn kho | Tồn kho = tồn sau ở dòng thẻ kho cuối; không mã nào âm | ✅ 0 mã lệch trên CSDL kiểm thử **và** trên CSDL hiệu năng (490 mã, ~2.400 dòng thẻ kho sinh qua API) | mục 3 (K4) · `M8-do-hieu-nang.md` |
 | K5 | Ràng buộc CSDL | Dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | ✅ **47/47** | `M8-bang-ca-kiem-thu.md` mục 4 |
-| K6 | Hiệu năng | Bóc tách 1 kế hoạch < 3 s; mở danh sách 1.000 phiếu < 2 s | ✅ bóc tách p95 ≈ **0,05 s**; danh sách p95 ≈ **0,01 s** | `M8-do-hieu-nang.md` |
+| K6 | Hiệu năng | Bóc tách 1 kế hoạch < 3 s; mở danh sách 1.000 phiếu < 2 s | ✅ bóc tách p95 **65 ms**; danh sách p95 **15 ms** (dao động theo tải máy — mục 1.5) | `M8-do-hieu-nang.md` |
 | K7 | Bảo mật | 0 chức năng gọi được bằng vai trò sai | ✅ **0** — 62 route cần đăng nhập × 5 vai trò = 310 lượt gọi đúng ma trận; cả 62 route chưa đăng nhập → 401 (2 route công khai: đăng nhập, `/api/health`) | mục 1.4 |
 
 ### 1.3. Bảng ca kiểm thử sinh tự động
@@ -74,10 +74,24 @@ Chú thích đầu 3 file route vẫn ghi "xem: mọi vai trò" (đúng trước
 BOM 3 cấp 234 định mức, ~1.000 phiếu nhập – xuất trải 12 tháng, 1.000 phiếu đề nghị, 21 kế hoạch đang mở) rồi đo 22 thao tác,
 mỗi thao tác 1 lần khởi động + 20 lần đo, so ngưỡng với **p95**. Kết quả: [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md).
 
-- Bóc tách nặng nhất (80 thành phẩm cùng lúc, nổ tới NVL gốc, trừ cam kết 20 kế hoạch) vẫn ≈ 0,1 s: thuật toán là CTE đệ quy
+- Bóc tách nặng nhất (80 thành phẩm cùng lúc, nổ tới NVL gốc, trừ cam kết 20 kế hoạch) vẫn ≈ 0,1–0,2 s: thuật toán là CTE đệ quy
   **trong SQL Server** (`bom_mrp.sql`), một lần gọi, không vòng lặp gọi CSDL từ Node.
-- Danh sách phân trang ≈ 0,01 s bất kể 1.000 phiếu: chỉ lấy 20 dòng + một câu đếm.
-- Chậm nhất là *lưu kế hoạch* (≈ 0,1 s — bóc tách cả hai cấp rồi ghi nhu cầu trong một transaction).
+- Danh sách phân trang 10–20 ms bất kể 1.000 phiếu: chỉ lấy 20 dòng + một câu đếm.
+- Chậm nhất là *lưu kế hoạch* (trung vị 0,1–0,3 s — bóc tách cả hai cấp rồi ghi nhu cầu trong một transaction).
+
+**Số đo dao động theo tải của máy — đã đo đối chứng.** Sau `npm audit fix` (mục 2.2) số đo chậm hơn buổi sáng khoảng gấp đôi.
+Để biết do gói mới hay do máy, cài lại *đúng bộ gói cũ* (`package-lock.json` của commit trước) và đo ngay trong cùng điều kiện:
+
+| Lần đo (03/11) | Bộ gói | Sinh dữ liệu | Lưu 1 phiếu kho (TB) | Bóc tách 1 KH — p95 | Danh sách 1.000 phiếu — p95 | Lưu kế hoạch — p95 |
+|---|---|---|---|---|---|---|
+| Sáng, máy rảnh | cũ | 77 s | 24 ms | 44 ms | 10 ms | 131 ms |
+| Chiều, lần 1 | mới | 145 s | 59 ms | 65 ms | 13 ms | 195 ms |
+| Chiều, lần 2 *(số đang ở `M8-do-hieu-nang.md`)* | mới | 161 s | 60 ms | 65 ms | 15 ms | 505 ms |
+| Chiều, đối chứng | **cũ** | 153 s | 65 ms | 51 ms | 13 ms | 859 ms |
+
+Bộ gói cũ chạy buổi chiều cũng chậm như bộ mới → chênh lệch do **máy đang bận** (diệt virus quét lại `node_modules` vừa đổi,
+các ứng dụng khác chạy song song, SQL Server cùng máy), không do nâng gói. Ngay cả lần chậm nhất, thao tác sát ngưỡng nhất
+(lưu kế hoạch, 859 ms) vẫn nhanh hơn ngưỡng 3 s khoảng 3,5 lần; hai số K6 nhanh hơn ngưỡng hơn 40 lần.
 
 Giới hạn của phép đo: một người dùng, CSDL cùng máy, đo trọn request HTTP nhưng chưa tính thời gian trình duyệt vẽ bảng;
 chưa đo tải đồng thời (xưởng có khoảng 5–10 người dùng, khác xa ngưỡng gây nghẽn của SQL Server).
@@ -121,6 +135,8 @@ và vẫn chạy ổn. Bộ `npm test` không bị ảnh hưởng: mỗi file ki
 
 ### 2.2. Thư viện phụ thuộc (`npm audit`, 03/11/2026)
 
+Đánh giá từng lỗ hổng *trước khi nâng* — để biết cái nào thật sự chạm tới hệ thống:
+
 | Gói | Mức | Thuộc | Áp dụng cho hệ thống? |
 |---|---|---|---|
 | `proxy-addr` (qua Express) | critical | backend | **Không** — chỉ khi bật `trust proxy` với dải mạng; app không bật |
@@ -132,8 +148,21 @@ và vẫn chạy ổn. Bộ `npm test` không bị ảnh hưởng: mỗi file ki
 | `react-router` | high | frontend | Phần lớn thuộc chế độ SSR / RSC — app là SPA khai báo; điều hướng chỉ tới đường dẫn nội bộ |
 | `vite`, `eslint`, `postcss`, `babel`… (16 gói) | low – high | frontend | **Chỉ máy lập trình** — không có trong bản build gửi tới trình duyệt |
 
-`npm audit fix` (không `--force`) nâng được các gói trên trong phạm vi phiên bản cho phép, trừ `uuid` (đề nghị *hạ* Sequelize về 3.x — vô lý).
-⏳ **Chờ SV quyết định** có chạy hay không (đổi `package-lock.json` → chạy lại toàn bộ kiểm thử + build sau khi nâng).
+**Đã chạy `npm audit fix` (không `--force`, 03/11/2026)** — chỉ đổi `package-lock.json`, `package.json` giữ nguyên:
+
+| | Trước | Sau | Gói đã nâng |
+|---|---|---|---|
+| backend | 9 (1 critical · 4 high · 4 moderate) | **2 moderate** | `proxy-addr` 2.0.8, `body-parser` 2.4.0, `qs` 6.17.1, `morgan` 1.12.1, `@azure/msal-node` 7.1.2, `form-data` 4.0.6 (qua `supertest`, chỉ kiểm thử) |
+| frontend | 17 (2 low · 7 moderate · 8 high) | **6 moderate** | `vite` 8.3.5, `react-router(-dom)` 7.18.5, `postcss` 8.5.32, `nanoid` 3.3.20, `zod` 4.6.7… |
+
+Còn lại, đều có lý do không nâng:
+- backend — `uuid` (+ `sequelize` phụ thuộc nó): bản vá duy nhất npm đề nghị là *hạ* Sequelize 6 → 3.x (`--force`) — vô lý.
+  Lỗi chỉ xảy ra khi gọi `uuid.v4(options, buf)`; Sequelize chỉ gọi `v4()` không đối số (đặt tên kết nối / giao dịch), app tự sinh mã bằng `crypto.randomUUID`.
+- frontend — `minimatch` qua `eslint` (5 gói còn lại là chuỗi phụ thuộc của nó): npm báo *chưa có bản vá*. Chỉ chạy khi lint trên máy lập trình.
+
+Sau khi nâng đã chạy lại: `npm run test:baocao` → API **302/302** · AC **124/124** · CSDL **47/47**; `npm run build` thành công;
+lint vẫn 73 lỗi (không phát sinh mới); `npm run test:hieunang` đo lại — số ở [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md) là của bản đã nâng
+(chậm hơn buổi sáng do tải máy, đã đo đối chứng với bộ gói cũ — mục 1.5).
 
 ### 2.3. Chất lượng mã giao diện (ESLint)
 
@@ -206,11 +235,13 @@ Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổ
    thật sự bắt được lỗi, đã cài lỗi có chủ đích (mục 1.6) — mỗi lần đều có ca đỏ đúng chỗ.
 3. **Vì sao lấy bảng phân quyền trong tài liệu làm dữ liệu kiểm thử?** — Để tài liệu và mã không thể lệch nhau. Nếu chính bảng M0
    sai nghiệp vụ thì test vẫn xanh — nên bảng M0 được duyệt cùng B3 / B5, và mỗi lần sửa quyền phải sửa cả hai nơi (test buộc điều đó).
-4. **Đo bằng `supertest` trên cùng máy có phản ánh người dùng thật?** — Đo trọn request (Express + Sequelize + SQL Server) nên phản ánh
+4. **Đo trên cùng máy có phản ánh người dùng thật?** — Backend chạy tiến trình riêng như bản triển khai, script gọi qua HTTP,
+   đo trọn request (Express + Sequelize + SQL Server) nên phản ánh
    phần máy chủ; chưa gồm mạng LAN (vài ms) và trình duyệt vẽ bảng 20 dòng. Ngưỡng B1 là giây, kết quả là hàng chục mili-giây — còn dư rất xa.
 5. **Vì sao so ngưỡng với p95 chứ không phải trung bình?** — Trung bình che lần chậm bất thường; p95 nghĩa là 19/20 lần đo nhanh hơn ngưỡng.
-6. **Còn 8 lỗ hổng `npm audit` ở backend thì sao?** — Đã đánh giá từng gói (mục 2.2): 3 gói không áp dụng với cấu hình của app,
-   phần còn lại là DoS / ghi log trong mạng nội bộ. Có thể nâng bằng `npm audit fix` không phá vỡ phiên bản.
+6. **`npm audit` vẫn còn báo lỗ hổng?** — Đã nâng mọi gói nâng được mà không phá vỡ phiên bản (backend 9 → 2, frontend 17 → 6) rồi chạy lại
+   toàn bộ kiểm thử. Phần còn lại (mục 2.2): `uuid` không bị gọi theo cách gây lỗi, và bản vá đòi hạ Sequelize về 3.x; `minimatch` thuộc
+   công cụ lint, chưa có bản vá, không nằm trong bản build.
 7. **Vì sao còn 73 lỗi lint?** — Đều là kiểu viết thừa hưởng từ bản gốc, không gây lỗi chạy (mục 2.3). Lỗi có thể ảnh hưởng người dùng đã sửa;
    sửa hàng loạt 73 chỗ ở 15 trang có rủi ro làm hỏng giao diện đã kiểm thử, không đáng ở giai đoạn này.
 

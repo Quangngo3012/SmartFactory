@@ -94,7 +94,7 @@
 - [x] K6: `npm run test:hieunang` — CSDL riêng, dữ liệu cỡ thật sinh qua API, backend chạy tiến trình riêng → `M8-do-hieu-nang.md`
 - [x] Rà bảo mật + `baoMat.test.js` (chèn SQL, token giả, Helmet); kiểm thử đột biến 2 lần (K7, chèn SQL)
 - [x] Hoàn thiện: lint 91 → 73 lỗi (sửa 18 lỗi ảnh hưởng người dùng), `npm audit` đã đánh giá từng gói
-- [ ] `npm audit fix` (không --force) — chờ SV quyết định
+- [x] `npm audit fix` (không --force, 03/11): backend 9 → 2, frontend 17 → 6 (còn lại: `uuid` đòi hạ Sequelize 3.x; `minimatch` trong eslint chưa có bản vá) — chạy lại 302/302 · 124/124 · 47/47 · build · đo hiệu năng
 - [x] Đóng gói + hướng dẫn cài đặt: `HUONG-DAN-CAI-DAT.md`, README gốc, `npm run db:demo`, `vite preview` cổng 5175
 - [ ] Rà giao diện theo 4 luồng B4 + chụp ảnh (`DATN/anh-giao-dien/`)
 

@@ -237,7 +237,8 @@
    - Phát hiện: supertest chạy chung tiến trình với backend qua vài nghìn request → node sập native `0xC0000409` trên Windows;
      backend chạy riêng chịu 8.000 request → script đo tự khởi động backend riêng.
    - Hoàn thiện: lint 91 → 73, `HUONG-DAN-CAI-DAT.md` + README gốc, `npm run db:demo`, `vite preview` cổng 5175; số cũ ở B1/B5/SRS/M1/DATABASE.
-   - **Còn:** rà giao diện 4 luồng B4 + chụp ảnh (cần cửa sổ Claude đang hiện); quyết định `npm audit fix`.
+   - `npm audit fix` (không `--force`): backend 9 → 2, frontend 17 → 6 lỗ hổng; còn lại đều có lý do (M8 mục 2.2); kiểm thử + build + đo lại đều đạt.
+   - **Còn:** rà giao diện 4 luồng B4 + chụp ảnh (cần cửa sổ Claude đang hiện).
    - Phần mở rộng còn treo: tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 13).
 13. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
 14. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
