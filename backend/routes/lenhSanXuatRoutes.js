@@ -1,4 +1,4 @@
-// MOD-4 · /api/lenhsx — xem danh sách: mọi vai trò; xem chi tiết: ADMIN, QUAN_DOC, THU_KHO;
+// MOD-4 · /api/lenhsx — xem danh sách: 4 vai trò văn phòng; xem chi tiết: ADMIN, QUAN_DOC, THU_KHO;
 // phát lệnh / tiến độ / đổi trạng thái: ADMIN, QUAN_DOC; xoá: ADMIN (SRS F4.1–F4.3).
 import express from 'express';
 import {

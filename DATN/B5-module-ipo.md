@@ -46,9 +46,9 @@
 | **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05 | 5 |
 | **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03 | 5 |
 | **MOD-4 Sản xuất & Chất lượng** | `LenhSanXuat`, `LenhSX_SanPham`, `KiemTraChatLuong`, `QC_ChiTiet`, `QC_PhieuKhoSinhRa` | US-QD-04, QD-05, QC-01…04 | 6 |
-| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06 | 7 |
-| **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` | US-CH-03 | 3 |
-| | | **23 story** | **32** |
+| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06, TT-01, TT-02 *(v6)* | 7 |
+| **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` (+ `LenhSanXuat`, `PhieuDeNghi` cho F6.4) | US-CH-03, TT-03 *(v6)* | 4 |
+| | | **26 story** | **33** |
 
 ### 1.2 Phụ thuộc giữa module (Low Coupling)
 

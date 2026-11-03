@@ -49,7 +49,7 @@ Không có quyền tạo / sửa / xoá bảng, không phải `sysadmin`.
 |---|---|
 | `npm run db:login` | Tạo `backend/.env` từ `.env.example` (nếu chưa có), sinh `DB_PASSWORD` + `JWT_SECRET`, tạo / đồng bộ login `qlsx_app`, cấp quyền |
 | `npm run db:test` | Xoá và tạo lại `QLSX_XuongGT_Test` từ `schema.sql` → `bom_mrp.sql` → `sample_data.sql`, cấp lại quyền cho login |
-| `npm run db:kiemthu` | Chạy `test_schema.sql` trên CSDL kiểm thử — thoát mã 1 nếu chưa đạt đủ 36/36 |
+| `npm run db:kiemthu` | Chạy `test_schema.sql` trên CSDL kiểm thử — thoát mã 1 nếu còn ca chưa đạt (lúc làm M1: 36 ca; nay 47 — xem M8) |
 | `npm test` | Tự chạy `db:test` rồi toàn bộ `tests/**/*.test.js` |
 | `npm run dev` | Backend cổng 5002 (tự khởi động lại khi sửa code) |
 

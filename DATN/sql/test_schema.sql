@@ -321,7 +321,7 @@ ROLLBACK;   -- trả CSDL về đúng dữ liệu mẫu
 
 /* ---------- Báo cáo ---------- */
 SELECT stt, CASE WHEN dat = 1 THEN N'ĐẠT' ELSE N'*** HỎNG ***' END AS ketQua, mongDoi, ca,
-       LEFT(ISNULL(chiTiet, ''), 90) AS chiTiet
+       LEFT(ISNULL(chiTiet, ''), 200) AS chiTiet
 FROM @KQ ORDER BY stt;
 
 SELECT COUNT(*) AS tongCa, SUM(CAST(dat AS INT)) AS soDat FROM @KQ;

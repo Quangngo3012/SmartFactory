@@ -37,7 +37,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 | AI lập trình (Claude Code) | Ngữ cảnh đầy đủ để code **từng module** mà không tự đoán nghiệp vụ — đọc kèm `SYSTEM-PROMPT.md` |
 
 **Phạm vi:** bản đồ án chuyển hệ thống QLSX đang chạy thật tại xưởng (Node.js + MongoDB) sang **SQL Server**, giữ Node.js/Express + React.
-23 user story / 107 tiêu chí chấp nhận / 32 chức năng / 6 module. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
+26 user story / 124 tiêu chí chấp nhận / 33 chức năng / 6 module *(sau Q3 — vai trò Tổ trưởng)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
 
 ### 0.2 Cách đọc và thứ tự ưu tiên khi các phần lệch nhau
 
@@ -92,7 +92,7 @@ Rà soát bằng tay khi gộp + 13 tiêu chí tự động (Phụ lục A). Cá
 | X9 | Bản đang chạy có hai đường ghi kho | B5 mục 1.2 | Đã hợp nhất ở F5.0 (D8) |
 | X10 | Route có ở bản đang chạy nhưng không thuộc story nào | `backend/routes` | Bảng dưới |
 
-**X10 — route ngoài 23 story:**
+**X10 — route ngoài các story:**
 
 | Route | Quyết định |
 |---|---|
@@ -207,7 +207,7 @@ có ràng buộc toàn vẹn ở cơ sở dữ liệu, để số liệu sản x
 
 | # | Chỉ số | Mục tiêu | Cách đo (ở M8) |
 |---|---|---|---|
-| K1 | Chức năng | **23 user story / 107 AC** đạt; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
+| K1 | Chức năng | **26 user story / 124 AC** đạt *(sau Q3 — vai trò Tổ trưởng; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
 | K2 | Đúng số liệu bóc tách | Khớp **100 %** với tính tay trên bộ dữ liệu mẫu (BOM 3 cấp, vật tư dùng chung) | Ca kiểm thử US-QD-02 AC1–AC3 |
 | K3 | Đúng giá vốn | Sai lệch **0 đ** so với tính tay; xuất hết tồn → giá trị tồn **= 0** | Ca kiểm thử US-TK-01, TK-02 |
 | K4 | Toàn vẹn kho | Với mọi mã hàng: **tồn kho = tồn sau của dòng thẻ kho cuối cùng**; không mã nào tồn âm | Câu SQL đối chiếu chạy trên toàn CSDL |
@@ -1040,9 +1040,9 @@ flowchart TD
 | **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05 | 5 |
 | **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03 | 5 |
 | **MOD-4 Sản xuất & Chất lượng** | `LenhSanXuat`, `LenhSX_SanPham`, `KiemTraChatLuong`, `QC_ChiTiet`, `QC_PhieuKhoSinhRa` | US-QD-04, QD-05, QC-01…04 | 6 |
-| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06 | 7 |
-| **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` | US-CH-03 | 3 |
-| | | **23 story** | **32** |
+| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06, TT-01, TT-02 *(v6)* | 7 |
+| **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` (+ `LenhSanXuat`, `PhieuDeNghi` cho F6.4) | US-CH-03, TT-03 *(v6)* | 4 |
+| | | **26 story** | **33** |
 
 #### 1.2 Phụ thuộc giữa module (Low Coupling)
 

@@ -1,0 +1,360 @@
+{
+    "bang":  [
+                 {
+                     "file":  "test_schema.sql",
+                     "cot":  [
+                                 "stt",
+                                 "ketQua",
+                                 "mongDoi",
+                                 "ca",
+                                 "chiTiet"
+                             ],
+                     "dong":  [
+                                  {
+                                      "stt":  1,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Vai trò không hợp lệ (GIAM_DOC)",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_vaiTro\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\", column \u0027vaiTro\u0027."
+                                  },
+                                  {
+                                      "stt":  2,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Trùng mã hàng hoá",
+                                      "chiTiet":  "Violation of UNIQUE KEY constraint \u0027UQ_HangHoa_ma\u0027. Cannot insert duplicate key in object \u0027dbo.HangHoa\u0027. The duplicate key value is (GT05-50001)."
+                                  },
+                                  {
+                                      "stt":  3,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Tồn kho âm",
+                                      "chiTiet":  "The UPDATE statement conflicted with the CHECK constraint \"CK_TonKho_khongAm\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.TonKho\"."
+                                  },
+                                  {
+                                      "stt":  4,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Thẻ kho: tồn sau ≠ tồn trước − SL xuất",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_TheKho_lienHoan\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.TheKho\"."
+                                  },
+                                  {
+                                      "stt":  5,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Thẻ kho: xuất 10 từ 500 còn 490",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  6,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Định mức BOM = 0",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_BOMCT_soLuong\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.DinhMucBOM_ChiTiet\", column \u0027soLuong\u0027."
+                                  },
+                                  {
+                                      "stt":  7,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Hao hụt \u003e 100%",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_BOMCT_haoHut\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.DinhMucBOM_ChiTiet\", column \u0027haoHut_PhanTram\u0027."
+                                  },
+                                  {
+                                      "stt":  8,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "2 BOM đang hiệu lực cho 1 thành phẩm",
+                                      "chiTiet":  "Cannot insert duplicate key row in object \u0027dbo.DinhMucBOM\u0027 with unique index \u0027UX_BOM_MotBanHieuLuc\u0027. The duplicate key value is (1)."
+                                  },
+                                  {
+                                      "stt":  9,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Thêm BOM NGUNG_SU_DUNG cho thành phẩm đã có BOM",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  10,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Cấu hình công ty dòng thứ 2 (singleton)",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_CauHinh_singleton\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.CauHinhHeThong\", column \u0027Id\u0027."
+                                  },
+                                  {
+                                      "stt":  11,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "QC ĐẦU VÀO gắn lệnh sản xuất",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_lenhChiDauRa\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KiemTraChatLuong\"."
+                                  },
+                                  {
+                                      "stt":  12,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "QC ĐẦU RA gắn lệnh sản xuất",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  13,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "QC XUẤT KHO không chọn phiếu xuất NVL",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_xuatKhoCanPDN\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KiemTraChatLuong\"."
+                                  },
+                                  {
+                                      "stt":  14,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "QC HÀNG TRẢ LẠI kiểm xác suất",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_traLaiToanBo\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KiemTraChatLuong\"."
+                                  },
+                                  {
+                                      "stt":  15,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Dòng QC: số lỗi ≠ sửa lại + huỷ + trả NCC",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QCCT_soLuongLoi\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.QC_ChiTiet\"."
+                                  },
+                                  {
+                                      "stt":  16,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu TRẢ LẠI SX không có phiếu xuất gốc",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_traLaiBatBuoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                  },
+                                  {
+                                      "stt":  17,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu TRẢ LẠI SX lý do để trống",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_traLaiBatBuoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                  },
+                                  {
+                                      "stt":  18,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Phiếu TRẢ LẠI SX đủ phiếu gốc + lý do",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  19,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu XUẤT BÁN gắn phiếu xuất gốc",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_xuatGoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                  },
+                                  {
+                                      "stt":  20,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Xoá hàng hoá đang được tham chiếu",
+                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_KHSXNC_HH\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KHSX_NhuCau\", column \u0027vatTuId\u0027."
+                                  },
+                                  {
+                                      "stt":  21,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Xoá BOM kéo theo 4 dòng chi tiết",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  22,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "MRP: KH2 cần mua thêm keo = 180 − (500 − 408) = 88 kg",
+                                      "chiTiet":  "Thực tế: 88.0000"
+                                  },
+                                  {
+                                      "stt":  23,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "BOM vòng tròn không gây lặp vô hạn",
+                                      "chiTiet":  "Trả về 8 dòng"
+                                  },
+                                  {
+                                      "stt":  24,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Làm tròn: 2,1 Cái → 3 ; 2,1 Met → 2,1 ; 3,0000000001 Cái → 3",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  25,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "KH1 lưu hiển thị cấp 1 (không có keo) vẫn giữ chỗ 408 kg keo",
+                                      "chiTiet":  "Dòng keo trong bảng hiển thị: 0, đã cam kết: 408.0000"
+                                  },
+                                  {
+                                      "stt":  26,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Chế độ cấp 1: trừ phôi đã giữ chỗ theo bảng cấp 1",
+                                      "chiTiet":  "Thực tế: 30.0000"
+                                  },
+                                  {
+                                      "stt":  27,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Vòng BOM 2 bước: Phôi 135 → Lưng ghế 135 → Phôi 135",
+                                      "chiTiet":  "GT03-DEMO2 → GT01-10014 → GT03-DEMO2"
+                                  },
+                                  {
+                                      "stt":  28,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Vòng BOM: sản phẩm tự chứa chính nó",
+                                      "chiTiet":  "GT01-10014 → GT01-10014"
+                                  },
+                                  {
+                                      "stt":  29,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Vòng BOM 3 bước: Keo → Lưng ghế 90 → Phôi 90 → Keo",
+                                      "chiTiet":  "GT05-50001 → GT01-10004 → GT03-50001 → GT05-50001"
+                                  },
+                                  {
+                                      "stt":  30,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Không báo nhầm: Lưng ghế 90 thêm Phôi 135 / Lưng ghế 135 thêm Keo dùng chung",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  31,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "sp_SinhMa: 2 lần gọi → 2 mã liên tiếp dạng PDNX-dddd",
+                                      "chiTiet":  "PDNX-0040, PDNX-0041"
+                                  },
+                                  {
+                                      "stt":  32,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Xoá kế hoạch rồi lập mới → mã mới khác mã đã xoá",
+                                      "chiTiet":  "Đã xoá KHSX-021, mới KHSX-022"
+                                  },
+                                  {
+                                      "stt":  33,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "sp_SinhMa với loại mã không có trong danh mục",
+                                      "chiTiet":  "Loại mã không có trong DanhMucMa"
+                                  },
+                                  {
+                                      "stt":  34,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "sp_DongBoSequence: có PDXB-0957 → mã mới PDXB-0958",
+                                      "chiTiet":  "Thực tế: PDXB-0958"
+                                  },
+                                  {
+                                      "stt":  35,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu đề nghị: đơn giá âm",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDNCT_khongAm\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi_ChiTiet\"."
+                                  },
+                                  {
+                                      "stt":  36,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Phiếu đề nghị xuất: không ghi đơn giá → mặc định 0",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  37,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu kho loại KHAC (mơ hồ nhập / xuất)",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_loai\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\", column \u0027loaiPhieu\u0027."
+                                  },
+                                  {
+                                      "stt":  38,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Phiếu kho NHAP_KHAC và XUAT_KHAC",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  39,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Xoá tổ sản xuất đang được dùng",
+                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_Lenh_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.LenhSanXuat\", column \u0027toSanXuatId\u0027."
+                                  },
+                                  {
+                                      "stt":  40,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Kế hoạch gắn tổ không tồn tại",
+                                      "chiTiet":  "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_KHSX_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.ToSanXuat\", column \u0027Id\u0027."
+                                  },
+                                  {
+                                      "stt":  41,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu xuất NVL không có tổ",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_toBatBuoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                  },
+                                  {
+                                      "stt":  42,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Điều chuyển sang chính kho xuất",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_khoNhap\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                  },
+                                  {
+                                      "stt":  43,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Điều chuyển sang kho khác",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  44,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Tổ trưởng không gắn tổ",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_toTruong\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\"."
+                                  },
+                                  {
+                                      "stt":  45,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Thủ kho gắn tổ",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_toTruong\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\"."
+                                  },
+                                  {
+                                      "stt":  46,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Tổ trưởng gắn tổ",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  47,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Xoá tổ đang có tổ trưởng",
+                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_NguoiDung_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\", column \u0027toSanXuatId\u0027."
+                                  }
+                              ]
+                 },
+                 {
+                     "file":  "test_schema.sql",
+                     "cot":  [
+                                 "tongCa",
+                                 "soDat"
+                             ],
+                     "dong":  [
+                                  {
+                                      "tongCa":  47,
+                                      "soDat":  47
+                                  }
+                              ]
+                 }
+             ],
+    "csdl":  "QLSX_XuongGT_Test",
+    "thoiDiem":  "2026-11-03T14:27:18"
+}

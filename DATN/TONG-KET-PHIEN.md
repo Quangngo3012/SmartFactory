@@ -230,9 +230,16 @@
    - Giao diện: `TienDoToPage` (4 thẻ số, lệnh đang mở + thanh %, quá hạn, phiếu gần đây), form phiếu khoá bộ phận, Nhân sự chọn tổ.
    - Tài liệu: B2 (tác nhân), B3 (US-AD-01 AC5–6, US-TT-01…03 → 26 story / 124 AC), B5 (F1.3/1.4/1.6, F5.2/5.6, F6.4, S6), M0 (ma trận 5 cột,
      UC15, `uc-5-to-truong`), DATABASE v6, SRS build 0 lỗi / 0 cảnh báo.
-12. **Tiếp theo (đề xuất):** **M8** — rà soát toàn hệ thống trên giao diện theo 4 user flow B4 + chụp ảnh cho báo cáo; các phần mở rộng còn treo:
-   tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 13).
+12. **M8 — kiểm thử, hoàn thiện, triển khai** — ✅ phần đo + tài liệu xong 03/11 (chi tiết: `M8-kiem-thu-hoan-thien-trien-khai.md`):
+   - Đo đủ K1–K7: API **302/302** (thêm 64 ca K7 + 4 ca bảo mật), AC **124/124**, CSDL **47/47**, K4 0 lệch (cả CSDL hiệu năng), K6 22/22, K7 0.
+   - Sinh tự động: `M8-bang-ca-kiem-thu.md` (`npm run test:baocao`), `M8-do-hieu-nang.md` (`npm run test:hieunang`).
+   - K7 đọc thẳng ma trận M0 4.1 (nay có mã P01–P26, thêm 9 dòng thiếu) — tài liệu và route không lệch được.
+   - Phát hiện: supertest chạy chung tiến trình với backend qua vài nghìn request → node sập native `0xC0000409` trên Windows;
+     backend chạy riêng chịu 8.000 request → script đo tự khởi động backend riêng.
+   - Hoàn thiện: lint 91 → 73, `HUONG-DAN-CAI-DAT.md` + README gốc, `npm run db:demo`, `vite preview` cổng 5175; số cũ ở B1/B5/SRS/M1/DATABASE.
+   - **Còn:** rà giao diện 4 luồng B4 + chụp ảnh (cần cửa sổ Claude đang hiện); quyết định `npm audit fix`.
+   - Phần mở rộng còn treo: tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 13).
 13. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
 14. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
-15. **M8** kiểm thử + chụp giao diện; **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
+15. **M8** chụp giao diện (phần còn lại); **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

@@ -362,7 +362,7 @@ const PhieuDeNghiPage = () => {
       if (resTo.ok)  setToSanXuatList(await resTo.json());
       if (resKho.ok) setKhoList(await resKho.json());
       if (resCT.ok)  setCongTy(await resCT.json());
-    } catch {}
+    } catch { toast.error('Không tải được danh mục hàng hoá / tổ / kho'); }
   };
 
   const fetchNguonLienKet = async () => {
@@ -373,7 +373,9 @@ const PhieuDeNghiPage = () => {
       ]);
       if (resX.ok) setDsNguonXuat((await resX.json()).data || []);
       if (resT.ok) setDsNguonTraLai((await resT.json()).data || []);
-    } catch {}
+    } catch {
+      // im lặng: chỉ là nguồn cho ô chọn phiếu liên kết, không chặn việc lập phiếu
+    }
   };
 
   const handleFilter = () => fetchList(1, filterLoai, filterTrang, filterFrom, filterTo, keyword);
@@ -560,7 +562,9 @@ const PhieuDeNghiPage = () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${p.id}/theo-doi`, { headers: hdrs });
       if (res.ok) setTheoDoi({ ...(await res.json()), id: p.id });
-    } catch {}
+    } catch {
+      // im lặng: phần theo dõi là thông tin thêm, chi tiết phiếu vẫn xem được
+    }
   };
 
   // ── Approve / Reject ──────────────────────────────────────────────────────

@@ -87,10 +87,16 @@
 ## M7 — AI (tuỳ chọn)
 - [ ] Chọn 1 tính năng khả thi (chatbot tra cứu / gợi ý đặt mua / dự báo tồn)
 
-## M8 — Kiểm thử & triển khai
-- [ ] Test các nghiệp vụ chính (đối chiếu số liệu)
-- [ ] Hoàn thiện UI, xử lý lỗi biên
-- [ ] Đóng gói + hướng dẫn cài đặt
+## M8 — Kiểm thử & triển khai (chi tiết: `M8-kiem-thu-hoan-thien-trien-khai.md`)
+- [x] Đo đủ K1–K7 của B1 (03/11): API **302/302** · AC **124/124** · CSDL **47/47** · K4 0 mã lệch · K6 22/22 dưới ngưỡng · K7 0 route lệch
+- [x] Bảng ca kiểm thử **sinh tự động** từ lần chạy thật: `npm run test:baocao` → `M8-bang-ca-kiem-thu.md` (reporter JSON + `chay-sql.ps1 -XuatJson`)
+- [x] K7: `k7.maTranPhanQuyen.test.js` đọc thẳng bảng M0 4.1 (mã P01–P26) × mọi route của app — M0 bổ sung 9 dòng còn thiếu
+- [x] K6: `npm run test:hieunang` — CSDL riêng, dữ liệu cỡ thật sinh qua API, backend chạy tiến trình riêng → `M8-do-hieu-nang.md`
+- [x] Rà bảo mật + `baoMat.test.js` (chèn SQL, token giả, Helmet); kiểm thử đột biến 2 lần (K7, chèn SQL)
+- [x] Hoàn thiện: lint 91 → 73 lỗi (sửa 18 lỗi ảnh hưởng người dùng), `npm audit` đã đánh giá từng gói
+- [ ] `npm audit fix` (không --force) — chờ SV quyết định
+- [x] Đóng gói + hướng dẫn cài đặt: `HUONG-DAN-CAI-DAT.md`, README gốc, `npm run db:demo`, `vite preview` cổng 5175
+- [ ] Rà giao diện theo 4 luồng B4 + chụp ảnh (`DATN/anh-giao-dien/`)
 
 ## M9 — Báo cáo & bảo vệ
 - [ ] Viết thuyết minh (theo M0–M8)

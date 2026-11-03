@@ -1,29 +1,217 @@
 # M8 — Kiểm thử, hoàn thiện & triển khai
 
+> **Trạng thái (03/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **302/302** · AC **124/124** · ràng buộc CSDL **47/47** ·
+> phân quyền 62 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
+> hướng dẫn cài đặt đã chạy lại từng bước. **Còn lại:** rà giao diện theo 4 luồng B4 + chụp ảnh (mục 4); quyết định `npm audit fix` (mục 2.2).
+>
+> Kết quả chi tiết **sinh tự động** từ lần chạy thật, không gõ tay:
+> [`M8-bang-ca-kiem-thu.md`](M8-bang-ca-kiem-thu.md) (từng AC / từng ca) · [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md) (K6) ·
+> hướng dẫn cài đặt: [`HUONG-DAN-CAI-DAT.md`](HUONG-DAN-CAI-DAT.md).
+
 ## Mục tiêu module
-Đảm bảo hệ thống chạy đúng, ổn định, và có thể cài đặt/demo được.
+Đảm bảo hệ thống chạy đúng, ổn định, an toàn, và hội đồng dựng lại được trên máy khác.
 
 ## 1. Kiểm thử
-| Loại | Nội dung |
-|---|---|
-| Kiểm thử chức năng | Theo từng use-case (đăng nhập, tạo BOM, lập KH, phát lệnh, QC, nhập/xuất...) |
-| Kiểm thử nghiệp vụ | Đối chiếu số liệu quan trọng: giá vốn bình quân, tồn khả dụng, tồn NXT |
-| Kiểm thử ràng buộc | NHAP_MUA thiếu đơn giá bị chặn; QC quá số bị chặn; transaction rollback khi lỗi |
-| Kiểm thử phân quyền | Mỗi vai trò chỉ vào đúng chức năng cho phép |
 
-- Ghi lại **bảng ca kiểm thử** (mã, mô tả, dữ liệu vào, kết quả mong đợi, thực tế, đạt/không).
+### 1.1. Các lớp kiểm thử
+
+| Lớp | Công cụ / file | Số ca | Kiểm cái gì |
+|---|---|---:|---|
+| Ràng buộc CSDL + thuật toán | `DATN/sql/test_schema.sql` (`npm run db:kiemthu`) | 47 | Gọi **thẳng SQL**, bỏ qua backend: CHECK, FK, UNIQUE, thẻ kho liên hoàn, bóc tách, sinh mã |
+| Kiểm thử chấp nhận | `backend/tests/mod*.test.js` (`node:test` + `supertest`, CSDL thật `QLSX_XuongGT_Test`) | 124 AC | Mỗi AC Given–When–Then của B3 có ít nhất một ca mang đúng mã AC trong tên |
+| Chức năng chi tiết + nền | cùng các file trên, `nen.test.js`, `loi.test.js` | ~110 | Từng chức năng F*x.y* của B5, ánh xạ lỗi, model khớp bảng, toàn vẹn kho (K4) |
+| Ma trận phân quyền | `tests/k7.maTranPhanQuyen.test.js` *(mới — M8)* | 64 | **Mọi** route × 5 vai trò, so với bảng M0 mục 4.1 (mục 1.4) |
+| Bảo mật | `tests/baoMat.test.js` *(mới — M8)* | 4 | Chèn SQL, token giả, tiêu đề HTTP (mục 2.1) |
+| Hiệu năng | `tests/hieuNang/doHieuNang.js` (`npm run test:hieunang`) *(mới — M8)* | 22 thao tác | Dữ liệu cỡ thật của xưởng trên CSDL riêng (mục 1.5) |
+| Giao diện | trình duyệt, theo 4 luồng B4 | — | Mục 4 |
+
+Toàn bộ ca API chạy **tuần tự trên một CSDL SQL Server thật** tạo mới từ `schema.sql` mỗi lần `npm test` (khoảng 20 giây) —
+không dùng CSDL giả lập trong bộ nhớ, vì phần lớn quy tắc nghiệp vụ nằm ở ràng buộc và hàm SQL.
+
+### 1.2. Kết quả theo chỉ số B1
+
+| # | Chỉ số | Mục tiêu (B1) | Kết quả | Bằng chứng |
+|---|---|---|---|---|
+| K1 | Chức năng | 26 story / 124 AC đạt | ✅ **124/124 AC** — 26/26 story | `M8-bang-ca-kiem-thu.md` mục 1–2 |
+| K2 | Đúng số liệu bóc tách | Khớp 100 % tính tay (BOM 3 cấp, vật tư dùng chung) | ✅ US-QD-02 AC1–AC3 + ca CSDL 22, 25, 26 (KH2 phải mua thêm đúng 88 kg keo) | mục 2 (US-QD-02) và mục 4 |
+| K3 | Đúng giá vốn | Lệch 0 đ; xuất hết tồn → giá trị tồn = 0 | ✅ US-TK-01, TK-02 + 5 ca đơn vị `tinhGiaVon()` | mục 2 (US-TK-01, 02), mục 3 |
+| K4 | Toàn vẹn kho | Tồn kho = tồn sau ở dòng thẻ kho cuối; không mã nào âm | ✅ 0 mã lệch trên CSDL kiểm thử **và** trên CSDL hiệu năng (490 mã, ~2.400 dòng thẻ kho sinh qua API) | mục 3 (K4) · `M8-do-hieu-nang.md` |
+| K5 | Ràng buộc CSDL | Dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | ✅ **47/47** | `M8-bang-ca-kiem-thu.md` mục 4 |
+| K6 | Hiệu năng | Bóc tách 1 kế hoạch < 3 s; mở danh sách 1.000 phiếu < 2 s | ✅ bóc tách p95 ≈ **0,05 s**; danh sách p95 ≈ **0,01 s** | `M8-do-hieu-nang.md` |
+| K7 | Bảo mật | 0 chức năng gọi được bằng vai trò sai | ✅ **0** — 62 route cần đăng nhập × 5 vai trò = 310 lượt gọi đúng ma trận; cả 62 route chưa đăng nhập → 401 (2 route công khai: đăng nhập, `/api/health`) | mục 1.4 |
+
+### 1.3. Bảng ca kiểm thử sinh tự động
+
+`npm run test:baocao` (trong `backend`) làm ba việc rồi ghi ra `M8-bang-ca-kiem-thu.md`:
+
+1. Tạo lại CSDL kiểm thử, chạy toàn bộ ca API với **reporter riêng** `tests/helpers/baoCaoJson.js` → `kiem-thu/ket-qua-api.json`
+   (mỗi ca: đường dẫn `describe › it`, đạt / hỏng, thời gian, lỗi).
+2. Chạy `test_schema.sql` bằng `chay-sql.ps1 -XuatJson` → `kiem-thu/ket-qua-csdl.json`.
+3. `kiem-thu/bang-ca-kiem-thu.mjs` đọc **B3** (124 AC Given–When–Then), ghép với kết quả theo mã AC trong tên ca, sinh bảng:
+   *AC · loại · dữ liệu vào (Given + When) · kết quả mong đợi (Then) · ca kiểm thử · thực tế* — đúng mẫu bảng ca kiểm thử của báo cáo.
+
+AC nào chưa có ca → hiện "⚠️ Chưa có ca"; ca ghi mã AC không có trong B3 → cảnh báo. Sửa B3 hay thêm ca chỉ cần chạy lại lệnh.
+
+### 1.4. Ma trận phân quyền tự động (K7)
+
+Trước M8, phân quyền được kiểm theo từng module (mỗi file vài route). M8 kiểm **toàn bộ** một lần, với hai điểm thiết kế:
+
+- **Bảng M0 mục 4.1 chính là dữ liệu kiểm thử.** Test đọc thẳng bảng Markdown (mỗi dòng một mã `P01…P26`, cột ✓ theo 5 vai trò),
+  gắn từng route vào một mã, rồi gọi route bằng cả 5 vai trò: không có ✓ → phải **403**; có ✓ → không được 401 / 403 / 5xx.
+- **Danh sách route lấy từ chính app** (route khai báo trên `app` + `app.use('/api/…', router)` trong `app.js` + stack của từng router), không gõ tay.
+  Thêm route mà quên gắn mã, gắn mã cho route không tồn tại, hay dòng M0 không có route nào (trừ dòng ghi *chưa làm*) → **đỏ**.
+
+Ca phân quyền **không ghi dữ liệu**: id = 999999 (không có) + thân rỗng / sai → vai trò được phép dừng ở 400 / 404; test còn
+khẳng định mọi request không phải GET của vai trò được phép đều trả 4xx.
+
+**Phát hiện khi làm:** bảng M0 cũ (17 dòng) thiếu 9 nhóm chức năng có thật (đổi mật khẩu, xem kho / tổ / công ty, xem kế hoạch,
+xem chi tiết lệnh, xoá lệnh, xem phiếu kho, xoá đối tác…) và có dòng "import BOM" không còn route → bổ sung thành 26 dòng có mã.
+Chú thích đầu 3 file route vẫn ghi "xem: mọi vai trò" (đúng trước v6) → sửa thành "4 vai trò văn phòng". Backend **không** lệch quyền ở route nào.
+
+### 1.5. Hiệu năng (K6)
+
+`npm run test:hieunang` tạo CSDL riêng `QLSX_XuongGT_HieuNang_Test`, **sinh dữ liệu cỡ thật của xưởng qua chính API** (830 mã hàng,
+BOM 3 cấp 234 định mức, ~1.000 phiếu nhập – xuất trải 12 tháng, 1.000 phiếu đề nghị, 21 kế hoạch đang mở) rồi đo 22 thao tác,
+mỗi thao tác 1 lần khởi động + 20 lần đo, so ngưỡng với **p95**. Kết quả: [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md).
+
+- Bóc tách nặng nhất (80 thành phẩm cùng lúc, nổ tới NVL gốc, trừ cam kết 20 kế hoạch) vẫn ≈ 0,1 s: thuật toán là CTE đệ quy
+  **trong SQL Server** (`bom_mrp.sql`), một lần gọi, không vòng lặp gọi CSDL từ Node.
+- Danh sách phân trang ≈ 0,01 s bất kể 1.000 phiếu: chỉ lấy 20 dòng + một câu đếm.
+- Chậm nhất là *lưu kế hoạch* (≈ 0,1 s — bóc tách cả hai cấp rồi ghi nhu cầu trong một transaction).
+
+Giới hạn của phép đo: một người dùng, CSDL cùng máy, đo trọn request HTTP nhưng chưa tính thời gian trình duyệt vẽ bảng;
+chưa đo tải đồng thời (xưởng có khoảng 5–10 người dùng, khác xa ngưỡng gây nghẽn của SQL Server).
+
+**Phát hiện khi đo — độ ổn định khi chạy lâu.** Bản đầu của script gọi API bằng `supertest` như các file kiểm thử (khách và máy chủ
+**chung một tiến trình** node). Qua vài nghìn request liên tiếp, tiến trình thỉnh thoảng **sập ở tầng native** (mã `0xC0000409`,
+không kịp in lỗi), mỗi lần ở một chỗ khác nhau. Để biết lỗi ở phía nào, chạy backend `node server.js` ở **tiến trình riêng** rồi bắn
+8.000 request liên tục từ tiến trình khác → backend **không sập**. Script đo vì vậy chuyển sang đúng cách hệ thống chạy thật:
+tự khởi động backend riêng (cổng 5099), đo bằng `fetch` qua HTTP thật; mỗi lần đo backend xử lý thêm khoảng 3.500 request đọc / ghi
+và vẫn chạy ổn. Bộ `npm test` không bị ảnh hưởng: mỗi file kiểm thử là một tiến trình riêng, chỉ vài trăm request.
+
+### 1.6. Bộ kiểm thử có bắt được lỗi thật không? (kiểm thử đột biến)
+
+Đạt 100 % chưa chứng minh được ca kiểm thử *có răng*. Vì vậy cố ý cài lỗi vào mã rồi chạy lại — ca phải đỏ đúng chỗ, xong trả mã về:
+
+| Lỗi cài vào | Ca đỏ | Khi nào |
+|---|---|---|
+| Bỏ lọc "tổ mình" ở danh sách phiếu đề nghị | US-TT-02 AC1 | Q3 (M2 mục 6) |
+| Cho tổ trưởng gửi `?toSanXuatId=` tổ khác ở tiến độ tổ | US-TT-03 AC3 | Q3 |
+| Thêm `QA_QC` vào quyền xem phiếu kho + thêm 1 route không khai quyền | 3 ca K7 (đúng 2 route bị nới + ca "quên khai quyền") | M8 |
+| Ghép thẳng từ khoá vào câu SQL ở trang tồn kho | ca chèn SQL của `baoMat.test.js` | M8 |
 
 ## 2. Hoàn thiện
-- Xử lý lỗi biên, thông báo thân thiện, kiểm tra dữ liệu đầu vào.
-- Rà bảo mật: tham số hoá truy vấn (chống SQL Injection), Helmet, CORS, rate-limit login.
+
+### 2.1. Rà soát bảo mật
+
+| Nguy cơ | Biện pháp | Ca kiểm thử |
+|---|---|---|
+| Chèn SQL (SQL Injection) | Mọi giá trị người dùng đi qua **tham số** (`:ten` của Sequelize; danh sách thành phẩm gửi một chuỗi JSON rồi `OPENJSON` trong SQL). Các đoạn SQL ghép động chỉ ghép **hằng số trong mã** (đã soát toàn bộ `controllers`, `services`) | `baoMat.test.js`: 3 chuỗi tấn công × 5 API tìm kiếm → 0 dòng, số bảng / dòng không đổi |
+| Ký tự đặc biệt của `LIKE` | `mauLike()` thoát `%`, `_`, `[` | `mod2.hangHoa` |
+| Vượt quyền | `protect` + `authorizeRoles` / `vanPhong` ở **mọi** route; phạm vi tổ trưởng kiểm theo dòng dữ liệu | K7 (64 ca) + US-TT-01…03 |
+| Giả / sửa token | JWT ký HS256 bằng `JWT_SECRET` ngẫu nhiên 48 byte; mỗi request đọc lại tài khoản (khoá là mất quyền ngay) | khoá khác, `alg: none`, người không tồn tại → 401 |
+| Dò mật khẩu | 100 lần / 15 phút / IP ở `/login`; cùng một câu báo cho sai email và sai mật khẩu; bcrypt salt 10 | US-CH-01 AC2, AC4 |
+| Lộ thông tin | `NODE_ENV=production` ẩn lỗi gốc; không bao giờ trả cột `matKhau` | `loi.test.js`, US-AD-01 |
+| Gọi API từ trang lạ (CORS) | Chỉ nhận nguồn trong `CORS_ORIGINS` | `nen.test.js` |
+| Tiêu đề HTTP | Helmet: `nosniff`, chặn nhúng khung, Content-Security-Policy, ẩn `X-Powered-By` | `baoMat.test.js` |
+| Thân request quá lớn | `express.json({ limit: '1mb' })` | `loi.test.js` |
+| Chèn mã vào giao diện (XSS) | React tự thoát chuỗi; không có `dangerouslySetInnerHTML`; logo chỉ nhận `http(s)` / ảnh base64 | F2.4 (`mod2.danhMuc`) |
+| Bí mật cấu hình | `.env` không lên Git (chỉ `.env.example`); mật khẩu CSDL + `JWT_SECRET` sinh ngẫu nhiên; login `qlsx_app` chỉ đọc / ghi / EXECUTE | `git ls-files` chỉ có 2 file `.env.example` |
+| Kiểm thử phá CSDL thật | `config/db.js` từ chối CSDL không kết thúc bằng `_Test` khi chạy kiểm thử | `nen.test.js` |
+
+### 2.2. Thư viện phụ thuộc (`npm audit`, 03/11/2026)
+
+| Gói | Mức | Thuộc | Áp dụng cho hệ thống? |
+|---|---|---|---|
+| `proxy-addr` (qua Express) | critical | backend | **Không** — chỉ khi bật `trust proxy` với dải mạng; app không bật |
+| `@azure/msal-node` (qua `tedious`) | high | backend | **Không** — chỉ dùng khi đăng nhập CSDL bằng Azure AD; app dùng login SQL |
+| `body-parser` (qua Express) | high | backend | Có, mức thấp — DoS bằng thân request nén; ứng dụng chạy trong mạng nội bộ xưởng |
+| `qs` | moderate | backend | Gần như không — Express 5 đọc query bằng bộ "simple", app không dùng `urlencoded` |
+| `morgan` | moderate | backend | Không ở bản chạy thật — chỉ bật khi `NODE_ENV=development` |
+| `uuid` (qua Sequelize) | moderate | backend | **Không** — lỗi chỉ xảy ra khi truyền tham số `buf`, Sequelize không dùng |
+| `react-router` | high | frontend | Phần lớn thuộc chế độ SSR / RSC — app là SPA khai báo; điều hướng chỉ tới đường dẫn nội bộ |
+| `vite`, `eslint`, `postcss`, `babel`… (16 gói) | low – high | frontend | **Chỉ máy lập trình** — không có trong bản build gửi tới trình duyệt |
+
+`npm audit fix` (không `--force`) nâng được các gói trên trong phạm vi phiên bản cho phép, trừ `uuid` (đề nghị *hạ* Sequelize về 3.x — vô lý).
+⏳ **Chờ SV quyết định** có chạy hay không (đổi `package-lock.json` → chạy lại toàn bộ kiểm thử + build sau khi nâng).
+
+### 2.3. Chất lượng mã giao diện (ESLint)
+
+Bản gốc của xưởng chưa từng chạy lint. Trước M8: **91 lỗi, 15 cảnh báo** — sửa 18 lỗi có thể ảnh hưởng người dùng, còn **73**:
+
+| Đã sửa | Vì sao |
+|---|---|
+| 13 × `static-components` — `SettingsPage` tạo component `StatCard`, `Row` **trong lúc render** | React dựng lại từ đầu mỗi lần vẽ (mất trạng thái nếu có ô nhập) → đưa ra cấp module |
+| 4 × `no-empty` — khối `catch {}` rỗng ở phiếu đề nghị / QC | Lỗi tải danh mục hàng hoá / tổ / kho bị nuốt → ô chọn trống không rõ lý do. Nay báo lỗi; 3 chỗ nguồn phụ ghi rõ vì sao bỏ qua |
+| 1 × `no-irregular-whitespace` — `docCSV.js` | Ký tự BOM viết thẳng trong regex (vô hình khi đọc mã) → viết `﻿` |
+
+Còn lại (không gây lỗi chạy, thừa hưởng từ bản gốc): 45 biến / import không dùng, 20 `immutability` (hàm được `useEffect` gọi
+khai báo *sau* `useEffect` — chạy đúng vì effect chạy sau khi render xong), 7 `set-state-in-effect`, 15 cảnh báo phụ thuộc `useEffect`
+(cố ý "chỉ tải một lần"). Build (`npm run build`) thành công; gói JS 599 KB (150 KB nén).
+
+### 2.4. Các chỗ khác sửa trong M8
+
+- `test_schema.sql`: chi tiết lỗi cắt ở 90 ký tự làm mất tên ràng buộc (vd chỉ mục `UX_BOM_…`) → 200 ký tự.
+- Số liệu cũ trong tài liệu: B1 K1 (23 story / 107 AC → 26 / 124), B5 (23 story / 32 chức năng → 26 / 33), phần mở đầu SRS,
+  M1 và `DATABASE.md` (36/36 → 47/47).
+
+### 2.5. Hạn chế còn lại (trình bày thẳng với hội đồng)
+
+| Hạn chế | Lý do / hướng xử lý |
+|---|---|
+| JWT sống 30 ngày, không thu hồi được | Theo bản gốc (SRS D10). Khoá tài khoản vẫn có hiệu lực ngay vì mỗi request đọc lại tài khoản |
+| Chưa giới hạn tần suất cho mọi route (chỉ `/login`) | Mạng nội bộ, người dùng đã đăng nhập; thêm `express-rate-limit` chung nếu đưa ra Internet |
+| Chưa có HTTPS | Chạy trong LAN xưởng; ra Internet thì đặt sau reverse proxy có chứng chỉ |
+| Chưa sao lưu tự động | SQL Server Express không có SQL Agent → dùng Task Scheduler gọi `BACKUP DATABASE` |
+| Tab *Tổng hợp vật tư* (P15) | Mở rộng ngoài phạm vi (SRS 0.4), tab đang ẩn |
+| Chưa đo tải đồng thời | Xem mục 1.5 |
 
 ## 3. Triển khai
-- **Cài đặt CSDL**: chạy `schema.sql` + seed.
-- **Backend**: cấu hình `.env`, `npm install`, chạy server.
-- **Frontend**: `npm run build` → phục vụ tĩnh, hoặc chạy dev.
-- Viết **hướng dẫn cài đặt** (README triển khai) cho hội đồng dựng lại.
 
-## 4. Nội dung cho báo cáo
-- [ ] Bảng ca kiểm thử + kết quả
-- [ ] Ảnh chụp màn hình các chức năng
-- [ ] Hướng dẫn cài đặt & cấu hình
+Hướng dẫn từng bước cho hội đồng: [`HUONG-DAN-CAI-DAT.md`](HUONG-DAN-CAI-DAT.md) (yêu cầu máy, bật TCP 1433 + đăng nhập hỗn hợp,
+cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự cố thường gặp). README ở thư mục gốc dẫn tới hướng dẫn này.
+
+| Lệnh (trong `backend`) | Việc |
+|---|---|
+| `npm run db:login` | Tạo `.env` + login SQL `qlsx_app` (chạy lại không đổi mật khẩu — đã kiểm: mã băm `.env` trước / sau như nhau) |
+| `npm run db:demo` *(mới)* | Xoá và tạo lại CSDL chính `QLSX_XuongGT` với dữ liệu mẫu — cài lần đầu hoặc đưa dữ liệu demo về ban đầu |
+| `npm test` · `npm run db:kiemthu` | Toàn bộ ca API · ràng buộc CSDL |
+| `npm run test:baocao` *(mới)* | Như `npm test` + sinh `M8-bang-ca-kiem-thu.md` |
+| `npm run test:hieunang` *(mới)* | Sinh dữ liệu cỡ thật + đo → `M8-do-hieu-nang.md` |
+
+Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổng 5175 (thêm `preview` vào `vite.config.js` cho khớp CORS).
+
+## 4. Rà soát giao diện theo luồng B4 + ảnh chụp ⏳
+
+Đi lại trên trình duyệt 4 luồng của B4 bằng đúng tài khoản demo, chụp ảnh lưu `DATN/anh-giao-dien/` (đánh số theo thứ tự):
+
+| Luồng | Màn hình cần chụp |
+|---|---|
+| UF1a Đăng nhập | Trang đăng nhập · báo sai mật khẩu · menu theo từng vai trò (5 ảnh) |
+| UF1b Phiên làm việc | Đổi mật khẩu · tài khoản bị khoá giữa phiên → về trang đăng nhập |
+| UF2 Kế hoạch + bóc tách | Lập kế hoạch → bảng bóc tách (cần mua thêm) → gửi duyệt → Quản trị duyệt |
+| UF3 Nghiệm thu QC | Phát lệnh → cập nhật tiến độ (Chờ QC) → phiếu QC đầu ra → lệnh Hoàn thành |
+| Bổ sung (M2–M6) | Danh sách tài khoản + form sửa · BOM đa cấp · phiếu đề nghị + phiếu in A4 · tồn kho / thẻ kho / báo cáo NXT · trang chủ · tiến độ tổ |
+
+## 5. Giải thích để phản biện
+
+1. **Vì sao bảng ca kiểm thử sinh tự động mà không lập bằng Excel?** — Bảng gõ tay dễ lệch với mã: sửa một AC hay một ca là
+   bảng sai mà không ai biết. Ở đây cột "thực tế" là kết quả của lần chạy thật, cột "mong đợi" lấy nguyên văn từ B3 — chạy lại một lệnh là đồng bộ.
+2. **100 % đạt có nghĩa là không còn lỗi?** — Không. Nó chỉ nói các tình huống đã đặc tả đều chạy đúng. Để chứng minh ca kiểm thử
+   thật sự bắt được lỗi, đã cài lỗi có chủ đích (mục 1.6) — mỗi lần đều có ca đỏ đúng chỗ.
+3. **Vì sao lấy bảng phân quyền trong tài liệu làm dữ liệu kiểm thử?** — Để tài liệu và mã không thể lệch nhau. Nếu chính bảng M0
+   sai nghiệp vụ thì test vẫn xanh — nên bảng M0 được duyệt cùng B3 / B5, và mỗi lần sửa quyền phải sửa cả hai nơi (test buộc điều đó).
+4. **Đo bằng `supertest` trên cùng máy có phản ánh người dùng thật?** — Đo trọn request (Express + Sequelize + SQL Server) nên phản ánh
+   phần máy chủ; chưa gồm mạng LAN (vài ms) và trình duyệt vẽ bảng 20 dòng. Ngưỡng B1 là giây, kết quả là hàng chục mili-giây — còn dư rất xa.
+5. **Vì sao so ngưỡng với p95 chứ không phải trung bình?** — Trung bình che lần chậm bất thường; p95 nghĩa là 19/20 lần đo nhanh hơn ngưỡng.
+6. **Còn 8 lỗ hổng `npm audit` ở backend thì sao?** — Đã đánh giá từng gói (mục 2.2): 3 gói không áp dụng với cấu hình của app,
+   phần còn lại là DoS / ghi log trong mạng nội bộ. Có thể nâng bằng `npm audit fix` không phá vỡ phiên bản.
+7. **Vì sao còn 73 lỗi lint?** — Đều là kiểu viết thừa hưởng từ bản gốc, không gây lỗi chạy (mục 2.3). Lỗi có thể ảnh hưởng người dùng đã sửa;
+   sửa hàng loạt 73 chỗ ở 15 trang có rủi ro làm hỏng giao diện đã kiểm thử, không đáng ở giai đoạn này.
+
+## 6. Nội dung cho báo cáo
+- [x] Bảng ca kiểm thử + kết quả (`M8-bang-ca-kiem-thu.md`)
+- [x] Kết quả đo theo chỉ số K1–K7 (mục 1.2) + đo hiệu năng (`M8-do-hieu-nang.md`)
+- [x] Rà soát bảo mật (mục 2.1–2.2)
+- [x] Hướng dẫn cài đặt & cấu hình (`HUONG-DAN-CAI-DAT.md`)
+- [ ] Ảnh chụp màn hình các chức năng (mục 4)

@@ -168,7 +168,9 @@ const QAQCPage = () => {
         const ds = Array.isArray(d) ? d : (d.data || []);
         setDsNCC(ds.filter(x => x.loaiDoiTac === 'NCC' && x.trangThai !== false));
       }
-    } catch {}
+    } catch {
+      // im lặng: chỉ là nguồn cho ô chọn phiếu liên kết / nhà cung cấp
+    }
   };
 
   useEffect(() => { fetchList(1); fetchHangHoa(); fetchLenhSX(); }, []);

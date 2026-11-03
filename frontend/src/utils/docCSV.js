@@ -6,7 +6,7 @@
 
 // → [{ dong, cot: [...] }] — `dong` là số dòng trong file nơi bản ghi BẮT ĐẦU (để báo lỗi đúng dòng)
 export function docCSV(vanBan) {
-  const s = String(vanBan ?? '').replace(/^﻿/, '');
+  const s = String(vanBan ?? '').replace(/^\uFEFF/, '');
   const dongDau = s.split(/\r?\n/, 1)[0] ?? '';
   const phanCach = (dongDau.match(/;/g)?.length ?? 0) > (dongDau.match(/,/g)?.length ?? 0) ? ';' : ',';
 

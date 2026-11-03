@@ -62,26 +62,40 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 
 ### 4.1 Ma trận phân quyền (theo `backend/routes`)
 
-| Chức năng | ADMIN | QUAN_DOC | THU_KHO | QA_QC | TO_TRUONG |
-|---|:-:|:-:|:-:|:-:|:-:|
-| Xem hàng hoá (danh sách để chọn) | ✓ | ✓ | ✓ | ✓ | ✓ *(không kèm giá vốn)* |
-| Xem tồn kho, báo cáo, dashboard, BOM, đối tác | ✓ | ✓ | ✓ | ✓ | |
-| Thêm/sửa/xoá hàng hoá, import giá vốn | ✓ | | | | |
-| Thêm/sửa đối tác | ✓ | | ✓ | | |
-| Kho, tổ sản xuất, cấu hình công ty, tài khoản | ✓ | | | | |
-| Thêm/sửa BOM, import BOM | ✓ | ✓ | | | |
-| Xoá BOM | ✓ | | | | |
-| Lập / sửa / xoá kế hoạch, bóc tách | ✓ | ✓ | | | |
-| Duyệt kế hoạch (đổi trạng thái) | ✓ | | | | |
-| Tổng hợp nhu cầu vật tư | ✓ | ✓ | ✓ | | |
-| Phát lệnh, cập nhật tiến độ | ✓ | ✓ | | | |
-| Xem danh sách lệnh SX | ✓ | ✓ | ✓ | ✓ | |
-| Xem tiến độ tổ (F6.4) | ✓ | ✓ | | | ✓ *(tổ mình)* |
-| Phiếu nhập/xuất kho (tạo) | ✓ | | ✓ | | |
-| Phiếu kiểm tra chất lượng | ✓ | | | ✓ | |
-| Lập phiếu đề nghị | ✓ | ✓ | ✓ | | ✓ *(xuất NVL / trả lại, tổ mình)* |
-| Xem / theo dõi phiếu đề nghị | ✓ | ✓ | ✓ | ✓ | ✓ *(tổ mình)* |
-| Duyệt / từ chối / hoàn tất phiếu đề nghị | ✓ | | ✓ | | |
+> Bảng này **là dữ liệu kiểm thử**: `backend/tests/k7.maTranPhanQuyen.test.js` đọc thẳng bảng dưới đây, gắn từng route
+> của app vào một mã P.., rồi gọi route đó bằng cả 5 vai trò — vai trò không có ✓ phải nhận **403**, vai trò có ✓ không được nhận 403.
+> Thêm route mà quên gắn mã, hoặc sửa bảng mà quên sửa backend (hay ngược lại) → kiểm thử đỏ (chỉ số K7, M8).
+
+| Mã | Chức năng | ADMIN | QUAN_DOC | THU_KHO | QA_QC | TO_TRUONG |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| P01 | Đổi mật khẩu, cập nhật họ tên của chính mình | ✓ | ✓ | ✓ | ✓ | ✓ |
+| P02 | Tài khoản người dùng (tạo, sửa, khoá, xoá) | ✓ | | | | |
+| P03 | Xem hàng hoá (danh sách để chọn) | ✓ | ✓ | ✓ | ✓ | ✓ *(không kèm giá vốn)* |
+| P04 | Thêm/sửa/xoá hàng hoá, import giá vốn | ✓ | | | | |
+| P05 | Xem kho, tổ sản xuất, thông tin công ty | ✓ | ✓ | ✓ | ✓ | ✓ |
+| P06 | Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống | ✓ | | | | |
+| P07 | Xem tồn kho, báo cáo, dashboard, BOM, đối tác | ✓ | ✓ | ✓ | ✓ | |
+| P08 | Thêm/sửa đối tác | ✓ | | ✓ | | |
+| P09 | Xoá đối tác | ✓ | | | | |
+| P10 | Thêm/sửa BOM | ✓ | ✓ | | | |
+| P11 | Xoá BOM | ✓ | | | | |
+| P12 | Xem kế hoạch sản xuất | ✓ | ✓ | ✓ | ✓ | |
+| P13 | Lập / sửa / xoá kế hoạch, bóc tách | ✓ | ✓ | | | |
+| P14 | Duyệt kế hoạch (đổi trạng thái) | ✓ | | | | |
+| P15 | Tổng hợp nhu cầu vật tư *(mở rộng — chưa làm, không có route)* | ✓ | ✓ | ✓ | | |
+| P16 | Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh | ✓ | ✓ | | | |
+| P17 | Xem danh sách lệnh SX | ✓ | ✓ | ✓ | ✓ | |
+| P18 | Xem chi tiết lệnh SX | ✓ | ✓ | ✓ | | |
+| P19 | Xoá lệnh SX | ✓ | | | | |
+| P20 | Xem tiến độ tổ (F6.4) | ✓ | ✓ | | | ✓ *(tổ mình)* |
+| P21 | Xem phiếu nhập/xuất kho | ✓ | ✓ | ✓ | | |
+| P22 | Phiếu nhập/xuất kho (tạo) | ✓ | | ✓ | | |
+| P23 | Phiếu kiểm tra chất lượng | ✓ | | | ✓ | |
+| P24 | Lập phiếu đề nghị | ✓ | ✓ | ✓ | | ✓ *(xuất NVL / trả lại, tổ mình)* |
+| P25 | Xem / theo dõi phiếu đề nghị | ✓ | ✓ | ✓ | ✓ | ✓ *(tổ mình)* |
+| P26 | Duyệt / từ chối / hoàn tất phiếu đề nghị | ✓ | | ✓ | | |
+
+*Đăng nhập* (`POST /api/auth/login`) là route công khai duy nhất — không nằm trong bảng; mọi route khác chưa đăng nhập → **401**.
 
 > **Tổ trưởng (v6):** phân quyền theo vai trò ở route **chưa đủ** — hai tổ trưởng cùng vai trò nhưng khác tổ. Phạm vi "tổ mình"
 > kiểm thêm theo **dòng dữ liệu** trong controller (`phieuDeNghiController`: lọc danh sách, chặn xem / sửa / liên kết phiếu tổ khác;

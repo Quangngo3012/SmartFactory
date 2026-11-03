@@ -402,6 +402,21 @@ const TaiKhoanTab = ({ jsonHdrs, user, login, userInfo }) => {
 };
 
 // ─────────────────────────── TAB 4: THÔNG TIN HỆ THỐNG ───────────────────────────
+// Khai báo ngoài HeThongTab: component tạo trong lúc render bị React dựng lại từ đầu mỗi lần vẽ
+const StatCard = ({ label, value, color }) => (
+  <div className="glass-panel" style={{ padding: '1.25rem', borderRadius: '12px', flex: 1, minWidth: '150px' }}>
+    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>{label}</div>
+    <div style={{ fontSize: '1.6rem', fontWeight: 'bold', color: color || 'var(--text-primary)' }}>{value}</div>
+  </div>
+);
+
+const Row = ({ icon, label, value, valueColor }) => (
+  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid var(--glass-border)' }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}>{icon} {label}</span>
+    <span style={{ fontWeight: 600, color: valueColor || 'var(--text-primary)' }}>{value}</span>
+  </div>
+);
+
 const HeThongTab = ({ hdrs }) => {
   const [info, setInfo] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -426,20 +441,6 @@ const HeThongTab = ({ hdrs }) => {
 
   if (loading) return <div className="glass-panel" style={{ padding: '3rem', borderRadius: '12px', textAlign: 'center', color: 'var(--text-secondary)' }}>Đang tải...</div>;
   if (!info) return null;
-
-  const StatCard = ({ label, value, color }) => (
-    <div className="glass-panel" style={{ padding: '1.25rem', borderRadius: '12px', flex: 1, minWidth: '150px' }}>
-      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>{label}</div>
-      <div style={{ fontSize: '1.6rem', fontWeight: 'bold', color: color || 'var(--text-primary)' }}>{value}</div>
-    </div>
-  );
-
-  const Row = ({ icon, label, value, valueColor }) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.85rem 0', borderBottom: '1px solid var(--glass-border)' }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}>{icon} {label}</span>
-      <span style={{ fontWeight: 600, color: valueColor || 'var(--text-primary)' }}>{value}</span>
-    </div>
-  );
 
   // F2.5 (SRS Bước 5): { phienBan, csdl: { ketNoi, ten, mayChu, phienBanSQLServer, banSQLServer }, soLieu: {…} }
   const dbOk = info.csdl?.ketNoi === true;

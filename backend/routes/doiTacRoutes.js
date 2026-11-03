@@ -1,4 +1,4 @@
-// MOD-2 · /api/doitac — xem: mọi vai trò; thêm / sửa: ADMIN, THU_KHO; xoá: ADMIN (SRS F2.3).
+// MOD-2 · /api/doitac — xem: 4 vai trò văn phòng (không có tổ trưởng); thêm / sửa: ADMIN, THU_KHO; xoá: ADMIN (SRS F2.3).
 import express from 'express';
 import { doiTac } from '../controllers/danhMucController.js';
 import { protect, admin, authorizeRoles, vanPhong } from '../middleware/authMiddleware.js';

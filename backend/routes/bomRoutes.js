@@ -1,4 +1,4 @@
-// MOD-3 · /api/bom — xem: mọi vai trò; lưu: ADMIN, QUAN_DOC; xoá: ADMIN (SRS F3.1).
+// MOD-3 · /api/bom — xem: 4 vai trò văn phòng (không có tổ trưởng); lưu: ADMIN, QUAN_DOC; xoá: ADMIN (SRS F3.1).
 import express from 'express';
 import { getDanhSachBOM, getChiTietBOM, luuDinhMucBOM, xoaBOM } from '../controllers/bomController.js';
 import { protect, admin, authorizeRoles, vanPhong } from '../middleware/authMiddleware.js';

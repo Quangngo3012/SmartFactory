@@ -1,0 +1,3327 @@
+{
+ "thoiDiem": "2026-11-03T07:27:17.965Z",
+ "node": "v24.15.0",
+ "ketQua": [
+  {
+   "file": "baoMat.test.js",
+   "duongDan": [
+    "M8 · Bảo mật — chèn SQL qua ô tìm kiếm / tham số",
+    "từ khoá chứa câu SQL → được hiểu là chữ thường: không lỗi, không trả thêm dòng, không bảng nào bị xoá"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 231,
+   "loi": null
+  },
+  {
+   "file": "baoMat.test.js",
+   "duongDan": [
+    "M8 · Bảo mật — chèn SQL qua ô tìm kiếm / tham số",
+    "mã hàng hoá / email chứa câu SQL → 404 / 401 như dữ liệu sai bình thường"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 11,
+   "loi": null
+  },
+  {
+   "file": "baoMat.test.js",
+   "duongDan": [
+    "M8 · Bảo mật — token giả và tiêu đề HTTP",
+    "token tự ký bằng khoá khác, token alg \"none\", token của tài khoản không tồn tại → 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 11,
+   "loi": null
+  },
+  {
+   "file": "baoMat.test.js",
+   "duongDan": [
+    "M8 · Bảo mật — token giả và tiêu đề HTTP",
+    "Helmet: chặn đoán kiểu nội dung, chặn nhúng khung, có chính sách nội dung; không lộ \"X-Powered-By: Express\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 3,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "mọi route của app đều có mã trong ma trận, mỗi mã đều có trong bảng M0 — không route nào \"quên\" khai quyền"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 1,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "chưa đăng nhập → 401 ở mọi route trừ /login"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 130,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/auth/profile · P01 Đổi mật khẩu, cập nhật họ tên của chính mình → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 22,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/auth/doi-mat-khau · P01 Đổi mật khẩu, cập nhật họ tên của chính mình → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/auth/register · P02 Tài khoản người dùng (tạo, sửa, khoá, xoá) → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 18,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/auth/users · P02 Tài khoản người dùng (tạo, sửa, khoá, xoá) → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/auth/users/:id · P02 Tài khoản người dùng (tạo, sửa, khoá, xoá) → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/auth/users/:id · P02 Tài khoản người dùng (tạo, sửa, khoá, xoá) → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/auth/users/:id/status · P02 Tài khoản người dùng (tạo, sửa, khoá, xoá) → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/hanghoa · P03 Xem hàng hoá (danh sách để chọn) → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 39,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/hanghoa · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/hanghoa/import-gia · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/hanghoa/:id · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/hanghoa/:id · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/kho · P05 Xem kho, tổ sản xuất, thông tin công ty → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 24,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/kho · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/kho/:id · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/kho/:id · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/tosanxuat · P05 Xem kho, tổ sản xuất, thông tin công ty → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 22,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/tosanxuat · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/tosanxuat/:id · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/tosanxuat/:id · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/doitac · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/doitac · P08 Thêm/sửa đối tác → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/doitac/:id · P08 Thêm/sửa đối tác → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 24,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/doitac/:id · P09 Xoá đối tác → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/cauhinh/system-info · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 28,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/cauhinh · P05 Xem kho, tổ sản xuất, thông tin công ty → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 29,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/cauhinh · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 15,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/phieunhapxuat · P21 Xem phiếu nhập/xuất kho → được: ADMIN, QUAN_DOC, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 30,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/phieunhapxuat · P22 Phiếu nhập/xuất kho (tạo) → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/phieunhapxuat/:id · P21 Xem phiếu nhập/xuất kho → được: ADMIN, QUAN_DOC, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 25,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/bom · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 34,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/bom · P10 Thêm/sửa BOM → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/bom/:id · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 24,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/bom/:id · P11 Xoá BOM → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 22,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/khsx/boc-tach · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/khsx · P12 Xem kế hoạch sản xuất → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 35,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/khsx · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PATCH /api/khsx/:id/status · P14 Duyệt kế hoạch (đổi trạng thái) → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/khsx/:id · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 24,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/khsx/:id · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/lenhsx · P17 Xem danh sách lệnh SX → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 26,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/lenhsx · P16 Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PATCH /api/lenhsx/:id/tiendo · P16 Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 15,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PATCH /api/lenhsx/:id/trangthai · P16 Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/lenhsx/:id · P18 Xem chi tiết lệnh SX → được: ADMIN, QUAN_DOC, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 22,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/lenhsx/:id · P19 Xoá lệnh SX → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 15,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/qaqc · P23 Phiếu kiểm tra chất lượng → được: ADMIN, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 35,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/qaqc · P23 Phiếu kiểm tra chất lượng → được: ADMIN, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/qaqc/:id · P23 Phiếu kiểm tra chất lượng → được: ADMIN, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/phieudenghi · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 46,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/phieudenghi · P24 Lập phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/phieudenghi/:id/theo-doi · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/phieudenghi/:id/duyet · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/phieudenghi/:id/tuchoi · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/phieudenghi/:id/hoantat · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 19,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/phieudenghi/:id · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 28,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "PUT /api/phieudenghi/:id · P24 Lập phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/tonkho · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/tonkho/lichsu · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 15,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/tonkho/baocao · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 44,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/dashboard · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 42,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/dashboard/tien-do-to · P20 Xem tiến độ tổ (F6.4) → được: ADMIN, QUAN_DOC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 31,
+   "loi": null
+  },
+  {
+   "file": "loi.test.js",
+   "duongDan": [
+    "M1 · Ánh xạ lỗi tập trung",
+    "lỗi nghiệp vụ giữ nguyên mã và câu thông báo"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 1,
+   "loi": null
+  },
+  {
+   "file": "loi.test.js",
+   "duongDan": [
+    "M1 · Ánh xạ lỗi tập trung",
+    "JSON hỏng / quá 1 MB → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "loi.test.js",
+   "duongDan": [
+    "M1 · Ánh xạ lỗi tập trung",
+    "vi phạm CHECK có trong danh sách → câu tiếng Việt dễ hiểu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "loi.test.js",
+   "duongDan": [
+    "M1 · Ánh xạ lỗi tập trung",
+    "THROW 5xxxx từ thủ tục của đồ án → 400 kèm câu gốc"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "loi.test.js",
+   "duongDan": [
+    "M1 · Ánh xạ lỗi tập trung",
+    "mất kết nối CSDL → 503"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "loi.test.js",
+   "duongDan": [
+    "M1 · Ánh xạ lỗi tập trung",
+    "lỗi không lường trước → 500, không lộ nội dung lỗi gốc trong message"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod1.gioiHanDangNhap.test.js",
+   "duongDan": [
+    "US-CH-01 AC4 · quá 100 lần đăng nhập / 15 phút từ một máy → 429, câu có dấu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 253,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC1 · đúng email + mật khẩu → cấp token, trả vai trò, không trả mật khẩu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 68,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC1 · email viết hoa / có khoảng trắng vẫn đăng nhập được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 54,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC2 · sai mật khẩu và email không tồn tại → CÙNG một thông báo 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 111,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC2 · sai định dạng email → 400, không tới bước so mật khẩu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 4,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC3 · tài khoản bị khoá, nhập đúng mật khẩu → 401 \"đã bị khóa\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 148,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC3 · tài khoản bị khoá nhưng nhập SAI mật khẩu → chỉ báo sai, không lộ là đang khoá"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 133,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC5 · token hết hạn / sai chữ ký / không có token → 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-01 · Đăng nhập",
+    "US-CH-01 AC5 · đang làm việc thì bị khoá → request kế tiếp bị 401 dù token còn hạn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 142,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-02 · Đổi mật khẩu và cập nhật họ tên",
+    "US-CH-02 AC1 · đúng mật khẩu cũ → đổi được, lưu dạng băm bcrypt, mật khẩu cũ hết dùng được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 338,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-02 · Đổi mật khẩu và cập nhật họ tên",
+    "US-CH-02 AC2 · sai mật khẩu cũ → 400, không đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 165,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-02 · Đổi mật khẩu và cập nhật họ tên",
+    "US-CH-02 AC3 · mật khẩu mới < 6 ký tự hoặc để trống ô → 400 với câu tương ứng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 61,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-CH-02 · Đổi mật khẩu và cập nhật họ tên",
+    "US-CH-02 · cập nhật họ tên của chính mình; họ tên trống → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 136,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 AC1 · tạo tài khoản → Hoạt động, mã NV theo Id, mật khẩu băm, danh sách không bao giờ có mật khẩu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 81,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 AC2 · trùng email (kể cả khác chữ hoa) → 400 \"Email đã tồn tại\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 5,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 AC3 · email sai / họ tên trống / mật khẩu < 6 ký tự / vai trò lạ → 400, không tạo"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 18,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 AC4 · Thủ kho gọi tạo tài khoản → 403 \"Chỉ Admin…\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 56,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 AC5 · tạo tài khoản Tổ trưởng gắn Tổ Composite → đăng nhập trả kèm tổ; tổ có tổ trưởng không xoá được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 216,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 AC6 · Tổ trưởng không chọn tổ → 400; vai trò khác gửi kèm tổ → không gắn; đổi khỏi Tổ trưởng → tự bỏ tổ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 174,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-01 · Tạo tài khoản và gán vai trò",
+    "US-AD-01 · mã nhân viên của người đã xoá KHÔNG bị cấp lại cho người mới 🔧"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 136,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "F1.4 · Sửa tài khoản (API mới 🔧)",
+    "đổi vai trò + họ tên; đặt lại mật khẩu → đăng nhập bằng mật khẩu mới"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 191,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "F1.4 · Sửa tài khoản (API mới 🔧)",
+    "để trống mật khẩu = giữ mật khẩu cũ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 127,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "F1.4 · Sửa tài khoản (API mới 🔧)",
+    "Quản trị tự hạ vai trò của chính mình → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "F1.4 · Sửa tài khoản (API mới 🔧)",
+    "đổi sang email của người khác → 400; id không có → 404; id không phải số → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 89,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-02 · Khoá / mở khoá / xoá tài khoản",
+    "US-AD-02 AC1 · khoá → thông báo đúng; chứng từ người đó đã lập vẫn giữ tên người lập"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 75,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-02 · Khoá / mở khoá / xoá tài khoản",
+    "US-AD-02 AC2 · mở khoá → đăng nhập lại bình thường"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 135,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-02 · Khoá / mở khoá / xoá tài khoản",
+    "US-AD-02 AC3 · Quản trị tự khoá chính mình → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 5,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "US-AD-02 · Khoá / mở khoá / xoá tài khoản",
+    "F1.5 · xoá: tài khoản đã có chứng từ → 400 gợi ý khoá; tự xoá mình → 400; chưa có chứng từ → xoá được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 151,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "Phân quyền MOD-1 — gọi thẳng API bằng vai trò sai (chỉ số K7)",
+    "3 vai trò không phải Quản trị → 403 ở mọi route quản lý tài khoản"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 217,
+   "loi": null
+  },
+  {
+   "file": "mod1.xacThuc.test.js",
+   "duongDan": [
+    "Phân quyền MOD-1 — gọi thẳng API bằng vai trò sai (chỉ số K7)",
+    "chưa đăng nhập → 401 ở mọi route trừ /login"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 14,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "US-AD-05 AC1 · thêm kho → mã tự viết HOA, đang dùng, xuất hiện ngay trong danh sách cho ô chọn của phiếu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 28,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "US-AD-05 AC3 · trùng mã kho / mã tổ / mã đối tác → câu báo đúng loại"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "US-AD-05 AC4 · kho đã có phiếu dùng tới → không xoá, gợi ý Ngừng sử dụng; ngừng rồi thì phiếu mới không chọn được (S4)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 62,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "S4 · tổ ngừng sử dụng: không gắn MỚI được; mặt hàng đang gắn vẫn sửa được phần khác; tổ không có → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 94,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "US-AD-05 AC4 · tổ đang gắn với mặt hàng, đối tác đang có phiếu nhập → không xoá được, nêu rõ dùng ở đâu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "US-AD-05 AC4 · chưa ai dùng → xoá được (kho, tổ, đối tác)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 60,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "đổi tên tổ đang được dùng → mọi nơi trỏ khoá ngoại hiện tên mới ngay (S4); mã đổi sang mã đã có → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 29,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Kho, tổ sản xuất, đối tác",
+    "dữ liệu sai: tên trống / loại đối tác lạ / email sai / trạng thái không phải đúng-sai → 400; id không có → 404"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Cấu hình công ty (F2.4)",
+    "US-AD-05 AC2 · sửa địa chỉ → mọi vai trò đọc được ngay (đầu phiếu in), ghi người sửa"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Cấu hình công ty (F2.4)",
+    "chưa có dòng cấu hình (CSDL mới) → tự tạo với giá trị mặc định; CSDL chặn dòng thứ hai"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 15,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "US-AD-05 · Cấu hình công ty (F2.4)",
+    "logo: chỉ nhận http(s) hoặc ảnh base64; email sai → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "F2.5 · Thông tin hệ thống",
+    "Quản trị xem được phiên bản, CSDL, số liệu — KHÔNG lộ mật khẩu CSDL"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 20,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "Phân quyền MOD-2 danh mục — gọi thẳng API bằng vai trò sai (K7)",
+    "mọi vai trò XEM được kho, tổ, đối tác, cấu hình"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 57,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "Phân quyền MOD-2 danh mục — gọi thẳng API bằng vai trò sai (K7)",
+    "kho, tổ, cấu hình, thông tin hệ thống: chỉ Quản trị — 3 vai trò còn lại → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 71,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "Phân quyền MOD-2 danh mục — gọi thẳng API bằng vai trò sai (K7)",
+    "đối tác: Thủ kho thêm / sửa được nhưng không xoá; Quản đốc, QA/QC không ghi được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 39,
+   "loi": null
+  },
+  {
+   "file": "mod2.danhMuc.test.js",
+   "duongDan": [
+    "Phân quyền MOD-2 danh mục — gọi thẳng API bằng vai trò sai (K7)",
+    "chưa đăng nhập → 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC1 · tạo hàng hoá mới → 201, đủ trường, mặc định không quy đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 35,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC1 · quy đổi cố định: đủ đơn vị mua + hệ số thì lưu; thiếu hệ số → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC3 · trùng mã (kể cả khác chữ hoa) → 400 \"Mã hàng hoá đã tồn tại\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 13,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC3 · thiếu tên / loại lạ / số âm → 400 kèm lý do từng ô"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 15,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "sửa hàng hoá: đổi tên, loại, tồn tối thiểu; KHÔNG đổi được mã; bỏ quy đổi thì xoá đơn vị mua"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 40,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC4 · đang nằm trong BOM → không xoá được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 13,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC4 · còn tồn kho → không xoá được; tồn về 0 (chưa có chứng từ) → xoá được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 46,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Quản lý hàng hoá",
+    "US-AD-04 AC4 · đã có chứng từ (dòng phiếu kho) → CSDL chặn, báo không xoá được 🔧"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 31,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "F2.1 · Danh sách, tìm kiếm, phân trang",
+    "có ?page → { data, total, page, pages }; không có → mảng (cho ô chọn)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 79,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "F2.1 · Danh sách, tìm kiếm, phân trang",
+    "tìm theo tên có dấu, không phân biệt hoa thường; lọc theo loại"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 12,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "F2.1 · Danh sách, tìm kiếm, phân trang",
+    "từ khoá có ký tự đặc biệt của LIKE (%, _, [) được hiểu là chữ thường, không khớp bừa"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 23,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Import giá vốn định mức từ CSV (F2.2)",
+    "US-AD-04 AC2 · file có mã không tồn tại → cập nhật các mã có, liệt kê mã không tìm thấy"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Import giá vốn định mức từ CSV (F2.2)",
+    "US-AD-04 AC5 · dòng giá âm / chữ / \"15.000\" / thiếu mã / mã lặp → liệt kê lỗi kèm số dòng, dòng đúng vẫn ghi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Import giá vốn định mức từ CSV (F2.2)",
+    "US-AD-04 AC5 · gọi thẳng API (bỏ qua giao diện) với dữ liệu sai → máy chủ vẫn tự kiểm"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 · Import giá vốn định mức từ CSV (F2.2)",
+    "docGiaVon · số thường, số lẻ 4 chữ số, số kiểu JSON"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 AC5 · Bộ đọc CSV chuẩn RFC 4180 (frontend/src/utils/docCSV.js)",
+    "ô có dấu phẩy / ngoặc kép kép / xuống dòng trong ngoặc kép → đúng cột, đúng số dòng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 AC5 · Bộ đọc CSV chuẩn RFC 4180 (frontend/src/utils/docCSV.js)",
+    "bỏ BOM đầu file, bỏ dòng trống, tự nhận dấu phân cách \";\" của Excel tiếng Việt"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "US-AD-04 AC5 · Bộ đọc CSV chuẩn RFC 4180 (frontend/src/utils/docCSV.js)",
+    "thiếu cột bắt buộc → báo lỗi cả file"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "Phân quyền MOD-2 hàng hoá — gọi thẳng API bằng vai trò sai (K7)",
+    "3 vai trò không phải Quản trị: XEM được, nhưng thêm / sửa / xoá / import → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 226,
+   "loi": null
+  },
+  {
+   "file": "mod2.hangHoa.test.js",
+   "duongDan": [
+    "Phân quyền MOD-2 hàng hoá — gọi thẳng API bằng vai trò sai (K7)",
+    "chưa đăng nhập → 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 3,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp",
+    "US-QD-01 AC1 · sản phẩm chưa có BOM, lưu 2 dòng → tạo BOM Đang sử dụng (201)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 70,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp",
+    "US-QD-01 AC2 · lưu lại → THAY THẾ BOM cũ (200, cùng id), không sinh BOM thứ hai"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 25,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp",
+    "một vật tư nhập 2 dòng: cùng hao hụt → cộng dồn; khác hao hụt → 400 yêu cầu tự gộp"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 28,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp",
+    "US-QD-01 AC3 · chọn Vật tư (hoặc mã không tồn tại) làm sản phẩm → 400 đúng câu, không lưu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 14,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp",
+    "US-QD-01 AC4 · số lượng ≤ 0, hao hụt < 0 / > 100, không có dòng → 400 lỗi dữ liệu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 41,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp",
+    "US-QD-01 AC5 🔧 · A chứa B, khai BOM của B chứa A (hoặc chứa chính B) → từ chối, chỉ rõ đường vòng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 218,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "F3.1 · Phân quyền và xoá BOM",
+    "QA/QC, Thủ kho không lưu được BOM (403); 4 vai trò văn phòng xem được, tổ trưởng không (403)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 43,
+   "loi": null
+  },
+  {
+   "file": "mod3.bom.test.js",
+   "duongDan": [
+    "F3.1 · Phân quyền và xoá BOM",
+    "chỉ Quản trị xoá được; xoá xong dòng chi tiết đi theo, xem lại → 404"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "US-QD-02 AC1 · tồn 100, kế hoạch khác giữ 60, cần 70 → cần 70 · tồn 100 · cam kết 60 · khả dụng 40 · mua 30"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 299,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "US-QD-02 AC2 · chỉ cấp 1 dừng ở bán thành phẩm; nổ hết đi tới NVL gốc, vật tư dùng chung cộng dồn một dòng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 60,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "US-QD-02 AC3 · 3 thành phẩm × (0,4 m vải + 0,4 cái nẹp) → vải 1,2 m, nẹp 2 cái (làm tròn một lần ở cuối)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 215,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "US-QD-02 AC4 · có cả dòng đủ và dòng thiếu → thiếu nhiều nhất xếp đầu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 29,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "US-QD-02 AC5 · chưa chọn thành phẩm → đúng câu; số lượng không nguyên dương / chọn vật tư → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 25,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "US-QD-02 AC6 · BOM cũ lỡ có vòng lặp → dừng nhánh lặp, vẫn trả các nhánh khác, kèm cảnh báo"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 152,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng",
+    "phân quyền: Thủ kho, QA/QC không bóc tách được (403)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "US-QD-03 AC1 · gửi duyệt → mã KHSX-xxx, Chờ duyệt, máy chủ tự bóc tách CẢ HAI cấp (bỏ bảng trình duyệt gửi)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 81,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "US-QD-03 AC2 · sửa số lượng khi Đang lập / Chờ duyệt → nhu cầu tính lại theo số mới"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 156,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "US-QD-03 AC3 · chưa chọn tổ sản xuất → đúng câu, không lưu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 27,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "US-QD-03 AC4 · kế hoạch Đã duyệt / Hoàn thành → không sửa, không xoá được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 117,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "US-QD-03 AC5 🔧 · Quản đốc tự đặt Đã duyệt (lập mới hoặc sửa, gọi thẳng API) → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 12,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "US-QD-03 AC6 🔧 · xoá kế hoạch rồi lập mới → mã mới không trùng mã đã cấp"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 181,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất",
+    "F3.3 · danh sách lọc theo trạng thái + phân trang; QA/QC và Thủ kho xem được nhưng không lập được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 32,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-AD-03 · Duyệt / huỷ kế hoạch sản xuất",
+    "US-AD-03 AC1 · Quản trị duyệt kế hoạch Chờ duyệt → Đã duyệt, ghi người + ngày duyệt, vật tư vẫn bị giữ chỗ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 188,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-AD-03 · Duyệt / huỷ kế hoạch sản xuất",
+    "US-AD-03 AC2 · Quản trị huỷ kế hoạch Chờ duyệt → Đã huỷ, vật tư thôi bị giữ chỗ ngay"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 123,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-AD-03 · Duyệt / huỷ kế hoạch sản xuất",
+    "US-AD-03 AC3 · Quản đốc / Thủ kho gọi chức năng duyệt (kể cả gọi thẳng API) → 403, trạng thái giữ nguyên"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 98,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-AD-03 · Duyệt / huỷ kế hoạch sản xuất",
+    "US-AD-03 AC4 🔧 · Hoàn thành / Đã huỷ → Đã duyệt bị từ chối; không đặt Hoàn thành bằng tay"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 341,
+   "loi": null
+  },
+  {
+   "file": "mod3.keHoach.test.js",
+   "duongDan": [
+    "US-AD-03 · Duyệt / huỷ kế hoạch sản xuất",
+    "F3.4 · kế hoạch cũ chưa có nhu cầu 2 cấp, gửi duyệt → máy chủ tự bổ sung để giữ chỗ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 130,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "US-QC-04 AC1 · 8 m cách ly → đạt 3, trả NCC 4, huỷ 1: MỘT transaction sinh 3 phiếu kho, cách ly về 0, phiếu bị khoá"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 141,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "F5.6 · theo dõi phiếu trả lại sau QC: đạt 3 / trả NCC 4 / huỷ 1, chờ QC 0, đủ 4 phiếu kho"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 30,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "US-QC-04 AC5 · phiếu đã ghi kho: đổi số liệu → đúng câu; gửi lại đúng số cũ thì chỉ cập nhật ghi chú"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 35,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "US-QC-04 AC2 · dồn hết vào \"sửa lại\" → KHÔNG sinh phiếu kho, hàng nằm lại cách ly; kiểm lại sau thì mới về tồn thường"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 321,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "US-QC-04 AC3 · có trả NCC mà chưa chọn nhà cung cấp → đúng câu; chọn đối tác không phải NCC → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 256,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "US-QC-04 AC4 · còn chờ QC 5 mà kiểm 6 → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 272,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "US-QC-04 AC6 · phiếu đầu vào / đầu ra ghi số trả NCC → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 6,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "F4.6 · điều kiện phiếu: kiểm xác suất, thiếu / sai loại / chưa hoàn tất phiếu trả lại, mặt hàng lạ, tổng ≠ số kiểm → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 332,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "F4.6 · phiếu NHÁP không động kho; sửa thành kết luận thì ghi kho đúng lúc đó (một lần)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 314,
+   "loi": null
+  },
+  {
+   "file": "mod4.hangTraLai.test.js",
+   "duongDan": [
+    "US-QC-04 · Xử lý NVL lỗi trả lại",
+    "F4.6 · hai phiếu QC cùng lúc trên một phiếu trả lại: người sau chờ người trước (khoá PDTL), không vượt số chờ QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 742,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-04 · Phát lệnh sản xuất",
+    "US-QD-04 AC1 · từ kế hoạch đã duyệt → LS-xxxx Chưa thực hiện, sản phẩm + số lượng LẤY THEO KẾ HOẠCH, ghi người phát lệnh"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 90,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-04 · Phát lệnh sản xuất",
+    "US-QD-04 AC2 · đơn gấp không qua kế hoạch → tạo được, không gắn kế hoạch; một sản phẩm nhập 2 dòng thì cộng dồn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 48,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-04 · Phát lệnh sản xuất",
+    "US-QD-04 AC3 · chưa có sản phẩm nào → đúng câu; số lượng yêu cầu không nguyên dương → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 20,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-04 · Phát lệnh sản xuất",
+    "US-QD-04 AC4 🔧 · kế hoạch còn Đang lập / Chờ duyệt → \"Chỉ phát lệnh từ kế hoạch đã duyệt\"; kế hoạch không có → 404"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 175,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-04 · Phát lệnh sản xuất",
+    "S4 · tổ của kế hoạch đã duyệt bị ngừng sử dụng → vẫn phát lệnh theo kế hoạch được; đơn gấp chọn tổ đó thì bị chặn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 242,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-04 · Phát lệnh sản xuất",
+    "phân quyền: QA/QC, Thủ kho không phát lệnh (403) · mọi vai trò xem danh sách · chi tiết chỉ Quản trị, Quản đốc, Thủ kho"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 70,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-05 · Cập nhật tiến độ sản xuất",
+    "US-QD-05 AC1 · lệnh 30, Chưa thực hiện, nhập đã làm 12 → Đang thực hiện"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 33,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-05 · Cập nhật tiến độ sản xuất",
+    "US-QD-05 AC2 · nhập đủ 30 → Chờ QC, KHÔNG tự hoàn thành"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-05 · Cập nhật tiến độ sản xuất",
+    "US-QD-05 AC3 · QC mới kết luận 20/30, Quản đốc bấm Hoàn thành → từ chối đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 56,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-05 · Cập nhật tiến độ sản xuất",
+    "US-QD-05 AC4 · lệnh Hoàn thành / Đã huỷ → cập nhật tiến độ bị từ chối"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 97,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "US-QD-05 · Cập nhật tiến độ sản xuất",
+    "US-QD-05 AC5 🔧 · đã làm âm hoặc > yêu cầu → báo đúng câu, KHÔNG lưu (bản gốc âm thầm cắt về 30)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 71,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "F4.3 · Đổi trạng thái lệnh bằng tay, huỷ, xoá — và kế hoạch đi theo lệnh (Q1)",
+    "chỉ đặt tay được Hoàn thành / Đã huỷ; hai trạng thái đó là trạng thái cuối"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 73,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "F4.3 · Đổi trạng thái lệnh bằng tay, huỷ, xoá — và kế hoạch đi theo lệnh (Q1)",
+    "chưa làm sản phẩm nào → không hoàn thành được (phải huỷ)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 29,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "F4.3 · Đổi trạng thái lệnh bằng tay, huỷ, xoá — và kế hoạch đi theo lệnh (Q1)",
+    "làm thiếu số nhưng QC đã kết luận hết → đóng tay được; kế hoạch Hoàn thành, vật tư thôi giữ chỗ (Q1)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 317,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "F4.3 · Đổi trạng thái lệnh bằng tay, huỷ, xoá — và kế hoạch đi theo lệnh (Q1)",
+    "huỷ lệnh → kế hoạch vẫn Đã duyệt (vẫn giữ chỗ), phát lại được · đang có lệnh chạy thì không huỷ được kế hoạch"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 276,
+   "loi": null
+  },
+  {
+   "file": "mod4.lenhSanXuat.test.js",
+   "duongDan": [
+    "F4.3 · Đổi trạng thái lệnh bằng tay, huỷ, xoá — và kế hoạch đi theo lệnh (Q1)",
+    "xoá: chỉ Quản trị, chỉ lệnh Chưa thực hiện / Đã huỷ; lệnh đã có phiếu QC thì giữ lại"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 133,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "US-QC-01 AC1 · kiểm xác suất lô 500, mẫu 50: đạt 48, huỷ 2, duyệt một phần → lưu, số lỗi máy chủ tự tính = 2, kho không đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 48,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "kiểm toàn bộ: cỡ lô do máy chủ đặt = số kiểm (bỏ số trình duyệt gửi)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 28,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "US-QC-01 AC2 · phiếu nháp Chờ kiểm tra được để trống số đạt / lỗi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 29,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "US-QC-01 AC3 · kết luận Đạt mà 45 + 0 + 2 ≠ 50 → đúng câu, không lưu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 11,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "US-QC-01 AC4 · kiểm xác suất, cỡ lô 30 < mẫu 50 → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "US-QC-01 AC5 · phiếu đầu vào gắn lệnh sản xuất → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 95,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "dữ liệu sai: danh sách rỗng, loại lạ, trả NCC, nhà cung cấp ở phiếu đầu vào → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 24,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-01 · Kiểm tra chất lượng đầu vào",
+    "phân quyền + danh sách: chỉ Quản trị, QA/QC · lọc loại / kết quả · phân trang · khoảng ngày ngược → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 66,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-02 · Kiểm hàng xuất kho cho sản xuất",
+    "US-QC-02 AC1 · PDNX đã duyệt, kiểm mẫu 10/45 m, Đạt → lưu, gắn đúng phiếu, tồn kho không đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 32,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-02 · Kiểm hàng xuất kho cho sản xuất",
+    "US-QC-02 AC2 · không chọn phiếu đề nghị → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 6,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-02 · Kiểm hàng xuất kho cho sản xuất",
+    "US-QC-02 AC3 · phiếu không phải Xuất NVL / còn Chờ duyệt → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 25,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "US-QC-03 AC1 · lệnh làm 30: đạt 25, sửa lại 3, huỷ 2 → lệnh ghi 25 / 2 / 3, VẪN Chờ QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 68,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "US-QC-03 AC2 · kiểm lại 3 cái đã sửa: đạt 3 → 28 + 2 = 30 → TỰ Hoàn thành; kế hoạch Hoàn thành, thôi giữ chỗ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 52,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "lệnh đã Hoàn thành → khoá: không thêm phiếu mới, không sửa phiếu cũ gắn lệnh đó"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 20,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "US-QC-03 AC3 · đã kết luận mà đạt + sửa + huỷ ≠ số kiểm → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 57,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "US-QC-03 AC4 · lệnh không tồn tại → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 9,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "US-QC-03 AC5 🔧 · phiếu NHÁP đã gõ sẵn đạt 30 → lệnh KHÔNG đổi; kết luận phiếu đó (sửa) → lệnh mới Hoàn thành"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 122,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "mặt hàng không thuộc lệnh → 400 (bản gốc âm thầm bỏ qua dòng đó)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 56,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "QC không vượt số tổ đã làm: làm 10, QC đạt 15 → lệnh ghi đạt 10, vẫn Đang thực hiện (chưa làm đủ 30)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 77,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)",
+    "sửa phiếu chuyển sang lệnh khác → cả lệnh cũ lẫn lệnh mới được tính lại"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 172,
+   "loi": null
+  },
+  {
+   "file": "mod4.qaqc.test.js",
+   "duongDan": [
+    "F4.5 · Hai phiếu QC cùng lúc cho một lệnh",
+    "A đang ghi phiếu đạt 15 (giữ khoá lệnh) thì B gửi phiếu đạt 15 → B chờ A xong rồi mới cộng: lệnh 30/30 Hoàn thành"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 607,
+   "loi": null
+  },
+  {
+   "file": "mod5.giaVon.test.js",
+   "duongDan": [
+    "MOD-5 · tinhGiaVon()",
+    "US-TK-01 AC1 · tồn 100 × 10.000 + nhập 50 × 13.000 → 150 / 1.650.000 / bình quân 11.000"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 1,
+   "loi": null
+  },
+  {
+   "file": "mod5.giaVon.test.js",
+   "duongDan": [
+    "MOD-5 · tinhGiaVon()",
+    "US-TK-02 AC1 · xuất 30 theo bình quân 11.000 → 120 / 1.320.000, bình quân KHÔNG đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 1,
+   "loi": null
+  },
+  {
+   "file": "mod5.giaVon.test.js",
+   "duongDan": [
+    "MOD-5 · tinhGiaVon()",
+    "US-TK-02 AC2 · xuất hết → giá trị tồn đúng 0 đ, không đọng số lẻ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod5.giaVon.test.js",
+   "duongDan": [
+    "MOD-5 · tinhGiaVon()",
+    "nhập không kèm đơn giá (nhập khác, nhập từ sản xuất) → kế thừa bình quân, không pha loãng về 0"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod5.giaVon.test.js",
+   "duongDan": [
+    "MOD-5 · tinhGiaVon()",
+    "số lẻ: đơn giá 4 chữ số thập phân, tiền 2 chữ số; tồn sau làm tròn đúng kiểu DECIMAL(18,4)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "US-QD-06 AC1 · lập phiếu Xuất NVL 50 m → PDNX-xxxx Chờ duyệt, chụp mã / tên / ĐVT, CHƯA động kho"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 44,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "F5.2 · đổi tên mặt hàng trong danh mục → phiếu đã lập vẫn giữ tên lúc lập (phiếu in không đổi)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 70,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "S4 · bộ phận (tổ) và kho là khoá ngoại: thiếu / sai / trùng theo loại phiếu → đúng câu, không lưu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 209,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "US-QD-06 AC2 · phiếu gốc đã xuất 50 m, trả 8 m \"Vải loang màu\" → PDTL-xxxx Chờ duyệt, nối với phiếu gốc"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 121,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "US-QD-06 AC3 · không có dòng hàng / dòng chưa chọn hàng / số ≤ 0 → 400 lỗi dữ liệu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "US-QD-06 AC4 · phiếu trả lại để trống lý do (hoặc không chọn phiếu gốc) → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 69,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "US-QD-06 AC5 · đã xuất 50, đã/đang trả 45 → trả thêm 8 bị chặn đúng câu; mặt hàng không có trong phiếu gốc → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 235,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi",
+    "US-QD-06 AC6 · phiếu gốc chưa hoàn tất xuất kho → đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 28,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-03 · Duyệt / từ chối phiếu đề nghị",
+    "US-TK-03 AC1 · đề nghị 50, ghi thực xuất 45 rồi duyệt → Đã duyệt, người + ngày duyệt; tồn CHƯA đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 43,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-03 · Duyệt / từ chối phiếu đề nghị",
+    "US-TK-03 AC2 · từ chối kèm lý do → Từ chối, không động kho, KHÔNG tính vào hạn mức trả lại"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 147,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-03 · Duyệt / từ chối phiếu đề nghị",
+    "US-TK-03 AC3 · phiếu Đã duyệt / Hoàn thành → duyệt lần nữa bị từ chối đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 69,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-03 · Duyệt / từ chối phiếu đề nghị",
+    "US-TK-03 AC4 · phiếu Hoàn thành → từ chối bị chặn đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 58,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-03 · Duyệt / từ chối phiếu đề nghị",
+    "US-TK-03 AC5 🔧 · QA/QC, Quản đốc gọi duyệt / từ chối / hoàn tất (kể cả gọi thẳng API) → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 98,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "US-TK-04 AC1 · thực xuất 45 → MỘT transaction: trừ 45 theo bình quân, thẻ kho, phiếu kho tham chiếu PDNX → Hoàn thành"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 59,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "US-TK-04 AC2 · dòng chưa ghi thực xuất (= 0) → dùng số đề nghị"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 57,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "US-TK-04 AC3 · 3 dòng, dòng 3 thiếu tồn → đúng câu, rollback TOÀN BỘ, phiếu vẫn Đã duyệt"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 65,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "US-TK-04 AC4 · Chờ duyệt → \"Chỉ hoàn tất được phiếu đã duyệt\"; đã Hoàn thành → \"Phiếu đã hoàn tất\", không trừ kho lần hai"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 93,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "US-TK-04 AC4 · bấm Hoàn tất hai lần CÙNG LÚC: lần sau chờ lần trước xong, thấy Hoàn thành → không trừ kho hai lần"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 555,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "US-TK-04 AC5 🔧 · phiếu Đã duyệt → sửa bị từ chối; Chờ duyệt thì sửa được, nhưng không đổi được loại / phiếu liên kết"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 70,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho",
+    "F5.5 · ánh xạ loại phiếu: xuất bán → XUAT_BAN, điều chuyển → XUAT_KHAC (S5), nhập NVL → NHAP_MUA với đơn giá THẬT"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 191,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù",
+    "US-TK-05 AC1 · hoàn tất trả lại 8 m → tồn CÁCH LY +8 theo giá lúc xuất gốc 11.000; tồn thường và giá bình quân KHÔNG đổi"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 113,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù",
+    "US-TK-05 AC2 · lập phiếu xuất bù gắn phiếu trả lại → được ngay, KHÔNG chờ QC; hoàn tất trừ ô tồn thường"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 117,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù",
+    "US-TK-05 AC3 · theo dõi phiếu trả lại: đã trả / đã xuất bù / QC / chờ QC / còn bù + phiếu kho sinh ra; theo dõi phiếu gốc"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 33,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù",
+    "US-TK-05 AC4 · đã trả 8, đã bù 5 → bù thêm 4 bị chặn đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 10,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù",
+    "US-TK-05 AC5 · phiếu trả lại chưa hoàn tất → xuất bù bị chặn đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 69,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "US-TK-05 · Nhận hàng trả lại vào khu cách ly và xuất bù",
+    "US-TK-05 AC6 · hai phiếu trả lại cùng gốc đã duyệt song song, tổng vượt số xuất → phiếu hoàn tất SAU bị từ chối"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 229,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuDeNghi.test.js",
+   "duongDan": [
+    "F5.2 · Danh sách phiếu đề nghị",
+    "lọc loại + trạng thái + từ khoá, luôn phân trang; khoảng ngày ngược → 400; không có → 404"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 50,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân",
+    "US-TK-01 AC1 · tồn 100 × 10.000, nhập 50 × 13.000 → 150 / 1.650.000 / BQ 11.000; thẻ kho 100 → 150"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 113,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân",
+    "US-TK-01 AC2 · phiếu 3 dòng ghi trong MỘT giao dịch: tồn, thẻ kho, phiếu khớp nhau"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 88,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân",
+    "US-TK-01 AC3 · một dòng đơn giá 0 → 400, KHÔNG dòng nào được ghi, không sinh phiếu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 9,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân",
+    "US-TK-01 AC4 · số lượng ≤ 0 / danh sách trống → 400 đúng câu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân",
+    "quy đổi đơn vị mua: 2 cuộn × 1.500.000 đ, đo 98 m → máy chủ tự tính 30.612,2449 đ/m (bỏ qua giá trình duyệt gửi)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 54,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân",
+    "S5 · nhập khác không đơn giá → CỘNG kho, theo giá bình quân hiện hành, mã PN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 27,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-02 · Xuất kho trực tiếp",
+    "US-TK-02 AC1 · xuất 30 → 120 / 1.320.000, bình quân giữ 11.000; thẻ kho XUAT 330.000; dòng phiếu ghi giá vốn thực"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 35,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-02 · Xuất kho trực tiếp",
+    "US-TK-02 AC2 · xuất hết 120 → tồn 0 và giá trị 0 đ tròn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 20,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-02 · Xuất kho trực tiếp",
+    "US-TK-02 AC3 · phiếu 3 dòng, dòng 2 thiếu tồn → 400 nêu rõ, HUỶ TOÀN BỘ (dòng 1 không bị trừ)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 92,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-02 · Xuất kho trực tiếp",
+    "US-TK-02 AC4 · loại phiếu chỉ hệ thống sinh / loại cũ KHAC → 400 \"Loại phiếu không hợp lệ\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 18,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "US-TK-02 · Xuất kho trực tiếp",
+    "S5 · xuất khác → TRỪ kho, mã PX"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 56,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "SRS D7 · Hai người thao tác cùng lúc trên một mặt hàng",
+    "A đang xuất 80 từ tồn 100 thì B gửi phiếu xuất 80 → B phải chờ, rồi bị từ chối vì chỉ còn 20 (không trừ trùng)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 554,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "SRS D7 · Hai người thao tác cùng lúc trên một mặt hàng",
+    "A đang nhập LẦN ĐẦU (chưa có dòng tồn) thì B cũng nhập → B chờ, rồi cộng tiếp vào đúng một dòng tồn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 548,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "Ngày chứng từ",
+    "ghi lùi ngày được (phiếu giấy nhập sau) — thẻ kho mang đúng ngày đó; ngày tương lai → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 69,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "F5.1 · Danh sách và chi tiết phiếu",
+    "lọc Nhập / Xuất (Xuất gồm cả XUAT_KHAC), tìm theo mã, phân trang; khoảng ngày ngược → 400; id không có → 404"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 80,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "K4 · Toàn vẹn kho",
+    "mọi mặt hàng: tồn kho = tồn sau ở dòng thẻ kho cuối cùng; không mã nào tồn âm"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 10,
+   "loi": null
+  },
+  {
+   "file": "mod5.phieuNhapXuat.test.js",
+   "duongDan": [
+    "Phân quyền MOD-5 phiếu nhập / xuất (K7)",
+    "Quản đốc xem được nhưng không lập; QA/QC không xem, không lập; chưa đăng nhập → 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 32,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-01 · Tổ trưởng lập phiếu đề nghị cho tổ mình",
+    "US-TT-01 AC1 · lập phiếu Xuất NVL, KHÔNG chọn bộ phận → PDNX Chờ duyệt, bộ phận = tổ của tài khoản, người tạo = tổ trưởng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 72,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-01 · Tổ trưởng lập phiếu đề nghị cho tổ mình",
+    "US-TT-01 AC2 · trả lại 5 m từ phiếu đã xuất của tổ mình → PDTL nối phiếu gốc; hoàn tất rồi xuất bù được"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 191,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-01 · Tổ trưởng lập phiếu đề nghị cho tổ mình",
+    "US-TT-01 AC3 · loại phiếu khác (xuất bán, điều chuyển, nhập NVL) → 403, không lưu"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-01 · Tổ trưởng lập phiếu đề nghị cho tổ mình",
+    "US-TT-01 AC4 · chọn bộ phận là tổ khác → 403, không âm thầm đổi về tổ mình"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 6,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-01 · Tổ trưởng lập phiếu đề nghị cho tổ mình",
+    "US-TT-01 AC5 · trả lại hàng từ phiếu xuất của tổ khác → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-01 · Tổ trưởng lập phiếu đề nghị cho tổ mình",
+    "US-TT-01 AC6 · duyệt / từ chối / hoàn tất phiếu (kể cả của tổ mình) → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 43,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-02 · Tổ trưởng theo dõi phiếu của tổ mình",
+    "US-TT-02 AC1 · danh sách chỉ có phiếu của tổ mình — kể cả phiếu Quản đốc lập cho tổ; tìm tên tổ khác ra rỗng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 65,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-02 · Tổ trưởng theo dõi phiếu của tổ mình",
+    "US-TT-02 AC2 · sửa phiếu Chờ duyệt của tổ mình → được; theo dõi phiếu đã xuất của tổ → thấy số đã trả"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 88,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-02 · Tổ trưởng theo dõi phiếu của tổ mình",
+    "US-TT-02 AC3 · xem / theo dõi / sửa phiếu của tổ khác → 403; sửa phiếu loại khác của tổ mình → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 71,
+   "loi": null
+  },
+  {
+   "file": "mod5.toTruong.test.js",
+   "duongDan": [
+    "US-TT-02 · Tổ trưởng theo dõi phiếu của tổ mình",
+    "US-TT-02 AC4 · API ngoài phạm vi → 403; được đọc hàng hoá (KHÔNG có giá vốn), kho, tổ, thông tin công ty"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 65,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "US-CH-03 AC1 · thẻ kho 4 giao dịch: đủ dòng, mới ghi sổ trước, đủ thông tin, tồn sau dòng trước = tồn trước dòng sau"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "F6.2 · thẻ kho lọc theo ngày chứng từ, phân trang, theo ô tồn; mã không có → 404"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 43,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "US-CH-03 AC2 · kỳ 01/09 – 30/09: đầu 100 + nhập 50 − xuất 30 = cuối 120; hàng cách ly KHÔNG tính vào tồn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 27,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "F6.3 · bỏ mã không có số liệu gì trong kỳ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "US-CH-03 AC3 · tồn kho hiện tại tách tồn thường (xuất được) và tồn cách ly (không xuất được)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "F6.1 · mã chưa từng nhập vẫn hiện (tồn 0); đánh dấu dưới tồn tối thiểu; lọc loại; phân trang"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 54,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn",
+    "US-CH-03 AC4 🔧 · từ ngày sau đến ngày / ngày sai định dạng → \"Khoảng thời gian không hợp lệ\""
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 18,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "K4 · Báo cáo khớp tồn kho trên TOÀN CSDL",
+    "báo cáo từ đầu tới hôm nay: tồn cuối kỳ = TonKho.soLuong của mọi mặt hàng; không mã nào có tồn mà thiếu trong báo cáo"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "Dashboard + phân quyền",
+    "trang chủ: top 10 tồn, đếm dưới tồn tối thiểu (kể cả mã chưa từng nhập), kế hoạch / lệnh theo trạng thái, chất lượng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 51,
+   "loi": null
+  },
+  {
+   "file": "mod6.baoCao.test.js",
+   "duongDan": [
+    "Dashboard + phân quyền",
+    "4 vai trò văn phòng xem được báo cáo và trang chủ; tổ trưởng → 403 (Q3); chưa đăng nhập → 401"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 124,
+   "loi": null
+  },
+  {
+   "file": "mod6.tienDoTo.test.js",
+   "duongDan": [
+    "US-TT-03 · Tổ trưởng xem tiến độ tổ mình",
+    "US-TT-03 AC1 · lệnh đang mở của tổ: yêu cầu / đã làm / QC đạt / huỷ / sửa lại + % theo lệnh; thẻ số đếm đúng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 39,
+   "loi": null
+  },
+  {
+   "file": "mod6.tienDoTo.test.js",
+   "duongDan": [
+    "US-TT-03 · Tổ trưởng xem tiến độ tổ mình",
+    "US-TT-03 AC2 · lệnh quá hạn được đánh dấu; phiếu trả lại đã nhập cách ly hiện số còn chờ QC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 14,
+   "loi": null
+  },
+  {
+   "file": "mod6.tienDoTo.test.js",
+   "duongDan": [
+    "US-TT-03 · Tổ trưởng xem tiến độ tổ mình",
+    "US-TT-03 AC3 · tổ trưởng gửi ?toSanXuatId= của tổ khác → máy chủ bỏ qua, vẫn chỉ trả tổ mình"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod6.tienDoTo.test.js",
+   "duongDan": [
+    "US-TT-03 · Tổ trưởng xem tiến độ tổ mình",
+    "US-TT-03 AC4 · tổ trưởng báo tiến độ / đổi trạng thái / xem chi tiết lệnh → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 29,
+   "loi": null
+  },
+  {
+   "file": "mod6.tienDoTo.test.js",
+   "duongDan": [
+    "US-TT-03 · Tổ trưởng xem tiến độ tổ mình",
+    "US-TT-03 AC5 · Quản đốc / Quản trị: chọn tổ bằng ?toSanXuatId=; thiếu → 400, tổ không có → 404; Thủ kho, QA/QC → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 37,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Kết nối SQL Server",
+    "kết nối đúng CSDL kiểm thử bằng login riêng của ứng dụng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 84,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Kết nối SQL Server",
+    "ngày giờ không lệch 7 tiếng giữa ứng dụng và SYSDATETIME() của CSDL"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 3,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Kết nối SQL Server",
+    "tiếng Việt có dấu giữ nguyên khi ghi và đọc"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 6,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Kết nối SQL Server",
+    "DECIMAL(18,4) giữ đủ 4 số lẻ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 2,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Sinh mã chứng từ (sp_SinhMa)",
+    "mã đúng dạng tiền tố + số, hai lần gọi không trùng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 6,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Sinh mã chứng từ (sp_SinhMa)",
+    "loại mã lạ → 400 kèm câu tiếng Việt từ thủ tục"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 4,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Ràng buộc của CSDL được chuyển thành lỗi 400 (lớp chặn cuối — K5)",
+    "trùng mã hàng hoá"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 12,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Ràng buộc của CSDL được chuyển thành lỗi 400 (lớp chặn cuối — K5)",
+    "tồn kho âm"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Ràng buộc của CSDL được chuyển thành lỗi 400 (lớp chặn cuối — K5)",
+    "khoá ngoại tới mặt hàng không tồn tại"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 5,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · API nền",
+    "GET /api/health → 200 khi CSDL trả lời"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 12,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · API nền",
+    "đường dẫn không có → 404 dạng JSON"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 4,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · API nền",
+    "thân request không phải JSON hợp lệ → 400"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 14,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · API nền",
+    "gọi từ nguồn lạ (CORS) → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 3,
+   "loi": null
+  },
+  {
+   "file": "nen.test.js",
+   "duongDan": [
+    "M1 · Model Sequelize khớp bảng trong schema.sql",
+    "mọi model đã đăng ký có đúng tên bảng và đúng cột"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 337,
+   "loi": null
+  }
+ ]
+}

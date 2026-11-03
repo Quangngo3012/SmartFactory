@@ -11,8 +11,11 @@
   # Tạo lại CSDL kiểm thử từ đầu (npm run db:test)
   powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test -TaoLai schema.sql bom_mrp.sql sample_data.sql
 .EXAMPLE
-  # Chạy 36 ca kiểm thử ràng buộc (npm run db:kiemthu)
+  # Chạy các ca kiểm thử ràng buộc (npm run db:kiemthu)
   powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test test_schema.sql
+.EXAMPLE
+  # Như trên, ghi thêm mọi bảng kết quả ra JSON (dùng sinh bảng ca kiểm thử M8)
+  powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test -XuatJson DATN/kiem-thu/ket-qua-csdl.json test_schema.sql
 #>
 [CmdletBinding(PositionalBinding = $false)]   # chỉ danh sách file nhận tham số không tên (tránh "schema.sql" bị gán vào -May)
 param(
@@ -20,6 +23,7 @@ param(
     [string]$May = '.\SQLEXPRESS',
     [switch]$TaoLai,     # xoá rồi tạo mới CSDL trước khi chạy
     [switch]$ChacChan,   # bắt buộc kèm -TaoLai nếu CSDL KHÔNG phải *_Test
+    [string]$XuatJson,   # ghi mọi bảng kết quả SELECT ra file JSON (UTF-8)
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Files
 )
 . "$PSScriptRoot\_chung.ps1"
@@ -49,6 +53,7 @@ CREATE DATABASE [$CSDL] COLLATE Vietnamese_CI_AS;
 $cn = Open-KetNoi $May $CSDL
 $cn.add_InfoMessage({ param($s, $e) foreach ($loi in $e.Errors) { Write-Host $loi.Message } })
 $thatBai = $false
+$cacBang = New-Object System.Collections.Generic.List[object]   # cho -XuatJson
 
 foreach ($ten in $Files) {
     $duongDan = if ([IO.Path]::IsPathRooted($ten)) { $ten } else { Join-Path $PSScriptRoot $ten }
@@ -72,6 +77,15 @@ foreach ($ten in $Files) {
                     $bang = New-Object System.Data.DataTable
                     $bang.Load($r)   # Load tự chuyển sang tập kết quả kế tiếp
                     $bang | Format-Table -AutoSize | Out-String -Width 220 | Write-Host
+                    if ($XuatJson) {
+                        $cot = @($bang.Columns | ForEach-Object { $_.ColumnName })
+                        $dong = @($bang.Rows | ForEach-Object {
+                            $hang = [ordered]@{}
+                            foreach ($c in $cot) { $hang[$c] = if ($_[$c] -is [DBNull]) { $null } else { $_[$c] } }
+                            [pscustomobject]$hang
+                        })
+                        $cacBang.Add([ordered]@{ file = $ten; cot = $cot; dong = $dong })
+                    }
                     if ($bang.Columns.Contains('tongCa') -and $bang.Columns.Contains('soDat') -and $bang.Rows.Count -gt 0) {
                         $tong = [int]$bang.Rows[0]['tongCa']; $dat = [int]$bang.Rows[0]['soDat']
                         if ($dat -lt $tong) { Write-Host "!! ${ten}: chỉ đạt $dat/$tong ca"; $thatBai = $true }
@@ -98,5 +112,10 @@ if ($TaoLai) {
     else { Write-Host "-- Login $login chưa có → chạy 'npm run db:login' (trong backend) để tạo" }
 }
 $cn.Close()
+if ($XuatJson) {
+    $json = ConvertTo-Json -InputObject @{ thoiDiem = (Get-Date).ToString('s'); csdl = $CSDL; bang = $cacBang.ToArray() } -Depth 6
+    [IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($XuatJson), $json, (New-Object Text.UTF8Encoding $false))
+    Write-Host "== Đã ghi kết quả ra $XuatJson"
+}
 if ($thatBai) { exit 1 }
 Write-Host '== Xong'

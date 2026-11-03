@@ -30,7 +30,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 | AI lập trình (Claude Code) | Ngữ cảnh đầy đủ để code **từng module** mà không tự đoán nghiệp vụ — đọc kèm `SYSTEM-PROMPT.md` |
 
 **Phạm vi:** bản đồ án chuyển hệ thống QLSX đang chạy thật tại xưởng (Node.js + MongoDB) sang **SQL Server**, giữ Node.js/Express + React.
-23 user story / 107 tiêu chí chấp nhận / 32 chức năng / 6 module. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
+26 user story / 124 tiêu chí chấp nhận / 33 chức năng / 6 module *(sau Q3 — vai trò Tổ trưởng)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
 
 ### 0.2 Cách đọc và thứ tự ưu tiên khi các phần lệch nhau
 
@@ -85,7 +85,7 @@ Rà soát bằng tay khi gộp + 13 tiêu chí tự động (Phụ lục A). Cá
 | X9 | Bản đang chạy có hai đường ghi kho | B5 mục 1.2 | Đã hợp nhất ở F5.0 (D8) |
 | X10 | Route có ở bản đang chạy nhưng không thuộc story nào | `backend/routes` | Bảng dưới |
 
-**X10 — route ngoài 23 story:**
+**X10 — route ngoài các story:**
 
 | Route | Quyết định |
 |---|---|

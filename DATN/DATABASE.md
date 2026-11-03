@@ -147,7 +147,11 @@ KH-DEMO-01 (đã duyệt) giữ chỗ 408 kg keo cho 100 lưng ghế 90. Lập K
 
 ---
 
-## 4. Kết quả kiểm thử (`sql/test_schema.sql`, 2026-10-18) — 36/36 đạt
+## 4. Kết quả kiểm thử (`sql/test_schema.sql`) — 47/47 đạt
+
+> Bảng **từng ca** (mô tả, mong đợi, ràng buộc CSDL trả về, kết quả) sinh tự động ở `M8-bang-ca-kiem-thu.md` mục 4.
+> 36 ca đầu (phiên bản 1–3, 2026-10-18) tóm tắt dưới đây; 11 ca sau: loại phiếu `KHAC` tách nhập / xuất (2 ca), tổ / kho thành
+> khoá ngoại — S4 (5 ca), tổ trưởng gắn đúng một tổ — S6 (4 ca).
 
 - 16 ca **phải chặn**: vai trò sai, trùng mã, tồn âm, thẻ kho sai liên hoàn, định mức 0, hao hụt > 100%, 2 BOM hiệu lực, cấu hình dòng 2, 7 ca quy tắc QC / phiếu đề nghị, xoá hàng đang dùng.
 - 10 ca **phải cho**: thẻ kho đúng, BOM ngừng dùng, QC đầu ra gắn lệnh, phiếu trả lại hợp lệ, cascade xoá BOM, MRP ra đúng 88 kg, BOM vòng tròn không lặp vô hạn, làm tròn theo ĐVT, **2 ca hồi quy lỗi cam kết lệch cấp** (KH lưu hiển thị cấp 1 vẫn giữ chỗ keo; chế độ cấp 1 trừ phôi đã giữ).
