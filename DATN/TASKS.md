@@ -111,7 +111,7 @@
       reporter giữ mã thoát + stderr, `test:baocao` cất bản hỏng vào `kiem-thu/lan-hong/`
 - [x] SV chốt (04/11): **giữ phân quyền cố định theo vai trò**, không làm màn hình tick quyền tuỳ chỉnh — ghi ở M0 4.1, câu phản biện 11 (M8)
 - [x] Tắt `AUTO_CLOSE` (SV đồng ý 04/11): 4 CSDL đồ án + `chay-sql.ps1 -TaoLai` tự tắt cho CSDL tạo mới — CSDL thôi tự đóng / mở
-      (237 → 0 lần trong 300 lượt kết nối), lần kết nối đầu nhanh gấp đôi; 333/333 (M8 mục 7.1)
+      (193–237 → 0 lần trong 300 lượt kết nối); 333/333 (M8 mục 7.1)
 
 ## M9 — Báo cáo & bảo vệ
 - [ ] Viết thuyết minh (theo M0–M8)

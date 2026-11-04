@@ -353,6 +353,6 @@ một file tự chết giữa chừng: ghi đúng mã thoát 7 và dòng stderr)
 
 > **`AUTO_CLOSE` — đã tắt (04/11, SV đồng ý).** Không phải nguyên nhân lỗi trên (thí nghiệm 3) nhưng làm CSDL tự đóng mỗi khi hết kết nối.
 > Tắt trên cả 4 CSDL đồ án, và `chay-sql.ps1 -TaoLai` tự tắt cho CSDL tạo mới (`db:demo`, `db:test`, `chup:anh`, `test:hieunang`).
-> Đo cùng buổi, 300 lần mở → truy vấn → đóng kết nối: bật — CSDL khởi động lại **237 lần**, 33,9 s · tắt — **0 lần**, **16,0 s**
-> (lần kết nối đầu sau lúc rảnh nhanh gấp đôi). Thời gian cả bộ `npm test` không đổi (đối chứng: bật 121,7 s · tắt 118–125 s) — ở đó
+> Đo 300 lần mở → truy vấn → đóng kết nối: bật — CSDL khởi động lại **193 / 237 lần** (2 lần đo), 15,4 s / 33,9 s · tắt — **0 lần**, 16,0 s.
+> Lợi ích chắc chắn là CSDL thôi tự đóng / mở; tốc độ thì 2 lần đo lúc bật chênh nhau gấp đôi (theo tải máy) nên **không kết luận** nhanh hơn. Thời gian cả bộ `npm test` không đổi (đối chứng: bật 121,7 s · tắt 118–125 s) — ở đó
 > phần lớn là nạp thư viện (riêng `tedious` ~0,9 s / tiến trình). Cả bộ chậm hơn sáng 04/11 (65 s) là do môi trường máy, cùng mã nguồn.
