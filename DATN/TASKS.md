@@ -37,7 +37,9 @@
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
 - [x] Login SQL `qlsx_app` + `backend/.env` (SV chạy `npm run db:login`, 26/10) — `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; backend chạy thật cổng 5002
 - [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (đã có: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
-- [ ] (Tuỳ chọn) script migrate dữ liệu Mongo → SQL
+- [x] Chuyển dữ liệu thật Mongo → SQL, phần **danh mục + BOM** (SV chọn 04/11, thay CSDL demo): `DATN/chuyen-du-lieu/` — đọc Mongo
+      → snapshot (không lên git) → `npm run db:demo:that`; 828 mã · 160 BOM · 1.328 dòng; đối chiếu bóc tách 320/320 lệch 0 (M8 mục 8)
+- [ ] (Tuỳ chọn) chuyển tồn kho đầu kỳ (phiếu nhập qua F5.0) / lịch sử chứng từ
 
 ## M0 — Phân tích & thiết kế
 - [x] Sơ đồ use-case tổng quát + theo tác nhân (5 sơ đồ) + ma trận phân quyền

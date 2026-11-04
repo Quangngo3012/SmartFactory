@@ -178,7 +178,11 @@ KH-DEMO-01 (đã duyệt) giữ chỗ 408 kg keo cho 100 lưng ghế 90. Lập K
 3. **Lỗi của SQL Server 2019 bản gốc (15.0.2000.5)**: tính năng *scalar UDF inlining* làm `fn_LamTronTheoDVT(2.1, 'Mét')` trả **2.0**. Đã tắt bằng `WITH INLINE = OFF`; nên cài bản vá CU mới nhất. *(Ví dụ hay cho chương kiểm thử: test bắt được lỗi của chính hệ quản trị CSDL.)*
 4. **Lệch cấp bóc tách khi tính "đã cam kết"** — ✅ **đã sửa 2026-10-05 ở cả bản Mongo lẫn bản SQL**. KH lập ở chế độ *chỉ cấp 1* lưu bảng theo **bán thành phẩm**, KH *nổ hết* lưu theo **NVL gốc** → `daCamKet` cộng hai loại không cùng cấp, keo dùng cho phôi của KH "cấp 1" không bị tính là đã giữ chỗ → báo đủ khi đã bị hứa. Dữ liệu thật dính lỗi: KHSX-DEMO-1/2 lưu cấp 1 (18 dòng) nên ~70 mã NVL của chúng chưa từng được giữ chỗ.
    Cách sửa: mỗi lần lưu KH, hệ thống tự bóc tách **cả hai cấp** (Mongo: `nhuCauCap1` / `nhuCauNVLGoc`; SQL: bảng `KHSX_NhuCau` cột `cap`); "đã cam kết" chỉ cộng bảng **đúng cấp** với chế độ đang tính. Bảng của người lập (`bangVatTuCanThiet` / `KHSX_VatTu`) chỉ còn để hiển thị. *(Ví dụ tốt cho báo cáo: thiết kế CSDL chặt hơn giúp phát hiện lỗi logic của bản cũ.)*
-5. `PhieuNhapXuat.doiTac` và `phieuThamChieu` vẫn là **chuỗi tự do** (giữ nguyên như bản Mongo). Hướng chuẩn hoá: `doiTacId` FK → DoiTac, `keHoachId` FK → KeHoachSanXuat (giải quyết luôn hạn chế "chưa trừ được phần đã xuất" ở mục 8 CLAUDE.md).
+5. **Phát hiện khi chuyển dữ liệu thật (04/11/2026, M8 mục 8):** mã hàng trùng khi không phân biệt hoa thường (`GT01-70005` ×3 — Mongo chấp nhận,
+   `Vietnamese_CI_AS` thì không → giữ bản trong BOM); rác kiểm thử UAT nằm trên CSDL thật (2 mã + 1 BOM → bỏ); 75/98 thành phẩm có mã = tên;
+   `toSanXuat` gần như bỏ trống (1/832 có điền). Mục 5.1 (dòng BOM trùng của túi combo) đã **gộp cộng dồn** khi chuyển; chưa thêm
+   `UNIQUE(bomId, vatTuId)` vì là thay đổi schema (cần duyệt).
+6. `PhieuNhapXuat.doiTac` và `phieuThamChieu` vẫn là **chuỗi tự do** (giữ nguyên như bản Mongo). Hướng chuẩn hoá: `doiTacId` FK → DoiTac, `keHoachId` FK → KeHoachSanXuat (giải quyết luôn hạn chế "chưa trừ được phần đã xuất" ở mục 8 CLAUDE.md).
 
 ---
 
@@ -187,4 +191,5 @@ KH-DEMO-01 (đã duyệt) giữ chỗ 408 kg keo cho 100 lưng ghế 90. Lập K
 - [x] Bóc tách BOM / MRP bằng CTE đệ quy (`bom_mrp.sql`)
 - [ ] Vẽ ERD hoàn chỉnh (SSMS Database Diagram hoặc draw.io) → xuất ảnh cho báo cáo
 - [ ] View / stored procedure báo cáo nhập–xuất–tồn theo kỳ (thay aggregation `tonKhoController`)
-- [ ] Script chuyển dữ liệu Mongo → SQL (xử lý mục 5.1, 5.2)
+- [x] Script chuyển dữ liệu Mongo → SQL — phần danh mục + BOM (`DATN/chuyen-du-lieu/`, `npm run db:demo:that`, 04/11; mục 5.1 đã xử lý)
+- [ ] Chuyển tồn kho đầu kỳ / chứng từ (mục 5.2 — làm tròn 4 số lẻ trước khi ghi thẻ kho)

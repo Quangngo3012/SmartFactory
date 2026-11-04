@@ -9,5 +9,7 @@ dist/
 logs/
 *.log
 backend/seeder/backups/
+# Dữ liệu thật của xưởng trích từ MongoDB (danh mục + BOM) — chỉ dùng trên máy dev, không đưa lên git
+DATN/chuyen-du-lieu/snapshot/
 # File tạm Office
 ~$*

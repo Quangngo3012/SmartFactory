@@ -213,6 +213,7 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 |---|---|
 | `npm run db:login` | Tạo `.env` + login SQL `qlsx_app` (chạy lại không đổi mật khẩu — đã kiểm: mã băm `.env` trước / sau như nhau) |
 | `npm run db:demo` *(mới)* | Xoá và tạo lại CSDL chính `QLSX_XuongGT` với dữ liệu mẫu — cài lần đầu hoặc đưa dữ liệu demo về ban đầu |
+| `npm run db:demo:that` *(04/11)* | Như `db:demo` nhưng nạp **danh mục + BOM thật** của xưởng thay dữ liệu mẫu — chỉ chạy được trên máy có snapshot (mục 8) |
 | `npm test` · `npm run db:kiemthu` | Toàn bộ ca API · ràng buộc CSDL |
 | `npm run test:baocao` *(mới)* | Như `npm test` + sinh `M8-bang-ca-kiem-thu.md` |
 | `npm run test:hieunang` *(mới)* | Sinh dữ liệu cỡ thật + đo → `M8-do-hieu-nang.md` |
@@ -356,3 +357,43 @@ một file tự chết giữa chừng: ghi đúng mã thoát 7 và dòng stderr)
 > Đo 300 lần mở → truy vấn → đóng kết nối: bật — CSDL khởi động lại **193 / 237 lần** (2 lần đo), 15,4 s / 33,9 s · tắt — **0 lần**, 16,0 s.
 > Lợi ích chắc chắn là CSDL thôi tự đóng / mở; tốc độ thì 2 lần đo lúc bật chênh nhau gấp đôi (theo tải máy) nên **không kết luận** nhanh hơn. Thời gian cả bộ `npm test` không đổi (đối chứng: bật 121,7 s · tắt 118–125 s) — ở đó
 > phần lớn là nạp thư viện (riêng `tedious` ~0,9 s / tiến trình). Cả bộ chậm hơn sáng 04/11 (65 s) là do môi trường máy, cùng mã nguồn.
+
+## 8. Chuyển dữ liệu thật: danh mục + BOM (04/11/2026 — SV chọn)
+
+**Vì sao:** CSDL demo chỉ có dữ liệu mẫu (14 mã, 4 BOM), trong khi app thật của xưởng có 832 mã và 161 BOM. SV chọn **thay hẳn CSDL demo
+`QLSX_XuongGT`** bằng dữ liệu thật, phạm vi **danh mục + BOM**: hàng hoá, tổ, kho, đối tác, thông tin công ty, BOM. **Không** chuyển người dùng
+(giữ 5 tài khoản demo), tồn kho hay chứng từ. CSDL kiểm thử, CSDL chụp ảnh và CSDL đo hiệu năng **vẫn dùng `sample_data.sql`**, nên 333 ca
+kiểm thử và 46 ảnh không bị ảnh hưởng.
+
+**Hai bước, tách nhau có chủ ý** (`DATN/chuyen-du-lieu/`):
+
+| Bước | Lệnh | Việc |
+|---|---|---|
+| 1 | `node DATN/chuyen-du-lieu/xuat-mongo.mjs` | **Chỉ đọc** MongoDB của xưởng (`find()`, không có lệnh ghi) → `snapshot/mongo.json`. Mượn chuỗi kết nối + driver của app thật lúc chạy, không lưu lại — bản đồ án vẫn không có chuỗi kết nối Atlas |
+| 2 | `cd backend && npm run db:demo:that` | `tao-sql.mjs` kiểm tra + biến đổi → `snapshot/du-lieu-that.sql`, rồi `chay-sql.ps1 -TaoLai` dựng lại `QLSX_XuongGT` (schema → hàm BOM → dữ liệu) và tự đối chiếu số dòng (5/5) |
+| Kiểm | `node DATN/chuyen-du-lieu/doi-chieu.mjs` | Bóc tách **mọi** thành phẩm ở **cả hai** chế độ bằng hàm SQL, so với bóc tách tính lại trên dữ liệu Mongo **gốc** |
+
+`snapshot/` nằm trong `.gitignore` vì đó là dữ liệu kinh doanh thật. Máy của hội đồng không có thư mục này, nên vẫn cài bằng `db:demo` (dữ liệu mẫu).
+
+**Quy tắc chuyển** (gặp lỗi nặng thì dừng và không sinh file — mồ côi, quá độ dài cột, ngoài CHECK, vòng lặp BOM, > 1 BOM đang dùng / thành phẩm):
+
+| Phát hiện trên dữ liệu thật | Xử lý |
+|---|---|
+| **Mã trùng khi không phân biệt hoa thường:** `GT01-70005` / `gt01-70005` / `Gt01-70005`. Mongo phân biệt hoa thường nên chấp nhận cả ba; SQL Server (`Vietnamese_CI_AS`) thì không | Giữ bản đang nằm trong BOM, bỏ 2 bản còn lại (cùng tên, không BOM nào dùng) và in ra danh sách bỏ |
+| **Rác kiểm thử UAT:** `UATVT-…`, `UATTP-…` + 1 BOM, do script UAT tạo thẳng trên CSDL thật ngày 13/05/2026 rồi không dọn | Bỏ (quy tắc: mã bắt đầu `UAT`) |
+| **2 BOM túi combo có dòng vật tư trùng** (cố ý: combo 2 món — DATABASE.md mục 5.1) | Gộp cộng dồn (cùng hao hụt 0% nên bóc tách ra đúng như cũ) |
+| `HangHoa.toSanXuat` là chuỗi tự do — chỉ 1/832 mã có điền, và ghi `CPS` = **mã** tổ chứ không phải tên | Tra theo mã **hoặc** tên tổ; không khớp thì tạo tổ ngừng dùng (M3 mục 7) — lần này khớp hết |
+| Đơn vị tính viết nhiều kiểu (`Cái`, `cuộn`/`Cuộn`, `mét`/`Met`, `Lit`/`Lít`…) | Giữ nguyên; làm tròn theo ĐVT đã so sánh không phân biệt hoa thường / dấu (`fn_LamTronTheoDVT`) |
+| 75/98 thành phẩm có **mã = tên** (vd `BP01SEFY`) | Giữ nguyên — dữ liệu gốc của xưởng, để xưởng tự chuẩn hoá |
+| 1 BOM có "thành phẩm" thuộc loại `VAT_TU` | Chính là BOM rác UAT ở trên → đã bỏ |
+
+**Kết quả:** 828 mã hàng (832 trên Mongo − 2 mã rác UAT − 2 bản trùng mã) · 160 BOM · 1.328 dòng vật tư (1.337 − 8 dòng gộp − 1 dòng UAT)
+· 4 tổ · 2 kho · 2 đối tác · thông tin công ty. Tổ trưởng demo gắn với *Tổ May*. BOM sâu nhất 3 cấp, không có vòng lặp.
+
+**Đối chiếu:** **320 lần bóc tách** (160 thành phẩm × nổ hết / chỉ cấp 1), **lệch 0**. Để biết phép đối chiếu có bắt được sai không, đã cố ý
+cộng 0,5 vào một dòng BOM của phôi trong SQL: script báo **lệch 3** (ở chính phôi đó và ở thành phẩm dùng phôi, cả hai chế độ), trả lại thì về 0.
+Trên giao diện: trang BOM hiện 160 thành phẩm; bóc tách 100 *Lưng ghế 90 dày vàng* qua API mất 75 ms.
+
+**Hạn chế:** chưa có tồn kho nên mọi kế hoạch đều báo phải mua toàn bộ; muốn chuyển tồn thì ghi thành **phiếu nhập tồn đầu kỳ qua F5.0** (đúng
+một đường ghi kho — D8) và làm tròn 4 số lẻ trước khi ghi thẻ kho (DATABASE.md mục 5.2). Dữ liệu là bản chụp tại một thời điểm: app thật đổi
+BOM thì phải chạy lại bước 1.

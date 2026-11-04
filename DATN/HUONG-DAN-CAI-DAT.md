@@ -68,6 +68,15 @@ npm run db:demo      # tạo CSDL QLSX_XuongGT: schema.sql → bom_mrp.sql → s
 
 Kết quả mong đợi ở cuối `db:demo`: dòng `== Đã cấp quyền đọc/ghi/EXECUTE trên QLSX_XuongGT cho login qlsx_app` và `== Xong`.
 
+**Dữ liệu thật của xưởng (chỉ trên máy SV — máy có app thật Xưởng GT):** thay dữ liệu mẫu bằng danh mục + BOM thật (828 mã, 160 BOM).
+
+```powershell
+node DATN/chuyen-du-lieu/xuat-mongo.mjs     # (ở thư mục gốc) CHỈ ĐỌC MongoDB của xưởng → DATN/chuyen-du-lieu/snapshot/ (không lên git)
+cd backend; npm run db:demo:that            # sinh SQL từ snapshot rồi xoá + tạo lại QLSX_XuongGT, tự đối chiếu số dòng
+node ../DATN/chuyen-du-lieu/doi-chieu.mjs   # bóc tách mọi thành phẩm trên SQL so với dữ liệu Mongo gốc — mong đợi "lệch 0"
+```
+Quy tắc chuyển và kết quả: M8 mục 8. Muốn quay về dữ liệu mẫu: `npm run db:demo`.
+
 ## 5. Chạy kiểm thử (khuyến nghị — kiểm tra máy đã cài đúng)
 
 ```powershell
