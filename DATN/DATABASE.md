@@ -38,6 +38,8 @@ npm run db:login       # tạo login SQL riêng cho backend + ghi mật khẩu n
 powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT -TaoLai -ChacChan schema.sql bom_mrp.sql sample_data.sql
 ```
 Các script tự `SET QUOTED_IDENTIFIER ON` — bắt buộc vì có filtered index (sqlcmd mặc định OFF; SqlClient mặc định ON).
+`-TaoLai` còn đặt **`AUTO_CLOSE OFF`** cho CSDL vừa tạo: SQL Express mặc định bật, làm CSDL tự đóng mỗi khi hết kết nối và lần kết nối sau
+phải chờ khởi động lại (đo: 300 lượt kết nối — 237 lần khởi động lại, chậm gấp đôi; M8 mục 7.1).
 
 ---
 

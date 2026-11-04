@@ -44,9 +44,12 @@ BEGIN
     DROP DATABASE [$CSDL];
 END;
 CREATE DATABASE [$CSDL] COLLATE Vietnamese_CI_AS;
+-- SQL Express bật AUTO_CLOSE cho CSDL tạo mới → hết kết nối là CSDL tự đóng, lần kết nối sau phải chờ nó khởi động lại
+-- (Event Log: hơn 100 lần "Starting up database" trong 30 phút chạy kiểm thử). Microsoft khuyên tắt — M8 mục 7.1
+ALTER DATABASE [$CSDL] SET AUTO_CLOSE OFF;
 "@
     $cn.Close()
-    Write-Host "== Đã tạo mới CSDL $CSDL (Vietnamese_CI_AS)"
+    Write-Host "== Đã tạo mới CSDL $CSDL (Vietnamese_CI_AS, AUTO_CLOSE OFF)"
 }
 
 # ---- 2. Chạy từng file, từng khối GO ----

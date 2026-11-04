@@ -351,5 +351,8 @@ cả bộ 3 lần liên tiếp **333/333**; nhanh hơn: **65 s** so với 78 s c
 một file tự chết giữa chừng: ghi đúng mã thoát 7 và dòng stderr); `test:baocao` có ca hỏng thì cất bản kết quả vào `kiem-thu/lan-hong/`
 (không bị lần sau ghi đè) và in rõ chi tiết ra màn hình.
 
-> `AUTO_CLOSE` vẫn đang bật: không phải nguyên nhân (thí nghiệm 3) nhưng làm mỗi lần kết nối đầu phải chờ CSDL khởi động. Microsoft khuyên
-> tắt; chưa tắt vì không thuộc lỗi này — để SV quyết.
+> **`AUTO_CLOSE` — đã tắt (04/11, SV đồng ý).** Không phải nguyên nhân lỗi trên (thí nghiệm 3) nhưng làm CSDL tự đóng mỗi khi hết kết nối.
+> Tắt trên cả 4 CSDL đồ án, và `chay-sql.ps1 -TaoLai` tự tắt cho CSDL tạo mới (`db:demo`, `db:test`, `chup:anh`, `test:hieunang`).
+> Đo cùng buổi, 300 lần mở → truy vấn → đóng kết nối: bật — CSDL khởi động lại **237 lần**, 33,9 s · tắt — **0 lần**, **16,0 s**
+> (lần kết nối đầu sau lúc rảnh nhanh gấp đôi). Thời gian cả bộ `npm test` không đổi (đối chứng: bật 121,7 s · tắt 118–125 s) — ở đó
+> phần lớn là nạp thư viện (riêng `tedious` ~0,9 s / tiến trình). Cả bộ chậm hơn sáng 04/11 (65 s) là do môi trường máy, cùng mã nguồn.
