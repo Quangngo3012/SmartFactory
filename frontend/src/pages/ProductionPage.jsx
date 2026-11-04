@@ -59,6 +59,7 @@ const ProductionPage = () => {
   const [lenhLoading, setLenhLoading] = useState(false);
   const [lenhFilterTrang, setLenhFilterTrang] = useState('');
   const [showTaoLenh, setShowTaoLenh] = useState(false);
+  const [lenhDangSua, setLenhDangSua] = useState(null); // lệnh đang sửa trong form phát lệnh (null = phát mới) — US-QD-04 AC5–AC7
   const [lenhForm, setLenhForm] = useState({ keHoachId: '', toSanXuatId: '', ngayYeuCau: '', ghiChu: '', danhSachSanPham: [] });
   const [approvedKhsxList, setApprovedKhsxList] = useState([]);
   const [selectedLenh, setSelectedLenh] = useState(null); // for detail/progress modal
@@ -376,6 +377,24 @@ const ProductionPage = () => {
       setApprovedKhsxList(all.filter(k => k.trangThai === 'DA_DUYET'));
     }
     setLenhForm({ keHoachId: '', toSanXuatId: '', ngayYeuCau: '', ghiChu: '', danhSachSanPham: [] });
+    setLenhDangSua(null);
+    setShowTaoLenh(true);
+  };
+
+  // Chỉ lệnh Chưa thực hiện. Lệnh từ kế hoạch: sản phẩm theo kế hoạch, chỉ sửa tổ / hạn / ghi chú (máy chủ kiểm lại)
+  const openSuaLenh = (lenh) => {
+    setLenhDangSua(lenh);
+    setLenhForm({
+      keHoachId: lenh.keHoachId ? String(lenh.keHoachId) : '',
+      toSanXuatId: lenh.toSanXuatId ? String(lenh.toSanXuatId) : '',
+      // DATE trả về giờ UTC → đổi về ngày địa phương cho ô chọn ngày
+      ngayYeuCau: lenh.ngayYeuCau ? new Date(lenh.ngayYeuCau).toLocaleDateString('en-CA') : '',
+      ghiChu: lenh.ghiChu || '',
+      danhSachSanPham: lenh.danhSachSanPham.map(d => ({
+        sanPhamId: d.sanPhamId, soLuongYeuCau: d.soLuongYeuCau,
+        maHangHoa: d.sanPham?.maHangHoa || '', tenHangHoa: d.sanPham?.tenHangHoa || '', donViTinh: d.sanPham?.donViTinh || '',
+      })),
+    });
     setShowTaoLenh(true);
   };
 
@@ -403,25 +422,31 @@ const ProductionPage = () => {
   const handleLuuLenh = async () => {
     if (!lenhForm.toSanXuatId) { toast.error('Chọn Tổ sản xuất'); return; }
     if (!lenhForm.danhSachSanPham.length) { toast.error('Cần ít nhất một sản phẩm'); return; }
+    const danhSachSanPham = lenhForm.danhSachSanPham.map(s => ({
+      sanPhamId: Number(s.sanPhamId),
+      soLuongYeuCau: Number(s.soLuongYeuCau),
+    }));
     try {
-      const res = await fetch(`${API_BASE_URL}/api/lenhsx`, {
-        method: 'POST',
+      const res = await fetch(`${API_BASE_URL}/api/lenhsx${lenhDangSua ? `/${lenhDangSua.id}` : ''}`, {
+        method: lenhDangSua ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
-        body: JSON.stringify({
-          keHoachId: lenhForm.keHoachId ? Number(lenhForm.keHoachId) : null,
-          toSanXuatId: Number(lenhForm.toSanXuatId),
-          ngayYeuCau: lenhForm.ngayYeuCau || null,
-          ghiChu: lenhForm.ghiChu,
-          danhSachSanPham: lenhForm.danhSachSanPham.map(s => ({
-            sanPhamId: Number(s.sanPhamId),
-            soLuongYeuCau: Number(s.soLuongYeuCau),
-          })),
-        }),
+        body: JSON.stringify(lenhDangSua
+          // Sửa: không gửi kế hoạch; lệnh từ kế hoạch không gửi sản phẩm (máy chủ từ chối đổi)
+          ? { toSanXuatId: Number(lenhForm.toSanXuatId), ngayYeuCau: lenhForm.ngayYeuCau || null, ghiChu: lenhForm.ghiChu,
+              ...(!lenhDangSua.keHoachId && { danhSachSanPham }) }
+          : {
+              keHoachId: lenhForm.keHoachId ? Number(lenhForm.keHoachId) : null,
+              toSanXuatId: Number(lenhForm.toSanXuatId),
+              ngayYeuCau: lenhForm.ngayYeuCau || null,
+              ghiChu: lenhForm.ghiChu,
+              danhSachSanPham,
+            }),
       });
       const data = await res.json();
       if (res.ok) {
-        toast.success(`Đã phát lệnh ${data.maLenh}`);
+        toast.success(lenhDangSua ? `Đã cập nhật lệnh ${data.maLenh}` : `Đã phát lệnh ${data.maLenh}`);
         setShowTaoLenh(false);
+        setLenhDangSua(null);
         fetchLenhList();
         fetchKHSXList();
       } else {
@@ -1405,6 +1430,13 @@ const ProductionPage = () => {
                               onClick={() => openLenhDetail(lenh)}>
                               <BarChart2 size={13} /> Tiến độ
                             </button>
+                            {hasCreatePermission && lenh.trangThai === 'CHUA_THUC_HIEN' && (
+                              <button type="button" className="btn btn-secondary" title="Sửa lệnh chưa thực hiện"
+                                style={{ padding: '0.3rem 0.65rem', fontSize: '0.78rem' }}
+                                onClick={() => openSuaLenh(lenh)}>
+                                <Pencil size={13} /> Sửa
+                              </button>
+                            )}
                             {hasCreatePermission && ['CHUA_THUC_HIEN', 'DA_HUY'].includes(lenh.trangThai) && userInfo?.vaiTro === 'ADMIN' && (
                               <button type="button"
                                 style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)', padding: '0.3rem 0.65rem', fontSize: '0.78rem', borderRadius: '6px', cursor: 'pointer' }}
@@ -1429,19 +1461,31 @@ const ProductionPage = () => {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '1rem' }}>
           <div style={{ width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', background: 'var(--glass-bg)', backdropFilter: 'blur(12px)', border: '1px solid var(--glass-border)' }}>
             <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ margin: 0, fontWeight: 600 }}><Zap size={18} style={{ marginRight: '0.5rem', color: '#f59e0b' }} />Phát Lệnh Sản Xuất</h3>
+              <h3 style={{ margin: 0, fontWeight: 600 }}>
+                <Zap size={18} style={{ marginRight: '0.5rem', color: '#f59e0b' }} />
+                {lenhDangSua ? `Sửa lệnh ${lenhDangSua.maLenh}` : 'Phát Lệnh Sản Xuất'}
+              </h3>
               <button type="button" onClick={() => setShowTaoLenh(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={22} /></button>
             </div>
             <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label className="form-label">Từ Kế Hoạch đã duyệt (tuỳ chọn)</label>
-                <select className="form-input" value={lenhForm.keHoachId} onChange={e => handleLenhFormKHSX(e.target.value)}>
-                  <option value="">— Phát lệnh độc lập —</option>
-                  {approvedKhsxList.map(k => (
-                    <option key={k.id} value={k.id}>{k.maKeHoach} — {k.toSanXuat?.tenTo}</option>
-                  ))}
-                </select>
-              </div>
+              {lenhDangSua ? (
+                <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                  {lenhDangSua.keHoach
+                    ? <>Phát từ kế hoạch <strong style={{ color: 'white' }}>{lenhDangSua.keHoach.maKeHoach}</strong> — sản phẩm và số lượng theo kế hoạch, chỉ sửa tổ, hạn và ghi chú.</>
+                    : 'Lệnh độc lập — sửa được cả sản phẩm và số lượng.'}
+                  {' '}Chỉ sửa được khi lệnh còn <strong style={{ color: 'white' }}>Chưa thực hiện</strong>.
+                </div>
+              ) : (
+                <div>
+                  <label className="form-label">Từ Kế Hoạch đã duyệt (tuỳ chọn)</label>
+                  <select className="form-input" value={lenhForm.keHoachId} onChange={e => handleLenhFormKHSX(e.target.value)}>
+                    <option value="">— Phát lệnh độc lập —</option>
+                    {approvedKhsxList.map(k => (
+                      <option key={k.id} value={k.id}>{k.maKeHoach} — {k.toSanXuat?.tenTo}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label className="form-label">Tổ Sản Xuất <span style={{ color: '#ef4444' }}>*</span></label>
@@ -1504,10 +1548,10 @@ const ProductionPage = () => {
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-                <button type="button" className="btn btn-ghost" onClick={() => setShowTaoLenh(false)}>Hủy</button>
+                <button type="button" className="btn btn-ghost" onClick={() => { setShowTaoLenh(false); setLenhDangSua(null); }}>Hủy</button>
                 <button type="button" className="btn btn-primary" onClick={handleLuuLenh}
                   style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Zap size={16} /> Phát Lệnh
+                  {lenhDangSua ? <><Save size={16} /> Lưu thay đổi</> : <><Zap size={16} /> Phát Lệnh</>}
                 </button>
               </div>
             </div>

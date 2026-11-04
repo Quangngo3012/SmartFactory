@@ -275,6 +275,9 @@ const PrintView = ({ phieu, congTy }) => {
 const PhieuDeNghiPage = () => {
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   const isKho = ['ADMIN', 'THU_KHO'].includes(userInfo?.vaiTro);
+  // Xoá phiếu chờ duyệt: chỉ người lập hoặc Quản trị (US-QD-06 AC7–AC9) — máy chủ kiểm lại
+  const xoaDuoc = (p) => p.trangThai === 'CHO_DUYET'
+    && (userInfo?.vaiTro === 'ADMIN' || (p.nguoiTao?.id ?? p.nguoiTaoId) === userInfo?.id);
   // Q3 (v6): tổ trưởng chỉ lập xuất NVL / trả lại cho TỔ MÌNH — máy chủ cũng chặn, ở đây chỉ để form không cho chọn sai
   const laToTruong = userInfo?.vaiTro === 'TO_TRUONG';
   const toCuaToi = laToTruong ? chuoiId(userInfo.toSanXuatId) : '';
@@ -581,6 +584,16 @@ const PhieuDeNghiPage = () => {
       });
       if (res.ok) { toast.success('Đã duyệt phiếu'); setShowDetail(false); fetchList(page); }
       else { const j = await res.json(); toast.error(j.message); }
+    } catch { toast.error('Lỗi kết nối'); }
+  };
+
+  const handleXoa = async (phieu) => {
+    if (!window.confirm(`Xoá phiếu ${phieu.maPhieu}? Phiếu chưa duyệt nên chưa động tới kho; xoá rồi không khôi phục được.`)) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${phieu.id}`, { method: 'DELETE', headers: hdrs });
+      const j = await res.json();
+      if (res.ok) { toast.success(j.message); setShowDetail(false); fetchList(page); }
+      else toast.error(j.message || 'Không xoá được phiếu');
     } catch { toast.error('Lỗi kết nối'); }
   };
 
@@ -1027,6 +1040,11 @@ const PhieuDeNghiPage = () => {
               {p.trangThai === 'CHO_DUYET' && (!laToTruong || LOAI_CAN_TO.includes(p.loaiPhieu)) && (
                 <button onClick={() => openEdit(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>
                   Sửa
+                </button>
+              )}
+              {xoaDuoc(p) && (
+                <button onClick={() => handleXoa(p)} title="Xoá phiếu chưa duyệt" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444', cursor: 'pointer', fontSize: '0.85rem' }}>
+                  <Trash2 size={15} /> Xoá
                 </button>
               )}
               <button onClick={() => { setShowPrint(true); }} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>

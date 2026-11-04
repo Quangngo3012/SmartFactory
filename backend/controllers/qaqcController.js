@@ -271,3 +271,21 @@ export const suaPhieuKiemDinh = async (req, res) => {
   });
   res.json(await taiPhieu(req.params.id));
 };
+
+// F4.4 · DELETE /api/qaqc/:id — ADMIN, QA_QC (US-QC-05). Chỉ phiếu NHÁP: chưa được cộng vào lệnh (F4.5 bỏ qua nháp),
+// chưa ghi kho (F4.6 chỉ ghi khi kết luận) → xoá không làm lệch số nào. Phiếu đã kết luận thì giữ lại làm chứng từ.
+export const xoaPhieuKiemDinh = async (req, res) => {
+  const maKiemTra = await sequelize.transaction(async (t) => {
+    // Khoá như khi sửa: người khác đang chuyển nháp này sang kết luận thì lần xoá phải chờ rồi thấy đã kết luận
+    const [phieu] = await sequelize.query(
+      'SELECT Id AS id, maKiemTra, ketQua, daGhiKho FROM dbo.KiemTraChatLuong WITH (UPDLOCK, HOLDLOCK) WHERE Id = :id',
+      { replacements: { id: req.params.id }, type: QueryTypes.SELECT, transaction: t });
+    if (!phieu) throw new LoiNghiepVu(404, 'Không tìm thấy phiếu kiểm tra chất lượng');
+    if (DA_KET_LUAN(phieu.ketQua) || phieu.daGhiKho) {
+      throw new LoiNghiepVu(400, `Phiếu ${phieu.maKiemTra} đã kết luận — chỉ xoá được phiếu nháp (Chờ kiểm tra)`);
+    }
+    await KiemTraChatLuong.destroy({ where: { id: phieu.id }, transaction: t }); // dòng chi tiết xoá theo (ON DELETE CASCADE)
+    return phieu.maKiemTra;
+  });
+  res.json({ message: `Đã xoá phiếu nháp ${maKiemTra}` });
+};

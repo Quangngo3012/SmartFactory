@@ -100,6 +100,45 @@ export const taoLenh = async (req, res) => {
   res.status(201).json(await taiLenh(id));
 };
 
+// F4.1 · PUT /api/lenhsx/:id — ADMIN, QUAN_DOC (US-QD-04 AC5–AC7). Chỉ lệnh CHƯA THỰC HIỆN: chưa có số đã làm, chưa có kết quả QC.
+// Lệnh phát từ kế hoạch: sản phẩm + số lượng THEO KẾ HOẠCH (AC1) → chỉ sửa tổ, ngày yêu cầu, ghi chú; lệnh độc lập sửa được cả sản phẩm.
+// Trường không gửi giữ giá trị cũ.
+export const suaLenh = async (req, res) => {
+  await sequelize.transaction(async (t) => {
+    // Khoá lệnh như khi báo tiến độ: Quản đốc khác đang ghi số đã làm thì lần sửa phải chờ rồi thấy lệnh đã bắt đầu
+    if (!await khoaLenh(req.params.id, t)) throw new LoiNghiepVu(404, 'Không tìm thấy lệnh sản xuất');
+    const lenh = await taiLenh(req.params.id, t);
+    if (lenh.trangThai !== 'CHUA_THUC_HIEN') {
+      throw new LoiNghiepVu(400, `Lệnh ${lenh.maLenh} đã bắt đầu thực hiện — chỉ sửa được lệnh chưa thực hiện`);
+    }
+    if (req.body.keHoachId !== undefined && (req.body.keHoachId || null) !== lenh.keHoachId) {
+      throw new LoiNghiepVu(400, 'Không đổi được kế hoạch của lệnh — hãy xoá lệnh này và phát lệnh mới');
+    }
+    const doiSanPham = req.body.danhSachSanPham !== undefined;
+    if (doiSanPham && lenh.keHoachId) {
+      throw new LoiNghiepVu(400, `Lệnh ${lenh.maLenh} phát từ kế hoạch ${lenh.keHoach.maKeHoach} — sản phẩm và số lượng theo kế hoạch, không sửa ở lệnh`);
+    }
+    // Tổ: bỏ trống giữ tổ cũ; tổ cũ đã ngừng dùng vẫn giữ được (giống sửa phiếu đề nghị)
+    const to = await layToSanXuat(req.body.toSanXuatId || lenh.toSanXuatId, { hienTai: lenh.toSanXuatId, transaction: t });
+    await lenh.update({
+      toSanXuatId: to.id,
+      ...(req.body.ngayYeuCau !== undefined && { ngayYeuCau: req.body.ngayYeuCau || null }),
+      ...(req.body.ghiChu !== undefined && { ghiChu: req.body.ghiChu || '' }),
+    }, { transaction: t });
+
+    if (doiSanPham) {
+      const danhSach = await chuanHoaSanPham(req.body.danhSachSanPham);
+      // Phiếu QC (kể cả nháp) gắn theo từng sản phẩm của lệnh → đổi sản phẩm sẽ làm phiếu đó trỏ vào mã không còn trong lệnh
+      const [qc] = await sequelize.query('SELECT COUNT(*) AS n FROM dbo.KiemTraChatLuong WHERE lenhSanXuatId = :id',
+        { replacements: { id: lenh.id }, type: QueryTypes.SELECT, transaction: t });
+      if (qc.n) throw new LoiNghiepVu(400, `Lệnh ${lenh.maLenh} đã có phiếu kiểm tra chất lượng — không đổi sản phẩm được`);
+      await LenhSXSanPham.destroy({ where: { lenhId: lenh.id }, transaction: t });
+      await LenhSXSanPham.bulkCreate(danhSach.map((d) => ({ ...d, lenhId: lenh.id })), { transaction: t });
+    }
+  });
+  res.json(await taiLenh(req.params.id));
+};
+
 // F4.2 · PATCH /api/lenhsx/:id/tiendo — ADMIN, QUAN_DOC. Body: { capNhat: [{ sanPhamId, soLuongDaLam }] }
 export const capNhatTienDo = async (req, res) => {
   await sequelize.transaction(async (t) => {

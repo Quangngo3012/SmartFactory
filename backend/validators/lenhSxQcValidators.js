@@ -22,6 +22,9 @@ export const taoLenhValidator = [
   body('danhSachSanPham.*.soLuongYeuCau').isInt({ min: 1 }).withMessage('Số lượng yêu cầu phải là số nguyên dương').toInt(),
 ];
 
+// Sửa lệnh (US-QD-04 AC5–AC7): cùng định dạng như phát lệnh; trường không gửi giữ giá trị cũ
+export const suaLenhValidator = [...idValidator, ...taoLenhValidator];
+
 export const tienDoValidator = [
   ...idValidator,
   body('capNhat').isArray({ min: 1 }).withMessage('Chưa có dòng tiến độ nào để cập nhật'),

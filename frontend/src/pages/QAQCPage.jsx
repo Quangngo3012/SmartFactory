@@ -4,7 +4,7 @@ import { AuthContext } from '../context/AuthContext';
 import toast from 'react-hot-toast';
 import {
   Plus, XCircle, Save, X,
-  Eye, ChevronLeft, ChevronRight, Filter, RefreshCw,
+  Eye, ChevronLeft, ChevronRight, Filter, RefreshCw, Pencil, Trash2,
 } from 'lucide-react';
 import { API_BASE_URL } from '../services/api';
 
@@ -53,6 +53,19 @@ const emptyRow = () => ({
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
+const SO_DONG = ['soLuongLo', 'soLuongKiemTra', 'soLuongDat', 'soLuongSuaLai', 'soLuongHuy', 'soLuongTraNCC'];
+const soCuaDong = (d) => Object.fromEntries(SO_DONG.map(k => [k, Number(d[k]) || 0]));
+
+// Phiếu đã ghi kho chỉ sửa được ghi chú (US-QC-04 AC5): gửi lại NGUYÊN số liệu cũ — máy chủ so từng trường, khác là chặn
+const thanGiuNguyen = (p, ghiChu) => ({
+  loaiKiemDinh: p.loaiKiemDinh, hinhThucKiem: p.hinhThucKiem, ketQua: p.ketQua, phieuThamChieu: p.phieuThamChieu, ghiChu,
+  lenhSanXuatId: p.lenhSanXuatId || null, phieuDeNghiId: p.phieuDeNghiId || null, nhaCungCapId: p.nhaCungCapId || null,
+  danhSachKiemTra: p.danhSachKiemTra.map(d => ({ hangHoaId: d.hangHoaId, loaiLoi: d.loaiLoi || '', ...soCuaDong(d) })),
+});
+
+// Lệnh đã đóng thì kết quả QC của nó khoá (máy chủ chặn) → không hiện nút Sửa cho đỡ bấm nhầm
+const suaDuoc = (p) => !(p.lenhSanXuat && ['HOAN_THANH', 'DA_HUY'].includes(p.lenhSanXuat.trangThai));
+
 // Khung modal — PHẢI khai báo ngoài QAQCPage. Khai báo bên trong thì mỗi lần state đổi là một component MỚI → React gỡ và
 // dựng lại cả form: gõ một ký tự là ô nhập mất con trỏ (lỗi có sẵn ở bản gốc, phát hiện khi thử MOD-4)
 const Overlay = ({ children }) => createPortal(
@@ -100,6 +113,7 @@ const QAQCPage = () => {
   const [ghiChu, setGhiChu] = useState('');
   const [danhSachKiemTra, setDanhSachKiemTra] = useState([emptyRow()]);
   const [submitting, setSubmitting] = useState(false);
+  const [dangSua, setDangSua] = useState(null); // phiếu đang sửa (null = lập mới) — US-QC-05
 
   // ── Detail modal ───────────────────────────────────────────────────────────
   const [selectedDetail, setSelectedDetail] = useState(null);
@@ -187,11 +201,37 @@ const QAQCPage = () => {
     setLenhSanXuat('');
     setPhieuDeNghi('');
     setNhaCungCap('');
+    setDangSua(null);
   };
 
   const openCreate = () => {
     fetchNguonLienKet();
     setShowCreate(true);
+  };
+
+  // US-QC-05 — nạp phiếu vào cùng form lập phiếu
+  const openEdit = (p) => {
+    fetchNguonLienKet();
+    setDangSua(p);
+    setLoaiKiemDinh(p.loaiKiemDinh);
+    setHinhThucKiem(p.hinhThucKiem || 'TOAN_BO');
+    setPhieuThamChieu(p.phieuThamChieu || '');
+    setGhiChu(p.ghiChu || '');
+    setLenhSanXuat(p.lenhSanXuatId ? String(p.lenhSanXuatId) : '');
+    setPhieuDeNghi(p.phieuDeNghiId ? String(p.phieuDeNghiId) : '');
+    setNhaCungCap(p.nhaCungCapId ? String(p.nhaCungCapId) : '');
+    setDanhSachKiemTra((p.danhSachKiemTra || []).map(d => ({ ...emptyRow(), hangHoa: d.hangHoaId, loaiLoi: d.loaiLoi || '', ...soCuaDong(d) })));
+    setShowCreate(true);
+  };
+
+  const handleXoa = async (p) => {
+    if (!window.confirm(`Xoá phiếu nháp ${p.maKiemTra}? Không khôi phục được.`)) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/qaqc/${p.id}`, { method: 'DELETE', headers });
+      const data = await res.json();
+      if (res.ok) { toast.success(data.message); fetchList(page); }
+      else toast.error(data.message || 'Không xoá được phiếu');
+    } catch { toast.error('Lỗi kết nối server'); }
   };
 
   const doiLoaiKiemDinh = (loai) => {
@@ -275,8 +315,9 @@ const QAQCPage = () => {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  // nhap = true → lưu nháp (Chờ kiểm tra): chưa cộng vào lệnh, chưa ghi kho, sửa / xoá được sau (US-QC-05)
+  const guiPhieu = async (nhap) => {
+    const chiGhiChu = !!dangSua?.daGhiKho;
     const validItems = danhSachKiemTra.filter(i => i.hangHoa);
     if (!validItems.length) { toast.error('Vui lòng chọn ít nhất 1 hàng hoá'); return; }
     if (['XUAT_KHO', 'HANG_TRA_LAI'].includes(loaiKiemDinh) && !phieuDeNghi) {
@@ -297,11 +338,12 @@ const QAQCPage = () => {
 
     // Xác định kết quả chính xác
     let ketQua;
-    if (totalLoi === 0)       ketQua = 'DAT';
+    if (nhap)                 ketQua = 'CHO_KIEM_TRA';
+    else if (totalLoi === 0)  ketQua = 'DAT';
     else if (totalDat === 0)  ketQua = 'KHONG_DAT';
     else                      ketQua = 'DUYET_MOT_PHAN';
 
-    if (loaiKiemDinh === 'HANG_TRA_LAI') {
+    if (loaiKiemDinh === 'HANG_TRA_LAI' && !nhap && !chiGhiChu) {
       const ok = window.confirm(
         'Lưu phiếu sẽ GHI KHO NGAY và không sửa được nữa:\n\n' +
         `• Đạt → về tồn thường: ${fmt(totalDat)}\n` +
@@ -314,10 +356,10 @@ const QAQCPage = () => {
 
     try {
       setSubmitting(true);
-      const res = await fetch(`${API_BASE_URL}/api/qaqc`, {
-        method: 'POST',
+      const res = await fetch(`${API_BASE_URL}/api/qaqc${dangSua ? `/${dangSua.id}` : ''}`, {
+        method: dangSua ? 'PUT' : 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(chiGhiChu ? thanGiuNguyen(dangSua, ghiChu) : {
         loaiKiemDinh,
         hinhThucKiem,
         phieuThamChieu,
@@ -337,9 +379,10 @@ const QAQCPage = () => {
       });
       const data = await res.json();
       if (res.ok) {
-        toast.success(loaiKiemDinh === 'HANG_TRA_LAI' && data.phieuKhoSinhRa?.length
-          ? `Đã lưu phiếu và sinh ${data.phieuKhoSinhRa.length} phiếu kho`
-          : 'Đã lưu phiếu kiểm định');
+        toast.success(nhap ? `Đã lưu nháp ${data.maKiemTra}`
+          : loaiKiemDinh === 'HANG_TRA_LAI' && !chiGhiChu && data.phieuKhoSinhRa?.length
+            ? `Đã lưu phiếu và sinh ${data.phieuKhoSinhRa.length} phiếu kho`
+            : dangSua ? `Đã cập nhật phiếu ${data.maKiemTra}` : 'Đã lưu phiếu kiểm định');
         setShowCreate(false);
         resetCreateForm();
         fetchList(1);
@@ -353,7 +396,10 @@ const QAQCPage = () => {
     }
   };
 
+  const handleSubmit = (e) => { e.preventDefault(); guiPhieu(false); };
+
   const laTraLai = loaiKiemDinh === 'HANG_TRA_LAI';
+  const chiGhiChu = !!dangSua?.daGhiKho;
   const xacSuat = hinhThucKiem === 'XAC_SUAT';
   const khoaHangHoa = ['XUAT_KHO', 'HANG_TRA_LAI'].includes(loaiKiemDinh) && !!phieuDeNghi;
   // Đã chọn lệnh → chỉ cho chọn sản phẩm của lệnh đó (máy chủ cũng từ chối mặt hàng không thuộc lệnh)
@@ -369,11 +415,20 @@ const QAQCPage = () => {
     <Overlay>
       <div style={{ width: '980px', maxWidth: '95vw', maxHeight: '92vh', overflowY: 'auto', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '16px', padding: '2rem' }} className="animate-fade-in">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>Lập Phiếu Kiểm Định Mới</h3>
+          <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700 }}>
+            {dangSua ? `Sửa phiếu ${dangSua.maKiemTra}${dangSua.ketQua === 'CHO_KIEM_TRA' ? ' (nháp)' : ''}` : 'Lập Phiếu Kiểm Định Mới'}
+          </h3>
           <button type="button" onClick={() => { setShowCreate(false); resetCreateForm(); }} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={22} /></button>
         </div>
 
         <form onSubmit={handleSubmit}>
+          {chiGhiChu && (
+            <div style={{ marginBottom: '1rem', padding: '0.65rem 0.9rem', borderRadius: '8px', fontSize: '0.82rem', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', color: '#f59e0b' }}>
+              Phiếu đã ghi kho (đã sinh phiếu nhập / xuất) — chỉ sửa được ghi chú. Sai số lượng thì lập phiếu kho điều chỉnh.
+            </div>
+          )}
+          {/* Phiếu đã ghi kho: khoá mọi ô số liệu, chỉ để ngỏ ghi chú chung */}
+          <fieldset disabled={chiGhiChu} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Loại Kiểm Định</label>
@@ -515,6 +570,7 @@ const QAQCPage = () => {
               <button type="button" className="btn btn-secondary" onClick={addRow} style={{ fontSize: '0.85rem' }}>+ Thêm dòng</button>
             )}
           </div>
+          </fieldset>
 
           <div style={{ marginBottom: '1.5rem' }}>
             <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Ghi chú chung</label>
@@ -523,8 +579,14 @@ const QAQCPage = () => {
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', borderTop: '1px solid var(--glass-border)', paddingTop: '1.25rem' }}>
             <button type="button" className="btn btn-secondary" onClick={() => { setShowCreate(false); resetCreateForm(); }}>Hủy</button>
+            {!chiGhiChu && (
+              <button type="button" className="btn btn-secondary" disabled={submitting} onClick={() => guiPhieu(true)}
+                title="Lưu tạm, chưa kết luận: chưa cộng vào lệnh, chưa ghi kho — sửa / xoá được sau">
+                Lưu nháp
+              </button>
+            )}
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              <Save size={16} /> {submitting ? 'Đang lưu...' : laTraLai ? 'Lưu & Ghi Kho' : 'Lưu Phiếu'}
+              <Save size={16} /> {submitting ? 'Đang lưu...' : chiGhiChu ? 'Lưu ghi chú' : laTraLai ? 'Lưu & Ghi Kho' : 'Lưu Phiếu'}
             </button>
           </div>
         </form>
@@ -689,7 +751,7 @@ const QAQCPage = () => {
                 <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Người kiểm</th>
                 <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Ngày lập</th>
                 <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'center' }}>Kết quả</th>
-                <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'center' }}>Chi tiết</th>
+                <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'center' }}>Thao tác</th>
               </tr>
             </thead>
             <tbody>
@@ -712,10 +774,22 @@ const QAQCPage = () => {
                       {new Date(item.createdAt).toLocaleDateString('vi-VN')}
                     </td>
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}><StatusBadge status={item.ketQua} /></td>
-                    <td style={{ padding: '0.85rem 1rem', textAlign: 'center' }}>
+                    <td style={{ padding: '0.85rem 1rem', textAlign: 'center', whiteSpace: 'nowrap' }}>
                       <button type="button" onClick={() => setSelectedDetail(item)} style={{ background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)', color: 'var(--accent-primary)', padding: '0.35rem 0.65rem', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
                         <Eye size={14} /> Xem
                       </button>
+                      {suaDuoc(item) && (
+                        <button type="button" onClick={() => openEdit(item)} title={item.daGhiKho ? 'Phiếu đã ghi kho — chỉ sửa ghi chú' : 'Sửa phiếu'}
+                          style={{ marginLeft: '0.35rem', background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.3)', color: '#38bdf8', padding: '0.35rem 0.55rem', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
+                          <Pencil size={13} /> Sửa
+                        </button>
+                      )}
+                      {item.ketQua === 'CHO_KIEM_TRA' && (
+                        <button type="button" onClick={() => handleXoa(item)} title="Xoá phiếu nháp"
+                          style={{ marginLeft: '0.35rem', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444', padding: '0.35rem 0.5rem', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}>
+                          <Trash2 size={13} />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))

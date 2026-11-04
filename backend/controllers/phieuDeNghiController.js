@@ -220,6 +220,33 @@ export const capNhatPhieu = async (req, res) => {
   res.json(await taiPhieu(req.params.id));
 };
 
+// F5.2 · DELETE /api/phieudenghi/:id — người LẬP phiếu hoặc ADMIN (US-QD-06 AC7–AC9). Chỉ phiếu Chờ duyệt: chưa động kho,
+// chưa tính vào hạn mức đã hoàn tất. Phiếu đã duyệt / từ chối giữ lại làm chứng từ (từ chối có ghi lý do).
+export const xoaPhieu = async (req, res) => {
+  const maPhieu = await sequelize.transaction(async (t) => {
+    // Khoá như khi duyệt: Thủ kho bấm Duyệt cùng lúc thì một trong hai phải chờ rồi thấy trạng thái mới
+    if (!await khoaPhieu(req.params.id, t)) throw new LoiNghiepVu(404, 'Không tìm thấy phiếu đề nghị');
+    const phieu = await PhieuDeNghi.findByPk(req.params.id, { transaction: t });
+    chanNgoaiTo(req.user, phieu);
+    if (phieu.trangThai !== 'CHO_DUYET') {
+      throw new LoiNghiepVu(400, `Phiếu ${phieu.maPhieu} không còn chờ duyệt — phiếu đã duyệt / từ chối giữ lại làm chứng từ, không xoá được`);
+    }
+    if (req.user.vaiTro !== 'ADMIN' && phieu.nguoiTaoId !== req.user.id) {
+      throw new LoiNghiepVu(403, 'Chỉ người lập phiếu hoặc Quản trị được xoá phiếu đề nghị');
+    }
+    // Phiếu chờ duyệt bình thường không thể bị tham chiếu (trả lại / xuất bù / QC đều cần phiếu đã duyệt hoặc hoàn tất) —
+    // vẫn kiểm để báo rõ thay vì để khoá ngoại ném lỗi 500
+    const [thamChieu] = await sequelize.query(`SELECT
+        (SELECT COUNT(*) FROM dbo.PhieuDeNghi WHERE phieuXuatGocId = :id OR phieuTraLaiId = :id) AS pdn,
+        (SELECT COUNT(*) FROM dbo.KiemTraChatLuong WHERE phieuDeNghiId = :id) AS qc`,
+    { replacements: { id: phieu.id }, type: QueryTypes.SELECT, transaction: t });
+    if (thamChieu.pdn || thamChieu.qc) throw new LoiNghiepVu(400, `Phiếu ${phieu.maPhieu} đang được phiếu khác tham chiếu — không xoá được`);
+    await phieu.destroy({ transaction: t }); // dòng hàng xoá theo (ON DELETE CASCADE); mã phiếu không cấp lại (SEQUENCE)
+    return phieu.maPhieu;
+  });
+  res.json({ message: `Đã xoá phiếu ${maPhieu}` });
+};
+
 // F5.3 · PUT /api/phieudenghi/:id/duyet — ADMIN, THU_KHO. Body: { danhSachHang: [{ thucXuat, donGia? }] } theo thứ tự dòng
 export const duyetPhieu = async (req, res) => {
   await sequelize.transaction(async (t) => {

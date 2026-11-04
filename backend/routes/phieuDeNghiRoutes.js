@@ -2,7 +2,7 @@
 // QUAN_DOC; duyệt / từ chối / hoàn tất: CHỈ ADMIN, THU_KHO (SRS F5.2–F5.6). Bản gốc chỉ có protect — QA/QC gọi thẳng API hoàn tất được 🔧
 import express from 'express';
 import {
-  getDanhSach, getChiTiet, taoPhieu, capNhatPhieu, duyetPhieu, tuChoiPhieu, hoanTatPhieu, getTheoDoi,
+  getDanhSach, getChiTiet, taoPhieu, capNhatPhieu, xoaPhieu, duyetPhieu, tuChoiPhieu, hoanTatPhieu, getTheoDoi,
 } from '../controllers/phieuDeNghiController.js';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validateRequest.js';
@@ -27,6 +27,7 @@ router.put('/:id/hoantat', protect, kho, idValidator, validateRequest, hoanTatPh
 
 router.route('/:id')
   .get(protect, xem, idValidator, validateRequest, getChiTiet)
-  .put(protect, lap, suaPhieuValidator, validateRequest, capNhatPhieu);
+  .put(protect, lap, suaPhieuValidator, validateRequest, capNhatPhieu)
+  .delete(protect, lap, idValidator, validateRequest, xoaPhieu); // chỉ phiếu chờ duyệt, người lập hoặc ADMIN — kiểm trong controller
 
 export default router;
