@@ -98,6 +98,10 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 
 *Đăng nhập* (`POST /api/auth/login`) là route công khai duy nhất — không nằm trong bảng; mọi route khác chưa đăng nhập → **401**.
 
+> **Quyền cố định theo vai trò (SV chốt 04/11/2026):** Quản trị phân quyền bằng cách **gán vai trò** cho tài khoản (Nhân sự → cấp / sửa tài khoản,
+> tổ trưởng chọn thêm tổ); **không** có màn hình tick từng quyền cho từng người hay tự tạo vai trò mới. Lý do: xưởng có 5 vai trò ổn định;
+> quyền chỉnh tay dễ cấp nhầm, và quyền cố định thì chứng minh được bằng kiểm thử — bảng này là dữ liệu của test K7, gọi đủ mọi route × 5 vai trò.
+
 > **Tổ trưởng (v6):** phân quyền theo vai trò ở route **chưa đủ** — hai tổ trưởng cùng vai trò nhưng khác tổ. Phạm vi "tổ mình"
 > kiểm thêm theo **dòng dữ liệu** trong controller (`phieuDeNghiController`: lọc danh sách, chặn xem / sửa / xoá / liên kết phiếu tổ khác;
 > `getTienDoTo`: bỏ qua tổ trình duyệt gửi lên). Các API "mọi vai trò xem" trước đây chỉ có `protect` nay thêm `vanPhong` (4 vai trò cũ) —

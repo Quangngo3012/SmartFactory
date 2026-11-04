@@ -283,6 +283,9 @@ Lỗi 4 cho thấy giới hạn của K7: test đọc ma trận M0 nhưng chỉ 
 10. **Huỷ phiếu nhập mà đã có phiếu xuất sau nó thì sao?** — Bị chặn. Lần xuất đó đã lấy giá bình quân *có tính* phiếu nhập này; trả lại
     đúng giá gốc lúc này sẽ làm méo giá vốn phần còn lại (ví dụ ở B5 F5.7: còn 10 cái mà giá chỉ 1.000 đ/cái). Trường hợp đó lập phiếu điều chỉnh.
     Điều kiện ban đầu (*"tồn và giá trị tồn đủ trả"*) được phát hiện là chưa đủ khi viết ca kiểm thử, nên đổi thành *"chưa có phiếu xuất sau phiếu nhập"*.
+11. **Sao Quản trị không tự cấu hình được quyền cho từng người?** — Chọn có chủ đích (M0 mục 4.1): phân quyền bằng **gán 1 trong 5 vai trò**.
+    Xưởng ít vai trò và ổn định; ma trận quyền cố định thì kiểm được trọn vẹn (K7: 66 route × 5 vai trò, 0 lệch), còn quyền tick tay theo
+    người thì không còn bảng chuẩn nào để kiểm, dễ cấp nhầm mà không ai biết. Muốn mở rộng: thêm bảng vai trò – quyền vào CSDL và cho K7 đọc từ đó.
 
 ## 6. Nội dung cho báo cáo
 - [x] Bảng ca kiểm thử + kết quả (`M8-bang-ca-kiem-thu.md`)

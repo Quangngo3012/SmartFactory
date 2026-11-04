@@ -109,6 +109,7 @@
 - [x] Lỗi chập chờn `baoMat.test.js` → tìm ra nguyên nhân bằng 10 thí nghiệm (M8 mục 7.1): `supertest` mở – đóng kết nối TCP mỗi request,
       chung tiến trình với app → node.exe sập native. Sửa `tests/helpers/api.js` giữ 1 kết nối: tái tạo 3/3 sập → 0/3; cả bộ 65 s (cũ 78 s);
       reporter giữ mã thoát + stderr, `test:baocao` cất bản hỏng vào `kiem-thu/lan-hong/`
+- [x] SV chốt (04/11): **giữ phân quyền cố định theo vai trò**, không làm màn hình tick quyền tuỳ chỉnh — ghi ở M0 4.1, câu phản biện 11 (M8)
 - [ ] (Chờ SV quyết) tắt `AUTO_CLOSE` cho các CSDL đồ án — không phải nguyên nhân lỗi trên, nhưng làm lần kết nối đầu phải chờ CSDL khởi động
 
 ## M9 — Báo cáo & bảo vệ
