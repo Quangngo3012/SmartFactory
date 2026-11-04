@@ -7,19 +7,25 @@
 export const r2 = (n) => Math.round(n * 100) / 100;
 export const r4 = (n) => Math.round(n * 10000) / 10000;
 
-export function tinhGiaVon({ laNhap, soLuong, tonTruoc, giaTriTruoc, donGiaBinhQuanTruoc, donGiaNhap }) {
+//   XUẤT ĐẢO (v7, huỷ phiếu nhập — US-AD-06): truyền donGiaXuat = đơn giá của phiếu nhập bị huỷ → trả ra ĐÚNG giá trị đã nhập
+//   (số lượng × đơn giá gốc) thay vì theo bình quân, nên giá bình quân về như khi chưa có phiếu đó. Người gọi kiểm trước
+//   giá trị tồn đủ để trả; ở đây không âm thầm cắt về 0.
+export function tinhGiaVon({ laNhap, soLuong, tonTruoc, giaTriTruoc, donGiaBinhQuanTruoc, donGiaNhap, donGiaXuat = 0 }) {
   const tonSau = r4(tonTruoc + (laNhap ? soLuong : -soLuong));
 
   if (!laNhap) {
-    const donGiaVon = donGiaBinhQuanTruoc;
+    const dao = donGiaXuat > 0;
+    const donGiaVon = dao ? donGiaXuat : donGiaBinhQuanTruoc;
     const thanhTienVon = r2(soLuong * donGiaVon);
+    // Xuất hết thì giá trị tồn về đúng 0 — không để đọng vài đồng lẻ do làm tròn (US-TK-02 AC2)
+    const giaTriSau = tonSau > 0 ? Math.max(0, r2(giaTriTruoc - thanhTienVon)) : 0;
     return {
       tonSau,
       donGiaVon,
       thanhTienVon,
-      donGiaBinhQuan: donGiaBinhQuanTruoc,
-      // Xuất hết thì giá trị tồn về đúng 0 — không để đọng vài đồng lẻ do làm tròn (US-TK-02 AC2)
-      giaTriSau: tonSau > 0 ? Math.max(0, r2(giaTriTruoc - thanhTienVon)) : 0,
+      // Xuất thường: đơn giá bình quân KHÔNG đổi. Xuất đảo: tính lại từ giá trị còn lại (hết tồn thì giữ đơn giá cũ)
+      donGiaBinhQuan: dao && tonSau > 0 ? r4(giaTriSau / tonSau) : donGiaBinhQuanTruoc,
+      giaTriSau,
     };
   }
 

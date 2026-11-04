@@ -30,7 +30,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 | AI lập trình (Claude Code) | Ngữ cảnh đầy đủ để code **từng module** mà không tự đoán nghiệp vụ — đọc kèm `SYSTEM-PROMPT.md` |
 
 **Phạm vi:** bản đồ án chuyển hệ thống QLSX đang chạy thật tại xưởng (Node.js + MongoDB) sang **SQL Server**, giữ Node.js/Express + React.
-26 user story / 124 tiêu chí chấp nhận / 33 chức năng / 6 module *(sau Q3 — vai trò Tổ trưởng)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
+28 user story / 140 tiêu chí chấp nhận / 34 chức năng / 6 module *(sau bổ sung sửa / xoá chứng từ 04/11 — schema v7)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
 
 ### 0.2 Cách đọc và thứ tự ưu tiên khi các phần lệch nhau
 
@@ -45,7 +45,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 
 **Khi hai phần nói khác nhau**, căn cứ theo thứ tự:
 
-1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 47/47 ca).
+1. `sql/schema.sql` + `sql/bom_mrp.sql` — tên bảng, cột, kiểu, ràng buộc (đã kiểm thử 52/52 ca).
 2. **AC ở Phần 3** — hành vi người dùng thấy được, kể cả câu thông báo nguyên văn.
 3. **Phần 5** — cách hiện thực.
 4. Phần 1, 2, 4.

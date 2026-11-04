@@ -65,6 +65,7 @@ const MA_CUA_ROUTE = {
   'GET /api/phieunhapxuat': 'P21',
   'GET /api/phieunhapxuat/:id': 'P21',
   'POST /api/phieunhapxuat': 'P22',
+  'POST /api/phieunhapxuat/:id/huy': 'P27',
   'GET /api/qaqc': 'P23',
   'POST /api/qaqc': 'P23',
   'PUT /api/qaqc/:id': 'P23',

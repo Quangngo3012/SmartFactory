@@ -1,9 +1,12 @@
 # M8 — Kiểm thử, hoàn thiện & triển khai
 
-> **Trạng thái (03/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **302/302** · AC **124/124** · ràng buộc CSDL **47/47** ·
-> phân quyền 62 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
+> **Trạng thái (04/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **333/333** · AC **140/140** · ràng buộc CSDL **52/52** ·
+> phân quyền 66 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
 > hướng dẫn cài đặt đã chạy lại từng bước · `npm audit fix` đã chạy và kiểm lại (mục 2.2) ·
-> rà 4 luồng B4 trên giao diện: **37 ảnh chụp tự động**, tìm và sửa **4 lỗi giao diện** mà test API không bắt được (mục 4).
+> rà 4 luồng B4 trên giao diện: **46 ảnh chụp tự động**, tìm và sửa **4 lỗi giao diện** mà test API không bắt được (mục 4) ·
+> **bổ sung sửa / xoá chứng từ** theo yêu cầu SV (04/11, schema v7 — mục 7).
+>
+> *Số đo lần đầu (03/11) là 302 ca · 124 AC · 47 ca CSDL · 62 route; tăng do phần bổ sung mục 7.*
 >
 > Kết quả chi tiết **sinh tự động** từ lần chạy thật, không gõ tay:
 > [`M8-bang-ca-kiem-thu.md`](M8-bang-ca-kiem-thu.md) (từng AC / từng ca) · [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md) (K6) ·
@@ -18,10 +21,10 @@
 
 | Lớp | Công cụ / file | Số ca | Kiểm cái gì |
 |---|---|---:|---|
-| Ràng buộc CSDL + thuật toán | `DATN/sql/test_schema.sql` (`npm run db:kiemthu`) | 47 | Gọi **thẳng SQL**, bỏ qua backend: CHECK, FK, UNIQUE, thẻ kho liên hoàn, bóc tách, sinh mã |
-| Kiểm thử chấp nhận | `backend/tests/mod*.test.js` (`node:test` + `supertest`, CSDL thật `QLSX_XuongGT_Test`) | 124 AC | Mỗi AC Given–When–Then của B3 có ít nhất một ca mang đúng mã AC trong tên |
-| Chức năng chi tiết + nền | cùng các file trên, `nen.test.js`, `loi.test.js` | ~110 | Từng chức năng F*x.y* của B5, ánh xạ lỗi, model khớp bảng, toàn vẹn kho (K4) |
-| Ma trận phân quyền | `tests/k7.maTranPhanQuyen.test.js` *(mới — M8)* | 64 | **Mọi** route × 5 vai trò, so với bảng M0 mục 4.1 (mục 1.4) |
+| Ràng buộc CSDL + thuật toán | `DATN/sql/test_schema.sql` (`npm run db:kiemthu`) | 52 | Gọi **thẳng SQL**, bỏ qua backend: CHECK, FK, UNIQUE, thẻ kho liên hoàn, bóc tách, sinh mã |
+| Kiểm thử chấp nhận | `backend/tests/mod*.test.js` (`node:test` + `supertest`, CSDL thật `QLSX_XuongGT_Test`) | 140 AC | Mỗi AC Given–When–Then của B3 có ít nhất một ca mang đúng mã AC trong tên |
+| Chức năng chi tiết + nền | cùng các file trên, `nen.test.js`, `loi.test.js` | ~120 | Từng chức năng F*x.y* của B5, ánh xạ lỗi, model khớp bảng, toàn vẹn kho (K4) |
+| Ma trận phân quyền | `tests/k7.maTranPhanQuyen.test.js` *(mới — M8)* | 68 | **Mọi** route × 5 vai trò, so với bảng M0 mục 4.1 (mục 1.4) |
 | Bảo mật | `tests/baoMat.test.js` *(mới — M8)* | 4 | Chèn SQL, token giả, tiêu đề HTTP (mục 2.1) |
 | Hiệu năng | `tests/hieuNang/doHieuNang.js` (`npm run test:hieunang`) *(mới — M8)* | 22 thao tác | Dữ liệu cỡ thật của xưởng trên CSDL riêng (mục 1.5) |
 | Giao diện | trình duyệt, theo 4 luồng B4 | — | Mục 4 |
@@ -33,13 +36,13 @@ không dùng CSDL giả lập trong bộ nhớ, vì phần lớn quy tắc nghi�
 
 | # | Chỉ số | Mục tiêu (B1) | Kết quả | Bằng chứng |
 |---|---|---|---|---|
-| K1 | Chức năng | 26 story / 124 AC đạt | ✅ **124/124 AC** — 26/26 story | `M8-bang-ca-kiem-thu.md` mục 1–2 |
+| K1 | Chức năng | 28 story / 140 AC đạt | ✅ **140/140 AC** — 28/28 story | `M8-bang-ca-kiem-thu.md` mục 1–2 |
 | K2 | Đúng số liệu bóc tách | Khớp 100 % tính tay (BOM 3 cấp, vật tư dùng chung) | ✅ US-QD-02 AC1–AC3 + ca CSDL 22, 25, 26 (KH2 phải mua thêm đúng 88 kg keo) | mục 2 (US-QD-02) và mục 4 |
 | K3 | Đúng giá vốn | Lệch 0 đ; xuất hết tồn → giá trị tồn = 0 | ✅ US-TK-01, TK-02 + 5 ca đơn vị `tinhGiaVon()` | mục 2 (US-TK-01, 02), mục 3 |
 | K4 | Toàn vẹn kho | Tồn kho = tồn sau ở dòng thẻ kho cuối; không mã nào âm | ✅ 0 mã lệch trên CSDL kiểm thử **và** trên CSDL hiệu năng (490 mã, ~2.400 dòng thẻ kho sinh qua API) | mục 3 (K4) · `M8-do-hieu-nang.md` |
-| K5 | Ràng buộc CSDL | Dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | ✅ **47/47** | `M8-bang-ca-kiem-thu.md` mục 4 |
-| K6 | Hiệu năng | Bóc tách 1 kế hoạch < 3 s; mở danh sách 1.000 phiếu < 2 s | ✅ bóc tách p95 **65 ms**; danh sách p95 **15 ms** (dao động theo tải máy — mục 1.5) | `M8-do-hieu-nang.md` |
-| K7 | Bảo mật | 0 chức năng gọi được bằng vai trò sai | ✅ **0** — 62 route cần đăng nhập × 5 vai trò = 310 lượt gọi đúng ma trận; cả 62 route chưa đăng nhập → 401 (2 route công khai: đăng nhập, `/api/health`) | mục 1.4 |
+| K5 | Ràng buộc CSDL | Dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | ✅ **52/52** | `M8-bang-ca-kiem-thu.md` mục 4 |
+| K6 | Hiệu năng | Bóc tách 1 kế hoạch < 3 s; mở danh sách 1.000 phiếu < 2 s | ✅ bóc tách p95 **42 ms**; danh sách p95 **8 ms** (đo lại 04/11 trên bản v7; dao động theo tải máy — mục 1.5) | `M8-do-hieu-nang.md` |
+| K7 | Bảo mật | 0 chức năng gọi được bằng vai trò sai | ✅ **0** — 66 route cần đăng nhập × 5 vai trò = 330 lượt gọi đúng ma trận; cả 66 route chưa đăng nhập → 401 (2 route công khai: đăng nhập, `/api/health`) | mục 1.4 |
 
 ### 1.3. Bảng ca kiểm thử sinh tự động
 
@@ -48,7 +51,7 @@ không dùng CSDL giả lập trong bộ nhớ, vì phần lớn quy tắc nghi�
 1. Tạo lại CSDL kiểm thử, chạy toàn bộ ca API với **reporter riêng** `tests/helpers/baoCaoJson.js` → `kiem-thu/ket-qua-api.json`
    (mỗi ca: đường dẫn `describe › it`, đạt / hỏng, thời gian, lỗi).
 2. Chạy `test_schema.sql` bằng `chay-sql.ps1 -XuatJson` → `kiem-thu/ket-qua-csdl.json`.
-3. `kiem-thu/bang-ca-kiem-thu.mjs` đọc **B3** (124 AC Given–When–Then), ghép với kết quả theo mã AC trong tên ca, sinh bảng:
+3. `kiem-thu/bang-ca-kiem-thu.mjs` đọc **B3** (140 AC Given–When–Then), ghép với kết quả theo mã AC trong tên ca, sinh bảng:
    *AC · loại · dữ liệu vào (Given + When) · kết quả mong đợi (Then) · ca kiểm thử · thực tế* — đúng mẫu bảng ca kiểm thử của báo cáo.
 
 AC nào chưa có ca → hiện "⚠️ Chưa có ca"; ca ghi mã AC không có trong B3 → cảnh báo. Sửa B3 hay thêm ca chỉ cần chạy lại lệnh.
@@ -57,7 +60,7 @@ AC nào chưa có ca → hiện "⚠️ Chưa có ca"; ca ghi mã AC không có 
 
 Trước M8, phân quyền được kiểm theo từng module (mỗi file vài route). M8 kiểm **toàn bộ** một lần, với hai điểm thiết kế:
 
-- **Bảng M0 mục 4.1 chính là dữ liệu kiểm thử.** Test đọc thẳng bảng Markdown (mỗi dòng một mã `P01…P26`, cột ✓ theo 5 vai trò),
+- **Bảng M0 mục 4.1 chính là dữ liệu kiểm thử.** Test đọc thẳng bảng Markdown (mỗi dòng một mã `P01…P27`, cột ✓ theo 5 vai trò),
   gắn từng route vào một mã, rồi gọi route bằng cả 5 vai trò: không có ✓ → phải **403**; có ✓ → không được 401 / 403 / 5xx.
 - **Danh sách route lấy từ chính app** (route khai báo trên `app` + `app.use('/api/…', router)` trong `app.js` + stack của từng router), không gõ tay.
   Thêm route mà quên gắn mã, gắn mã cho route không tồn tại, hay dòng M0 không có route nào (trừ dòng ghi *chưa làm*) → **đỏ**.
@@ -87,8 +90,12 @@ mỗi thao tác 1 lần khởi động + 20 lần đo, so ngưỡng với **p95*
 |---|---|---|---|---|---|---|
 | Sáng, máy rảnh | cũ | 77 s | 24 ms | 44 ms | 10 ms | 131 ms |
 | Chiều, lần 1 | mới | 145 s | 59 ms | 65 ms | 13 ms | 195 ms |
-| Chiều, lần 2 *(số đang ở `M8-do-hieu-nang.md`)* | mới | 161 s | 60 ms | 65 ms | 15 ms | 505 ms |
+| Chiều, lần 2 | mới | 161 s | 60 ms | 65 ms | 15 ms | 505 ms |
 | Chiều, đối chứng | **cũ** | 153 s | 65 ms | 51 ms | 13 ms | 859 ms |
+| 04/11, bản v7 *(số đang ở `M8-do-hieu-nang.md`)* | mới | 75 s | 24 ms | 42 ms | 8 ms | 158 ms |
+
+Lần đo 04/11 chạy sau khi danh sách phiếu kho kèm thêm phiếu gốc / phiếu đảo (2 phép nối tự trỏ, mục 7) — máy rảnh lại nên số về
+ngang buổi sáng 03/11: hai phép nối mới không làm chậm danh sách.
 
 Bộ gói cũ chạy buổi chiều cũng chậm như bộ mới → chênh lệch do **máy đang bận** (diệt virus quét lại `node_modules` vừa đổi,
 các ứng dụng khác chạy song song, SQL Server cùng máy), không do nâng gói. Ngay cả lần chậm nhất, thao tác sát ngưỡng nhất
@@ -208,7 +215,7 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 | `npm test` · `npm run db:kiemthu` | Toàn bộ ca API · ràng buộc CSDL |
 | `npm run test:baocao` *(mới)* | Như `npm test` + sinh `M8-bang-ca-kiem-thu.md` |
 | `npm run test:hieunang` *(mới)* | Sinh dữ liệu cỡ thật + đo → `M8-do-hieu-nang.md` |
-| `npm run chup:anh` *(mới)* | Đi lại 4 luồng B4 trên Edge headless, CSDL riêng → 37 ảnh `anh-giao-dien/` + `README.md` |
+| `npm run chup:anh` *(mới)* | Đi lại 4 luồng B4 + phần sửa / xoá trên Edge headless, CSDL riêng → 46 ảnh `anh-giao-dien/` + `README.md` |
 
 Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổng 5175 (thêm `preview` vào `vite.config.js` cho khớp CORS).
 
@@ -219,7 +226,7 @@ Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổ
 
 ## 4. Rà soát giao diện theo luồng B4 + ảnh chụp
 
-**37 ảnh, chụp tự động** — [`anh-giao-dien/README.md`](anh-giao-dien/README.md) (ảnh + chú thích theo từng luồng). Chạy lại: `npm run chup:anh`.
+**46 ảnh, chụp tự động** — [`anh-giao-dien/README.md`](anh-giao-dien/README.md) (ảnh + chú thích theo từng luồng). Chạy lại: `npm run chup:anh`.
 
 `DATN/kiem-thu/chup-giao-dien.mjs` dựng môi trường **riêng** (CSDL `QLSX_XuongGT_Anh_Test` tạo lại từ dữ liệu mẫu, backend :5098,
 frontend :5176 — không đụng CSDL demo), mở **Edge có sẵn trên Windows ở chế độ headless** và điều khiển qua Chrome DevTools Protocol
@@ -235,6 +242,7 @@ Lần chạy cuối: **0 lỗi console**.
 | UF2 Kế hoạch + bóc tách | 10–14 | Bóc tách 60 lưng ghế 135 khớp tính tay: keo cần 180 kg, kế hoạch mẫu đã giữ 408 kg (100 phôi × 4 kg × 1,02 hao hụt), tồn 500 → khả dụng 92, **mua thêm 88**; chế độ cấp 1 chỉ ra phôi; lưu → Chờ duyệt → Quản trị duyệt |
 | UF3 Nghiệm thu QC | 15–20 | Phát lệnh lấy nguyên sản phẩm của kế hoạch; làm đủ 60 → **Chờ QC** (không tự Hoàn thành); QC đạt 58 · huỷ 2 (form tự bù ô "đạt") → lệnh **tự Hoàn thành**, kế hoạch theo đó Hoàn thành (trang chủ ảnh 36) |
 | Bổ sung | 21–37 | Tài khoản + form sửa · hàng hoá · BOM 3 cấp mở rộng · thông tin hệ thống · thủ kho quản lý đối tác · phiếu đề nghị: tổ trưởng lập → thủ kho duyệt → hoàn tất sinh `PX-0001` trị giá 1.461.000 đ (= 48 × 21.000 + 420 × 150 + 60 × 6.500) · bản in A4 · tồn kho · thẻ kho Mouse 8ly 100 → −48 → 52 · báo cáo NXT · trang chủ · tiến độ tổ |
+| Sửa / xoá chứng từ *(04/11 — mục 7)* | 38–46 | QC lưu nháp → sửa → kết luận (hết nút Xoá) · người lập xoá phiếu đề nghị chờ duyệt · sửa hạn + số lượng lệnh chưa thực hiện · Quản trị huỷ phiếu nhập sai giá → danh sách *Đã huỷ → PX-…* / *Đảo của PN-…*, thẻ kho simili 150 → 170 → 150 |
 
 **Lỗi giao diện phát hiện khi rà — đều thừa hưởng từ bản gốc, đã sửa** (test API không thể bắt được vì backend vẫn đúng):
 
@@ -265,13 +273,44 @@ Lỗi 4 cho thấy giới hạn của K7: test đọc ma trận M0 nhưng chỉ 
    công cụ lint, chưa có bản vá, không nằm trong bản build.
 7. **Vì sao còn 73 lỗi lint?** — Đều là kiểu viết thừa hưởng từ bản gốc, không gây lỗi chạy (mục 2.3). Lỗi có thể ảnh hưởng người dùng đã sửa;
    sửa hàng loạt 73 chỗ ở 15 trang có rủi ro làm hỏng giao diện đã kiểm thử, không đáng ở giai đoạn này.
-8. **Đã có 302 ca kiểm thử, sao vẫn phải rà giao diện bằng tay?** — Ca kiểm thử gọi thẳng API, không nhìn thấy giao diện. Khi rà 4 luồng
+8. **Đã có hơn 300 ca kiểm thử, sao vẫn phải rà giao diện bằng tay?** — Ca kiểm thử gọi thẳng API, không nhìn thấy giao diện. Khi rà 4 luồng
    đã tìm ra 4 lỗi mà mọi ca đều xanh (mục 4): 3 lỗi CSS làm nút / ô nhập hiện kiểu mặc định của trình duyệt và 1 lỗi route frontend
    chặn Thủ kho khỏi trang đối tác dù backend cho phép. Kịch bản chụp ảnh giữ lại được, nên lần sau chạy một lệnh là đi lại cả 4 luồng.
+9. **Sao không cho Quản trị sửa / xoá thẳng phiếu nhập – xuất kho?** — Giá vốn tính *bình quân gia quyền liên hoàn*: mỗi phiếu xuất lấy giá
+   bình quân tại thời điểm đó. Xoá hay sửa một phiếu nhập cũ làm sai đơn giá của mọi phiếu xuất sau nó và làm thẻ kho lệch tồn kho (K4).
+   Nên huỷ bằng **phiếu đảo** (mục 7): sổ giữ nguyên, thêm một dòng ngược lại — đúng cách kế toán kho sửa sai.
+10. **Huỷ phiếu nhập mà đã có phiếu xuất sau nó thì sao?** — Bị chặn. Lần xuất đó đã lấy giá bình quân *có tính* phiếu nhập này; trả lại
+    đúng giá gốc lúc này sẽ làm méo giá vốn phần còn lại (ví dụ ở B5 F5.7: còn 10 cái mà giá chỉ 1.000 đ/cái). Trường hợp đó lập phiếu điều chỉnh.
+    Điều kiện ban đầu (*"tồn và giá trị tồn đủ trả"*) được phát hiện là chưa đủ khi viết ca kiểm thử, nên đổi thành *"chưa có phiếu xuất sau phiếu nhập"*.
 
 ## 6. Nội dung cho báo cáo
 - [x] Bảng ca kiểm thử + kết quả (`M8-bang-ca-kiem-thu.md`)
 - [x] Kết quả đo theo chỉ số K1–K7 (mục 1.2) + đo hiệu năng (`M8-do-hieu-nang.md`)
 - [x] Rà soát bảo mật (mục 2.1–2.2)
 - [x] Hướng dẫn cài đặt & cấu hình (`HUONG-DAN-CAI-DAT.md`)
-- [x] Ảnh chụp màn hình các chức năng — 37 ảnh theo 4 luồng B4 (`anh-giao-dien/README.md`, mục 4)
+- [x] Ảnh chụp màn hình các chức năng — 46 ảnh theo 4 luồng B4 + phần sửa / xoá (`anh-giao-dien/README.md`, mục 4)
+
+## 7. Bổ sung sửa / xoá chứng từ (04/11/2026 — theo yêu cầu SV)
+
+Khi dùng thử, SV (đăng nhập Quản trị) thấy nhiều trang thiếu sửa / xoá. Rà cả 13 trang: các trang **danh mục** đã đủ thêm / sửa / xoá;
+các trang **chứng từ** cố ý hạn chế. SV chọn bổ sung 4 việc — làm theo đúng quy trình (đặc tả → CSDL → API → giao diện → kiểm thử):
+
+| # | Chức năng | Story / AC | API | Quy tắc chính |
+|---|---|---|---|---|
+| A | Phiếu QC: lưu nháp, sửa, xoá phiếu nháp | US-QC-05 (mới) | `DELETE /api/qaqc/:id` *(PUT đã có)* | Chỉ xoá phiếu **nháp** — chưa bao giờ cộng vào lệnh / ghi kho. Phiếu đã ghi kho chỉ sửa ghi chú |
+| B | Xoá phiếu đề nghị chờ duyệt | US-QD-06 AC7–AC9 | `DELETE /api/phieudenghi/:id` | Chỉ *Chờ duyệt*; **người lập hoặc Quản trị**; Thủ kho bỏ phiếu bằng *Từ chối* (có lý do) |
+| C | Sửa lệnh sản xuất | US-QD-04 AC5–AC7 | `PUT /api/lenhsx/:id` | Chỉ *Chưa thực hiện*; lệnh từ kế hoạch giữ sản phẩm theo kế hoạch; đã có phiếu QC thì không đổi sản phẩm |
+| D | Huỷ phiếu kho bằng phiếu đảo | US-AD-06 (mới) | `POST /api/phieunhapxuat/:id/huy` | Chỉ Quản trị, phiếu lập tay; đảo đúng số lượng và **đơn giá gốc**; chặn nếu đã có phiếu xuất sau phiếu nhập |
+
+- **CSDL v7** (B5 S7, `schema.sql` + `nang-cap-v7.sql` cho CSDL đang dùng): loại `XUAT_DAO` / `NHAP_DAO`, `PhieuNhapXuat.phieuGocId`,
+  `CK_PNX_dao`, `CK_PNX_khacGoc`, `UX_PNX_PhieuGoc` → 46 FK · 51 CHECK; `test_schema.sql` thêm 5 ca (48–52). Ca 52 ban đầu đoán Id bằng
+  `IDENT_CURRENT` → bị **khoá ngoại** chặn (sai lý do, ca xanh mà không chứng minh gì) → viết lại để đúng `CK_PNX_khacGoc` chặn.
+- **Giá vốn:** `tinhGiaVon()` thêm chế độ *xuất theo đơn giá chỉ định* (chỉ dùng khi đảo); `ghiBienDongKho()` vẫn là điểm ghi kho duy nhất.
+- **Tài liệu:** B3 28 story / 140 AC · B5 34 chức năng (F5.7 mới) · M0 4.1 thêm P27 · SRS dựng lại 0 lỗi / 0 cảnh báo · ERD + từ điển dữ liệu sinh lại.
+- **Kiểm thử:** 31 ca API mới (`mod4.suaXoaQC`, `mod5.xoaPhieuDeNghi`, `mod4.suaLenh`, `mod5.huyPhieuKho` + 4 ca K7) → **333/333**; mỗi phiếu đảo
+  kiểm lại K4 cho mặt hàng đó (tồn = thẻ kho cuối, giá trị = Σ nhập − Σ xuất). Ảnh 38–46 do kịch bản chụp đi qua **giao diện thật** — cũng là bước
+  kiểm giao diện của 4 chức năng. Đo lại hiệu năng: 22/22, K4 0 lệch (mục 1.5).
+- **Kiểm thử đột biến phần phiếu đảo** (cài lỗi rồi trả mã về, như mục 1.6): bỏ điều kiện *"đã có phiếu xuất sau"* → đỏ đúng US-AD-06 AC4;
+  đảo phiếu nhập theo **giá bình quân** thay vì đơn giá gốc → đỏ US-AD-06 AC1 (giá trị tồn không về 1.000.000 đ) cùng các ca dùng lại phiếu đó.
+- **Ghi nhận:** một lần chạy toàn bộ, file `baoMat.test.js` (file đầu tiên ngay sau khi tạo lại CSDL) hỏng ở mức file rồi không lặp lại (6 lần
+  chạy riêng + 2 lần chạy toàn bộ đều đạt) — giống hiện tượng chập chờn ở mục 1.5, chưa tìm ra nguyên nhân chắc chắn.

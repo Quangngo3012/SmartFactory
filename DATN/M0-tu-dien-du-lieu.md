@@ -1,7 +1,7 @@
 # Từ điển dữ liệu — CSDL `QLSX_XuongGT` (SQL Server)
 
 > **Sinh tự động** từ catalog SQL Server bằng `DATN/diagrams/gen-erd.mjs` — không sửa tay; sửa `sql/schema.sql` rồi chạy lại.
-> 24 bảng · 45 khoá ngoại · 49 ràng buộc CHECK · 14 ràng buộc UNIQUE.
+> 24 bảng · 46 khoá ngoại · 51 ràng buộc CHECK · 15 ràng buộc UNIQUE.
 
 Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy nhất.
 
@@ -338,11 +338,15 @@ Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy 
 | 10 | `ghiChu` | NVARCHAR(1000) | ✓ |  |  | Ghi chú |
 | 11 | `createdAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm tạo bản ghi |
 | 12 | `updatedAt` | DATETIME2 |  |  | `sysdatetime()` | Thời điểm cập nhật gần nhất |
+| 13 | `phieuGocId` | INT | ✓ | FK |  | v7: phiếu bị phiếu đảo này huỷ → `PhieuNhapXuat.Id` |
 
 **Ràng buộc:**
-- `CK_PNX_loai`: `(loaiPhieu='XUAT_TRA_NCC' OR loaiPhieu='XUAT_HUY' OR loaiPhieu='GIAI_PHONG_CACH_LY' OR loaiPhieu='NHAP_TRA_LAI' OR loaiPhieu='XUAT_KHAC' OR loaiPhieu='NHAP_KHAC' OR loaiPhieu='XUAT_BAN' OR loaiPhieu='XUAT_SAN_XUAT' OR loaiPhieu='NHAP_SAN_XUAT' OR loaiPhieu='NHAP_MUA')`
+- `CK_PNX_dao`: `((loaiPhieu='NHAP_DAO' OR loaiPhieu='XUAT_DAO') AND phieuGocId IS NOT NULL OR NOT (loaiPhieu='NHAP_DAO' OR loaiPhieu='XUAT_DAO') AND phieuGocId IS NULL)`
+- `CK_PNX_khacGoc`: `(phieuGocId IS NULL OR phieuGocId<>Id)`
+- `CK_PNX_loai`: `(loaiPhieu='NHAP_DAO' OR loaiPhieu='XUAT_DAO' OR loaiPhieu='XUAT_TRA_NCC' OR loaiPhieu='XUAT_HUY' OR loaiPhieu='GIAI_PHONG_CACH_LY' OR loaiPhieu='NHAP_TRA_LAI' OR loaiPhieu='XUAT_KHAC' OR loaiPhieu='NHAP_KHAC' OR loaiPhieu='XUAT_BAN' OR loaiPhieu='XUAT_SAN_XUAT' OR loaiPhieu='NHAP_SAN_XUAT' OR loaiPhieu='NHAP_MUA')`
 - `CK_PNX_trangThai`: `(trangThai='TU_CHOI' OR trangThai='HOAN_THANH' OR trangThai='CHO_DUYET')`
 - `UQ_PNX_ma`: UNIQUE (maPhieu)
+- `UX_PNX_PhieuGoc`: UNIQUE (phieuGocId) khi `(phieuGocId IS NOT NULL)`
 
 ## 20. Bảng `PhieuNhapXuat_ChiTiet`
 

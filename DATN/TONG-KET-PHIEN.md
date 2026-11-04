@@ -240,7 +240,10 @@
    - `npm audit fix` (không `--force`): backend 9 → 2, frontend 17 → 6 lỗ hổng; còn lại đều có lý do (M8 mục 2.2); kiểm thử + build + đo lại đều đạt.
    - Rà giao diện 4 luồng B4: `npm run chup:anh` → 37 ảnh `anh-giao-dien/` (Edge headless qua CDP, CSDL riêng — không phụ thuộc cửa sổ);
      tìm + sửa 4 lỗi giao diện test API không bắt được (3 lỗi CSS lớp `btn` / `btn-ghost` / `input-field`, menu Danh mục của Thủ kho → 403).
-   - Phần mở rộng còn treo: tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn), lưu nháp / sửa phiếu QC trên giao diện; script migrate (mục 13).
+   - **Bổ sung 04/11 (SV yêu cầu sửa / xoá):** QC nháp / sửa / xoá nháp (US-QC-05), xoá phiếu đề nghị chờ duyệt, sửa lệnh chưa thực hiện,
+     huỷ phiếu kho bằng **phiếu đảo** (US-AD-06, schema **v7** + `nang-cap-v7.sql`). Quy tắc huỷ phiếu nhập đổi khi viết test: chặn nếu
+     *đã có phiếu xuất sau phiếu nhập* (điều kiện "tồn đủ" để lọt trường hợp méo giá vốn). → 333/333 · 140/140 AC · 52/52 · 66/66 API · 46 ảnh.
+   - Phần mở rộng còn treo: tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn); script migrate (mục 13).
 13. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
 14. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
 15. **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template

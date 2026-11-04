@@ -135,7 +135,9 @@ ngay lúc phát lệnh → vải thôi giữ chỗ trong khi tổ chưa lĩnh). 
     dạng chỉ đọc "từ KHSX", không chọn được sản phẩm. Đổi điều kiện theo "có chọn kế hoạch hay không".
 
 ## 5. Ngoài phần đã làm
-- Giao diện QC gốc **chưa có** lưu nháp / sửa phiếu — API đã hỗ trợ (`ketQua: CHO_KIEM_TRA`, `PUT /api/qaqc/:id`).
+- ~~Giao diện QC gốc **chưa có** lưu nháp / sửa phiếu — API đã hỗ trợ (`ketQua: CHO_KIEM_TRA`, `PUT /api/qaqc/:id`).~~
+  ✅ Đã làm 04/11 (US-QC-05): nút *Lưu nháp*, *Sửa* (phiếu đã ghi kho chỉ sửa ghi chú), *Xoá* phiếu nháp + `DELETE /api/qaqc/:id`;
+  cùng đợt: sửa lệnh chưa thực hiện (`PUT /api/lenhsx/:id`, US-QD-04 AC5–AC7) — xem M8 mục 7.
 - ⚠️ Hoàn thành lệnh **chưa** tự nhập kho thành phẩm — thuộc bước kết chuyển giá thành (hướng phát triển, ngoài SRS).
 - Tồn kho không theo lô / nhà cung cấp → khi trả NCC, QC phải **tự chọn** nhà cung cấp (hệ thống không biết lô hàng lỗi mua của ai).
 

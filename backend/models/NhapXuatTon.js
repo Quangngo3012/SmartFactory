@@ -8,7 +8,9 @@ import sequelize from '../config/db.js';
 export const LOAI_PHIEU_NHAP = ['NHAP_MUA', 'NHAP_SAN_XUAT', 'NHAP_KHAC'];
 export const LOAI_PHIEU_XUAT = ['XUAT_SAN_XUAT', 'XUAT_BAN', 'XUAT_KHAC'];
 // Chỉ hệ thống sinh (hoàn tất phiếu đề nghị trả lại, kết luận QC) — người dùng không tạo tay được (US-TK-02 AC4)
-export const LOAI_PHIEU_HE_THONG = ['NHAP_TRA_LAI', 'GIAI_PHONG_CACH_LY', 'XUAT_HUY', 'XUAT_TRA_NCC'];
+export const LOAI_PHIEU_HE_THONG = ['NHAP_TRA_LAI', 'GIAI_PHONG_CACH_LY', 'XUAT_HUY', 'XUAT_TRA_NCC', 'XUAT_DAO', 'NHAP_DAO'];
+// v7 — phiếu đảo khi huỷ phiếu lập sai (US-AD-06): huỷ phiếu nhập = xuất đảo, huỷ phiếu xuất = nhập đảo
+export const LOAI_PHIEU_DAO = ['XUAT_DAO', 'NHAP_DAO'];
 
 // Mỗi cột một object khai báo riêng (xem M3 mục 3.1)
 const khoaChinh = () => ({ type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true, field: 'Id' });
@@ -27,6 +29,7 @@ PhieuNhapXuat.init({
   doiTac: { type: DataTypes.STRING(200), allowNull: true },
   trangThai: { type: DataTypes.STRING(20), allowNull: false, defaultValue: 'HOAN_THANH' },
   ghiChu: { type: DataTypes.STRING(1000), allowNull: true },
+  phieuGocId: { type: DataTypes.INTEGER, allowNull: true }, // v7 — chỉ phiếu đảo: phiếu bị huỷ (CK_PNX_dao)
 }, { sequelize, modelName: 'PhieuNhapXuat', tableName: 'PhieuNhapXuat' });
 
 export class PhieuNhapXuatChiTiet extends Model {}
@@ -77,6 +80,9 @@ export function lienKetKho({ NguoiDung, HangHoa, ToSanXuat }) {
   PhieuNhapXuat.belongsTo(ToSanXuat, { as: 'toSanXuat', foreignKey: 'toSanXuatId' });
   PhieuNhapXuat.hasMany(PhieuNhapXuatChiTiet, { as: 'danhSachHang', foreignKey: 'phieuId' });
   PhieuNhapXuat.belongsTo(NguoiDung, { as: 'nguoiThucHien', foreignKey: 'nguoiThucHienId' });
+  // v7: phiếu đảo ↔ phiếu bị huỷ (mỗi phiếu bị huỷ tối đa một lần — UX_PNX_PhieuGoc)
+  PhieuNhapXuat.belongsTo(PhieuNhapXuat, { as: 'phieuGoc', foreignKey: 'phieuGocId' });
+  PhieuNhapXuat.hasOne(PhieuNhapXuat, { as: 'phieuDao', foreignKey: 'phieuGocId' });
   PhieuNhapXuatChiTiet.belongsTo(HangHoa, { as: 'hangHoa', foreignKey: 'hangHoaId' });
   TonKho.belongsTo(HangHoa, { as: 'hangHoa', foreignKey: 'hangHoaId' });
   TheKho.belongsTo(HangHoa, { as: 'hangHoa', foreignKey: 'hangHoaId' });

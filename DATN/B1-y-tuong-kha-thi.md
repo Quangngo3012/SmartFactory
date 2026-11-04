@@ -40,11 +40,11 @@ có ràng buộc toàn vẹn ở cơ sở dữ liệu, để số liệu sản x
 
 | # | Chỉ số | Mục tiêu | Cách đo (ở M8) |
 |---|---|---|---|
-| K1 | Chức năng | **26 user story / 124 AC** đạt *(sau Q3 — vai trò Tổ trưởng; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
+| K1 | Chức năng | **28 user story / 140 AC** đạt *(sau bổ sung sửa / xoá 04/11; sau Q3 — vai trò Tổ trưởng: 26 / 124; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
 | K2 | Đúng số liệu bóc tách | Khớp **100 %** với tính tay trên bộ dữ liệu mẫu (BOM 3 cấp, vật tư dùng chung) | Ca kiểm thử US-QD-02 AC1–AC3 |
 | K3 | Đúng giá vốn | Sai lệch **0 đ** so với tính tay; xuất hết tồn → giá trị tồn **= 0** | Ca kiểm thử US-TK-01, TK-02 |
 | K4 | Toàn vẹn kho | Với mọi mã hàng: **tồn kho = tồn sau của dòng thẻ kho cuối cùng**; không mã nào tồn âm | Câu SQL đối chiếu chạy trên toàn CSDL |
-| K5 | Ràng buộc CSDL | Mọi dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | `sql/test_schema.sql` — hiện **47/47** đạt |
+| K5 | Ràng buộc CSDL | Mọi dữ liệu sai bị CSDL chặn kể cả khi bỏ qua backend | `sql/test_schema.sql` — hiện **52/52** đạt |
 | K6 | Hiệu năng | Bóc tách 1 kế hoạch **< 3 giây**; mở danh sách 1.000 phiếu **< 2 giây** | Đo trên dữ liệu thật quy mô dưới đây |
 | K7 | Bảo mật | **0** chức năng gọi được bằng vai trò sai (thử thẳng API, bỏ qua giao diện) | Ma trận phân quyền M0 mục 4.1 × từng API |
 
@@ -64,7 +64,7 @@ báo cáo kiểm thử · hướng dẫn cài đặt · báo cáo tốt nghiệp
 |---|---|
 | Công nghệ có đáp ứng bài toán? | Bài toán là **CRUD + giao dịch + truy vấn tổng hợp** — đúng thế mạnh của CSDL quan hệ. BOM đa cấp giải bằng **CTE đệ quy** của SQL Server (đã viết và chạy được: `sql/bom_mrp.sql`). |
 | Thư viện, framework đủ tài liệu, ổn định? | Node.js, Express, React, SQL Server, Sequelize đều phổ biến nhiều năm, tài liệu chính thức đầy đủ. |
-| Có rủi ro "spike công nghệ" không? | **Đã giảm phần lớn**: nghiệp vụ đã chạy thật trên bản MongoDB của xưởng; schema SQL 24 bảng (23 nghiệp vụ + 1 danh mục mã chứng từ) đã viết, 47/47 ca kiểm thử ràng buộc đạt. |
+| Có rủi ro "spike công nghệ" không? | **Đã giảm phần lớn**: nghiệp vụ đã chạy thật trên bản MongoDB của xưởng; schema SQL 24 bảng (23 nghiệp vụ + 1 danh mục mã chứng từ) đã viết, 52/52 ca kiểm thử ràng buộc đạt. |
 
 **Rủi ro kỹ thuật còn lại và cách xử lý:**
 

@@ -20,14 +20,17 @@
 
 | Tác nhân | Story riêng | + Dùng chung | Tổng | Số AC |
 |---|:-:|:-:|:-:|:-:|
-| Quản trị (`ADMIN`) | 5 | 3 | 8 | 22 + 12 |
-| Quản đốc (`QUAN_DOC`) | 6 | 3 | 9 | 32 + 12 |
+| Quản trị (`ADMIN`) | 6 | 3 | 9 | 28 + 12 |
+| Quản đốc (`QUAN_DOC`) | 6 | 3 | 9 | 38 + 12 |
 | Thủ kho (`THU_KHO`) | 5 | 3 | 8 | 24 + 12 |
-| QA/QC (`QA_QC`) | 4 | 3 | 7 | 19 + 12 |
+| QA/QC (`QA_QC`) | 5 | 3 | 8 | 23 + 12 |
 | Tổ trưởng (`TO_TRUONG`) | 3 | 2 | 5 | 15 + 8 |
-| **Cộng (không đếm trùng)** | **23** | **3** | **26** | **124** (53 happy · 71 error) |
+| **Cộng (không đếm trùng)** | **25** | **3** | **28** | **140** (60 happy · 80 error) |
 
-> Kiểm tra tự động: cả 26 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
+> Kiểm tra tự động: cả 28 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
+>
+> *04/11/2026 — bổ sung sửa / xoá theo yêu cầu SV:* US-AD-06 (huỷ phiếu kho bằng phiếu đảo), US-QC-05 (nháp / sửa / xoá phiếu QC),
+> US-QD-04 AC5–AC7 (sửa lệnh), US-QD-06 AC7–AC9 (xoá phiếu đề nghị chờ duyệt) — +2 story, +16 AC.
 
 > Quản trị được làm mọi chức năng của các vai trò khác; bảng chỉ đếm story **riêng** của từng vai trò.
 > Tổ trưởng chỉ dùng chung US-CH-01, CH-02 — **không** xem tồn kho / báo cáo (US-CH-03).
@@ -148,6 +151,21 @@
 | AC3 | Error | **Given** mã kho / mã tổ đã có; **When** tạo trùng; **Then** báo *"Mã kho đã tồn tại"* / *"Mã tổ đã tồn tại"*. |
 | AC4 | Error 🔧 | **Given** kho *KHO-TP* đã có phiếu dùng tới; **When** Quản trị bấm **Xoá**; **Then** từ chối và gợi ý **ngừng sử dụng** thay vì xoá (giữ lịch sử phiếu cũ). |
 
+### US-AD-06 · Huỷ phiếu kho lập sai bằng phiếu đảo
+*Use case: UC11 · API: `POST /api/phieunhapxuat/:id/huy` · thêm 04/11/2026 (schema v7)*
+
+> **Là** Quản trị, **tôi muốn** huỷ một phiếu nhập / xuất kho lập sai bằng cách sinh **phiếu đảo** ngược lại đúng số lượng và đơn giá,
+> **để** sửa sai mà sổ kho vẫn đủ dấu vết — không xoá hay sửa phiếu đã ghi sổ, tồn kho và giá vốn vẫn khớp thẻ kho.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** *VT-001* tồn 100 cái, giá 10.000 đ; Thủ kho nhập mua thêm 50 cái nhưng gõ sai giá 13.000 đ (tồn 150, bình quân 11.000 đ); **When** Quản trị bấm **Huỷ phiếu**, ghi lý do *Nhập sai đơn giá*; **Then** hệ thống sinh phiếu *Xuất đảo* `PX-xxxx` 50 cái × **13.000 đ** (đúng giá đã nhập) trong một transaction; tồn về **100**, giá trị **1.000.000 đ**, bình quân **10.000 đ** — y như chưa có phiếu sai; danh sách hiện nhãn *Đã huỷ → PX-xxxx* ở phiếu gốc. |
+| AC2 | Happy | **Given** phiếu xuất 30 cái theo giá vốn 10.000 đ lập nhầm mã; **When** Quản trị huỷ phiếu đó; **Then** hệ thống sinh phiếu *Nhập đảo* `PN-xxxx` 30 cái × **10.000 đ** (đúng giá vốn lúc xuất) — giá trị quay về kho đúng 300.000 đ, phiếu nhập lập sau phiếu xuất không cản việc huỷ. |
+| AC3 | Error | **Given** phiếu đã huỷ bằng `PX-0012`; **When** huỷ lần nữa; **Then** báo *"Phiếu PN-0005 đã được huỷ bằng phiếu PX-0012"*, không sinh thêm phiếu (CSDL chặn lần nữa bằng chỉ mục duy nhất). |
+| AC4 | Error | **Given** sau phiếu nhập `PN-0005` đã có phiếu xuất `PX-0013` của cùng mặt hàng; **When** huỷ `PN-0005`; **Then** báo *"[VT-001] …: đã có phiếu xuất PX-0013 sau phiếu PN-0005 — giá vốn của lần xuất đó đã tính cả phiếu này, huỷ sẽ làm sai giá vốn. Hãy lập phiếu điều chỉnh"*, kho không đổi. |
+| AC5 | Error | **Given** màn hình huỷ phiếu; **When** để trống lý do; **Then** báo *"Phải ghi lý do huỷ phiếu"*. |
+| AC6 | Error | **Given** phiếu kho do hoàn tất phiếu đề nghị `PDNX-0015` sinh ra; **When** huỷ phiếu đó; **Then** báo *"Phiếu PX-0014 sinh từ phiếu đề nghị PDNX-0015 — không huỷ ở đây; hãy lập phiếu đề nghị trả lại / nhập lại"* (giữ đúng hạn mức trả lại của phiếu đề nghị). |
+
 ---
 
 ## Tác nhân: Quản đốc (`QUAN_DOC`)
@@ -196,11 +214,11 @@
 | AC5 | Error 🔧 | **Given** Quản đốc đăng nhập; **When** gửi kế hoạch với trạng thái *Đã duyệt* (qua lưu mới hoặc sửa — kể cả gọi thẳng API, bỏ qua giao diện); **Then** hệ thống từ chối **403**: chỉ Quản trị được duyệt. |
 | AC6 | Error 🔧 | **Given** đã từng xoá một kế hoạch; **When** lập kế hoạch mới; **Then** mã mới **không trùng** mã đã cấp, lưu thành công. |
 
-### US-QD-04 · Phát lệnh sản xuất
-*Use case: UC09 · API: `POST /api/lenhsx`*
+### US-QD-04 · Phát lệnh và sửa lệnh sản xuất
+*Use case: UC09 · API: `POST /api/lenhsx`, `PUT /api/lenhsx/:id` (sửa — thêm 04/11/2026)*
 
-> **Là** Quản đốc, **tôi muốn** phát lệnh sản xuất cho tổ từ kế hoạch đã duyệt,
-> **để** tổ sản xuất biết phải làm gì, bao nhiêu, hạn khi nào.
+> **Là** Quản đốc, **tôi muốn** phát lệnh sản xuất cho tổ từ kế hoạch đã duyệt, và sửa lệnh khi tổ chưa bắt đầu làm,
+> **để** tổ sản xuất biết phải làm gì, bao nhiêu, hạn khi nào — đổi hạn hay đổi tổ không phải xoá lệnh phát lại.
 
 | AC | Loại | Given – When – Then |
 |---|---|---|
@@ -208,6 +226,9 @@
 | AC2 | Happy | **Given** đơn gấp không qua kế hoạch; **When** Quản đốc tự nhập sản phẩm + số lượng và phát lệnh; **Then** lệnh được tạo, không gắn kế hoạch. |
 | AC3 | Error | **Given** màn hình phát lệnh; **When** bấm **Phát lệnh** mà chưa có sản phẩm nào; **Then** báo *"Cần có ít nhất một sản phẩm"*. |
 | AC4 | Error 🔧 | **Given** kế hoạch còn *Đang lập* / *Chờ duyệt*; **When** Quản đốc phát lệnh từ kế hoạch đó; **Then** từ chối: *"Chỉ phát lệnh từ kế hoạch đã duyệt"*. |
+| AC5 | Happy | **Given** lệnh `LS-0021` phát từ kế hoạch, *Chưa thực hiện*; **When** Quản đốc bấm **Sửa**, đổi ngày yêu cầu, tổ, ghi chú và lưu; **Then** lệnh được cập nhật; sản phẩm và số lượng **giữ đúng theo kế hoạch** (gửi danh sách sản phẩm khác bị từ chối). |
+| AC6 | Happy | **Given** lệnh độc lập (đơn gấp) *Chưa thực hiện*, chưa có phiếu QC; **When** đổi sản phẩm / số lượng; **Then** dòng sản phẩm được thay toàn bộ, số đã làm = 0. |
+| AC7 | Error | **Given** lệnh đã báo tiến độ (*Đang thực hiện*); **When** sửa lệnh; **Then** báo *"Lệnh LS-0021 đã bắt đầu thực hiện — chỉ sửa được lệnh chưa thực hiện"*, lệnh không đổi. |
 
 ### US-QD-05 · Cập nhật tiến độ sản xuất
 *Use case: UC09 · API: `PATCH /api/lenhsx/:id/tiendo`, `PATCH /api/lenhsx/:id/trangthai`*
@@ -224,7 +245,7 @@
 | AC5 | Error 🔧 | **Given** lệnh yêu cầu 30; **When** nhập đã làm là số âm hoặc lớn hơn 30; **Then** báo *"Số lượng đã làm phải từ 0 đến số lượng yêu cầu"*, không lưu (bản đang chạy **âm thầm cắt về 30**, người dùng không biết). |
 
 ### US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi
-*Use case: UC12 · API: `POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`*
+*Use case: UC12 · API: `POST /api/phieudenghi`, `PUT /api/phieudenghi/:id`, `DELETE /api/phieudenghi/:id` (xoá — thêm 04/11/2026)*
 
 > **Là** Quản đốc, **tôi muốn** lập phiếu đề nghị xuất NVL cho tổ, và khi tổ phát hiện NVL lỗi thì lập phiếu trả lại gắn với đúng phiếu đã xuất,
 > **để** kho biết xuất gì cho ai, và hàng lỗi không bị nhập lẫn vào hàng tốt.
@@ -237,6 +258,9 @@
 | AC4 | Error | **Given** phiếu trả lại; **When** để trống lý do; **Then** báo *"Phiếu trả lại phải ghi lý do / mô tả lỗi"*. |
 | AC5 | Error | **Given** `PDNX-0012` đã xuất 50 m, đã/đang trả 45 m; **When** lập phiếu trả thêm 8 m; **Then** từ chối: *"[VT-001] Vải simili: trả 8 vượt số còn trả được 5 (đã xuất 50, đã/đang trả 45)"*. |
 | AC6 | Error | **Given** phiếu gốc chưa hoàn tất xuất kho; **When** lập phiếu trả lại từ phiếu đó; **Then** báo *"Phiếu PDNX-0012 chưa hoàn tất xuất kho — chưa có hàng để trả lại"*. |
+| AC7 | Happy | **Given** Quản đốc vừa lập nhầm `PDNX-0020`, phiếu còn *Chờ duyệt*; **When** bấm **Xoá**; **Then** phiếu và dòng hàng bị xoá hẳn, tồn kho không đổi; mã `PDNX-0020` **không cấp lại** cho phiếu sau. |
+| AC8 | Error | **Given** phiếu đã được duyệt (hoặc đã bị từ chối); **When** xoá; **Then** báo *"Phiếu PDNX-0020 không còn chờ duyệt — phiếu đã duyệt / từ chối giữ lại làm chứng từ, không xoá được"*. |
+| AC9 | Error | **Given** phiếu do Quản đốc lập; **When** Thủ kho bấm xoá; **Then** từ chối *"Chỉ người lập phiếu hoặc Quản trị được xoá phiếu đề nghị"* — Thủ kho bỏ phiếu bằng **Từ chối** (có ghi lý do). |
 
 ---
 
@@ -370,6 +394,19 @@
 | AC5 | Error | **Given** phiếu QC đã ghi kho; **When** sửa số lượng; **Then** báo *"Phiếu đã ghi kho (đã sinh phiếu nhập/xuất) — chỉ sửa được ghi chú. Sai sót thì lập phiếu kho điều chỉnh."* |
 | AC6 | Error | **Given** phiếu kiểm *đầu vào* / *đầu ra*; **When** ghi số *trả NCC*; **Then** báo *"Dòng 1: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp"*. |
 
+### US-QC-05 · Lưu nháp, sửa và xoá phiếu kiểm định
+*Use case: UC10 · API: `PUT /api/qaqc/:id`, `DELETE /api/qaqc/:id` · thêm 04/11/2026*
+
+> **Là** nhân viên QC, **tôi muốn** lưu nháp phiếu đang kiểm dở, sửa phiếu khi gõ nhầm, và xoá phiếu nháp không dùng nữa,
+> **để** chỉ những phiếu đã kết luận mới được tính vào lệnh / kho, còn phiếu ghi tạm không làm lệch số nào.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** lệnh `LS-0030` đã làm 10, *Chờ QC*; QC bấm **Lưu nháp** phiếu đầu ra gắn lệnh (*Chờ kiểm tra*) → lệnh chưa đổi; **When** mở phiếu, bấm **Sửa**, ghi đạt 10 và **Lưu phiếu**; **Then** phiếu thành *Đạt*, lúc này mới cộng vào lệnh → lệnh **tự Hoàn thành**. |
+| AC2 | Happy | **Given** phiếu nháp `QC-0041`; **When** bấm **Xoá**; **Then** phiếu và các dòng kiểm bị xoá hẳn; số đạt / huỷ của lệnh và tồn kho không đổi. |
+| AC3 | Error | **Given** phiếu `QC-0042` đã kết luận; **When** xoá; **Then** báo *"Phiếu QC-0042 đã kết luận — chỉ xoá được phiếu nháp (Chờ kiểm tra)"*, phiếu vẫn còn. |
+| AC4 | Error | **Given** lệnh của phiếu đã *Hoàn thành*; **When** sửa số đạt / huỷ của phiếu; **Then** báo *"Lệnh LS-0030 đã hoàn thành — không thêm / sửa kết quả QC được nữa"* (phiếu đã ghi kho thì chỉ sửa được ghi chú — US-QC-04 AC5). |
+
 ---
 
 ## Tác nhân: Tổ trưởng (`TO_TRUONG`)
@@ -454,5 +491,5 @@
 3. **Ai được lập phiếu đề nghị?** Hiện Quản trị, Quản đốc, Thủ kho đều lập được. Tổ trưởng có cần tài khoản riêng không, hay Quản đốc lập thay?
    ✅ *Trả lời 02/11:* tổ trưởng **được** lập phiếu đề nghị (không báo tiến độ) → thêm tác nhân Tổ trưởng, US-TT-01…03.
    Câu 1, 2 trả lời **không** (giữ mặc định tạm) — xem `SRS.md` mục 0.5.
-4. **Phạm vi đồ án:** 26 story / 124 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
+4. **Phạm vi đồ án:** 28 story / 140 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
    **US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03** (kế hoạch → lệnh → nghiệm thu) và **US-TK-01 → TK-02 → TK-04** (kho + giá vốn).

@@ -8,6 +8,8 @@
 > Phiên bản 4 (2026-10-29): S5 tách loại phiếu kho `KHAC` → `NHAP_KHAC` / `XUAT_KHAC` — 38/38 ca kiểm thử (ca 37–38).
 > Phiên bản 5 (2026-11-02): S4 — tổ sản xuất, kho chuyển từ **chuỗi tên** sang **khoá ngoại** (`toSanXuatId`, `khoXuatId`, `khoNhapId`) + 2 CHECK theo loại phiếu đề nghị — **43/43 ca** (ca 39–43).
 > Phiên bản 6 (2026-11-02): Q3 — vai trò **Tổ trưởng** (`TO_TRUONG`): `NguoiDung.toSanXuatId` → `ToSanXuat` + `CK_NguoiDung_toTruong`; `ToSanXuat` tạo trước `NguoiDung` — **47/47 ca** (ca 44–47).
+> Phiên bản 7 (2026-11-04): S7 — **huỷ phiếu kho bằng phiếu đảo** (US-AD-06): loại `XUAT_DAO` / `NHAP_DAO`, cột `PhieuNhapXuat.phieuGocId` (khoá ngoại tự trỏ),
+> `CK_PNX_dao`, `CK_PNX_khacGoc`, chỉ mục duy nhất có lọc `UX_PNX_PhieuGoc` — **52/52 ca** (ca 48–52). CSDL đang dùng: [`sql/nang-cap-v7.sql`](sql/nang-cap-v7.sql) (không mất dữ liệu).
 
 ---
 
@@ -15,10 +17,11 @@
 
 | File | Nội dung |
 |---|---|
-| [`sql/schema.sql`](sql/schema.sql) | 23 bảng nghiệp vụ + bảng `DanhMucMa`, 45 khoá ngoại, 49 CHECK, 23 index, 11 sequence + `sp_SinhMa` / `sp_DongBoSequence` (chạy lại được nhiều lần) |
+| [`sql/schema.sql`](sql/schema.sql) | 23 bảng nghiệp vụ + bảng `DanhMucMa`, 46 khoá ngoại, 51 CHECK, 24 index, 11 sequence + `sp_SinhMa` / `sp_DongBoSequence` (chạy lại được nhiều lần) |
+| [`sql/nang-cap-v7.sql`](sql/nang-cap-v7.sql) | Nâng CSDL **đang dùng** từ v6 lên v7 tại chỗ (thêm cột + ràng buộc phiếu đảo), không mất dữ liệu, chạy lại được |
 | [`sql/bom_mrp.sql`](sql/bom_mrp.sql) | Bóc tách BOM đa cấp bằng **CTE đệ quy** + tồn khả dụng (bản SQL của `khsxController.js`) + `fn_VongLapBOM` kiểm vòng lặp khi lưu BOM |
 | [`sql/sample_data.sql`](sql/sample_data.sql) | Dữ liệu mẫu trích từ dữ liệu thật (lưng ghế composite, BOM 2 cấp) + kịch bản tồn khả dụng |
-| [`sql/test_schema.sql`](sql/test_schema.sql) | 47 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
+| [`sql/test_schema.sql`](sql/test_schema.sql) | 52 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
 
 Máy dev: SQL Server 2019 Express, instance `.\SQLEXPRESS`, CSDL `QLSX_XuongGT` (collation `Vietnamese_CI_AS`).
 Chạy script bằng **`sql/chay-sql.ps1`** (PowerShell + `System.Data.SqlClient` có sẵn trong Windows, đăng nhập Windows) — từ 26/10/2026
@@ -28,7 +31,7 @@ máy dev **thiếu ODBC Driver 17** nên `sqlcmd` báo *"Data source name not fo
 ```bash
 # trong thư mục backend
 npm run db:test        # tạo lại QLSX_XuongGT_Test: schema → bom_mrp → sample_data ×2 (lần 2 thử đường nạp lại vào CSDL đã có dữ liệu; npm test tự chạy trước)
-npm run db:kiemthu     # 47 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 47/47 ca"
+npm run db:kiemthu     # 52 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 52/52 ca"
 npm run db:login       # tạo login SQL riêng cho backend + ghi mật khẩu ngẫu nhiên vào backend/.env
 
 # chạy tay trên CSDL chính (xoá / tạo lại CSDL không phải *_Test phải kèm -ChacChan)
@@ -147,11 +150,12 @@ KH-DEMO-01 (đã duyệt) giữ chỗ 408 kg keo cho 100 lưng ghế 90. Lập K
 
 ---
 
-## 4. Kết quả kiểm thử (`sql/test_schema.sql`) — 47/47 đạt
+## 4. Kết quả kiểm thử (`sql/test_schema.sql`) — 52/52 đạt
 
 > Bảng **từng ca** (mô tả, mong đợi, ràng buộc CSDL trả về, kết quả) sinh tự động ở `M8-bang-ca-kiem-thu.md` mục 4.
-> 36 ca đầu (phiên bản 1–3, 2026-10-18) tóm tắt dưới đây; 11 ca sau: loại phiếu `KHAC` tách nhập / xuất (2 ca), tổ / kho thành
-> khoá ngoại — S4 (5 ca), tổ trưởng gắn đúng một tổ — S6 (4 ca).
+> 36 ca đầu (phiên bản 1–3, 2026-10-18) tóm tắt dưới đây; 16 ca sau: loại phiếu `KHAC` tách nhập / xuất (2 ca), tổ / kho thành
+> khoá ngoại — S4 (5 ca), tổ trưởng gắn đúng một tổ — S6 (4 ca), phiếu đảo — S7 (5 ca: phiếu đảo thiếu gốc, phiếu thường trỏ gốc,
+> phiếu đảo hợp lệ, huỷ một phiếu hai lần, phiếu tự đảo chính nó — ca cuối tạo phiếu rồi sửa cho trỏ về mình, để chính CHECK chặn chứ không phải khoá ngoại).
 
 - 16 ca **phải chặn**: vai trò sai, trùng mã, tồn âm, thẻ kho sai liên hoàn, định mức 0, hao hụt > 100%, 2 BOM hiệu lực, cấu hình dòng 2, 7 ca quy tắc QC / phiếu đề nghị, xoá hàng đang dùng.
 - 10 ca **phải cho**: thẻ kho đúng, BOM ngừng dùng, QC đầu ra gắn lệnh, phiếu trả lại hợp lệ, cascade xoá BOM, MRP ra đúng 88 kg, BOM vòng tròn không lặp vô hạn, làm tròn theo ĐVT, **2 ca hồi quy lỗi cam kết lệch cấp** (KH lưu hiển thị cấp 1 vẫn giữ chỗ keo; chế độ cấp 1 trừ phôi đã giữ).

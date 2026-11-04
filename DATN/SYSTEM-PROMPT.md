@@ -50,7 +50,7 @@ Cần thư viện mới → nêu lý do + phương án không cần thư viện,
 
 ## 4. Schema — CỐ ĐỊNH
 
-- CSDL do `DATN/sql/schema.sql` + `bom_mrp.sql` tạo, đã có **47/47 ca kiểm thử ràng buộc** (v5 — kho / tổ là khoá ngoại `toSanXuatId`, `khoXuatId`, `khoNhapId`; API nhận **id**, không nhận tên · v6 — vai trò `TO_TRUONG` gắn `NguoiDung.toSanXuatId`) (`test_schema.sql`). Model Sequelize phải **khớp đúng** bảng có sẵn:
+- CSDL do `DATN/sql/schema.sql` + `bom_mrp.sql` tạo, đã có **52/52 ca kiểm thử ràng buộc** (v5 — kho / tổ là khoá ngoại `toSanXuatId`, `khoXuatId`, `khoNhapId`; API nhận **id**, không nhận tên · v6 — vai trò `TO_TRUONG` gắn `NguoiDung.toSanXuatId` · v7 — phiếu đảo `XUAT_DAO` / `NHAP_DAO` + `PhieuNhapXuat.phieuGocId`; CSDL đang dùng nâng bằng `nang-cap-v7.sql`) (`test_schema.sql`). Model Sequelize phải **khớp đúng** bảng có sẵn:
   `tableName` đúng tên bảng, `timestamps` khớp cột `createdAt` / `updatedAt` (bảng nào không có thì tắt), khoá chính khai báo `id: { field: 'Id' }`.
 - Kiểu số: số lượng / đơn giá `DECIMAL(18,4)`, tiền `DECIMAL(18,2)` — không ép về số thực rồi cộng dồn trong vòng lặp.
 - Thuật toán đã viết bằng SQL thì **gọi, không viết lại bằng JS**: `fn_BocTachBOM`, `fn_DaCamKet`, `fn_NhuCauVatTu`, `fn_LamTronTheoDVT`,

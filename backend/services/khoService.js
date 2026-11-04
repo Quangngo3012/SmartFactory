@@ -8,11 +8,12 @@ import sequelize from '../config/db.js';
 import { TheKho, PhieuNhapXuat, PhieuNhapXuatChiTiet } from '../models/NhapXuatTon.js';
 import { LoiNghiepVu } from '../utils/loi.js';
 import { sinhMa } from '../utils/sinhMa.js';
-import { tinhGiaVon, r4 } from './giaVon.js';
+import { tinhGiaVon, r2, r4 } from './giaVon.js';
 
 // → { dongTheKho, hangHoa: { maHangHoa, tenHangHoa, donViTinh } }
+//   donGiaXuat > 0: xuất ĐẢO theo đơn giá chỉ định (huỷ phiếu nhập, v7) — chặn nếu giá trị tồn không đủ trả đúng giá trị đó
 export async function ghiBienDongKho({
-  hangHoaId, soLuong, laNhap, loaiTon = 'THUONG', donGiaNhap = 0,
+  hangHoaId, soLuong, laNhap, loaiTon = 'THUONG', donGiaNhap = 0, donGiaXuat = 0,
   phieuId, nguoiThucHienId, phieuThamChieu = '', dienGiai = '', ngayGiaoDich = new Date(),
 }, transaction) {
   if (!transaction) throw new Error('ghiBienDongKho phải chạy trong một transaction');
@@ -48,8 +49,15 @@ export async function ghiBienDongKho({
       `Hàng hoá [${hh.maHangHoa}] ${hh.tenHangHoa} không đủ tồn kho${cachLy ? ' cách ly' : ''} (Hiện có: ${tonTruoc}, Cần: ${soLuong})`);
   }
 
+  // 3b. Xuất đảo (huỷ phiếu nhập): lớp an toàn cuối — giá trị tồn phải đủ trả đúng giá trị đã nhập. Người gọi đã chặn trường hợp
+  //     có phiếu xuất sau phiếu nhập (US-AD-06 AC4) nên bình thường không bao giờ vào đây; vào được là dữ liệu đã lệch → dừng
+  if (!laNhap && donGiaXuat > 0 && giaTriTruoc < r2(soLuong * donGiaXuat) - 0.01) {
+    throw new LoiNghiepVu(400,
+      `Hàng hoá [${hh.maHangHoa}] ${hh.tenHangHoa}: giá trị tồn (${giaTriTruoc}) không đủ trả lại giá trị đã nhập (${r2(soLuong * donGiaXuat)}) — không huỷ được. Hãy lập phiếu điều chỉnh`);
+  }
+
   // 4. Giá vốn — công thức duy nhất ở services/giaVon.js
-  const gv = tinhGiaVon({ laNhap, soLuong, tonTruoc, giaTriTruoc, donGiaBinhQuanTruoc: donGiaTruoc, donGiaNhap });
+  const gv = tinhGiaVon({ laNhap, soLuong, tonTruoc, giaTriTruoc, donGiaBinhQuanTruoc: donGiaTruoc, donGiaNhap, donGiaXuat });
 
   // 5. Ghi số dư + một dòng thẻ kho. CSDL tự kiểm lần cuối: CK_TonKho_khongAm, CK_TheKho_lienHoan (tồn sau = tồn trước ± SL)
   await sequelize.query(

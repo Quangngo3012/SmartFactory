@@ -1,6 +1,6 @@
 # Ảnh giao diện — QLSX Xưởng GT (bản SQL Server)
 
-> Sinh bởi `DATN/kiem-thu/chup-giao-dien.mjs` lúc **2026-11-04 02:52:15 (UTC)** — **không chụp tay**.
+> Sinh bởi `DATN/kiem-thu/chup-giao-dien.mjs` lúc **2026-11-04 03:32:26 (UTC)** — **không chụp tay**.
 > Chạy lại: `npm run chup:anh` trong `backend` (CSDL riêng `QLSX_XuongGT_Anh_Test` tạo lại từ dữ liệu mẫu, Edge headless 1600×900).
 > Kịch bản: `DATN/kiem-thu/chup-giao-dien.kichban.mjs` — thao tác như người dùng (bấm theo chữ trên nút, nhập vào ô theo nhãn).
 
@@ -165,3 +165,41 @@
 **37-tien-do-to.png** — Tổ trưởng xem tiến độ lệnh và phiếu của tổ mình
 
 ![Tổ trưởng xem tiến độ lệnh và phiếu của tổ mình](37-tien-do-to.png)
+
+## Bổ sung — Sửa / xoá chứng từ
+
+**38-qc-luu-nhap.png** — Lưu nháp QC-002 (Chờ kiểm tra) — chưa cộng vào lệnh / kho, có nút Sửa và Xoá
+
+![Lưu nháp QC-002 (Chờ kiểm tra) — chưa cộng vào lệnh / kho, có nút Sửa và Xoá](38-qc-luu-nhap.png)
+
+**39-qc-sua-nhap.png** — Sửa phiếu nháp QC-002 rồi kết luận
+
+![Sửa phiếu nháp QC-002 rồi kết luận](39-qc-sua-nhap.png)
+
+**40-qc-da-ket-luan.png** — Phiếu đã kết luận — không còn nút Xoá (chỉ phiếu nháp xoá được)
+
+![Phiếu đã kết luận — không còn nút Xoá (chỉ phiếu nháp xoá được)](40-qc-da-ket-luan.png)
+
+**41-phieu-de-nghi-xoa.png** — Người lập mở PDNX-0002 còn Chờ duyệt — có nút Xoá
+
+![Người lập mở PDNX-0002 còn Chờ duyệt — có nút Xoá](41-phieu-de-nghi-xoa.png)
+
+**42-phieu-de-nghi-da-xoa.png** — Đã xoá PDNX-0002 — chưa duyệt nên chưa động kho
+
+![Đã xoá PDNX-0002 — chưa duyệt nên chưa động kho](42-phieu-de-nghi-da-xoa.png)
+
+**43-sua-lenh.png** — Sửa lệnh độc lập LS-0002 khi còn Chưa thực hiện — đổi hạn và số lượng
+
+![Sửa lệnh độc lập LS-0002 khi còn Chưa thực hiện — đổi hạn và số lượng](43-sua-lenh.png)
+
+**44-huy-phieu-kho.png** — Quản trị mở PN-0001 (nhập sai giá 52.000) — nút Huỷ phiếu
+
+![Quản trị mở PN-0001 (nhập sai giá 52.000) — nút Huỷ phiếu](44-huy-phieu-kho.png)
+
+**45-huy-phieu-kho-ds.png** — Phiếu gốc ghi "Đã huỷ → PX-…", phiếu xuất đảo ghi "Đảo của PN-…" — sổ không xoá dòng nào
+
+![Phiếu gốc ghi "Đã huỷ → PX-…", phiếu xuất đảo ghi "Đảo của PN-…" — sổ không xoá dòng nào](45-huy-phieu-kho-ds.png)
+
+**46-huy-phieu-the-kho.png** — Thẻ kho simili vàng: nhập 20 × 52.000 rồi xuất đảo đúng 20 × 52.000 — tồn và giá trị về như cũ
+
+![Thẻ kho simili vàng: nhập 20 × 52.000 rồi xuất đảo đúng 20 × 52.000 — tồn và giá trị về như cũ](46-huy-phieu-the-kho.png)

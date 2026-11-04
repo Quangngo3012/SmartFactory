@@ -13,7 +13,7 @@
 | 4 | **Nhân viên QA/QC** (`QA_QC`) | Primary | Kiểm **đầu vào** (toàn bộ / xác suất) · Kiểm **hàng xuất kho** cho sản xuất · **Nghiệm thu lệnh** sản xuất (đạt / sửa lại / huỷ) · **Xử lý hàng trả lại** (đạt / sửa lại / trả NCC / huỷ) | US-QC-01…04 |
 | 5 | **Tổ trưởng** (`TO_TRUONG`) *(thêm 02/11 — trả lời Q3)* | Primary | Lập / sửa phiếu đề nghị **xuất NVL**, **trả lại** NVL lỗi, **xuất bù** cho **tổ mình** · Theo dõi phiếu của tổ · Xem **tiến độ** các lệnh của tổ (chỉ xem — **không** báo tiến độ) | US-TT-01…03 |
 | — | *Mọi vai trò* | Primary | Đăng nhập, đổi mật khẩu · Xem tồn kho, thẻ kho, báo cáo nhập – xuất – tồn *(trừ tổ trưởng)* | US-CH-01…03 |
-| 6 | **Cơ sở dữ liệu SQL Server** | Secondary System | Tự chặn dữ liệu sai bằng **45 khoá ngoại + 49 ràng buộc CHECK** (tồn không âm, tồn sau = tồn trước ± số lượng, phiếu QC gắn lệnh phải là đầu ra…) · **Huỷ toàn bộ** (rollback) khi một bước trong giao dịch kho thất bại | (ràng buộc trong mọi story ghi kho) |
+| 6 | **Cơ sở dữ liệu SQL Server** | Secondary System | Tự chặn dữ liệu sai bằng **46 khoá ngoại + 51 ràng buộc CHECK** (tồn không âm, tồn sau = tồn trước ± số lượng, phiếu QC gắn lệnh phải là đầu ra…) · **Huỷ toàn bộ** (rollback) khi một bước trong giao dịch kho thất bại | (ràng buộc trong mọi story ghi kho) |
 | 7 | **Dịch vụ AI** *(chỉ khi làm M7)* | Secondary System | Nhận câu hỏi tra cứu tồn kho / gợi ý đặt mua, trả lời dựa trên dữ liệu hệ thống cung cấp | — (ngoài phạm vi chính) |
 
 **Về tác nhân hệ thống (Secondary):** hệ thống **không phụ thuộc dịch vụ bên thứ ba** nào — không gửi SMS / email OTP

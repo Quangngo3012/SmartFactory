@@ -225,14 +225,14 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHO",
                                       "ca":  "sp_SinhMa: 2 lần gọi → 2 mã liên tiếp dạng PDNX-dddd",
-                                      "chiTiet":  "PDNX-0040, PDNX-0041"
+                                      "chiTiet":  "PDNX-0049, PDNX-0050"
                                   },
                                   {
                                       "stt":  32,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHO",
                                       "ca":  "Xoá kế hoạch rồi lập mới → mã mới khác mã đã xoá",
-                                      "chiTiet":  "Đã xoá KHSX-021, mới KHSX-022"
+                                      "chiTiet":  "Đã xoá KHSX-024, mới KHSX-025"
                                   },
                                   {
                                       "stt":  33,
@@ -338,6 +338,41 @@
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Xoá tổ đang có tổ trưởng",
                                       "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_NguoiDung_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\", column \u0027toSanXuatId\u0027."
+                                  },
+                                  {
+                                      "stt":  48,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu đảo không có phiếu gốc",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_dao\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\"."
+                                  },
+                                  {
+                                      "stt":  49,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu thường trỏ phiếu gốc",
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_dao\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\"."
+                                  },
+                                  {
+                                      "stt":  50,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHO",
+                                      "ca":  "Phiếu đảo huỷ phiếu nhập",
+                                      "chiTiet":  ""
+                                  },
+                                  {
+                                      "stt":  51,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Huỷ một phiếu hai lần",
+                                      "chiTiet":  "Cannot insert duplicate key row in object \u0027dbo.PhieuNhapXuat\u0027 with unique index \u0027UX_PNX_PhieuGoc\u0027. The duplicate key value is (1)."
+                                  },
+                                  {
+                                      "stt":  52,
+                                      "ketQua":  "ĐẠT",
+                                      "mongDoi":  "PHẢI_CHẶN",
+                                      "ca":  "Phiếu đảo tự huỷ chính nó",
+                                      "chiTiet":  "The UPDATE statement conflicted with the CHECK constraint \"CK_PNX_khacGoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\"."
                                   }
                               ]
                  },
@@ -349,12 +384,12 @@
                              ],
                      "dong":  [
                                   {
-                                      "tongCa":  47,
-                                      "soDat":  47
+                                      "tongCa":  52,
+                                      "soDat":  52
                                   }
                               ]
                  }
              ],
     "csdl":  "QLSX_XuongGT_Test",
-    "thoiDiem":  "2026-11-03T17:07:24"
+    "thoiDiem":  "2026-11-04T10:28:26"
 }

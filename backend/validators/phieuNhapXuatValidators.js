@@ -36,3 +36,10 @@ export const danhSachPhieuValidator = [
 ];
 
 export const idPhieuValidator = [param('id').isInt({ min: 1 }).withMessage('Mã phiếu (id) không hợp lệ')];
+
+// F5.7 — huỷ phiếu bằng phiếu đảo (US-AD-06 AC5): lý do bắt buộc, ghi vào phiếu đảo + thẻ kho
+export const huyPhieuValidator = [
+  ...idPhieuValidator,
+  body('lyDo').isString().withMessage('Phải ghi lý do huỷ phiếu').trim()
+    .notEmpty().withMessage('Phải ghi lý do huỷ phiếu').isLength({ max: 500 }).withMessage('Lý do tối đa 500 ký tự'),
+];

@@ -1,6 +1,6 @@
 # M8 — Bảng ca kiểm thử (sinh tự động)
 
-> Sinh bởi `DATN/kiem-thu/bang-ca-kiem-thu.mjs` từ kết quả chạy lúc **2026-11-03 10:07:23 (UTC)**,
+> Sinh bởi `DATN/kiem-thu/bang-ca-kiem-thu.mjs` từ kết quả chạy lúc **2026-11-04 03:28:25 (UTC)**,
 > Node v24.15.0, CSDL `QLSX_XuongGT_Test` tạo mới từ `schema.sql` + dữ liệu mẫu. **Không sửa tay** — chạy lại:
 > `cd backend && npm run test:baocao`.
 
@@ -8,49 +8,53 @@
 
 | Nhóm kiểm thử | Nguồn | Số ca | Đạt | Không đạt |
 |---|---|---:|---:|---:|
-| Kiểm thử chấp nhận (AC của B3) | `backend/tests/*.test.js` | 124 AC | 124 | 0 |
-| Toàn bộ ca API + đơn vị (gồm cả ca bổ sung) | `backend/tests/*.test.js` | 302 | 302 | 0 |
-| Ràng buộc CSDL + thuật toán bóc tách | `DATN/sql/test_schema.sql` | 47 | 47 | 0 |
+| Kiểm thử chấp nhận (AC của B3) | `backend/tests/*.test.js` | 140 AC | 140 | 0 |
+| Toàn bộ ca API + đơn vị (gồm cả ca bổ sung) | `backend/tests/*.test.js` | 333 | 333 | 0 |
+| Ràng buộc CSDL + thuật toán bóc tách | `DATN/sql/test_schema.sql` | 52 | 52 | 0 |
 
-- **K1** (mỗi AC có ít nhất một ca kiểm thử tự động và đạt): **124/124** AC — 124 AC có ca, 0 AC chưa có ca.
-- **K5** (CSDL tự chặn dữ liệu sai nghiệp vụ): **47/47** ca.
-- Tổng thời gian chạy các ca API: 40.2 giây (chạy tuần tự, một CSDL thật).
+- **K1** (mỗi AC có ít nhất một ca kiểm thử tự động và đạt): **140/140** AC — 140 AC có ca, 0 AC chưa có ca.
+- **K5** (CSDL tự chặn dữ liệu sai nghiệp vụ): **52/52** ca.
+- Tổng thời gian chạy các ca API: 24.1 giây (chạy tuần tự, một CSDL thật).
 
 ### 1.1. Theo tác nhân
 
 | Tác nhân | Story | AC | Happy | Error | AC có ca | AC đạt |
 |---|---:|---:|---:|---:|---:|---:|
 | Nhóm dùng chung (mọi tác nhân) | 3 | 12 | 5 | 7 | 12 | 12 |
-| Quản trị hệ thống (ADMIN) | 5 | 22 | 10 | 12 | 22 | 22 |
-| Quản đốc (QUAN_DOC) | 6 | 32 | 14 | 18 | 32 | 32 |
+| Quản trị hệ thống (ADMIN) | 6 | 28 | 12 | 16 | 28 | 28 |
+| Quản đốc (QUAN_DOC) | 6 | 38 | 17 | 21 | 38 | 38 |
 | Thủ kho (THU_KHO) | 5 | 24 | 11 | 13 | 24 | 24 |
-| Nhân viên QA/QC (QA_QC) | 4 | 19 | 7 | 12 | 19 | 19 |
+| Nhân viên QA/QC (QA_QC) | 5 | 23 | 9 | 14 | 23 | 23 |
 | Tổ trưởng (TO_TRUONG) | 3 | 15 | 6 | 9 | 15 | 15 |
-| **Cộng** | **26** | **124** | **53** | **71** | **124** | **124** |
+| **Cộng** | **28** | **140** | **60** | **80** | **140** | **140** |
 
 ### 1.2. Theo file kiểm thử
 
 | File | Số ca | Đạt | Thời gian (giây) |
 |---|---:|---:|---:|
-| `baoMat.test.js` | 4 | 4 | 0.4 |
-| `k7.maTranPhanQuyen.test.js` | 64 | 64 | 3.4 |
+| `baoMat.test.js` | 4 | 4 | 0.3 |
+| `k7.maTranPhanQuyen.test.js` | 68 | 68 | 1.9 |
 | `loi.test.js` | 6 | 6 | 0.0 |
-| `mod1.gioiHanDangNhap.test.js` | 1 | 1 | 0.6 |
-| `mod1.xacThuc.test.js` | 29 | 29 | 6.3 |
-| `mod2.danhMuc.test.js` | 16 | 16 | 1.2 |
-| `mod2.hangHoa.test.js` | 20 | 20 | 1.2 |
-| `mod3.bom.test.js` | 8 | 8 | 0.8 |
-| `mod3.keHoach.test.js` | 19 | 19 | 3.4 |
-| `mod4.hangTraLai.test.js` | 10 | 10 | 4.6 |
-| `mod4.lenhSanXuat.test.js` | 16 | 16 | 4.0 |
-| `mod4.qaqc.test.js` | 21 | 21 | 2.7 |
+| `mod1.gioiHanDangNhap.test.js` | 1 | 1 | 0.3 |
+| `mod1.xacThuc.test.js` | 29 | 29 | 3.1 |
+| `mod2.danhMuc.test.js` | 16 | 16 | 0.6 |
+| `mod2.hangHoa.test.js` | 20 | 20 | 0.6 |
+| `mod3.bom.test.js` | 8 | 8 | 0.5 |
+| `mod3.keHoach.test.js` | 19 | 19 | 2.2 |
+| `mod4.hangTraLai.test.js` | 10 | 10 | 2.5 |
+| `mod4.lenhSanXuat.test.js` | 16 | 16 | 1.7 |
+| `mod4.qaqc.test.js` | 21 | 21 | 1.6 |
+| `mod4.suaLenh.test.js` | 7 | 7 | 1.1 |
+| `mod4.suaXoaQC.test.js` | 6 | 6 | 0.5 |
 | `mod5.giaVon.test.js` | 5 | 5 | 0.0 |
-| `mod5.phieuDeNghi.test.js` | 27 | 27 | 5.7 |
-| `mod5.phieuNhapXuat.test.js` | 17 | 17 | 2.8 |
-| `mod5.toTruong.test.js` | 10 | 10 | 1.2 |
-| `mod6.baoCao.test.js` | 10 | 10 | 0.8 |
-| `mod6.tienDoTo.test.js` | 5 | 5 | 0.3 |
-| `nen.test.js` | 14 | 14 | 0.7 |
+| `mod5.huyPhieuKho.test.js` | 8 | 8 | 0.6 |
+| `mod5.phieuDeNghi.test.js` | 27 | 27 | 2.9 |
+| `mod5.phieuNhapXuat.test.js` | 17 | 17 | 1.9 |
+| `mod5.toTruong.test.js` | 10 | 10 | 0.6 |
+| `mod5.xoaPhieuDeNghi.test.js` | 6 | 6 | 0.4 |
+| `mod6.baoCao.test.js` | 10 | 10 | 0.3 |
+| `mod6.tienDoTo.test.js` | 5 | 5 | 0.1 |
+| `nen.test.js` | 14 | 14 | 0.5 |
 
 ## 2. Ca kiểm thử chấp nhận — theo user story (B3)
 
@@ -134,6 +138,17 @@ Cột *Dữ liệu vào* = Given + When, *Kết quả mong đợi* = Then của 
 | AC3 | Error | **Given** mã kho / mã tổ đã có; **When** tạo trùng | báo *"Mã kho đã tồn tại"* / *"Mã tổ đã tồn tại"*. | `mod2.danhMuc.test.js` · US-AD-05 AC3 · trùng mã kho / mã tổ / mã đối tác → câu báo đúng loại | ✅ Đạt |
 | AC4 | Error 🔧 | **Given** kho *KHO-TP* đã có phiếu dùng tới; **When** Quản trị bấm **Xoá** | từ chối và gợi ý **ngừng sử dụng** thay vì xoá (giữ lịch sử phiếu cũ). | `mod2.danhMuc.test.js` · US-AD-05 AC4 · kho đã có phiếu dùng tới → không xoá, gợi ý Ngừng sử dụng; ngừng rồi thì phiếu mới không chọn được (S4)<br>`mod2.danhMuc.test.js` · US-AD-05 AC4 · tổ đang gắn với mặt hàng, đối tác đang có phiếu nhập → không xoá được, nêu rõ dùng ở đâu<br>`mod2.danhMuc.test.js` · US-AD-05 AC4 · chưa ai dùng → xoá được (kho, tổ, đối tác) | ✅ Đạt |
 
+#### US-AD-06 · Huỷ phiếu kho lập sai bằng phiếu đảo
+
+| AC | Loại | Dữ liệu vào | Kết quả mong đợi | Ca kiểm thử | Thực tế |
+|---|---|---|---|---|---|
+| AC1 | Happy | **Given** *VT-001* tồn 100 cái, giá 10.000 đ; Thủ kho nhập mua thêm 50 cái nhưng gõ sai giá 13.000 đ (tồn 150, bình quân 11.000 đ); **When** Quản trị bấm **Huỷ phiếu**, ghi lý do *Nhập sai đơn giá* | hệ thống sinh phiếu *Xuất đảo* `PX-xxxx` 50 cái × **13.000 đ** (đúng giá đã nhập) trong một transaction; tồn về **100**, giá trị **1.000.000 đ**, bình quân **10.000 đ** — y như chưa có phiếu sai; danh sách hiện nhãn *Đã huỷ → PX-xxxx* ở phiếu gốc. | `mod5.huyPhieuKho.test.js` · US-AD-06 AC1 · huỷ phiếu nhập mua sai giá → phiếu xuất đảo đúng 50 × 13.000; tồn, giá trị, giá bình quân về như trước khi nhập | ✅ Đạt |
+| AC2 | Happy | **Given** phiếu xuất 30 cái theo giá vốn 10.000 đ lập nhầm mã; **When** Quản trị huỷ phiếu đó | hệ thống sinh phiếu *Nhập đảo* `PN-xxxx` 30 cái × **10.000 đ** (đúng giá vốn lúc xuất) — giá trị quay về kho đúng 300.000 đ, phiếu nhập lập sau phiếu xuất không cản việc huỷ. | `mod5.huyPhieuKho.test.js` · US-AD-06 AC2 · huỷ phiếu xuất → phiếu nhập đảo đúng đơn giá vốn lúc xuất; giá trị quay về đúng 30 × 10.000 | ✅ Đạt |
+| AC3 | Error | **Given** phiếu đã huỷ bằng `PX-0012`; **When** huỷ lần nữa | báo *"Phiếu PN-0005 đã được huỷ bằng phiếu PX-0012"*, không sinh thêm phiếu (CSDL chặn lần nữa bằng chỉ mục duy nhất). | `mod5.huyPhieuKho.test.js` · US-AD-06 AC3 · huỷ lại phiếu đã huỷ → đúng câu, không sinh thêm phiếu | ✅ Đạt |
+| AC4 | Error | **Given** sau phiếu nhập `PN-0005` đã có phiếu xuất `PX-0013` của cùng mặt hàng; **When** huỷ `PN-0005` | báo *"[VT-001] …: đã có phiếu xuất PX-0013 sau phiếu PN-0005 — giá vốn của lần xuất đó đã tính cả phiếu này, huỷ sẽ làm sai giá vốn. Hãy lập phiếu điều chỉnh"*, kho không đổi. | `mod5.huyPhieuKho.test.js` · US-AD-06 AC4 · phiếu nhập đã có phiếu xuất sau nó → đúng câu, kho không đổi | ✅ Đạt |
+| AC5 | Error | **Given** màn hình huỷ phiếu; **When** để trống lý do | báo *"Phải ghi lý do huỷ phiếu"*. | `mod5.huyPhieuKho.test.js` · US-AD-06 AC5 · thiếu lý do → đúng câu | ✅ Đạt |
+| AC6 | Error | **Given** phiếu kho do hoàn tất phiếu đề nghị `PDNX-0015` sinh ra; **When** huỷ phiếu đó | báo *"Phiếu PX-0014 sinh từ phiếu đề nghị PDNX-0015 — không huỷ ở đây; hãy lập phiếu đề nghị trả lại / nhập lại"* (giữ đúng hạn mức trả lại của phiếu đề nghị). | `mod5.huyPhieuKho.test.js` · US-AD-06 AC6 · phiếu kho sinh từ phiếu đề nghị → đúng câu (sửa ở phiếu đề nghị nguồn) | ✅ Đạt |
+
 ### Quản đốc (QUAN_DOC)
 
 #### US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp
@@ -168,7 +183,7 @@ Cột *Dữ liệu vào* = Given + When, *Kết quả mong đợi* = Then của 
 | AC5 | Error 🔧 | **Given** Quản đốc đăng nhập; **When** gửi kế hoạch với trạng thái *Đã duyệt* (qua lưu mới hoặc sửa — kể cả gọi thẳng API, bỏ qua giao diện) | hệ thống từ chối **403**: chỉ Quản trị được duyệt. | `mod3.keHoach.test.js` · US-QD-03 AC5 🔧 · Quản đốc tự đặt Đã duyệt (lập mới hoặc sửa, gọi thẳng API) → 403 | ✅ Đạt |
 | AC6 | Error 🔧 | **Given** đã từng xoá một kế hoạch; **When** lập kế hoạch mới | mã mới **không trùng** mã đã cấp, lưu thành công. | `mod3.keHoach.test.js` · US-QD-03 AC6 🔧 · xoá kế hoạch rồi lập mới → mã mới không trùng mã đã cấp | ✅ Đạt |
 
-#### US-QD-04 · Phát lệnh sản xuất
+#### US-QD-04 · Phát lệnh và sửa lệnh sản xuất
 
 | AC | Loại | Dữ liệu vào | Kết quả mong đợi | Ca kiểm thử | Thực tế |
 |---|---|---|---|---|---|
@@ -176,6 +191,9 @@ Cột *Dữ liệu vào* = Given + When, *Kết quả mong đợi* = Then của 
 | AC2 | Happy | **Given** đơn gấp không qua kế hoạch; **When** Quản đốc tự nhập sản phẩm + số lượng và phát lệnh | lệnh được tạo, không gắn kế hoạch. | `mod4.lenhSanXuat.test.js` · US-QD-04 AC2 · đơn gấp không qua kế hoạch → tạo được, không gắn kế hoạch; một sản phẩm nhập 2 dòng thì cộng dồn | ✅ Đạt |
 | AC3 | Error | **Given** màn hình phát lệnh; **When** bấm **Phát lệnh** mà chưa có sản phẩm nào | báo *"Cần có ít nhất một sản phẩm"*. | `mod4.lenhSanXuat.test.js` · US-QD-04 AC3 · chưa có sản phẩm nào → đúng câu; số lượng yêu cầu không nguyên dương → 400 | ✅ Đạt |
 | AC4 | Error 🔧 | **Given** kế hoạch còn *Đang lập* / *Chờ duyệt*; **When** Quản đốc phát lệnh từ kế hoạch đó | từ chối: *"Chỉ phát lệnh từ kế hoạch đã duyệt"*. | `mod4.lenhSanXuat.test.js` · US-QD-04 AC4 🔧 · kế hoạch còn Đang lập / Chờ duyệt → "Chỉ phát lệnh từ kế hoạch đã duyệt"; kế hoạch không có → 404 | ✅ Đạt |
+| AC5 | Happy | **Given** lệnh `LS-0021` phát từ kế hoạch, *Chưa thực hiện*; **When** Quản đốc bấm **Sửa**, đổi ngày yêu cầu, tổ, ghi chú và lưu | lệnh được cập nhật; sản phẩm và số lượng **giữ đúng theo kế hoạch** (gửi danh sách sản phẩm khác bị từ chối). | `mod4.suaLenh.test.js` · US-QD-04 AC5 · lệnh từ kế hoạch: sửa ngày yêu cầu, ghi chú, tổ → lưu; sản phẩm và số lượng giữ đúng kế hoạch | ✅ Đạt |
+| AC6 | Happy | **Given** lệnh độc lập (đơn gấp) *Chưa thực hiện*, chưa có phiếu QC; **When** đổi sản phẩm / số lượng | dòng sản phẩm được thay toàn bộ, số đã làm = 0. | `mod4.suaLenh.test.js` · US-QD-04 AC6 · lệnh độc lập: đổi sản phẩm và số lượng → thay toàn bộ dòng, số đã làm = 0 | ✅ Đạt |
+| AC7 | Error | **Given** lệnh đã báo tiến độ (*Đang thực hiện*); **When** sửa lệnh | báo *"Lệnh LS-0021 đã bắt đầu thực hiện — chỉ sửa được lệnh chưa thực hiện"*, lệnh không đổi. | `mod4.suaLenh.test.js` · US-QD-04 AC7 · lệnh đã báo tiến độ (Đang thực hiện) → đúng câu, lệnh không đổi | ✅ Đạt |
 
 #### US-QD-05 · Cập nhật tiến độ sản xuất
 
@@ -197,6 +215,9 @@ Cột *Dữ liệu vào* = Given + When, *Kết quả mong đợi* = Then của 
 | AC4 | Error | **Given** phiếu trả lại; **When** để trống lý do | báo *"Phiếu trả lại phải ghi lý do / mô tả lỗi"*. | `mod5.phieuDeNghi.test.js` · US-QD-06 AC4 · phiếu trả lại để trống lý do (hoặc không chọn phiếu gốc) → đúng câu | ✅ Đạt |
 | AC5 | Error | **Given** `PDNX-0012` đã xuất 50 m, đã/đang trả 45 m; **When** lập phiếu trả thêm 8 m | từ chối: *"[VT-001] Vải simili: trả 8 vượt số còn trả được 5 (đã xuất 50, đã/đang trả 45)"*. | `mod5.phieuDeNghi.test.js` · US-QD-06 AC5 · đã xuất 50, đã/đang trả 45 → trả thêm 8 bị chặn đúng câu; mặt hàng không có trong phiếu gốc → 400 | ✅ Đạt |
 | AC6 | Error | **Given** phiếu gốc chưa hoàn tất xuất kho; **When** lập phiếu trả lại từ phiếu đó | báo *"Phiếu PDNX-0012 chưa hoàn tất xuất kho — chưa có hàng để trả lại"*. | `mod5.phieuDeNghi.test.js` · US-QD-06 AC6 · phiếu gốc chưa hoàn tất xuất kho → đúng câu | ✅ Đạt |
+| AC7 | Happy | **Given** Quản đốc vừa lập nhầm `PDNX-0020`, phiếu còn *Chờ duyệt*; **When** bấm **Xoá** | phiếu và dòng hàng bị xoá hẳn, tồn kho không đổi; mã `PDNX-0020` **không cấp lại** cho phiếu sau. | `mod5.xoaPhieuDeNghi.test.js` · US-QD-06 AC7 · người lập xoá phiếu Chờ duyệt → phiếu và dòng hàng mất hẳn, tồn kho không đổi, mã không cấp lại | ✅ Đạt |
+| AC8 | Error | **Given** phiếu đã được duyệt (hoặc đã bị từ chối); **When** xoá | báo *"Phiếu PDNX-0020 không còn chờ duyệt — phiếu đã duyệt / từ chối giữ lại làm chứng từ, không xoá được"*. | `mod5.xoaPhieuDeNghi.test.js` · US-QD-06 AC8 · phiếu đã duyệt (hoặc đã từ chối) → đúng câu, phiếu vẫn còn | ✅ Đạt |
+| AC9 | Error | **Given** phiếu do Quản đốc lập; **When** Thủ kho bấm xoá | từ chối *"Chỉ người lập phiếu hoặc Quản trị được xoá phiếu đề nghị"* — Thủ kho bỏ phiếu bằng **Từ chối** (có ghi lý do). | `mod5.xoaPhieuDeNghi.test.js` · US-QD-06 AC9 · Thủ kho xoá phiếu do Quản đốc lập → 403 đúng câu, phiếu vẫn còn | ✅ Đạt |
 
 ### Thủ kho (THU_KHO)
 
@@ -290,6 +311,15 @@ Cột *Dữ liệu vào* = Given + When, *Kết quả mong đợi* = Then của 
 | AC5 | Error | **Given** phiếu QC đã ghi kho; **When** sửa số lượng | báo *"Phiếu đã ghi kho (đã sinh phiếu nhập/xuất) — chỉ sửa được ghi chú. Sai sót thì lập phiếu kho điều chỉnh."* | `mod4.hangTraLai.test.js` · US-QC-04 AC5 · phiếu đã ghi kho: đổi số liệu → đúng câu; gửi lại đúng số cũ thì chỉ cập nhật ghi chú | ✅ Đạt |
 | AC6 | Error | **Given** phiếu kiểm *đầu vào* / *đầu ra*; **When** ghi số *trả NCC* | báo *"Dòng 1: chỉ phiếu xử lý hàng trả lại mới ghi được trả nhà cung cấp"*. | `mod4.hangTraLai.test.js` · US-QC-04 AC6 · phiếu đầu vào / đầu ra ghi số trả NCC → đúng câu | ✅ Đạt |
 
+#### US-QC-05 · Lưu nháp, sửa và xoá phiếu kiểm định
+
+| AC | Loại | Dữ liệu vào | Kết quả mong đợi | Ca kiểm thử | Thực tế |
+|---|---|---|---|---|---|
+| AC1 | Happy | **Given** lệnh `LS-0030` đã làm 10, *Chờ QC*; QC bấm **Lưu nháp** phiếu đầu ra gắn lệnh (*Chờ kiểm tra*) → lệnh chưa đổi; **When** mở phiếu, bấm **Sửa**, ghi đạt 10 và **Lưu phiếu** | phiếu thành *Đạt*, lúc này mới cộng vào lệnh → lệnh **tự Hoàn thành**. | `mod4.suaXoaQC.test.js` · US-QC-05 AC1 · lưu nháp gắn lệnh → lệnh không đổi; sửa nháp thành kết luận đạt 10 → lúc đó mới cộng, lệnh tự Hoàn thành | ✅ Đạt |
+| AC2 | Happy | **Given** phiếu nháp `QC-0041`; **When** bấm **Xoá** | phiếu và các dòng kiểm bị xoá hẳn; số đạt / huỷ của lệnh và tồn kho không đổi. | `mod4.suaXoaQC.test.js` · US-QC-05 AC2 · xoá phiếu nháp → phiếu và dòng chi tiết mất hẳn, lệnh không đổi | ✅ Đạt |
+| AC3 | Error | **Given** phiếu `QC-0042` đã kết luận; **When** xoá | báo *"Phiếu QC-0042 đã kết luận — chỉ xoá được phiếu nháp (Chờ kiểm tra)"*, phiếu vẫn còn. | `mod4.suaXoaQC.test.js` · US-QC-05 AC3 · xoá phiếu đã kết luận → đúng câu, phiếu vẫn còn, số của lệnh giữ nguyên | ✅ Đạt |
+| AC4 | Error | **Given** lệnh của phiếu đã *Hoàn thành*; **When** sửa số đạt / huỷ của phiếu | báo *"Lệnh LS-0030 đã hoàn thành — không thêm / sửa kết quả QC được nữa"* (phiếu đã ghi kho thì chỉ sửa được ghi chú — US-QC-04 AC5). | `mod4.suaXoaQC.test.js` · US-QC-05 AC4 · sửa phiếu của lệnh đã Hoàn thành → đúng câu, phiếu không đổi | ✅ Đạt |
+
 ### Tổ trưởng (TO_TRUONG)
 
 #### US-TT-01 · Lập phiếu đề nghị xuất NVL / trả lại hàng lỗi cho tổ mình
@@ -377,350 +407,385 @@ không gắn với một AC cụ thể. Nhóm theo khối `describe`.
 | 34 | GET /api/phieunhapxuat · P21 Xem phiếu nhập/xuất kho → được: ADMIN, QUAN_DOC, THU_KHO | ✅ Đạt |
 | 35 | POST /api/phieunhapxuat · P22 Phiếu nhập/xuất kho (tạo) → được: ADMIN, THU_KHO | ✅ Đạt |
 | 36 | GET /api/phieunhapxuat/:id · P21 Xem phiếu nhập/xuất kho → được: ADMIN, QUAN_DOC, THU_KHO | ✅ Đạt |
-| 37 | GET /api/bom · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 38 | POST /api/bom · P10 Thêm/sửa BOM → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 39 | GET /api/bom/:id · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 40 | DELETE /api/bom/:id · P11 Xoá BOM → được: ADMIN | ✅ Đạt |
-| 41 | POST /api/khsx/boc-tach · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 42 | GET /api/khsx · P12 Xem kế hoạch sản xuất → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 43 | POST /api/khsx · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 44 | PATCH /api/khsx/:id/status · P14 Duyệt kế hoạch (đổi trạng thái) → được: ADMIN | ✅ Đạt |
-| 45 | PUT /api/khsx/:id · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 46 | DELETE /api/khsx/:id · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 47 | GET /api/lenhsx · P17 Xem danh sách lệnh SX → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 48 | POST /api/lenhsx · P16 Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 49 | PATCH /api/lenhsx/:id/tiendo · P16 Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 50 | PATCH /api/lenhsx/:id/trangthai · P16 Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
-| 51 | GET /api/lenhsx/:id · P18 Xem chi tiết lệnh SX → được: ADMIN, QUAN_DOC, THU_KHO | ✅ Đạt |
-| 52 | DELETE /api/lenhsx/:id · P19 Xoá lệnh SX → được: ADMIN | ✅ Đạt |
-| 53 | GET /api/qaqc · P23 Phiếu kiểm tra chất lượng → được: ADMIN, QA_QC | ✅ Đạt |
-| 54 | POST /api/qaqc · P23 Phiếu kiểm tra chất lượng → được: ADMIN, QA_QC | ✅ Đạt |
-| 55 | PUT /api/qaqc/:id · P23 Phiếu kiểm tra chất lượng → được: ADMIN, QA_QC | ✅ Đạt |
-| 56 | GET /api/phieudenghi · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG | ✅ Đạt |
-| 57 | POST /api/phieudenghi · P24 Lập phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG | ✅ Đạt |
-| 58 | GET /api/phieudenghi/:id/theo-doi · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG | ✅ Đạt |
-| 59 | PUT /api/phieudenghi/:id/duyet · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO | ✅ Đạt |
-| 60 | PUT /api/phieudenghi/:id/tuchoi · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO | ✅ Đạt |
-| 61 | PUT /api/phieudenghi/:id/hoantat · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO | ✅ Đạt |
-| 62 | GET /api/phieudenghi/:id · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG | ✅ Đạt |
-| 63 | PUT /api/phieudenghi/:id · P24 Lập phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG | ✅ Đạt |
-| 64 | GET /api/tonkho · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 65 | GET /api/tonkho/lichsu · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 66 | GET /api/tonkho/baocao · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 67 | GET /api/dashboard · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
-| 68 | GET /api/dashboard/tien-do-to · P20 Xem tiến độ tổ (F6.4) → được: ADMIN, QUAN_DOC, TO_TRUONG | ✅ Đạt |
+| 37 | POST /api/phieunhapxuat/:id/huy · P27 Huỷ phiếu nhập/xuất kho lập sai bằng phiếu đảo → được: ADMIN | ✅ Đạt |
+| 38 | GET /api/bom · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 39 | POST /api/bom · P10 Thêm/sửa BOM → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 40 | GET /api/bom/:id · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 41 | DELETE /api/bom/:id · P11 Xoá BOM → được: ADMIN | ✅ Đạt |
+| 42 | POST /api/khsx/boc-tach · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 43 | GET /api/khsx · P12 Xem kế hoạch sản xuất → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 44 | POST /api/khsx · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 45 | PATCH /api/khsx/:id/status · P14 Duyệt kế hoạch (đổi trạng thái) → được: ADMIN | ✅ Đạt |
+| 46 | PUT /api/khsx/:id · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 47 | DELETE /api/khsx/:id · P13 Lập / sửa / xoá kế hoạch, bóc tách → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 48 | GET /api/lenhsx · P17 Xem danh sách lệnh SX → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 49 | POST /api/lenhsx · P16 Phát lệnh, sửa lệnh chưa thực hiện, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 50 | PATCH /api/lenhsx/:id/tiendo · P16 Phát lệnh, sửa lệnh chưa thực hiện, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 51 | PATCH /api/lenhsx/:id/trangthai · P16 Phát lệnh, sửa lệnh chưa thực hiện, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 52 | GET /api/lenhsx/:id · P18 Xem chi tiết lệnh SX → được: ADMIN, QUAN_DOC, THU_KHO | ✅ Đạt |
+| 53 | PUT /api/lenhsx/:id · P16 Phát lệnh, sửa lệnh chưa thực hiện, cập nhật tiến độ, đổi trạng thái lệnh → được: ADMIN, QUAN_DOC | ✅ Đạt |
+| 54 | DELETE /api/lenhsx/:id · P19 Xoá lệnh SX → được: ADMIN | ✅ Đạt |
+| 55 | GET /api/qaqc · P23 Phiếu kiểm tra chất lượng (lập, lưu nháp, sửa, xoá phiếu nháp) → được: ADMIN, QA_QC | ✅ Đạt |
+| 56 | POST /api/qaqc · P23 Phiếu kiểm tra chất lượng (lập, lưu nháp, sửa, xoá phiếu nháp) → được: ADMIN, QA_QC | ✅ Đạt |
+| 57 | PUT /api/qaqc/:id · P23 Phiếu kiểm tra chất lượng (lập, lưu nháp, sửa, xoá phiếu nháp) → được: ADMIN, QA_QC | ✅ Đạt |
+| 58 | DELETE /api/qaqc/:id · P23 Phiếu kiểm tra chất lượng (lập, lưu nháp, sửa, xoá phiếu nháp) → được: ADMIN, QA_QC | ✅ Đạt |
+| 59 | GET /api/phieudenghi · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG | ✅ Đạt |
+| 60 | POST /api/phieudenghi · P24 Lập / sửa / xoá phiếu đề nghị chờ duyệt → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG | ✅ Đạt |
+| 61 | GET /api/phieudenghi/:id/theo-doi · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG | ✅ Đạt |
+| 62 | PUT /api/phieudenghi/:id/duyet · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO | ✅ Đạt |
+| 63 | PUT /api/phieudenghi/:id/tuchoi · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO | ✅ Đạt |
+| 64 | PUT /api/phieudenghi/:id/hoantat · P26 Duyệt / từ chối / hoàn tất phiếu đề nghị → được: ADMIN, THU_KHO | ✅ Đạt |
+| 65 | GET /api/phieudenghi/:id · P25 Xem / theo dõi phiếu đề nghị → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG | ✅ Đạt |
+| 66 | PUT /api/phieudenghi/:id · P24 Lập / sửa / xoá phiếu đề nghị chờ duyệt → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG | ✅ Đạt |
+| 67 | DELETE /api/phieudenghi/:id · P24 Lập / sửa / xoá phiếu đề nghị chờ duyệt → được: ADMIN, QUAN_DOC, THU_KHO, TO_TRUONG | ✅ Đạt |
+| 68 | GET /api/tonkho · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 69 | GET /api/tonkho/lichsu · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 70 | GET /api/tonkho/baocao · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 71 | GET /api/dashboard · P07 Xem tồn kho, báo cáo, dashboard, BOM, đối tác → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC | ✅ Đạt |
+| 72 | GET /api/dashboard/tien-do-to · P20 Xem tiến độ tổ (F6.4) → được: ADMIN, QUAN_DOC, TO_TRUONG | ✅ Đạt |
 
 **`loi.test.js`** › M1 · Ánh xạ lỗi tập trung
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 69 | lỗi nghiệp vụ giữ nguyên mã và câu thông báo | ✅ Đạt |
-| 70 | JSON hỏng / quá 1 MB → 400 | ✅ Đạt |
-| 71 | vi phạm CHECK có trong danh sách → câu tiếng Việt dễ hiểu | ✅ Đạt |
-| 72 | THROW 5xxxx từ thủ tục của đồ án → 400 kèm câu gốc | ✅ Đạt |
-| 73 | mất kết nối CSDL → 503 | ✅ Đạt |
-| 74 | lỗi không lường trước → 500, không lộ nội dung lỗi gốc trong message | ✅ Đạt |
+| 73 | lỗi nghiệp vụ giữ nguyên mã và câu thông báo | ✅ Đạt |
+| 74 | JSON hỏng / quá 1 MB → 400 | ✅ Đạt |
+| 75 | vi phạm CHECK có trong danh sách → câu tiếng Việt dễ hiểu | ✅ Đạt |
+| 76 | THROW 5xxxx từ thủ tục của đồ án → 400 kèm câu gốc | ✅ Đạt |
+| 77 | mất kết nối CSDL → 503 | ✅ Đạt |
+| 78 | lỗi không lường trước → 500, không lộ nội dung lỗi gốc trong message | ✅ Đạt |
 
 **`mod1.xacThuc.test.js`** › US-CH-02 · Đổi mật khẩu và cập nhật họ tên
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 75 | US-CH-02 · cập nhật họ tên của chính mình; họ tên trống → 400 | ✅ Đạt |
+| 79 | US-CH-02 · cập nhật họ tên của chính mình; họ tên trống → 400 | ✅ Đạt |
 
 **`mod1.xacThuc.test.js`** › US-AD-01 · Tạo tài khoản và gán vai trò
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 76 | US-AD-01 · mã nhân viên của người đã xoá KHÔNG bị cấp lại cho người mới 🔧 | ✅ Đạt |
+| 80 | US-AD-01 · mã nhân viên của người đã xoá KHÔNG bị cấp lại cho người mới 🔧 | ✅ Đạt |
 
 **`mod1.xacThuc.test.js`** › F1.4 · Sửa tài khoản (API mới 🔧)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 77 | đổi vai trò + họ tên; đặt lại mật khẩu → đăng nhập bằng mật khẩu mới | ✅ Đạt |
-| 78 | để trống mật khẩu = giữ mật khẩu cũ | ✅ Đạt |
-| 79 | Quản trị tự hạ vai trò của chính mình → 400 | ✅ Đạt |
-| 80 | đổi sang email của người khác → 400; id không có → 404; id không phải số → 400 | ✅ Đạt |
+| 81 | đổi vai trò + họ tên; đặt lại mật khẩu → đăng nhập bằng mật khẩu mới | ✅ Đạt |
+| 82 | để trống mật khẩu = giữ mật khẩu cũ | ✅ Đạt |
+| 83 | Quản trị tự hạ vai trò của chính mình → 400 | ✅ Đạt |
+| 84 | đổi sang email của người khác → 400; id không có → 404; id không phải số → 400 | ✅ Đạt |
 
 **`mod1.xacThuc.test.js`** › US-AD-02 · Khoá / mở khoá / xoá tài khoản
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 81 | F1.5 · xoá: tài khoản đã có chứng từ → 400 gợi ý khoá; tự xoá mình → 400; chưa có chứng từ → xoá được | ✅ Đạt |
+| 85 | F1.5 · xoá: tài khoản đã có chứng từ → 400 gợi ý khoá; tự xoá mình → 400; chưa có chứng từ → xoá được | ✅ Đạt |
 
 **`mod1.xacThuc.test.js`** › Phân quyền MOD-1 — gọi thẳng API bằng vai trò sai (chỉ số K7)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 82 | 3 vai trò không phải Quản trị → 403 ở mọi route quản lý tài khoản | ✅ Đạt |
-| 83 | chưa đăng nhập → 401 ở mọi route trừ /login | ✅ Đạt |
+| 86 | 3 vai trò không phải Quản trị → 403 ở mọi route quản lý tài khoản | ✅ Đạt |
+| 87 | chưa đăng nhập → 401 ở mọi route trừ /login | ✅ Đạt |
 
 **`mod2.danhMuc.test.js`** › US-AD-05 · Kho, tổ sản xuất, đối tác
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 84 | S4 · tổ ngừng sử dụng: không gắn MỚI được; mặt hàng đang gắn vẫn sửa được phần khác; tổ không có → 400 | ✅ Đạt |
-| 85 | đổi tên tổ đang được dùng → mọi nơi trỏ khoá ngoại hiện tên mới ngay (S4); mã đổi sang mã đã có → 400 | ✅ Đạt |
-| 86 | dữ liệu sai: tên trống / loại đối tác lạ / email sai / trạng thái không phải đúng-sai → 400; id không có → 404 | ✅ Đạt |
+| 88 | S4 · tổ ngừng sử dụng: không gắn MỚI được; mặt hàng đang gắn vẫn sửa được phần khác; tổ không có → 400 | ✅ Đạt |
+| 89 | đổi tên tổ đang được dùng → mọi nơi trỏ khoá ngoại hiện tên mới ngay (S4); mã đổi sang mã đã có → 400 | ✅ Đạt |
+| 90 | dữ liệu sai: tên trống / loại đối tác lạ / email sai / trạng thái không phải đúng-sai → 400; id không có → 404 | ✅ Đạt |
 
 **`mod2.danhMuc.test.js`** › US-AD-05 · Cấu hình công ty (F2.4)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 87 | chưa có dòng cấu hình (CSDL mới) → tự tạo với giá trị mặc định; CSDL chặn dòng thứ hai | ✅ Đạt |
-| 88 | logo: chỉ nhận http(s) hoặc ảnh base64; email sai → 400 | ✅ Đạt |
+| 91 | chưa có dòng cấu hình (CSDL mới) → tự tạo với giá trị mặc định; CSDL chặn dòng thứ hai | ✅ Đạt |
+| 92 | logo: chỉ nhận http(s) hoặc ảnh base64; email sai → 400 | ✅ Đạt |
 
 **`mod2.danhMuc.test.js`** › F2.5 · Thông tin hệ thống
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 89 | Quản trị xem được phiên bản, CSDL, số liệu — KHÔNG lộ mật khẩu CSDL | ✅ Đạt |
+| 93 | Quản trị xem được phiên bản, CSDL, số liệu — KHÔNG lộ mật khẩu CSDL | ✅ Đạt |
 
 **`mod2.danhMuc.test.js`** › Phân quyền MOD-2 danh mục — gọi thẳng API bằng vai trò sai (K7)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 90 | mọi vai trò XEM được kho, tổ, đối tác, cấu hình | ✅ Đạt |
-| 91 | kho, tổ, cấu hình, thông tin hệ thống: chỉ Quản trị — 3 vai trò còn lại → 403 | ✅ Đạt |
-| 92 | đối tác: Thủ kho thêm / sửa được nhưng không xoá; Quản đốc, QA/QC không ghi được | ✅ Đạt |
-| 93 | chưa đăng nhập → 401 | ✅ Đạt |
+| 94 | mọi vai trò XEM được kho, tổ, đối tác, cấu hình | ✅ Đạt |
+| 95 | kho, tổ, cấu hình, thông tin hệ thống: chỉ Quản trị — 3 vai trò còn lại → 403 | ✅ Đạt |
+| 96 | đối tác: Thủ kho thêm / sửa được nhưng không xoá; Quản đốc, QA/QC không ghi được | ✅ Đạt |
+| 97 | chưa đăng nhập → 401 | ✅ Đạt |
 
 **`mod2.hangHoa.test.js`** › US-AD-04 · Quản lý hàng hoá
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 94 | sửa hàng hoá: đổi tên, loại, tồn tối thiểu; KHÔNG đổi được mã; bỏ quy đổi thì xoá đơn vị mua | ✅ Đạt |
+| 98 | sửa hàng hoá: đổi tên, loại, tồn tối thiểu; KHÔNG đổi được mã; bỏ quy đổi thì xoá đơn vị mua | ✅ Đạt |
 
 **`mod2.hangHoa.test.js`** › F2.1 · Danh sách, tìm kiếm, phân trang
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 95 | có ?page → { data, total, page, pages }; không có → mảng (cho ô chọn) | ✅ Đạt |
-| 96 | tìm theo tên có dấu, không phân biệt hoa thường; lọc theo loại | ✅ Đạt |
-| 97 | từ khoá có ký tự đặc biệt của LIKE (%, _, [) được hiểu là chữ thường, không khớp bừa | ✅ Đạt |
+| 99 | có ?page → { data, total, page, pages }; không có → mảng (cho ô chọn) | ✅ Đạt |
+| 100 | tìm theo tên có dấu, không phân biệt hoa thường; lọc theo loại | ✅ Đạt |
+| 101 | từ khoá có ký tự đặc biệt của LIKE (%, _, [) được hiểu là chữ thường, không khớp bừa | ✅ Đạt |
 
 **`mod2.hangHoa.test.js`** › US-AD-04 · Import giá vốn định mức từ CSV (F2.2)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 98 | docGiaVon · số thường, số lẻ 4 chữ số, số kiểu JSON | ✅ Đạt |
+| 102 | docGiaVon · số thường, số lẻ 4 chữ số, số kiểu JSON | ✅ Đạt |
 
 **`mod2.hangHoa.test.js`** › Phân quyền MOD-2 hàng hoá — gọi thẳng API bằng vai trò sai (K7)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 99 | 3 vai trò không phải Quản trị: XEM được, nhưng thêm / sửa / xoá / import → 403 | ✅ Đạt |
-| 100 | chưa đăng nhập → 401 | ✅ Đạt |
+| 103 | 3 vai trò không phải Quản trị: XEM được, nhưng thêm / sửa / xoá / import → 403 | ✅ Đạt |
+| 104 | chưa đăng nhập → 401 | ✅ Đạt |
 
 **`mod3.bom.test.js`** › US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 101 | một vật tư nhập 2 dòng: cùng hao hụt → cộng dồn; khác hao hụt → 400 yêu cầu tự gộp | ✅ Đạt |
+| 105 | một vật tư nhập 2 dòng: cùng hao hụt → cộng dồn; khác hao hụt → 400 yêu cầu tự gộp | ✅ Đạt |
 
 **`mod3.bom.test.js`** › F3.1 · Phân quyền và xoá BOM
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 102 | QA/QC, Thủ kho không lưu được BOM (403); 4 vai trò văn phòng xem được, tổ trưởng không (403) | ✅ Đạt |
-| 103 | chỉ Quản trị xoá được; xoá xong dòng chi tiết đi theo, xem lại → 404 | ✅ Đạt |
+| 106 | QA/QC, Thủ kho không lưu được BOM (403); 4 vai trò văn phòng xem được, tổ trưởng không (403) | ✅ Đạt |
+| 107 | chỉ Quản trị xoá được; xoá xong dòng chi tiết đi theo, xem lại → 404 | ✅ Đạt |
 
 **`mod3.keHoach.test.js`** › US-QD-02 · Bóc tách nhu cầu vật tư theo tồn khả dụng
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 104 | phân quyền: Thủ kho, QA/QC không bóc tách được (403) | ✅ Đạt |
+| 108 | phân quyền: Thủ kho, QA/QC không bóc tách được (403) | ✅ Đạt |
 
 **`mod3.keHoach.test.js`** › US-QD-03 · Lưu và gửi duyệt kế hoạch sản xuất
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 105 | F3.3 · danh sách lọc theo trạng thái + phân trang; QA/QC và Thủ kho xem được nhưng không lập được | ✅ Đạt |
+| 109 | F3.3 · danh sách lọc theo trạng thái + phân trang; QA/QC và Thủ kho xem được nhưng không lập được | ✅ Đạt |
 
 **`mod3.keHoach.test.js`** › US-AD-03 · Duyệt / huỷ kế hoạch sản xuất
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 106 | F3.4 · kế hoạch cũ chưa có nhu cầu 2 cấp, gửi duyệt → máy chủ tự bổ sung để giữ chỗ | ✅ Đạt |
+| 110 | F3.4 · kế hoạch cũ chưa có nhu cầu 2 cấp, gửi duyệt → máy chủ tự bổ sung để giữ chỗ | ✅ Đạt |
 
 **`mod4.hangTraLai.test.js`** › US-QC-04 · Xử lý NVL lỗi trả lại
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 107 | F5.6 · theo dõi phiếu trả lại sau QC: đạt 3 / trả NCC 4 / huỷ 1, chờ QC 0, đủ 4 phiếu kho | ✅ Đạt |
-| 108 | F4.6 · điều kiện phiếu: kiểm xác suất, thiếu / sai loại / chưa hoàn tất phiếu trả lại, mặt hàng lạ, tổng ≠ số kiểm → 400 | ✅ Đạt |
-| 109 | F4.6 · phiếu NHÁP không động kho; sửa thành kết luận thì ghi kho đúng lúc đó (một lần) | ✅ Đạt |
-| 110 | F4.6 · hai phiếu QC cùng lúc trên một phiếu trả lại: người sau chờ người trước (khoá PDTL), không vượt số chờ QC | ✅ Đạt |
+| 111 | F5.6 · theo dõi phiếu trả lại sau QC: đạt 3 / trả NCC 4 / huỷ 1, chờ QC 0, đủ 4 phiếu kho | ✅ Đạt |
+| 112 | F4.6 · điều kiện phiếu: kiểm xác suất, thiếu / sai loại / chưa hoàn tất phiếu trả lại, mặt hàng lạ, tổng ≠ số kiểm → 400 | ✅ Đạt |
+| 113 | F4.6 · phiếu NHÁP không động kho; sửa thành kết luận thì ghi kho đúng lúc đó (một lần) | ✅ Đạt |
+| 114 | F4.6 · hai phiếu QC cùng lúc trên một phiếu trả lại: người sau chờ người trước (khoá PDTL), không vượt số chờ QC | ✅ Đạt |
 
 **`mod4.lenhSanXuat.test.js`** › US-QD-04 · Phát lệnh sản xuất
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 111 | S4 · tổ của kế hoạch đã duyệt bị ngừng sử dụng → vẫn phát lệnh theo kế hoạch được; đơn gấp chọn tổ đó thì bị chặn | ✅ Đạt |
-| 112 | phân quyền: QA/QC, Thủ kho không phát lệnh (403) · mọi vai trò xem danh sách · chi tiết chỉ Quản trị, Quản đốc, Thủ kho | ✅ Đạt |
+| 115 | S4 · tổ của kế hoạch đã duyệt bị ngừng sử dụng → vẫn phát lệnh theo kế hoạch được; đơn gấp chọn tổ đó thì bị chặn | ✅ Đạt |
+| 116 | phân quyền: QA/QC, Thủ kho không phát lệnh (403) · mọi vai trò xem danh sách · chi tiết chỉ Quản trị, Quản đốc, Thủ kho | ✅ Đạt |
 
 **`mod4.lenhSanXuat.test.js`** › F4.3 · Đổi trạng thái lệnh bằng tay, huỷ, xoá — và kế hoạch đi theo lệnh (Q1)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 113 | chỉ đặt tay được Hoàn thành / Đã huỷ; hai trạng thái đó là trạng thái cuối | ✅ Đạt |
-| 114 | chưa làm sản phẩm nào → không hoàn thành được (phải huỷ) | ✅ Đạt |
-| 115 | làm thiếu số nhưng QC đã kết luận hết → đóng tay được; kế hoạch Hoàn thành, vật tư thôi giữ chỗ (Q1) | ✅ Đạt |
-| 116 | huỷ lệnh → kế hoạch vẫn Đã duyệt (vẫn giữ chỗ), phát lại được · đang có lệnh chạy thì không huỷ được kế hoạch | ✅ Đạt |
-| 117 | xoá: chỉ Quản trị, chỉ lệnh Chưa thực hiện / Đã huỷ; lệnh đã có phiếu QC thì giữ lại | ✅ Đạt |
+| 117 | chỉ đặt tay được Hoàn thành / Đã huỷ; hai trạng thái đó là trạng thái cuối | ✅ Đạt |
+| 118 | chưa làm sản phẩm nào → không hoàn thành được (phải huỷ) | ✅ Đạt |
+| 119 | làm thiếu số nhưng QC đã kết luận hết → đóng tay được; kế hoạch Hoàn thành, vật tư thôi giữ chỗ (Q1) | ✅ Đạt |
+| 120 | huỷ lệnh → kế hoạch vẫn Đã duyệt (vẫn giữ chỗ), phát lại được · đang có lệnh chạy thì không huỷ được kế hoạch | ✅ Đạt |
+| 121 | xoá: chỉ Quản trị, chỉ lệnh Chưa thực hiện / Đã huỷ; lệnh đã có phiếu QC thì giữ lại | ✅ Đạt |
 
 **`mod4.qaqc.test.js`** › US-QC-01 · Kiểm tra chất lượng đầu vào
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 118 | kiểm toàn bộ: cỡ lô do máy chủ đặt = số kiểm (bỏ số trình duyệt gửi) | ✅ Đạt |
-| 119 | dữ liệu sai: danh sách rỗng, loại lạ, trả NCC, nhà cung cấp ở phiếu đầu vào → 400 | ✅ Đạt |
-| 120 | phân quyền + danh sách: chỉ Quản trị, QA/QC · lọc loại / kết quả · phân trang · khoảng ngày ngược → 400 | ✅ Đạt |
+| 122 | kiểm toàn bộ: cỡ lô do máy chủ đặt = số kiểm (bỏ số trình duyệt gửi) | ✅ Đạt |
+| 123 | dữ liệu sai: danh sách rỗng, loại lạ, trả NCC, nhà cung cấp ở phiếu đầu vào → 400 | ✅ Đạt |
+| 124 | phân quyền + danh sách: chỉ Quản trị, QA/QC · lọc loại / kết quả · phân trang · khoảng ngày ngược → 400 | ✅ Đạt |
 
 **`mod4.qaqc.test.js`** › US-QC-03 · Nghiệm thu lệnh sản xuất (QC đầu ra)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 121 | lệnh đã Hoàn thành → khoá: không thêm phiếu mới, không sửa phiếu cũ gắn lệnh đó | ✅ Đạt |
-| 122 | mặt hàng không thuộc lệnh → 400 (bản gốc âm thầm bỏ qua dòng đó) | ✅ Đạt |
-| 123 | QC không vượt số tổ đã làm: làm 10, QC đạt 15 → lệnh ghi đạt 10, vẫn Đang thực hiện (chưa làm đủ 30) | ✅ Đạt |
-| 124 | sửa phiếu chuyển sang lệnh khác → cả lệnh cũ lẫn lệnh mới được tính lại | ✅ Đạt |
+| 125 | lệnh đã Hoàn thành → khoá: không thêm phiếu mới, không sửa phiếu cũ gắn lệnh đó | ✅ Đạt |
+| 126 | mặt hàng không thuộc lệnh → 400 (bản gốc âm thầm bỏ qua dòng đó) | ✅ Đạt |
+| 127 | QC không vượt số tổ đã làm: làm 10, QC đạt 15 → lệnh ghi đạt 10, vẫn Đang thực hiện (chưa làm đủ 30) | ✅ Đạt |
+| 128 | sửa phiếu chuyển sang lệnh khác → cả lệnh cũ lẫn lệnh mới được tính lại | ✅ Đạt |
 
 **`mod4.qaqc.test.js`** › F4.5 · Hai phiếu QC cùng lúc cho một lệnh
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 125 | A đang ghi phiếu đạt 15 (giữ khoá lệnh) thì B gửi phiếu đạt 15 → B chờ A xong rồi mới cộng: lệnh 30/30 Hoàn thành | ✅ Đạt |
+| 129 | A đang ghi phiếu đạt 15 (giữ khoá lệnh) thì B gửi phiếu đạt 15 → B chờ A xong rồi mới cộng: lệnh 30/30 Hoàn thành | ✅ Đạt |
+
+**`mod4.suaLenh.test.js`** › US-QD-04 · Sửa lệnh sản xuất chưa thực hiện
+
+| # | Ca kiểm thử | Thực tế |
+|---:|---|---|
+| 130 | lệnh từ kế hoạch: gửi danh sách sản phẩm → đúng câu (sản phẩm theo kế hoạch) | ✅ Đạt |
+| 131 | lệnh đã có phiếu QC (kể cả nháp) → không đổi sản phẩm được | ✅ Đạt |
+| 132 | không đổi được kế hoạch của lệnh; sản phẩm là vật tư → đúng câu như khi phát lệnh | ✅ Đạt |
+| 133 | Thủ kho sửa lệnh → 403; lệnh không tồn tại → 404 | ✅ Đạt |
+
+**`mod4.suaXoaQC.test.js`** › US-QC-05 · Lưu nháp, sửa và xoá phiếu kiểm định
+
+| # | Ca kiểm thử | Thực tế |
+|---:|---|---|
+| 134 | xoá phiếu không tồn tại → 404 | ✅ Đạt |
+| 135 | Quản trị cũng xoá được phiếu nháp; xoá không động kho (nháp chưa bao giờ ghi kho) | ✅ Đạt |
 
 **`mod5.giaVon.test.js`** › MOD-5 · tinhGiaVon()
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 126 | nhập không kèm đơn giá (nhập khác, nhập từ sản xuất) → kế thừa bình quân, không pha loãng về 0 | ✅ Đạt |
-| 127 | số lẻ: đơn giá 4 chữ số thập phân, tiền 2 chữ số; tồn sau làm tròn đúng kiểu DECIMAL(18,4) | ✅ Đạt |
+| 136 | nhập không kèm đơn giá (nhập khác, nhập từ sản xuất) → kế thừa bình quân, không pha loãng về 0 | ✅ Đạt |
+| 137 | số lẻ: đơn giá 4 chữ số thập phân, tiền 2 chữ số; tồn sau làm tròn đúng kiểu DECIMAL(18,4) | ✅ Đạt |
+
+**`mod5.huyPhieuKho.test.js`** › US-AD-06 · Huỷ phiếu kho lập sai bằng phiếu đảo
+
+| # | Ca kiểm thử | Thực tế |
+|---:|---|---|
+| 138 | không huỷ được phiếu đảo; Thủ kho huỷ → 403; phiếu không tồn tại → 404 | ✅ Đạt |
+| 139 | danh sách lọc theo loại phiếu đảo; người dùng không tự lập phiếu đảo được | ✅ Đạt |
 
 **`mod5.phieuDeNghi.test.js`** › US-QD-06 · Đề nghị xuất NVL và trả lại NVL lỗi
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 128 | F5.2 · đổi tên mặt hàng trong danh mục → phiếu đã lập vẫn giữ tên lúc lập (phiếu in không đổi) | ✅ Đạt |
-| 129 | S4 · bộ phận (tổ) và kho là khoá ngoại: thiếu / sai / trùng theo loại phiếu → đúng câu, không lưu | ✅ Đạt |
+| 140 | F5.2 · đổi tên mặt hàng trong danh mục → phiếu đã lập vẫn giữ tên lúc lập (phiếu in không đổi) | ✅ Đạt |
+| 141 | S4 · bộ phận (tổ) và kho là khoá ngoại: thiếu / sai / trùng theo loại phiếu → đúng câu, không lưu | ✅ Đạt |
 
 **`mod5.phieuDeNghi.test.js`** › US-TK-04 · Hoàn tất phiếu đề nghị — ghi kho
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 130 | F5.5 · ánh xạ loại phiếu: xuất bán → XUAT_BAN, điều chuyển → XUAT_KHAC (S5), nhập NVL → NHAP_MUA với đơn giá THẬT | ✅ Đạt |
+| 142 | F5.5 · ánh xạ loại phiếu: xuất bán → XUAT_BAN, điều chuyển → XUAT_KHAC (S5), nhập NVL → NHAP_MUA với đơn giá THẬT | ✅ Đạt |
 
 **`mod5.phieuDeNghi.test.js`** › F5.2 · Danh sách phiếu đề nghị
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 131 | lọc loại + trạng thái + từ khoá, luôn phân trang; khoảng ngày ngược → 400; không có → 404 | ✅ Đạt |
+| 143 | lọc loại + trạng thái + từ khoá, luôn phân trang; khoảng ngày ngược → 400; không có → 404 | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › US-TK-01 · Nhập mua có đơn giá — giá vốn bình quân
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 132 | quy đổi đơn vị mua: 2 cuộn × 1.500.000 đ, đo 98 m → máy chủ tự tính 30.612,2449 đ/m (bỏ qua giá trình duyệt gửi) | ✅ Đạt |
-| 133 | S5 · nhập khác không đơn giá → CỘNG kho, theo giá bình quân hiện hành, mã PN | ✅ Đạt |
+| 144 | quy đổi đơn vị mua: 2 cuộn × 1.500.000 đ, đo 98 m → máy chủ tự tính 30.612,2449 đ/m (bỏ qua giá trình duyệt gửi) | ✅ Đạt |
+| 145 | S5 · nhập khác không đơn giá → CỘNG kho, theo giá bình quân hiện hành, mã PN | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › US-TK-02 · Xuất kho trực tiếp
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 134 | S5 · xuất khác → TRỪ kho, mã PX | ✅ Đạt |
+| 146 | S5 · xuất khác → TRỪ kho, mã PX | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › SRS D7 · Hai người thao tác cùng lúc trên một mặt hàng
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 135 | A đang xuất 80 từ tồn 100 thì B gửi phiếu xuất 80 → B phải chờ, rồi bị từ chối vì chỉ còn 20 (không trừ trùng) | ✅ Đạt |
-| 136 | A đang nhập LẦN ĐẦU (chưa có dòng tồn) thì B cũng nhập → B chờ, rồi cộng tiếp vào đúng một dòng tồn | ✅ Đạt |
+| 147 | A đang xuất 80 từ tồn 100 thì B gửi phiếu xuất 80 → B phải chờ, rồi bị từ chối vì chỉ còn 20 (không trừ trùng) | ✅ Đạt |
+| 148 | A đang nhập LẦN ĐẦU (chưa có dòng tồn) thì B cũng nhập → B chờ, rồi cộng tiếp vào đúng một dòng tồn | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › Ngày chứng từ
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 137 | ghi lùi ngày được (phiếu giấy nhập sau) — thẻ kho mang đúng ngày đó; ngày tương lai → 400 | ✅ Đạt |
+| 149 | ghi lùi ngày được (phiếu giấy nhập sau) — thẻ kho mang đúng ngày đó; ngày tương lai → 400 | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › F5.1 · Danh sách và chi tiết phiếu
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 138 | lọc Nhập / Xuất (Xuất gồm cả XUAT_KHAC), tìm theo mã, phân trang; khoảng ngày ngược → 400; id không có → 404 | ✅ Đạt |
+| 150 | lọc Nhập / Xuất (Xuất gồm cả XUAT_KHAC), tìm theo mã, phân trang; khoảng ngày ngược → 400; id không có → 404 | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › K4 · Toàn vẹn kho
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 139 | mọi mặt hàng: tồn kho = tồn sau ở dòng thẻ kho cuối cùng; không mã nào tồn âm | ✅ Đạt |
+| 151 | mọi mặt hàng: tồn kho = tồn sau ở dòng thẻ kho cuối cùng; không mã nào tồn âm | ✅ Đạt |
 
 **`mod5.phieuNhapXuat.test.js`** › Phân quyền MOD-5 phiếu nhập / xuất (K7)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 140 | Quản đốc xem được nhưng không lập; QA/QC không xem, không lập; chưa đăng nhập → 401 | ✅ Đạt |
+| 152 | Quản đốc xem được nhưng không lập; QA/QC không xem, không lập; chưa đăng nhập → 401 | ✅ Đạt |
+
+**`mod5.xoaPhieuDeNghi.test.js`** › US-QD-06 · Xoá phiếu đề nghị chưa duyệt
+
+| # | Ca kiểm thử | Thực tế |
+|---:|---|---|
+| 153 | Quản trị xoá được phiếu người khác lập | ✅ Đạt |
+| 154 | tổ trưởng xoá được phiếu mình lập; phiếu tổ khác → 403 | ✅ Đạt |
+| 155 | phiếu không tồn tại → 404 | ✅ Đạt |
 
 **`mod6.baoCao.test.js`** › US-CH-03 · Tra cứu tồn kho, thẻ kho và báo cáo nhập – xuất – tồn
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 141 | F6.2 · thẻ kho lọc theo ngày chứng từ, phân trang, theo ô tồn; mã không có → 404 | ✅ Đạt |
-| 142 | F6.3 · bỏ mã không có số liệu gì trong kỳ | ✅ Đạt |
-| 143 | F6.1 · mã chưa từng nhập vẫn hiện (tồn 0); đánh dấu dưới tồn tối thiểu; lọc loại; phân trang | ✅ Đạt |
+| 156 | F6.2 · thẻ kho lọc theo ngày chứng từ, phân trang, theo ô tồn; mã không có → 404 | ✅ Đạt |
+| 157 | F6.3 · bỏ mã không có số liệu gì trong kỳ | ✅ Đạt |
+| 158 | F6.1 · mã chưa từng nhập vẫn hiện (tồn 0); đánh dấu dưới tồn tối thiểu; lọc loại; phân trang | ✅ Đạt |
 
 **`mod6.baoCao.test.js`** › K4 · Báo cáo khớp tồn kho trên TOÀN CSDL
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 144 | báo cáo từ đầu tới hôm nay: tồn cuối kỳ = TonKho.soLuong của mọi mặt hàng; không mã nào có tồn mà thiếu trong báo cáo | ✅ Đạt |
+| 159 | báo cáo từ đầu tới hôm nay: tồn cuối kỳ = TonKho.soLuong của mọi mặt hàng; không mã nào có tồn mà thiếu trong báo cáo | ✅ Đạt |
 
 **`mod6.baoCao.test.js`** › Dashboard + phân quyền
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 145 | trang chủ: top 10 tồn, đếm dưới tồn tối thiểu (kể cả mã chưa từng nhập), kế hoạch / lệnh theo trạng thái, chất lượng | ✅ Đạt |
-| 146 | 4 vai trò văn phòng xem được báo cáo và trang chủ; tổ trưởng → 403 (Q3); chưa đăng nhập → 401 | ✅ Đạt |
+| 160 | trang chủ: top 10 tồn, đếm dưới tồn tối thiểu (kể cả mã chưa từng nhập), kế hoạch / lệnh theo trạng thái, chất lượng | ✅ Đạt |
+| 161 | 4 vai trò văn phòng xem được báo cáo và trang chủ; tổ trưởng → 403 (Q3); chưa đăng nhập → 401 | ✅ Đạt |
 
 **`nen.test.js`** › M1 · Kết nối SQL Server
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 147 | kết nối đúng CSDL kiểm thử bằng login riêng của ứng dụng | ✅ Đạt |
-| 148 | ngày giờ không lệch 7 tiếng giữa ứng dụng và SYSDATETIME() của CSDL | ✅ Đạt |
-| 149 | tiếng Việt có dấu giữ nguyên khi ghi và đọc | ✅ Đạt |
-| 150 | DECIMAL(18,4) giữ đủ 4 số lẻ | ✅ Đạt |
+| 162 | kết nối đúng CSDL kiểm thử bằng login riêng của ứng dụng | ✅ Đạt |
+| 163 | ngày giờ không lệch 7 tiếng giữa ứng dụng và SYSDATETIME() của CSDL | ✅ Đạt |
+| 164 | tiếng Việt có dấu giữ nguyên khi ghi và đọc | ✅ Đạt |
+| 165 | DECIMAL(18,4) giữ đủ 4 số lẻ | ✅ Đạt |
 
 **`nen.test.js`** › M1 · Sinh mã chứng từ (sp_SinhMa)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 151 | mã đúng dạng tiền tố + số, hai lần gọi không trùng | ✅ Đạt |
-| 152 | loại mã lạ → 400 kèm câu tiếng Việt từ thủ tục | ✅ Đạt |
+| 166 | mã đúng dạng tiền tố + số, hai lần gọi không trùng | ✅ Đạt |
+| 167 | loại mã lạ → 400 kèm câu tiếng Việt từ thủ tục | ✅ Đạt |
 
 **`nen.test.js`** › M1 · Ràng buộc của CSDL được chuyển thành lỗi 400 (lớp chặn cuối — K5)
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 153 | trùng mã hàng hoá | ✅ Đạt |
-| 154 | tồn kho âm | ✅ Đạt |
-| 155 | khoá ngoại tới mặt hàng không tồn tại | ✅ Đạt |
+| 168 | trùng mã hàng hoá | ✅ Đạt |
+| 169 | tồn kho âm | ✅ Đạt |
+| 170 | khoá ngoại tới mặt hàng không tồn tại | ✅ Đạt |
 
 **`nen.test.js`** › M1 · API nền
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 156 | GET /api/health → 200 khi CSDL trả lời | ✅ Đạt |
-| 157 | đường dẫn không có → 404 dạng JSON | ✅ Đạt |
-| 158 | thân request không phải JSON hợp lệ → 400 | ✅ Đạt |
-| 159 | gọi từ nguồn lạ (CORS) → 403 | ✅ Đạt |
+| 171 | GET /api/health → 200 khi CSDL trả lời | ✅ Đạt |
+| 172 | đường dẫn không có → 404 dạng JSON | ✅ Đạt |
+| 173 | thân request không phải JSON hợp lệ → 400 | ✅ Đạt |
+| 174 | gọi từ nguồn lạ (CORS) → 403 | ✅ Đạt |
 
 **`nen.test.js`** › M1 · Model Sequelize khớp bảng trong schema.sql
 
 | # | Ca kiểm thử | Thực tế |
 |---:|---|---|
-| 160 | mọi model đã đăng ký có đúng tên bảng và đúng cột | ✅ Đạt |
+| 175 | mọi model đã đăng ký có đúng tên bảng và đúng cột | ✅ Đạt |
 
 ## 4. Kiểm thử ràng buộc CSDL (`test_schema.sql`)
 
@@ -759,8 +824,8 @@ Mỗi ca chạy một câu lệnh SQL trực tiếp (bỏ qua backend). *Phải 
 | 28 | Sản phẩm tự chứa chính nó | Phải chặn | GT01-10014 → GT01-10014 | ✅ Đạt |
 | 29 | Vòng 3 bước: Keo (5) thêm Lưng ghế 90 (1) — Lưng ghế 90 → Phôi 90 → Keo | Phải chặn | GT05-50001 → GT01-10004 → GT03-50001 → GT05-50001 | ✅ Đạt |
 | 30 | Không báo nhầm: vật tư dùng chung ở nhiều BOM (Keo) không phải là vòng | Phải cho | — | ✅ Đạt |
-| 31 | Hai lần gọi liên tiếp → hai mã liên tiếp, đúng định dạng PDNX-dddd | Phải cho | PDNX-0040, PDNX-0041 | ✅ Đạt |
-| 32 | Xoá chứng từ rồi tạo mới → KHÔNG trùng mã đã xoá (lỗi của cách "đếm + 1") | Phải cho | Đã xoá KHSX-021, mới KHSX-022 | ✅ Đạt |
+| 31 | Hai lần gọi liên tiếp → hai mã liên tiếp, đúng định dạng PDNX-dddd | Phải cho | PDNX-0049, PDNX-0050 | ✅ Đạt |
+| 32 | Xoá chứng từ rồi tạo mới → KHÔNG trùng mã đã xoá (lỗi của cách "đếm + 1") | Phải cho | Đã xoá KHSX-024, mới KHSX-025 | ✅ Đạt |
 | 33 | Loại mã không khai báo → báo lỗi, không sinh bừa | Phải chặn | Loại mã không có trong DanhMucMa | ✅ Đạt |
 | 34 | Đồng bộ sau khi chuyển dữ liệu cũ: đã có PDXB-0957 → mã kế tiếp phải là PDXB-0958 | Phải cho | Thực tế: PDXB-0958 | ✅ Đạt |
 | 35 | Đơn giá âm bị chặn | Phải chặn | CK_PDNCT_khongAm | ✅ Đạt |
@@ -776,3 +841,8 @@ Mỗi ca chạy một câu lệnh SQL trực tiếp (bỏ qua backend). *Phải 
 | 45 | Vai trò khác mà gắn tổ → chặn (tổ chỉ dùng để giới hạn phạm vi của tổ trưởng) | Phải chặn | CK_NguoiDung_toTruong | ✅ Đạt |
 | 46 | Tổ trưởng gắn đúng một tổ → cho | Phải cho | — | ✅ Đạt |
 | 47 | Xoá tổ đang có tổ trưởng → chặn (FK_NguoiDung_To) | Phải chặn | FK_NguoiDung_To | ✅ Đạt |
+| 48 | Phiếu đảo đứng một mình, không trỏ phiếu bị huỷ → chặn (CK_PNX_dao) | Phải chặn | CK_PNX_dao | ✅ Đạt |
+| 49 | Phiếu thường (nhập mua) mà trỏ phiếu gốc → chặn (CK_PNX_dao) | Phải chặn | CK_PNX_dao | ✅ Đạt |
+| 50 | Phiếu xuất đảo huỷ phiếu nhập PN-DEMO-0001 → cho | Phải cho | — | ✅ Đạt |
+| 51 | Huỷ CÙNG phiếu đó lần thứ hai → chặn (UX_PNX_PhieuGoc — hai người bấm Huỷ cùng lúc) | Phải chặn | UX_PNX_PhieuGoc | ✅ Đạt |
+| 52 | Phiếu đảo trỏ chính nó → chặn (CK_PNX_khacGoc). Tạo phiếu trước rồi sửa cho nó trỏ về mình: khoá ngoại thoả | Phải chặn | CK_PNX_khacGoc | ✅ Đạt |

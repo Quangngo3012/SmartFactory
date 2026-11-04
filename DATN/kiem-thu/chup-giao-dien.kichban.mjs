@@ -254,4 +254,78 @@ export const KICH_BAN = [
       await chup('tien-do-to', 'Tổ trưởng xem tiến độ lệnh và phiếu của tổ mình');
     },
   },
+
+  {
+    // 04/11 — bổ sung sửa / xoá theo yêu cầu SV (US-QC-05, US-QD-06 AC7–9, US-QD-04 AC5–7, US-AD-06) — để CUỐI cho số ảnh 01–37 không đổi
+    luong: 'Bổ sung — Sửa / xoá chứng từ',
+    buoc: async (t, chup) => {
+      // QC: lưu nháp → sửa → kết luận (phiếu đã kết luận thì hết nút Xoá)
+      await t.dangNhapNhanh('QA_QC');
+      await t.moTrang('/qaqc');
+      await t.bam('Lập Phiếu Mới', 'button');
+      await t.chonTheoNhan('Hàng Hoá', 'GT05-50001');
+      await t.dien('SL Kiểm', 20);
+      await t.bam('Lưu nháp', 'button');
+      await t.choChu('Đã lưu nháp');
+      const nhap = ds((await t.goiApi('GET', '/api/qaqc?page=1&limit=5')).body)[0];
+      await chup('qc-luu-nhap', `Lưu nháp ${nhap.maKiemTra} (Chờ kiểm tra) — chưa cộng vào lệnh / kho, có nút Sửa và Xoá`);
+      await t.bamTrongHang(nhap.maKiemTra, 'Sửa');
+      await t.dien('SL Huỷ', 1);
+      await t.dien('Loại lỗi', 'Keo vón cục');
+      await chup('qc-sua-nhap', `Sửa phiếu nháp ${nhap.maKiemTra} rồi kết luận`);
+      await t.bam('Lưu Phiếu', 'button');
+      await t.choChu('Đã cập nhật phiếu');
+      await chup('qc-da-ket-luan', 'Phiếu đã kết luận — không còn nút Xoá (chỉ phiếu nháp xoá được)');
+
+      // Phiếu đề nghị chờ duyệt: người lập xoá được
+      await t.dangNhapNhanh('QUAN_DOC');
+      const to = ds((await t.goiApi('GET', '/api/tosanxuat')).body).find((x) => x.maTo === 'TO-MAY');
+      const pdn = await t.goiApi('POST', '/api/phieudenghi', {
+        loaiPhieu: 'XUAT_NVL', toSanXuatId: to.id, khoXuatId: 1, lyDo: 'Lập nhầm — trùng phiếu',
+        danhSachHang: [{ hangHoaId: 12, slCan: 100 }],
+      });
+      if (pdn.status !== 201) throw new Error(`Lập phiếu đề nghị: ${pdn.status} ${pdn.body?.message}`);
+      await t.moTrang('/phieudenghi');
+      await t.bam(pdn.body.maPhieu);
+      await t.choYen();
+      await chup('phieu-de-nghi-xoa', `Người lập mở ${pdn.body.maPhieu} còn Chờ duyệt — có nút Xoá`);
+      await t.bam('Xoá', 'button');
+      await t.choChu('Đã xoá phiếu');
+      await chup('phieu-de-nghi-da-xoa', `Đã xoá ${pdn.body.maPhieu} — chưa duyệt nên chưa động kho`);
+
+      // Lệnh chưa thực hiện: sửa hạn và số lượng
+      const lenh = await t.goiApi('POST', '/api/lenhsx', {
+        toSanXuatId: to.id, ngayYeuCau: '2026-11-25', danhSachSanPham: [{ sanPhamId: 1, soLuongYeuCau: 20 }],
+      });
+      if (lenh.status !== 201) throw new Error(`Phát lệnh: ${lenh.status} ${lenh.body?.message}`);
+      await t.moTrang('/production');
+      await t.bam('Lệnh Sản Xuất', 'button');
+      await t.bamTrongHang(lenh.body.maLenh, 'Sửa');
+      await t.dien('Ngày yêu cầu hoàn thành', '2026-11-30');
+      await t.dienChon('input[placeholder="SL"]', 25);
+      await chup('sua-lenh', `Sửa lệnh độc lập ${lenh.body.maLenh} khi còn Chưa thực hiện — đổi hạn và số lượng`);
+      await t.bam('Lưu thay đổi', 'button');
+      await t.choChu('Đã cập nhật lệnh');
+
+      // Huỷ phiếu nhập lập sai bằng phiếu đảo
+      await t.dangNhapNhanh('ADMIN');
+      const pn = await t.goiApi('POST', '/api/phieunhapxuat', {
+        loaiPhieu: 'NHAP_MUA', ghiChu: 'Nhập simili đợt 2', danhSachHang: [{ hangHoaId: 9, soLuong: 20, donGia: 52000 }],
+      });
+      if (pn.status !== 201) throw new Error(`Lập phiếu nhập: ${pn.status} ${pn.body?.message}`);
+      await t.moTrang('/warehouse');
+      await t.bamTrongHang(pn.body.maPhieu, 'Xem');
+      await chup('huy-phieu-kho', `Quản trị mở ${pn.body.maPhieu} (nhập sai giá 52.000) — nút Huỷ phiếu`);
+      t.traLoiHopThoai('Nhập sai đơn giá — giá đúng 45.000');
+      await t.bam('Huỷ phiếu', 'button');
+      await t.choChu('Đã huỷ');
+      await chup('huy-phieu-kho-ds', 'Phiếu gốc ghi "Đã huỷ → PX-…", phiếu xuất đảo ghi "Đảo của PN-…" — sổ không xoá dòng nào');
+      await t.moTrang('/inventory');
+      await t.bam('Thẻ Kho', 'button');
+      await t.dien('Mã Hàng Hoá', 'GT05-20009');
+      await t.bam('Tra cứu', 'button');
+      await t.choYen();
+      await chup('huy-phieu-the-kho', 'Thẻ kho simili vàng: nhập 20 × 52.000 rồi xuất đảo đúng 20 × 52.000 — tồn và giá trị về như cũ');
+    },
+  },
 ];

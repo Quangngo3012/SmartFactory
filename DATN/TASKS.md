@@ -99,6 +99,14 @@
 - [x] Rà giao diện theo 4 luồng B4 + chụp ảnh (03/11): `npm run chup:anh` → **37 ảnh** `DATN/anh-giao-dien/` + `README.md` (Edge headless qua CDP, CSDL riêng `QLSX_XuongGT_Anh_Test`, 0 lỗi console)
 - [x] Sửa 4 lỗi giao diện tìm ra khi rà (thừa hưởng bản gốc): `.btn` không nền → nút xám mặc định; `.btn-ghost` chỉ khai báo trong 4 trang; `.input-field` không khai báo (21 ô); menu Danh mục của Thủ kho dẫn tới 403 (mở route + ẩn tab Tổ / nút xoá)
 
+## Bổ sung sửa / xoá chứng từ (04/11 — SV yêu cầu khi dùng thử bằng Quản trị; chi tiết: M8 mục 7)
+- [x] A · US-QC-05: lưu nháp / sửa / xoá phiếu QC nháp — `DELETE /api/qaqc/:id`, giao diện Lưu nháp + Sửa + Xoá
+- [x] B · US-QD-06 AC7–AC9: xoá phiếu đề nghị chờ duyệt (người lập hoặc Quản trị) — `DELETE /api/phieudenghi/:id`
+- [x] C · US-QD-04 AC5–AC7: sửa lệnh chưa thực hiện — `PUT /api/lenhsx/:id`, form Phát lệnh chế độ sửa
+- [x] D · US-AD-06: huỷ phiếu kho lập sai bằng phiếu đảo — `POST /api/phieunhapxuat/:id/huy`, **schema v7** (+ `nang-cap-v7.sql`), F5.7, M0 P27
+- [x] Tài liệu: B3 28 story / 140 AC, B5 34 chức năng + S7, M0, DATABASE, ERD + từ điển dữ liệu, SRS 0 lỗi / 0 cảnh báo (66/66 API)
+- [x] Kiểm thử 333/333 · AC 140/140 · CSDL 52/52 · đột biến 2 lần (phiếu đảo) · hiệu năng 22/22 · ảnh 38–46 qua giao diện thật
+
 ## M9 — Báo cáo & bảo vệ
 - [ ] Viết thuyết minh (theo M0–M8)
 - [ ] Làm slide

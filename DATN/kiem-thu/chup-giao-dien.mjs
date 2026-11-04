@@ -121,12 +121,13 @@ async function moTrinhDuyet() {
   await cdp.send('Page.enable');
   await cdp.send('Runtime.enable');
   await cdp.send('Emulation.setDeviceMetricsOverride', { ...KHUNG, mobile: false });
-  // window.confirm / prompt của trang (duyệt kế hoạch, từ chối phiếu…) → bấm OK như người dùng
-  cdp.on('Page.javascriptDialogOpening', () => cdp.send('Page.handleJavaScriptDialog', { accept: true, promptText: 'Thiếu chứng từ' }));
+  // window.confirm / prompt của trang (duyệt kế hoạch, từ chối phiếu, lý do huỷ…) → bấm OK như người dùng; câu trả lời prompt đặt được
+  const hopThoai = { traLoi: 'Thiếu chứng từ' };
+  cdp.on('Page.javascriptDialogOpening', () => cdp.send('Page.handleJavaScriptDialog', { accept: true, promptText: hopThoai.traLoi }));
   const loiTrang = [];
   cdp.on('Runtime.exceptionThrown', (p) => loiTrang.push(p.exceptionDetails?.exception?.description ?? p.exceptionDetails?.text));
   cdp.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') loiTrang.push(p.args.map((a) => a.value ?? a.description).join(' ')); });
-  return { cdp, loiTrang, hoSo };
+  return { cdp, loiTrang, hoSo, hopThoai };
 }
 
 // ---------- Thao tác trên trang (chạy trong trình duyệt, tìm theo CHỮ hiển thị như người dùng nhìn) ----------
@@ -305,8 +306,9 @@ async function main() {
   fs.mkdirSync(THU_MUC_ANH, { recursive: true });
   for (const f of fs.readdirSync(THU_MUC_ANH)) if (/^\d+-.+\.png$/.test(f)) fs.unlinkSync(path.join(THU_MUC_ANH, f));
 
-  const { cdp, loiTrang, hoSo } = await moTrinhDuyet();
+  const { cdp, loiTrang, hoSo, hopThoai } = await moTrinhDuyet();
   const t = trinhTaoBoThaoTac(cdp);
+  t.traLoiHopThoai = (text) => { hopThoai.traLoi = text; };
   for (const { luong, buoc } of KICH_BAN) {
     console.log(`== ${luong}`);
     const chupLuong = (ten, moTa) => chup(cdp, ten, moTa, luong);

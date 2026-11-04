@@ -317,6 +317,36 @@ BEGIN TRY DELETE dbo.ToSanXuat WHERE Id = @to46;
   INSERT @KQ VALUES (N'Xoá tổ đang có tổ trưởng', N'PHẢI_CHẶN', 0, NULL); END TRY
 BEGIN CATCH INSERT @KQ VALUES (N'Xoá tổ đang có tổ trưởng', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
 
+/* ---------- v7: huỷ phiếu kho bằng phiếu đảo (US-AD-06) ---------- */
+DECLARE @goc INT = (SELECT Id FROM dbo.PhieuNhapXuat WHERE maPhieu = 'PN-DEMO-0001');
+-- 48. Phiếu đảo đứng một mình, không trỏ phiếu bị huỷ → chặn (CK_PNX_dao)
+BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien) VALUES ('PX-T48', 'XUAT_DAO', 1);
+  INSERT @KQ VALUES (N'Phiếu đảo không có phiếu gốc', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu đảo không có phiếu gốc', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 49. Phiếu thường (nhập mua) mà trỏ phiếu gốc → chặn (CK_PNX_dao)
+BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien, phieuGocId) VALUES ('PN-T49', 'NHAP_MUA', 2, @goc);
+  INSERT @KQ VALUES (N'Phiếu thường trỏ phiếu gốc', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu thường trỏ phiếu gốc', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 50. Phiếu xuất đảo huỷ phiếu nhập PN-DEMO-0001 → cho
+BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien, phieuGocId) VALUES ('PX-T50', 'XUAT_DAO', 1, @goc);
+  INSERT @KQ VALUES (N'Phiếu đảo huỷ phiếu nhập', N'PHẢI_CHO', 1, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu đảo huỷ phiếu nhập', N'PHẢI_CHO', 0, ERROR_MESSAGE()); END CATCH;
+
+-- 51. Huỷ CÙNG phiếu đó lần thứ hai → chặn (UX_PNX_PhieuGoc — hai người bấm Huỷ cùng lúc)
+BEGIN TRY INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien, phieuGocId) VALUES ('PX-T51', 'XUAT_DAO', 1, @goc);
+  INSERT @KQ VALUES (N'Huỷ một phiếu hai lần', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Huỷ một phiếu hai lần', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
+-- 52. Phiếu đảo trỏ chính nó → chặn (CK_PNX_khacGoc). Tạo phiếu trước rồi sửa cho nó trỏ về mình: khoá ngoại thoả
+--     (phiếu có thật) nên chỉ CHECK chặn được — đoán trước Id bằng IDENT_CURRENT thì bị khoá ngoại chặn, sai lý do
+INSERT dbo.PhieuNhapXuat (maPhieu, loaiPhieu, nguoiThucHien) VALUES ('PN-T52', 'NHAP_KHAC', 1);
+DECLARE @t52 INT = SCOPE_IDENTITY();
+BEGIN TRY UPDATE dbo.PhieuNhapXuat SET loaiPhieu = 'NHAP_DAO', phieuGocId = @t52 WHERE Id = @t52;
+  INSERT @KQ VALUES (N'Phiếu đảo tự huỷ chính nó', N'PHẢI_CHẶN', 0, NULL); END TRY
+BEGIN CATCH INSERT @KQ VALUES (N'Phiếu đảo tự huỷ chính nó', N'PHẢI_CHẶN', 1, ERROR_MESSAGE()); END CATCH;
+
 ROLLBACK;   -- trả CSDL về đúng dữ liệu mẫu
 
 /* ---------- Báo cáo ---------- */

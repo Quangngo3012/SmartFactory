@@ -15,6 +15,7 @@ erDiagram
     NVARCHAR(1000) ghiChu "Ghi chú"
     DATETIME2 createdAt "Thời điểm tạo bản ghi"
     DATETIME2 updatedAt "Thời điểm cập nhật gần nhất"
+    INT phieuGocId FK "v7: phiếu bị phiếu đảo này huỷ"
   }
   PhieuNhapXuat_ChiTiet {
     INT Id PK "Khoá chính, tự tăng"
@@ -111,6 +112,7 @@ erDiagram
   PhieuDeNghi ||--o{ PhieuDeNghi_ChiTiet : "phieuId"
   HangHoa |o--o{ PhieuDeNghi_ChiTiet : "hangHoaId"
   NguoiDung ||--o{ PhieuNhapXuat : "nguoiThucHien"
+  PhieuNhapXuat |o--o{ PhieuNhapXuat : "phieuGocId"
   PhieuNhapXuat ||--o{ PhieuNhapXuat_ChiTiet : "phieuId"
   HangHoa ||--o{ PhieuNhapXuat_ChiTiet : "hangHoaId"
   HangHoa ||--o| TonKho : "hangHoaId"

@@ -28,6 +28,7 @@ erDiagram
   PhieuDeNghi ||--o{ PhieuDeNghi_ChiTiet : "phieuId"
   HangHoa |o--o{ PhieuDeNghi_ChiTiet : "hangHoaId"
   ToSanXuat |o--o{ PhieuNhapXuat : "toSanXuatId"
+  PhieuNhapXuat |o--o{ PhieuNhapXuat : "phieuGocId"
   PhieuNhapXuat ||--o{ PhieuNhapXuat_ChiTiet : "phieuId"
   HangHoa ||--o{ PhieuNhapXuat_ChiTiet : "hangHoaId"
   KiemTraChatLuong ||--o{ QC_ChiTiet : "kiemTraId"

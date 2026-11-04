@@ -83,22 +83,23 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | P13 | Lập / sửa / xoá kế hoạch, bóc tách | ✓ | ✓ | | | |
 | P14 | Duyệt kế hoạch (đổi trạng thái) | ✓ | | | | |
 | P15 | Tổng hợp nhu cầu vật tư *(mở rộng — chưa làm, không có route)* | ✓ | ✓ | ✓ | | |
-| P16 | Phát lệnh, cập nhật tiến độ, đổi trạng thái lệnh | ✓ | ✓ | | | |
+| P16 | Phát lệnh, sửa lệnh chưa thực hiện, cập nhật tiến độ, đổi trạng thái lệnh | ✓ | ✓ | | | |
 | P17 | Xem danh sách lệnh SX | ✓ | ✓ | ✓ | ✓ | |
 | P18 | Xem chi tiết lệnh SX | ✓ | ✓ | ✓ | | |
 | P19 | Xoá lệnh SX | ✓ | | | | |
 | P20 | Xem tiến độ tổ (F6.4) | ✓ | ✓ | | | ✓ *(tổ mình)* |
 | P21 | Xem phiếu nhập/xuất kho | ✓ | ✓ | ✓ | | |
 | P22 | Phiếu nhập/xuất kho (tạo) | ✓ | | ✓ | | |
-| P23 | Phiếu kiểm tra chất lượng | ✓ | | | ✓ | |
-| P24 | Lập phiếu đề nghị | ✓ | ✓ | ✓ | | ✓ *(xuất NVL / trả lại, tổ mình)* |
+| P23 | Phiếu kiểm tra chất lượng (lập, lưu nháp, sửa, xoá phiếu nháp) | ✓ | | | ✓ | |
+| P24 | Lập / sửa / xoá phiếu đề nghị chờ duyệt *(xoá: chỉ người lập hoặc Quản trị)* | ✓ | ✓ | ✓ | | ✓ *(xuất NVL / trả lại, tổ mình)* |
 | P25 | Xem / theo dõi phiếu đề nghị | ✓ | ✓ | ✓ | ✓ | ✓ *(tổ mình)* |
 | P26 | Duyệt / từ chối / hoàn tất phiếu đề nghị | ✓ | | ✓ | | |
+| P27 | Huỷ phiếu nhập/xuất kho lập sai bằng phiếu đảo *(v7)* | ✓ | | | | |
 
 *Đăng nhập* (`POST /api/auth/login`) là route công khai duy nhất — không nằm trong bảng; mọi route khác chưa đăng nhập → **401**.
 
 > **Tổ trưởng (v6):** phân quyền theo vai trò ở route **chưa đủ** — hai tổ trưởng cùng vai trò nhưng khác tổ. Phạm vi "tổ mình"
-> kiểm thêm theo **dòng dữ liệu** trong controller (`phieuDeNghiController`: lọc danh sách, chặn xem / sửa / liên kết phiếu tổ khác;
+> kiểm thêm theo **dòng dữ liệu** trong controller (`phieuDeNghiController`: lọc danh sách, chặn xem / sửa / xoá / liên kết phiếu tổ khác;
 > `getTienDoTo`: bỏ qua tổ trình duyệt gửi lên). Các API "mọi vai trò xem" trước đây chỉ có `protect` nay thêm `vanPhong` (4 vai trò cũ) —
 > nếu không, thêm vai trò mới là nó tự được xem tồn kho, BOM, đối tác…
 

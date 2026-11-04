@@ -31,6 +31,10 @@
      + NguoiDung.vaiTro thêm 'TO_TRUONG'; NguoiDung.toSanXuatId → ToSanXuat (tổ của tổ trưởng)
      + CK_NguoiDung_toTruong: tổ trưởng bắt buộc gắn đúng 1 tổ, vai trò khác không gắn tổ
      + ToSanXuat tạo TRƯỚC NguoiDung (NguoiDung trỏ tới nó)
+   Phiên bản 7 (2026-11-04): huỷ phiếu kho lập sai bằng PHIẾU ĐẢO (US-AD-06) — không xoá / sửa phiếu đã ghi sổ:
+     + PhieuNhapXuat.loaiPhieu thêm 'XUAT_DAO' (huỷ phiếu nhập) / 'NHAP_DAO' (huỷ phiếu xuất) — chỉ hệ thống sinh
+     + PhieuNhapXuat.phieuGocId → PhieuNhapXuat (phiếu bị huỷ); CK_PNX_dao: phiếu đảo PHẢI có phiếu gốc, phiếu thường KHÔNG có;
+       CK_PNX_khacGoc: không tự đảo chính mình; UX_PNX_PhieuGoc: mỗi phiếu chỉ bị huỷ MỘT lần
    ------------------------------------------------------------
    Ghi chú chuyển hệ:
      - NVARCHAR  → VARCHAR (MySQL/PostgreSQL nếu dùng utf8)
@@ -324,7 +328,9 @@ CREATE TABLE dbo.PhieuNhapXuat (
         CONSTRAINT CK_PNX_loai CHECK (loaiPhieu IN
             ('NHAP_MUA','NHAP_SAN_XUAT','XUAT_SAN_XUAT','XUAT_BAN','NHAP_KHAC','XUAT_KHAC',   -- S5: tách KHAC (bản gốc 'Nhập khác' bị trừ kho)
              -- chỉ hệ thống sinh (vòng hàng lỗi trả lại):
-             'NHAP_TRA_LAI','GIAI_PHONG_CACH_LY','XUAT_HUY','XUAT_TRA_NCC')),
+             'NHAP_TRA_LAI','GIAI_PHONG_CACH_LY','XUAT_HUY','XUAT_TRA_NCC',
+             -- chỉ hệ thống sinh (v7 — phiếu đảo khi huỷ phiếu lập sai):
+             'XUAT_DAO','NHAP_DAO')),
     nguoiThucHien  INT NOT NULL CONSTRAINT FK_PNX_Nguoi FOREIGN KEY REFERENCES dbo.NguoiDung(Id),
     ngayThucHien   DATETIME2 NOT NULL CONSTRAINT DF_PNX_ngay DEFAULT SYSDATETIME(),
     phieuThamChieu NVARCHAR(1000) NULL,          -- chuỗi tự do: mã KHSX, link Gmail/Drive...
@@ -333,8 +339,14 @@ CREATE TABLE dbo.PhieuNhapXuat (
     trangThai      NVARCHAR(20) NOT NULL CONSTRAINT DF_PNX_tt DEFAULT 'HOAN_THANH'
         CONSTRAINT CK_PNX_trangThai CHECK (trangThai IN ('CHO_DUYET','HOAN_THANH','TU_CHOI')),
     ghiChu         NVARCHAR(1000) NULL,
+    phieuGocId     INT NULL CONSTRAINT FK_PNX_Goc FOREIGN KEY REFERENCES dbo.PhieuNhapXuat(Id),  -- v7: phiếu bị phiếu đảo này huỷ
     createdAt      DATETIME2 NOT NULL CONSTRAINT DF_PNX_c DEFAULT SYSDATETIME(),
-    updatedAt      DATETIME2 NOT NULL CONSTRAINT DF_PNX_u DEFAULT SYSDATETIME()
+    updatedAt      DATETIME2 NOT NULL CONSTRAINT DF_PNX_u DEFAULT SYSDATETIME(),
+    -- v7: có phiếu gốc ⇔ là phiếu đảo (phiếu thường không trỏ phiếu khác, phiếu đảo không đứng một mình)
+    CONSTRAINT CK_PNX_dao CHECK (
+        (loaiPhieu IN ('XUAT_DAO','NHAP_DAO') AND phieuGocId IS NOT NULL) OR
+        (loaiPhieu NOT IN ('XUAT_DAO','NHAP_DAO') AND phieuGocId IS NULL)),
+    CONSTRAINT CK_PNX_khacGoc CHECK (phieuGocId IS NULL OR phieuGocId <> Id)
 );
 GO
 
@@ -548,6 +560,8 @@ CREATE INDEX IX_Lenh_To             ON dbo.LenhSanXuat(toSanXuatId);
 CREATE INDEX IX_LenhSP_Lenh         ON dbo.LenhSX_SanPham(lenhId);
 CREATE INDEX IX_PNX_Ngay            ON dbo.PhieuNhapXuat(ngayThucHien DESC);
 CREATE INDEX IX_PNX_Loai            ON dbo.PhieuNhapXuat(loaiPhieu);
+-- v7: mỗi phiếu chỉ bị huỷ (đảo) một lần — hai Quản trị bấm Huỷ cùng lúc thì lần sau bị CSDL chặn
+CREATE UNIQUE INDEX UX_PNX_PhieuGoc ON dbo.PhieuNhapXuat(phieuGocId) WHERE phieuGocId IS NOT NULL;
 CREATE INDEX IX_PNXCT_Phieu         ON dbo.PhieuNhapXuat_ChiTiet(phieuId);
 CREATE INDEX IX_PNXCT_HH            ON dbo.PhieuNhapXuat_ChiTiet(hangHoaId);
 CREATE INDEX IX_TheKho_HH_Ngay      ON dbo.TheKho(hangHoaId, ngayGiaoDich DESC);

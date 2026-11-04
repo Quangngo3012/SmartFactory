@@ -4,11 +4,13 @@ import toast from 'react-hot-toast';
 import {
   Archive, PlusCircle, ArrowDownToLine, ArrowUpFromLine, RefreshCw,
   Eye, Printer, X, Search, ArrowLeft, Truck, UserCheck,
-  ChevronLeft, ChevronRight, Calendar, Filter, FileText, ChevronDown, Copy,
+  ChevronLeft, ChevronRight, Calendar, Filter, FileText, ChevronDown, Copy, XCircle,
 } from 'lucide-react';
 import { API_BASE_URL } from '../services/api';
 
 const PAGE_SIZE = 20;
+// Loại phiếu người dùng lập tay (F5.1) — chỉ những phiếu này mới huỷ được bằng phiếu đảo (US-AD-06)
+const LOAI_LAP_TAY = ['NHAP_MUA', 'NHAP_SAN_XUAT', 'NHAP_KHAC', 'XUAT_SAN_XUAT', 'XUAT_BAN', 'XUAT_KHAC'];
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 
@@ -326,6 +328,28 @@ const WarehousePage = () => {
   const openViewDetails  = (phieu) => setSelectedPhieu(phieu);
   const closeViewDetails = () => setSelectedPhieu(null);
 
+  // US-AD-06 — huỷ phiếu lập sai bằng phiếu đảo: chỉ Quản trị, chỉ phiếu lập tay, chưa huỷ, không sinh từ phiếu đề nghị
+  // (máy chủ kiểm lại đủ, kể cả điều kiện "chưa có phiếu xuất sau phiếu nhập")
+  const huyDuoc = (p) => userInfo?.vaiTro === 'ADMIN' && LOAI_LAP_TAY.includes(p.loaiPhieu) && !p.phieuDao
+    && !isPhieuDeNghiRef(p.phieuThamChieu || '');
+  const handleHuyPhieu = async (p) => {
+    const lyDo = window.prompt(`Huỷ phiếu ${p.maPhieu}?\nHệ thống sẽ lập một phiếu ${p.loaiPhieu.startsWith('NHAP') ? 'xuất' : 'nhập'} đảo ngược lại đúng số lượng và đơn giá — phiếu gốc vẫn giữ trên sổ.\n\nLý do huỷ:`);
+    if (lyDo === null) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/phieunhapxuat/${p.id}/huy`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${userInfo?.token}` },
+        body: JSON.stringify({ lyDo }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(`Đã huỷ ${p.maPhieu} bằng phiếu ${data.maPhieu}`);
+        setSelectedPhieu(null);
+        fetchPhieuList(phieuPage, filterType, searchTerm, filterFrom, filterTo);
+      } else toast.error(data.message || 'Không huỷ được phiếu');
+    } catch { toast.error('Lỗi kết nối server'); }
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     fetchPhieuList(1, filterType, searchTerm, filterFrom, filterTo);
@@ -355,6 +379,9 @@ const WarehousePage = () => {
       case 'GIAI_PHONG_CACH_LY': return <span style={green}><ArrowDownToLine size={13}/> QC đạt → tồn thường</span>;
       case 'XUAT_HUY':           return <span style={red}><ArrowUpFromLine size={13}/> Xuất huỷ</span>;
       case 'XUAT_TRA_NCC':       return <span style={{ ...s, background: 'rgba(168,85,247,0.15)', color: '#a855f7' }}><ArrowUpFromLine size={13}/> Trả NCC</span>;
+      // v7 — phiếu đảo khi huỷ phiếu lập sai (hệ thống sinh)
+      case 'XUAT_DAO':           return <span style={gray}><ArrowUpFromLine size={13}/> Xuất đảo (huỷ phiếu nhập)</span>;
+      case 'NHAP_DAO':           return <span style={gray}><ArrowDownToLine size={13}/> Nhập đảo (huỷ phiếu xuất)</span>;
       default:               return <span style={gray}>{loai}</span>;
     }
   };
@@ -479,6 +506,16 @@ const WarehousePage = () => {
                           ) : (
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>TC: {phieu.phieuThamChieu}</div>
                           )
+                        )}
+                        {phieu.phieuDao && (
+                          <div style={{ marginTop: '4px', display: 'inline-block', padding: '1px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, color: '#ef4444', border: '1px solid rgba(239,68,68,0.35)' }}>
+                            Đã huỷ → {phieu.phieuDao.maPhieu}
+                          </div>
+                        )}
+                        {phieu.phieuGoc && (
+                          <div style={{ marginTop: '4px', display: 'inline-block', padding: '1px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8', border: '1px solid rgba(148,163,184,0.35)' }}>
+                            Đảo của {phieu.phieuGoc.maPhieu}
+                          </div>
                         )}
                       </td>
                       <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: tt > 0 ? 600 : 400, color: tt > 0 ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '0.88rem' }}>
@@ -745,6 +782,22 @@ const WarehousePage = () => {
         <div className="detail-view">
           <div className="no-print view-controls">
             <button className="btn btn-secondary" onClick={closeViewDetails}><ArrowLeft size={18} /> Trở về</button>
+            {selectedPhieu.phieuDao && (
+              <span style={{ alignSelf: 'center', marginRight: 'auto', fontSize: '0.85rem', color: '#ef4444', fontWeight: 600 }}>
+                Phiếu đã huỷ bằng phiếu đảo {selectedPhieu.phieuDao.maPhieu}
+              </span>
+            )}
+            {selectedPhieu.phieuGoc && (
+              <span style={{ alignSelf: 'center', marginRight: 'auto', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                Phiếu đảo — huỷ phiếu {selectedPhieu.phieuGoc.maPhieu}
+              </span>
+            )}
+            {huyDuoc(selectedPhieu) && (
+              <button className="btn" onClick={() => handleHuyPhieu(selectedPhieu)} title="Lập phiếu đảo ngược lại — phiếu gốc vẫn giữ trên sổ"
+                style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.3)' }}>
+                <XCircle size={18} /> Huỷ phiếu
+              </button>
+            )}
             <button className="btn btn-primary" onClick={() => window.print()}><Printer size={18} /> In Phiếu</button>
           </div>
           <div className="glass-panel print-content" style={{ borderTop: `6px solid ${selectedPhieu.loaiPhieu.includes('NHAP') ? '#10b981' : '#ef4444'}` }}>
