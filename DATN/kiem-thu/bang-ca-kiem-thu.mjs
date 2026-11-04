@@ -50,6 +50,24 @@ const docJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')
 const api = docJson(FILE_API);
 const csdl = docJson(FILE_CSDL);
 
+// Có ca hỏng → CẤT RIÊNG bản kết quả lần này (lần chạy sau ghi đè ket-qua-api.json) + in rõ chi tiết ra màn hình
+const caHong = api.ketQua.filter((c) => !c.dat && !c.boQua);
+if (caHong.length) {
+  const thuMucHong = path.join(THU_MUC, 'lan-hong');
+  fs.mkdirSync(thuMucHong, { recursive: true });
+  const tep = path.join(thuMucHong, `ket-qua-api-${api.thoiDiem.replace(/[:.]/g, '-')}.json`);
+  fs.copyFileSync(FILE_API, tep);
+  console.error(`\n!! ${caHong.length} ca hỏng — đã cất bản kết quả lần này: ${path.relative(DATN, tep)}`);
+  for (const c of caHong.slice(0, 10)) {
+    console.error(`   ✖ ${c.file} › ${c.duongDan.join(' › ')}\n     ${c.loi}`);
+    const ct = c.chiTiet;
+    if (ct) {
+      console.error(`     loại: ${ct.loai} · mã thoát: ${ct.maThoat} · tín hiệu: ${ct.tinHieu}`);
+      for (const d of ct.stderrCuoi.slice(-8)) console.error(`     | ${d}`);
+    }
+  }
+}
+
 // B3: nhóm tác nhân → story → AC
 const nhom = [];
 let nhomHienTai = null;

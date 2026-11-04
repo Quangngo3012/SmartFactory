@@ -2,9 +2,8 @@
 // Chạy trên QLSX_XuongGT_Test vừa được tạo lại từ DATN/sql/*.sql (npm test tự gọi db:test trước).
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
-import request from 'supertest';
 import { QueryTypes } from 'sequelize';
-import app from '../app.js';
+import { api } from './helpers/api.js';
 import models from '../models/index.js';
 import sequelize, { kiemTraKetNoi } from '../config/db.js';
 import { sinhMa } from '../utils/sinhMa.js';
@@ -96,25 +95,25 @@ describe('M1 · Ràng buộc của CSDL được chuyển thành lỗi 400 (lớ
 
 describe('M1 · API nền', () => {
   it('GET /api/health → 200 khi CSDL trả lời', async () => {
-    const res = await request(app).get('/api/health');
+    const res = await api().get('/api/health');
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, { trangThai: 'ok', csdl: 'ok' });
   });
 
   it('đường dẫn không có → 404 dạng JSON', async () => {
-    const res = await request(app).get('/api/khong-co-api-nay');
+    const res = await api().get('/api/khong-co-api-nay');
     assert.equal(res.status, 404);
     assert.match(res.body.message, /Không tìm thấy API/);
   });
 
   it('thân request không phải JSON hợp lệ → 400', async () => {
-    const res = await request(app).post('/api/health').set('Content-Type', 'application/json').send('{"hoTen": ');
+    const res = await api().post('/api/health').set('Content-Type', 'application/json').send('{"hoTen": ');
     assert.equal(res.status, 400);
     assert.equal(res.body.message, 'Dữ liệu gửi lên không phải JSON hợp lệ');
   });
 
   it('gọi từ nguồn lạ (CORS) → 403', async () => {
-    const res = await request(app).get('/api/health').set('Origin', 'http://trang-la.example');
+    const res = await api().get('/api/health').set('Origin', 'http://trang-la.example');
     assert.equal(res.status, 403);
   });
 });

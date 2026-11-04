@@ -106,6 +106,10 @@
 - [x] D · US-AD-06: huỷ phiếu kho lập sai bằng phiếu đảo — `POST /api/phieunhapxuat/:id/huy`, **schema v7** (+ `nang-cap-v7.sql`), F5.7, M0 P27
 - [x] Tài liệu: B3 28 story / 140 AC, B5 34 chức năng + S7, M0, DATABASE, ERD + từ điển dữ liệu, SRS 0 lỗi / 0 cảnh báo (66/66 API)
 - [x] Kiểm thử 333/333 · AC 140/140 · CSDL 52/52 · đột biến 2 lần (phiếu đảo) · hiệu năng 22/22 · ảnh 38–46 qua giao diện thật
+- [x] Lỗi chập chờn `baoMat.test.js` → tìm ra nguyên nhân bằng 10 thí nghiệm (M8 mục 7.1): `supertest` mở – đóng kết nối TCP mỗi request,
+      chung tiến trình với app → node.exe sập native. Sửa `tests/helpers/api.js` giữ 1 kết nối: tái tạo 3/3 sập → 0/3; cả bộ 65 s (cũ 78 s);
+      reporter giữ mã thoát + stderr, `test:baocao` cất bản hỏng vào `kiem-thu/lan-hong/`
+- [ ] (Chờ SV quyết) tắt `AUTO_CLOSE` cho các CSDL đồ án — không phải nguyên nhân lỗi trên, nhưng làm lần kết nối đầu phải chờ CSDL khởi động
 
 ## M9 — Báo cáo & bảo vệ
 - [ ] Viết thuyết minh (theo M0–M8)

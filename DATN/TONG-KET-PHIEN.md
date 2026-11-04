@@ -243,6 +243,9 @@
    - **Bổ sung 04/11 (SV yêu cầu sửa / xoá):** QC nháp / sửa / xoá nháp (US-QC-05), xoá phiếu đề nghị chờ duyệt, sửa lệnh chưa thực hiện,
      huỷ phiếu kho bằng **phiếu đảo** (US-AD-06, schema **v7** + `nang-cap-v7.sql`). Quy tắc huỷ phiếu nhập đổi khi viết test: chặn nếu
      *đã có phiếu xuất sau phiếu nhập* (điều kiện "tồn đủ" để lọt trường hợp méo giá vốn). → 333/333 · 140/140 AC · 52/52 · 66/66 API · 46 ảnh.
+   - **Lỗi chập chờn kiểm thử (04/11) — đã sửa tận gốc:** `supertest` mở – đóng 1 kết nối TCP mỗi request, chung tiến trình với app →
+     node.exe sập native `0xC0000409` khi có tải ghi (tái tạo 3/3). Helper giữ 1 kết nối keep-alive (`maxSockets: 1`) → 0/3, cả bộ nhanh hơn
+     13 s. Đã loại giả thuyết `AUTO_CLOSE` và TLS bằng thí nghiệm (M8 mục 7.1). Reporter giờ giữ mã thoát + stderr để không mất dấu.
    - Phần mở rộng còn treo: tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn); script migrate (mục 13).
 13. (Tuỳ chọn) script **migrate dữ liệu Mongo → SQL**: gộp dòng BOM trùng cố ý, làm tròn số 4 lẻ trước khi ghi thẻ kho.
 14. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.

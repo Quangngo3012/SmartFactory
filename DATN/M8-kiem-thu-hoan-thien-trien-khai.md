@@ -109,7 +109,8 @@ chưa đo tải đồng thời (xưởng có khoảng 5–10 người dùng, kh�
 không kịp in lỗi), mỗi lần ở một chỗ khác nhau. Để biết lỗi ở phía nào, chạy backend `node server.js` ở **tiến trình riêng** rồi bắn
 8.000 request liên tục từ tiến trình khác → backend **không sập**. Script đo vì vậy chuyển sang đúng cách hệ thống chạy thật:
 tự khởi động backend riêng (cổng 5099), đo bằng `fetch` qua HTTP thật; mỗi lần đo backend xử lý thêm khoảng 3.500 request đọc / ghi
-và vẫn chạy ổn. Bộ `npm test` không bị ảnh hưởng: mỗi file kiểm thử là một tiến trình riêng, chỉ vài trăm request.
+và vẫn chạy ổn. Lúc đó cho rằng bộ `npm test` không bị ảnh hưởng (mỗi file chỉ vài trăm request) — **sai**: ngày 04/11 bộ kiểm thử cũng
+dính một lần. Đã tìm ra nguyên nhân thật và sửa tận gốc — xem mục 7.1.
 
 ### 1.6. Bộ kiểm thử có bắt được lỗi thật không? (kiểm thử đột biến)
 
@@ -312,5 +313,40 @@ các trang **chứng từ** cố ý hạn chế. SV chọn bổ sung 4 việc �
   kiểm giao diện của 4 chức năng. Đo lại hiệu năng: 22/22, K4 0 lệch (mục 1.5).
 - **Kiểm thử đột biến phần phiếu đảo** (cài lỗi rồi trả mã về, như mục 1.6): bỏ điều kiện *"đã có phiếu xuất sau"* → đỏ đúng US-AD-06 AC4;
   đảo phiếu nhập theo **giá bình quân** thay vì đơn giá gốc → đỏ US-AD-06 AC1 (giá trị tồn không về 1.000.000 đ) cùng các ca dùng lại phiếu đó.
-- **Ghi nhận:** một lần chạy toàn bộ, file `baoMat.test.js` (file đầu tiên ngay sau khi tạo lại CSDL) hỏng ở mức file rồi không lặp lại (6 lần
-  chạy riêng + 2 lần chạy toàn bộ đều đạt) — giống hiện tượng chập chờn ở mục 1.5, chưa tìm ra nguyên nhân chắc chắn.
+
+### 7.1. Lỗi chập chờn khi chạy kiểm thử — đã tìm ra nguyên nhân và sửa
+
+**Hiện tượng:** một lần `npm run test:baocao`, cả file `baoMat.test.js` hỏng sau 1,2 s mà không ca nào của nó kịp báo kết quả (330 ca thay vì 333).
+Chạy lại thì đạt. Lần đầu **mất dấu** vì lọc bớt đầu ra màn hình và chạy lại ghi đè `ket-qua-api.json` → phải truy lại bằng thí nghiệm.
+
+| # | Thí nghiệm | Kết quả | Kết luận |
+|---|---|---|---|
+| 1 | 12 × "tạo lại CSDL rồi chạy ngay `baoMat`" + 4 × cả bộ, giữ trọn nhật ký | 16/16 đạt | Không tái tạo bằng cách chạy lại thường |
+| 2 | Event Log: 129 lần *"Starting up database"* trong 30 phút — mọi CSDL đồ án bật **`AUTO_CLOSE`** (mặc định của SQL Express) | — | Nghi CSDL đang đóng / mở khi tiến trình mới kết nối |
+| 3 | 300 lần mở → truy vấn → đóng kết nối liên tục (CSDL khởi động lại 193 lần) | 0 lỗi | **Loại** giả thuyết `AUTO_CLOSE` |
+| 4 | `supertest` + app **chung tiến trình**, 6.000 request **chỉ đọc** | Không sập | Đọc thôi chưa đủ |
+| 5 | Như 4 nhưng **trộn ghi** (1/3 là phiếu nhập mua) | **Sập 3/3** (`0xC0000409`, không in gì) | **Tái tạo được** |
+| 6 | Như 5, tắt mã hoá TLS kết nối CSDL | Sập 2/3 | Không phải OpenSSL |
+| 7 | Ghi 12.000 phiếu chung tiến trình **không qua HTTP** | Không sập | Cần có HTTP |
+| 8 | Ghi qua HTTP, backend **tiến trình riêng** (`fetch`) | Không sập (12.000 request) | Cần chung tiến trình |
+| 9 | Chung tiến trình, 1 server dùng chung, khách **`fetch`** | Không sập (18.000) | Lỗi ở đường khách của `supertest` |
+| 10 | Như 9 nhưng khách `supertest` mặc định / có **keep-alive `maxSockets: 1`** | Sập 3/3 · **không sập** (18.000, 1 kết nối) | **Nguyên nhân:** mở – đóng kết nối TCP dồn dập |
+
+**Nguyên nhân:** `supertest` mặc định mở **một kết nối TCP mới cho mỗi request** rồi đóng ngay. Khi hai đầu kết nối nằm **chung một tiến trình**
+(cách mọi file kiểm thử dùng), nhịp mở – đóng socket dồn dập kèm tải ghi làm `node.exe` (Node 24.15, Windows) **sập ở tầng native** — không có
+module native nào trong `node_modules`, nên lỗi nằm trong chính Node; không sửa được Node nhưng **tránh được đường gây lỗi**.
+
+**Sửa** (`tests/helpers/api.js`): một server lắng nghe sẵn + **một kết nối giữ lại** (`http.Agent({ keepAlive: true, maxSockets: 1 })`).
+`maxSockets: 1` là bắt buộc — `supertest` trả kết quả *trước khi* socket cũ về lại agent, không giới hạn thì request sau lại mở socket mới
+(đo được: 200 request → 201 kết nối). Bốn ca "hai người cùng lúc" chỉ có một request HTTP đang chạy (người kia thao tác thẳng trên CSDL) nên
+không bị xếp hàng sai. Kèm theo: `nen.test.js` thôi gọi `request(app)` riêng; `baoMat.test.js` đóng kết nối CSDL khi xong như mọi file.
+
+**Kiểm chứng:** đúng thí nghiệm 5 (từng sập 3/3) chạy lại bằng helper mới — **3 × 8.000 request, 0 lần sập**, 1 kết nối TCP mỗi lần;
+cả bộ 3 lần liên tiếp **333/333**; nhanh hơn: **65 s** so với 78 s của bản cũ (đo cùng điều kiện).
+
+**Chống mất dấu lần sau:** reporter `baoCaoJson.js` giữ thêm loại lỗi, mã thoát, tín hiệu và 40 dòng stderr cuối của file hỏng (đã thử bằng
+một file tự chết giữa chừng: ghi đúng mã thoát 7 và dòng stderr); `test:baocao` có ca hỏng thì cất bản kết quả vào `kiem-thu/lan-hong/`
+(không bị lần sau ghi đè) và in rõ chi tiết ra màn hình.
+
+> `AUTO_CLOSE` vẫn đang bật: không phải nguyên nhân (thí nghiệm 3) nhưng làm mỗi lần kết nối đầu phải chờ CSDL khởi động. Microsoft khuyên
+> tắt; chưa tắt vì không thuộc lỗi này — để SV quyết.

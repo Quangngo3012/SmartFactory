@@ -1,5 +1,5 @@
 {
- "thoiDiem": "2026-11-04T03:28:25.495Z",
+ "thoiDiem": "2026-11-04T04:26:17.581Z",
  "node": "v24.15.0",
  "ketQua": [
   {
@@ -10,7 +10,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 225,
+   "thoiGianMs": 207,
    "loi": null
   },
   {
@@ -21,7 +21,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -32,7 +32,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -43,7 +43,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 3,
+   "thoiGianMs": 2,
    "loi": null
   },
   {
@@ -65,7 +65,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 151,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -76,7 +76,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 24,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -87,7 +87,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -98,7 +98,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -109,7 +109,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 24,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -120,7 +120,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -131,7 +131,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 20,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -142,7 +142,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -153,7 +153,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 40,
+   "thoiGianMs": 28,
    "loi": null
   },
   {
@@ -164,7 +164,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -175,7 +175,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -186,7 +186,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -197,7 +197,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -208,7 +208,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 24,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -219,7 +219,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -230,7 +230,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -241,7 +241,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -252,7 +252,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -263,7 +263,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -274,7 +274,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -285,7 +285,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -296,7 +296,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -307,7 +307,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -318,7 +318,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 24,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -329,7 +329,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -340,7 +340,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 32,
+   "thoiGianMs": 22,
    "loi": null
   },
   {
@@ -351,7 +351,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 30,
+   "thoiGianMs": 22,
    "loi": null
   },
   {
@@ -362,7 +362,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -373,7 +373,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 27,
    "loi": null
   },
   {
@@ -384,7 +384,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -395,7 +395,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 20,
    "loi": null
   },
   {
@@ -406,7 +406,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -417,7 +417,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 35,
+   "thoiGianMs": 26,
    "loi": null
   },
   {
@@ -428,7 +428,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -439,7 +439,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -450,7 +450,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -461,7 +461,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -472,7 +472,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 37,
+   "thoiGianMs": 30,
    "loi": null
   },
   {
@@ -483,7 +483,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -494,7 +494,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -505,7 +505,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 18,
    "loi": null
   },
   {
@@ -516,7 +516,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -527,7 +527,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 20,
    "loi": null
   },
   {
@@ -538,7 +538,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -549,7 +549,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -560,7 +560,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -571,7 +571,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 24,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -582,7 +582,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -593,7 +593,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -604,7 +604,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 32,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -615,7 +615,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -626,7 +626,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -637,7 +637,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 20,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -648,7 +648,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 47,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -659,7 +659,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -670,7 +670,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -681,7 +681,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -692,7 +692,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -703,7 +703,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -714,7 +714,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 53,
+   "thoiGianMs": 20,
    "loi": null
   },
   {
@@ -725,7 +725,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 32,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -736,7 +736,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 47,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -747,7 +747,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 55,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -758,7 +758,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -769,7 +769,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 46,
+   "thoiGianMs": 36,
    "loi": null
   },
   {
@@ -780,7 +780,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 121,
+   "thoiGianMs": 36,
    "loi": null
   },
   {
@@ -791,7 +791,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 53,
+   "thoiGianMs": 23,
    "loi": null
   },
   {
@@ -867,7 +867,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 262,
+   "thoiGianMs": 108,
    "loi": null
   },
   {
@@ -878,7 +878,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 67,
+   "thoiGianMs": 64,
    "loi": null
   },
   {
@@ -889,7 +889,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 55,
+   "thoiGianMs": 54,
    "loi": null
   },
   {
@@ -900,7 +900,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 112,
+   "thoiGianMs": 109,
    "loi": null
   },
   {
@@ -911,7 +911,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 4,
+   "thoiGianMs": 2,
    "loi": null
   },
   {
@@ -922,7 +922,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 148,
+   "thoiGianMs": 143,
    "loi": null
   },
   {
@@ -933,7 +933,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 135,
+   "thoiGianMs": 127,
    "loi": null
   },
   {
@@ -944,7 +944,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 3,
    "loi": null
   },
   {
@@ -955,7 +955,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 143,
+   "thoiGianMs": 136,
    "loi": null
   },
   {
@@ -966,7 +966,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 338,
+   "thoiGianMs": 329,
    "loi": null
   },
   {
@@ -977,7 +977,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 167,
+   "thoiGianMs": 161,
    "loi": null
   },
   {
@@ -988,7 +988,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 63,
+   "thoiGianMs": 58,
    "loi": null
   },
   {
@@ -999,7 +999,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 138,
+   "thoiGianMs": 129,
    "loi": null
   },
   {
@@ -1010,7 +1010,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 79,
+   "thoiGianMs": 76,
    "loi": null
   },
   {
@@ -1021,7 +1021,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 5,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -1032,7 +1032,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 19,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -1043,7 +1043,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 57,
+   "thoiGianMs": 54,
    "loi": null
   },
   {
@@ -1054,7 +1054,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 220,
+   "thoiGianMs": 208,
    "loi": null
   },
   {
@@ -1065,7 +1065,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 177,
+   "thoiGianMs": 158,
    "loi": null
   },
   {
@@ -1076,7 +1076,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 135,
+   "thoiGianMs": 154,
    "loi": null
   },
   {
@@ -1087,7 +1087,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 181,
+   "thoiGianMs": 211,
    "loi": null
   },
   {
@@ -1098,7 +1098,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 127,
+   "thoiGianMs": 143,
    "loi": null
   },
   {
@@ -1109,7 +1109,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -1120,7 +1120,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 83,
+   "thoiGianMs": 91,
    "loi": null
   },
   {
@@ -1131,7 +1131,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 76,
+   "thoiGianMs": 86,
    "loi": null
   },
   {
@@ -1142,7 +1142,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 134,
+   "thoiGianMs": 170,
    "loi": null
   },
   {
@@ -1153,7 +1153,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 5,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -1164,7 +1164,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 154,
+   "thoiGianMs": 166,
    "loi": null
   },
   {
@@ -1175,7 +1175,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 213,
+   "thoiGianMs": 238,
    "loi": null
   },
   {
@@ -1186,7 +1186,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -1197,7 +1197,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 25,
    "loi": null
   },
   {
@@ -1208,7 +1208,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -1219,7 +1219,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 64,
+   "thoiGianMs": 55,
    "loi": null
   },
   {
@@ -1230,7 +1230,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 97,
+   "thoiGianMs": 78,
    "loi": null
   },
   {
@@ -1241,7 +1241,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -1252,7 +1252,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 56,
+   "thoiGianMs": 47,
    "loi": null
   },
   {
@@ -1263,7 +1263,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 27,
    "loi": null
   },
   {
@@ -1274,7 +1274,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -1285,7 +1285,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 18,
    "loi": null
   },
   {
@@ -1307,7 +1307,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -1318,7 +1318,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -1329,7 +1329,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 56,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -1340,7 +1340,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 78,
+   "thoiGianMs": 39,
    "loi": null
   },
   {
@@ -1351,7 +1351,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 38,
+   "thoiGianMs": 26,
    "loi": null
   },
   {
@@ -1362,7 +1362,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 3,
    "loi": null
   },
   {
@@ -1373,7 +1373,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 34,
+   "thoiGianMs": 33,
    "loi": null
   },
   {
@@ -1384,7 +1384,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -1395,7 +1395,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -1406,7 +1406,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -1417,7 +1417,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 45,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -1428,7 +1428,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -1439,7 +1439,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 47,
+   "thoiGianMs": 40,
    "loi": null
   },
   {
@@ -1450,7 +1450,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 30,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -1461,7 +1461,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 80,
+   "thoiGianMs": 74,
    "loi": null
   },
   {
@@ -1472,7 +1472,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -1483,7 +1483,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 18,
    "loi": null
   },
   {
@@ -1494,7 +1494,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -1505,7 +1505,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -1516,7 +1516,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -1571,7 +1571,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 226,
+   "thoiGianMs": 198,
    "loi": null
   },
   {
@@ -1582,7 +1582,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 2,
+   "thoiGianMs": 1,
    "loi": null
   },
   {
@@ -1593,7 +1593,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 70,
+   "thoiGianMs": 65,
    "loi": null
   },
   {
@@ -1604,7 +1604,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 26,
    "loi": null
   },
   {
@@ -1615,7 +1615,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 27,
+   "thoiGianMs": 25,
    "loi": null
   },
   {
@@ -1626,7 +1626,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -1637,7 +1637,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 33,
+   "thoiGianMs": 30,
    "loi": null
   },
   {
@@ -1648,7 +1648,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 217,
+   "thoiGianMs": 206,
    "loi": null
   },
   {
@@ -1659,7 +1659,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 43,
+   "thoiGianMs": 28,
    "loi": null
   },
   {
@@ -1670,7 +1670,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 20,
+   "thoiGianMs": 18,
    "loi": null
   },
   {
@@ -1681,7 +1681,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 306,
+   "thoiGianMs": 291,
    "loi": null
   },
   {
@@ -1692,7 +1692,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 60,
+   "thoiGianMs": 56,
    "loi": null
   },
   {
@@ -1703,7 +1703,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 210,
+   "thoiGianMs": 198,
    "loi": null
   },
   {
@@ -1714,7 +1714,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 28,
    "loi": null
   },
   {
@@ -1725,7 +1725,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -1736,7 +1736,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 150,
+   "thoiGianMs": 140,
    "loi": null
   },
   {
@@ -1747,7 +1747,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 7,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -1758,7 +1758,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 81,
+   "thoiGianMs": 80,
    "loi": null
   },
   {
@@ -1769,7 +1769,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 154,
+   "thoiGianMs": 157,
    "loi": null
   },
   {
@@ -1780,7 +1780,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 27,
+   "thoiGianMs": 20,
    "loi": null
   },
   {
@@ -1791,7 +1791,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 119,
+   "thoiGianMs": 117,
    "loi": null
   },
   {
@@ -1802,7 +1802,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -1813,7 +1813,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 174,
+   "thoiGianMs": 172,
    "loi": null
   },
   {
@@ -1824,7 +1824,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 32,
+   "thoiGianMs": 28,
    "loi": null
   },
   {
@@ -1835,7 +1835,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 175,
+   "thoiGianMs": 170,
    "loi": null
   },
   {
@@ -1846,7 +1846,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 110,
+   "thoiGianMs": 114,
    "loi": null
   },
   {
@@ -1857,7 +1857,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 90,
+   "thoiGianMs": 85,
    "loi": null
   },
   {
@@ -1868,7 +1868,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 284,
+   "thoiGianMs": 277,
    "loi": null
   },
   {
@@ -1879,7 +1879,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 132,
+   "thoiGianMs": 138,
    "loi": null
   },
   {
@@ -1890,7 +1890,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 140,
+   "thoiGianMs": 144,
    "loi": null
   },
   {
@@ -1901,7 +1901,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 34,
    "loi": null
   },
   {
@@ -1912,7 +1912,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 35,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -1923,7 +1923,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 319,
+   "thoiGianMs": 309,
    "loi": null
   },
   {
@@ -1934,7 +1934,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 263,
+   "thoiGianMs": 243,
    "loi": null
   },
   {
@@ -1945,7 +1945,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 271,
+   "thoiGianMs": 261,
    "loi": null
   },
   {
@@ -1956,7 +1956,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -1967,7 +1967,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 330,
+   "thoiGianMs": 311,
    "loi": null
   },
   {
@@ -1978,7 +1978,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 311,
+   "thoiGianMs": 372,
    "loi": null
   },
   {
@@ -1989,7 +1989,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 747,
+   "thoiGianMs": 746,
    "loi": null
   },
   {
@@ -2000,7 +2000,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 88,
+   "thoiGianMs": 83,
    "loi": null
   },
   {
@@ -2011,7 +2011,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 52,
+   "thoiGianMs": 41,
    "loi": null
   },
   {
@@ -2022,7 +2022,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -2033,7 +2033,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 175,
+   "thoiGianMs": 172,
    "loi": null
   },
   {
@@ -2044,7 +2044,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 236,
+   "thoiGianMs": 233,
    "loi": null
   },
   {
@@ -2055,7 +2055,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 68,
+   "thoiGianMs": 51,
    "loi": null
   },
   {
@@ -2066,7 +2066,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 30,
    "loi": null
   },
   {
@@ -2077,7 +2077,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -2088,7 +2088,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 55,
+   "thoiGianMs": 51,
    "loi": null
   },
   {
@@ -2110,7 +2110,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 86,
+   "thoiGianMs": 64,
    "loi": null
   },
   {
@@ -2121,7 +2121,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 69,
+   "thoiGianMs": 58,
    "loi": null
   },
   {
@@ -2132,7 +2132,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 26,
    "loi": null
   },
   {
@@ -2143,7 +2143,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 314,
+   "thoiGianMs": 312,
    "loi": null
   },
   {
@@ -2165,7 +2165,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 138,
+   "thoiGianMs": 132,
    "loi": null
   },
   {
@@ -2176,7 +2176,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 47,
+   "thoiGianMs": 46,
    "loi": null
   },
   {
@@ -2187,7 +2187,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 27,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -2198,7 +2198,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 26,
    "loi": null
   },
   {
@@ -2209,7 +2209,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -2220,7 +2220,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -2231,7 +2231,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 91,
+   "thoiGianMs": 84,
    "loi": null
   },
   {
@@ -2242,7 +2242,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 25,
+   "thoiGianMs": 18,
    "loi": null
   },
   {
@@ -2253,7 +2253,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 61,
+   "thoiGianMs": 51,
    "loi": null
   },
   {
@@ -2264,7 +2264,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 33,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -2275,7 +2275,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 5,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -2286,7 +2286,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -2297,7 +2297,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 68,
+   "thoiGianMs": 63,
    "loi": null
   },
   {
@@ -2308,7 +2308,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 55,
+   "thoiGianMs": 54,
    "loi": null
   },
   {
@@ -2319,7 +2319,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -2330,7 +2330,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 61,
+   "thoiGianMs": 47,
    "loi": null
   },
   {
@@ -2341,7 +2341,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 10,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -2352,7 +2352,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 122,
+   "thoiGianMs": 111,
    "loi": null
   },
   {
@@ -2363,7 +2363,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 56,
+   "thoiGianMs": 50,
    "loi": null
   },
   {
@@ -2374,7 +2374,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 82,
+   "thoiGianMs": 72,
    "loi": null
   },
   {
@@ -2385,7 +2385,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 173,
+   "thoiGianMs": 147,
    "loi": null
   },
   {
@@ -2396,7 +2396,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 610,
+   "thoiGianMs": 613,
    "loi": null
   },
   {
@@ -2407,7 +2407,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 338,
+   "thoiGianMs": 328,
    "loi": null
   },
   {
@@ -2418,7 +2418,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 60,
+   "thoiGianMs": 59,
    "loi": null
   },
   {
@@ -2429,7 +2429,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 66,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -2440,7 +2440,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 254,
+   "thoiGianMs": 228,
    "loi": null
   },
   {
@@ -2451,7 +2451,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 82,
+   "thoiGianMs": 77,
    "loi": null
   },
   {
@@ -2462,7 +2462,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 257,
+   "thoiGianMs": 238,
    "loi": null
   },
   {
@@ -2473,7 +2473,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 22,
    "loi": null
   },
   {
@@ -2484,7 +2484,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 192,
+   "thoiGianMs": 181,
    "loi": null
   },
   {
@@ -2506,7 +2506,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 100,
+   "thoiGianMs": 85,
    "loi": null
   },
   {
@@ -2517,7 +2517,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 93,
+   "thoiGianMs": 87,
    "loi": null
   },
   {
@@ -2528,7 +2528,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -2539,7 +2539,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 48,
    "loi": null
   },
   {
@@ -2605,7 +2605,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 185,
+   "thoiGianMs": 181,
    "loi": null
   },
   {
@@ -2616,7 +2616,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 131,
+   "thoiGianMs": 120,
    "loi": null
   },
   {
@@ -2627,7 +2627,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -2638,7 +2638,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 80,
+   "thoiGianMs": 77,
    "loi": null
   },
   {
@@ -2649,7 +2649,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 42,
+   "thoiGianMs": 41,
    "loi": null
   },
   {
@@ -2660,7 +2660,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 133,
+   "thoiGianMs": 119,
    "loi": null
   },
   {
@@ -2671,7 +2671,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -2682,7 +2682,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -2693,7 +2693,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 45,
+   "thoiGianMs": 48,
    "loi": null
   },
   {
@@ -2704,7 +2704,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 71,
+   "thoiGianMs": 62,
    "loi": null
   },
   {
@@ -2715,7 +2715,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 206,
+   "thoiGianMs": 187,
    "loi": null
   },
   {
@@ -2726,7 +2726,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 119,
+   "thoiGianMs": 115,
    "loi": null
   },
   {
@@ -2737,7 +2737,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -2748,7 +2748,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 75,
+   "thoiGianMs": 61,
    "loi": null
   },
   {
@@ -2759,7 +2759,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 232,
+   "thoiGianMs": 200,
    "loi": null
   },
   {
@@ -2770,7 +2770,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 26,
    "loi": null
   },
   {
@@ -2781,7 +2781,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 41,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -2792,7 +2792,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 152,
+   "thoiGianMs": 149,
    "loi": null
   },
   {
@@ -2803,7 +2803,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 69,
+   "thoiGianMs": 62,
    "loi": null
   },
   {
@@ -2814,7 +2814,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 58,
+   "thoiGianMs": 52,
    "loi": null
   },
   {
@@ -2825,7 +2825,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 101,
+   "thoiGianMs": 84,
    "loi": null
   },
   {
@@ -2836,7 +2836,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 60,
+   "thoiGianMs": 54,
    "loi": null
   },
   {
@@ -2847,7 +2847,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 57,
+   "thoiGianMs": 51,
    "loi": null
   },
   {
@@ -2858,7 +2858,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 66,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -2869,7 +2869,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 96,
+   "thoiGianMs": 84,
    "loi": null
   },
   {
@@ -2880,7 +2880,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 554,
+   "thoiGianMs": 559,
    "loi": null
   },
   {
@@ -2891,7 +2891,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 69,
+   "thoiGianMs": 73,
    "loi": null
   },
   {
@@ -2902,7 +2902,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 191,
+   "thoiGianMs": 190,
    "loi": null
   },
   {
@@ -2913,7 +2913,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 106,
+   "thoiGianMs": 101,
    "loi": null
   },
   {
@@ -2924,7 +2924,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 108,
+   "thoiGianMs": 112,
    "loi": null
   },
   {
@@ -2935,7 +2935,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 35,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -2946,7 +2946,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -2957,7 +2957,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 71,
+   "thoiGianMs": 69,
    "loi": null
   },
   {
@@ -2968,7 +2968,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 236,
+   "thoiGianMs": 239,
    "loi": null
   },
   {
@@ -2979,7 +2979,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 44,
    "loi": null
   },
   {
@@ -2990,7 +2990,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 120,
+   "thoiGianMs": 116,
    "loi": null
   },
   {
@@ -3001,7 +3001,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 85,
+   "thoiGianMs": 83,
    "loi": null
   },
   {
@@ -3012,7 +3012,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -3023,7 +3023,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -3034,7 +3034,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 58,
+   "thoiGianMs": 53,
    "loi": null
   },
   {
@@ -3045,7 +3045,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 42,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -3056,7 +3056,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 33,
+   "thoiGianMs": 36,
    "loi": null
   },
   {
@@ -3067,7 +3067,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 22,
    "loi": null
   },
   {
@@ -3078,7 +3078,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 93,
+   "thoiGianMs": 84,
    "loi": null
   },
   {
@@ -3089,7 +3089,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 20,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -3100,7 +3100,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 66,
+   "thoiGianMs": 58,
    "loi": null
   },
   {
@@ -3111,7 +3111,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 557,
+   "thoiGianMs": 566,
    "loi": null
   },
   {
@@ -3122,7 +3122,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 544,
+   "thoiGianMs": 552,
    "loi": null
   },
   {
@@ -3133,7 +3133,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 49,
    "loi": null
   },
   {
@@ -3144,7 +3144,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 98,
+   "thoiGianMs": 78,
    "loi": null
   },
   {
@@ -3155,7 +3155,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -3166,7 +3166,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 35,
+   "thoiGianMs": 30,
    "loi": null
   },
   {
@@ -3177,7 +3177,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 68,
+   "thoiGianMs": 67,
    "loi": null
   },
   {
@@ -3188,7 +3188,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 191,
+   "thoiGianMs": 181,
    "loi": null
   },
   {
@@ -3199,7 +3199,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -3210,7 +3210,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -3221,7 +3221,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -3232,7 +3232,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 41,
+   "thoiGianMs": 35,
    "loi": null
   },
   {
@@ -3243,7 +3243,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 67,
+   "thoiGianMs": 77,
    "loi": null
   },
   {
@@ -3254,7 +3254,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 85,
+   "thoiGianMs": 82,
    "loi": null
   },
   {
@@ -3265,7 +3265,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 68,
+   "thoiGianMs": 61,
    "loi": null
   },
   {
@@ -3276,7 +3276,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 65,
+   "thoiGianMs": 43,
    "loi": null
   },
   {
@@ -3287,7 +3287,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 94,
+   "thoiGianMs": 90,
    "loi": null
   },
   {
@@ -3298,7 +3298,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 107,
+   "thoiGianMs": 101,
    "loi": null
   },
   {
@@ -3309,7 +3309,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 36,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -3320,7 +3320,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 41,
+   "thoiGianMs": 38,
    "loi": null
   },
   {
@@ -3331,7 +3331,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 72,
+   "thoiGianMs": 70,
    "loi": null
   },
   {
@@ -3342,7 +3342,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -3353,7 +3353,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -3364,7 +3364,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 41,
+   "thoiGianMs": 36,
    "loi": null
   },
   {
@@ -3375,7 +3375,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 27,
    "loi": null
   },
   {
@@ -3386,7 +3386,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -3397,7 +3397,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -3408,7 +3408,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 53,
+   "thoiGianMs": 45,
    "loi": null
   },
   {
@@ -3419,7 +3419,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -3430,7 +3430,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 7,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -3441,7 +3441,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 46,
+   "thoiGianMs": 40,
    "loi": null
   },
   {
@@ -3452,7 +3452,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 116,
+   "thoiGianMs": 83,
    "loi": null
   },
   {
@@ -3463,7 +3463,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 40,
+   "thoiGianMs": 39,
    "loi": null
   },
   {
@@ -3474,7 +3474,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -3485,7 +3485,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -3496,7 +3496,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 25,
    "loi": null
   },
   {
@@ -3507,7 +3507,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 36,
+   "thoiGianMs": 28,
    "loi": null
   },
   {
@@ -3518,7 +3518,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 100,
+   "thoiGianMs": 87,
    "loi": null
   },
   {
@@ -3584,7 +3584,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -3617,7 +3617,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -3628,7 +3628,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 3,
+   "thoiGianMs": 2,
    "loi": null
   },
   {
@@ -3639,7 +3639,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -3650,7 +3650,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 3,
+   "thoiGianMs": 1,
    "loi": null
   },
   {
@@ -3661,7 +3661,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 334,
+   "thoiGianMs": 332,
    "loi": null
   }
  ]

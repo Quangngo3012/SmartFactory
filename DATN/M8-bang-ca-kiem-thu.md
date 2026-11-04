@@ -1,6 +1,6 @@
 # M8 — Bảng ca kiểm thử (sinh tự động)
 
-> Sinh bởi `DATN/kiem-thu/bang-ca-kiem-thu.mjs` từ kết quả chạy lúc **2026-11-04 03:28:25 (UTC)**,
+> Sinh bởi `DATN/kiem-thu/bang-ca-kiem-thu.mjs` từ kết quả chạy lúc **2026-11-04 04:26:17 (UTC)**,
 > Node v24.15.0, CSDL `QLSX_XuongGT_Test` tạo mới từ `schema.sql` + dữ liệu mẫu. **Không sửa tay** — chạy lại:
 > `cd backend && npm run test:baocao`.
 
@@ -14,7 +14,7 @@
 
 - **K1** (mỗi AC có ít nhất một ca kiểm thử tự động và đạt): **140/140** AC — 140 AC có ca, 0 AC chưa có ca.
 - **K5** (CSDL tự chặn dữ liệu sai nghiệp vụ): **52/52** ca.
-- Tổng thời gian chạy các ca API: 24.1 giây (chạy tuần tự, một CSDL thật).
+- Tổng thời gian chạy các ca API: 22.0 giây (chạy tuần tự, một CSDL thật).
 
 ### 1.1. Theo tác nhân
 
@@ -32,26 +32,26 @@
 
 | File | Số ca | Đạt | Thời gian (giây) |
 |---|---:|---:|---:|
-| `baoMat.test.js` | 4 | 4 | 0.3 |
-| `k7.maTranPhanQuyen.test.js` | 68 | 68 | 1.9 |
+| `baoMat.test.js` | 4 | 4 | 0.2 |
+| `k7.maTranPhanQuyen.test.js` | 68 | 68 | 1.0 |
 | `loi.test.js` | 6 | 6 | 0.0 |
-| `mod1.gioiHanDangNhap.test.js` | 1 | 1 | 0.3 |
+| `mod1.gioiHanDangNhap.test.js` | 1 | 1 | 0.1 |
 | `mod1.xacThuc.test.js` | 29 | 29 | 3.1 |
-| `mod2.danhMuc.test.js` | 16 | 16 | 0.6 |
-| `mod2.hangHoa.test.js` | 20 | 20 | 0.6 |
-| `mod3.bom.test.js` | 8 | 8 | 0.5 |
-| `mod3.keHoach.test.js` | 19 | 19 | 2.2 |
+| `mod2.danhMuc.test.js` | 16 | 16 | 0.4 |
+| `mod2.hangHoa.test.js` | 20 | 20 | 0.5 |
+| `mod3.bom.test.js` | 8 | 8 | 0.4 |
+| `mod3.keHoach.test.js` | 19 | 19 | 2.1 |
 | `mod4.hangTraLai.test.js` | 10 | 10 | 2.5 |
-| `mod4.lenhSanXuat.test.js` | 16 | 16 | 1.7 |
-| `mod4.qaqc.test.js` | 21 | 21 | 1.6 |
-| `mod4.suaLenh.test.js` | 7 | 7 | 1.1 |
+| `mod4.lenhSanXuat.test.js` | 16 | 16 | 1.6 |
+| `mod4.qaqc.test.js` | 21 | 21 | 1.5 |
+| `mod4.suaLenh.test.js` | 7 | 7 | 1.0 |
 | `mod4.suaXoaQC.test.js` | 6 | 6 | 0.5 |
 | `mod5.giaVon.test.js` | 5 | 5 | 0.0 |
 | `mod5.huyPhieuKho.test.js` | 8 | 8 | 0.6 |
-| `mod5.phieuDeNghi.test.js` | 27 | 27 | 2.9 |
-| `mod5.phieuNhapXuat.test.js` | 17 | 17 | 1.9 |
+| `mod5.phieuDeNghi.test.js` | 27 | 27 | 2.8 |
+| `mod5.phieuNhapXuat.test.js` | 17 | 17 | 1.8 |
 | `mod5.toTruong.test.js` | 10 | 10 | 0.6 |
-| `mod5.xoaPhieuDeNghi.test.js` | 6 | 6 | 0.4 |
+| `mod5.xoaPhieuDeNghi.test.js` | 6 | 6 | 0.3 |
 | `mod6.baoCao.test.js` | 10 | 10 | 0.3 |
 | `mod6.tienDoTo.test.js` | 5 | 5 | 0.1 |
 | `nen.test.js` | 14 | 14 | 0.5 |

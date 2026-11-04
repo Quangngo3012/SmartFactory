@@ -9,9 +9,10 @@
 //    chưa tính thời gian trình duyệt vẽ bảng.
 // 3. Ghi DATN/kiem-thu/ket-qua-hieu-nang.json + DATN/M8-do-hieu-nang.md.
 //
-// Vì sao không dùng supertest như các file *.test.js: khách và máy chủ chung MỘT tiến trình, sau vài nghìn request
-// node trên Windows thỉnh thoảng sập ở tầng native (mã 0xC0000409, không kịp in lỗi). Backend chạy riêng thì không
-// (đã thử 8.000 request liên tục) — và tách riêng cũng đúng với cách hệ thống chạy thật.
+// Vì sao không dùng supertest như các file *.test.js: khách và máy chủ chung MỘT tiến trình, supertest mặc định mở – đóng
+// một kết nối TCP mỗi request → node trên Windows sập ở tầng native (mã 0xC0000409, không kịp in lỗi). Nguyên nhân + cách
+// sửa cho bộ kiểm thử: M8 mục 7.1 (tests/helpers/api.js giữ 1 kết nối). Ở đây vẫn để backend chạy riêng vì đúng với cách
+// hệ thống chạy thật khi triển khai.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

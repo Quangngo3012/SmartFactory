@@ -1,11 +1,13 @@
 // M8 · Rà soát bảo mật — chèn SQL, token giả, tiêu đề HTTP. (Phân quyền từng route: k7.maTranPhanQuyen.test.js;
 // CORS: nen.test.js; giới hạn đăng nhập: mod1.gioiHanDangNhap.test.js; không lộ lỗi gốc: loi.test.js.)
-import { describe, it, before } from 'node:test';
+import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import { api, auth, dangNhap, TK } from './helpers/api.js';
+
+after(() => sequelize.close()); // như mọi file khác — thiếu thì tiến trình chờ kết nối CSDL tự hết hạn (~10 s) mới thoát
 
 const demBang = async () => (await sequelize.query(
   `SELECT (SELECT COUNT(*) FROM sys.tables) AS soBang, (SELECT COUNT(*) FROM dbo.HangHoa) AS hangHoa,
