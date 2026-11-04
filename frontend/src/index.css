@@ -251,6 +251,20 @@ body {
   transition: all 0.2s ease;
   border: 1px solid transparent;
   font-size: 0.875rem;
+  /* Mặc định nút phụ nền tối — thiếu 2 dòng này thì nút chỉ có lớp "btn" hiện thành nút xám của trình duyệt */
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+/* Dùng chung (trước đây chỉ khai báo trong vài trang → trang Sản xuất hiện tab xám) */
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
 }
 
 .btn-primary {
@@ -278,8 +292,9 @@ body {
   cursor: not-allowed;
 }
 
-/* Form Styling */
-.form-input {
+/* Form Styling — .input-field là tên cũ (form hàng hoá, BOM, thẻ kho) trước đây không được khai báo → ô trắng viền đen */
+.form-input,
+.input-field {
   width: 100%;
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid var(--glass-border);
@@ -290,7 +305,8 @@ body {
   transition: all 0.2s ease;
 }
 
-.form-input:focus {
+.form-input:focus,
+.input-field:focus {
   border-color: var(--accent-primary);
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }

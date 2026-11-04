@@ -12,6 +12,7 @@
     "test:baocao": "node ../DATN/kiem-thu/bang-ca-kiem-thu.mjs --chay",
     "pretest:hieunang": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_HieuNang_Test -TaoLai schema.sql bom_mrp.sql sample_data.sql",
     "test:hieunang": "node --import ./tests/hieuNang/moiTruong.js tests/hieuNang/doHieuNang.js",
+    "chup:anh": "node ../DATN/kiem-thu/chup-giao-dien.mjs",
     "db:test": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test -TaoLai schema.sql bom_mrp.sql sample_data.sql sample_data.sql",
     "db:demo": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT -TaoLai -ChacChan schema.sql bom_mrp.sql sample_data.sql",
     "db:kiemthu": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test test_schema.sql",

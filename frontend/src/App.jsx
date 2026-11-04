@@ -72,9 +72,13 @@ const App = () => {
                 <Route path="qaqc" element={<QAQCPage />} />
               </Route>
               
+              {/* Thủ kho quản lý đối tác (M0 4.1 P08) — trang tự ẩn phần chỉ Quản trị được làm */}
+              <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'THU_KHO']} />}>
+                <Route path="catalog" element={<CatalogPage />} />
+              </Route>
+
               <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
                 <Route path="users" element={<UsersPage />} />
-                <Route path="catalog" element={<CatalogPage />} />
                 <Route path="settings" element={<SettingsPage />} />
               </Route>
 

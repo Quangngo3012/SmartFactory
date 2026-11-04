@@ -217,7 +217,7 @@ const UsersPage = () => {
               <ChonTo dsTo={dsTo} value={formData.toSanXuatId} onChange={v => setFormData({ ...formData, toSanXuatId: v })} />
             )}
             <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-              <button type="submit" className="btn" style={{ width: '100%', padding: '0.75rem' }}>Tạo tài khoản</button>
+              <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.75rem', justifyContent: 'center' }}>Tạo tài khoản</button>
             </div>
           </form>
         </div>
@@ -331,7 +331,7 @@ const UsersPage = () => {
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
                 <button type="button" className="btn" onClick={() => setEditForm(null)} style={{ background: 'rgba(255,255,255,0.1)' }}>Huỷ</button>
-                <button type="submit" className="btn">Lưu thay đổi</button>
+                <button type="submit" className="btn btn-primary">Lưu thay đổi</button>
               </div>
             </form>
           </div>

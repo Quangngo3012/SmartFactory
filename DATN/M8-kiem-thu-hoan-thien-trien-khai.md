@@ -2,7 +2,8 @@
 
 > **Trạng thái (03/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **302/302** · AC **124/124** · ràng buộc CSDL **47/47** ·
 > phân quyền 62 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
-> hướng dẫn cài đặt đã chạy lại từng bước · `npm audit fix` đã chạy và kiểm lại (mục 2.2). **Còn lại:** rà giao diện theo 4 luồng B4 + chụp ảnh (mục 4).
+> hướng dẫn cài đặt đã chạy lại từng bước · `npm audit fix` đã chạy và kiểm lại (mục 2.2) ·
+> rà 4 luồng B4 trên giao diện: **37 ảnh chụp tự động**, tìm và sửa **4 lỗi giao diện** mà test API không bắt được (mục 4).
 >
 > Kết quả chi tiết **sinh tự động** từ lần chạy thật, không gõ tay:
 > [`M8-bang-ca-kiem-thu.md`](M8-bang-ca-kiem-thu.md) (từng AC / từng ca) · [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md) (K6) ·
@@ -207,6 +208,7 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 | `npm test` · `npm run db:kiemthu` | Toàn bộ ca API · ràng buộc CSDL |
 | `npm run test:baocao` *(mới)* | Như `npm test` + sinh `M8-bang-ca-kiem-thu.md` |
 | `npm run test:hieunang` *(mới)* | Sinh dữ liệu cỡ thật + đo → `M8-do-hieu-nang.md` |
+| `npm run chup:anh` *(mới)* | Đi lại 4 luồng B4 trên Edge headless, CSDL riêng → 37 ảnh `anh-giao-dien/` + `README.md` |
 
 Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổng 5175 (thêm `preview` vào `vite.config.js` cho khớp CORS).
 
@@ -215,17 +217,36 @@ Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổ
 (máy mới thì chạy `npm run db:login` như hướng dẫn mục 4). Các trang sửa ở M8 (Cài đặt → Thông tin hệ thống, Phiếu đề nghị, QC)
 đã mở lại trên trình duyệt: hiển thị đúng, không có lỗi console.
 
-## 4. Rà soát giao diện theo luồng B4 + ảnh chụp ⏳
+## 4. Rà soát giao diện theo luồng B4 + ảnh chụp
 
-Đi lại trên trình duyệt 4 luồng của B4 bằng đúng tài khoản demo, chụp ảnh lưu `DATN/anh-giao-dien/` (đánh số theo thứ tự):
+**37 ảnh, chụp tự động** — [`anh-giao-dien/README.md`](anh-giao-dien/README.md) (ảnh + chú thích theo từng luồng). Chạy lại: `npm run chup:anh`.
 
-| Luồng | Màn hình cần chụp |
-|---|---|
-| UF1a Đăng nhập | Trang đăng nhập · báo sai mật khẩu · menu theo từng vai trò (5 ảnh) |
-| UF1b Phiên làm việc | Đổi mật khẩu · tài khoản bị khoá giữa phiên → về trang đăng nhập |
-| UF2 Kế hoạch + bóc tách | Lập kế hoạch → bảng bóc tách (cần mua thêm) → gửi duyệt → Quản trị duyệt |
-| UF3 Nghiệm thu QC | Phát lệnh → cập nhật tiến độ (Chờ QC) → phiếu QC đầu ra → lệnh Hoàn thành |
-| Bổ sung (M2–M6) | Danh sách tài khoản + form sửa · BOM đa cấp · phiếu đề nghị + phiếu in A4 · tồn kho / thẻ kho / báo cáo NXT · trang chủ · tiến độ tổ |
+`DATN/kiem-thu/chup-giao-dien.mjs` dựng môi trường **riêng** (CSDL `QLSX_XuongGT_Anh_Test` tạo lại từ dữ liệu mẫu, backend :5098,
+frontend :5176 — không đụng CSDL demo), mở **Edge có sẵn trên Windows ở chế độ headless** và điều khiển qua Chrome DevTools Protocol
+bằng WebSocket có sẵn của Node — không cài thêm gói, ảnh luôn đúng 1600×900 dù cửa sổ nào đang mở. Kịch bản
+(`chup-giao-dien.kichban.mjs`) thao tác **như người dùng**: bấm theo chữ trên nút, nhập vào ô theo nhãn, chọn theo chữ trong ô chọn —
+nên đổi giao diện mà nhãn sai là kịch bản dừng và báo chỗ hỏng (kèm ảnh lúc hỏng). Phiếu in A4 chụp đúng phần tử xem trước bản in.
+Lần chạy cuối: **0 lỗi console**.
+
+| Luồng | Ảnh | Điều kiểm được trên giao diện |
+|---|---|---|
+| UF1a Đăng nhập | 01–07 | Sai mật khẩu báo câu chung (không lộ email có tồn tại); menu đúng ma trận M0 cho cả 5 vai trò — tổ trưởng chỉ 2 mục |
+| UF1b Phiên làm việc | 08–09 | Đổi mật khẩu; Quản trị khoá QC đang mở trang → thao tác kế tiếp tự về trang đăng nhập, đăng nhập lại bị từ chối |
+| UF2 Kế hoạch + bóc tách | 10–14 | Bóc tách 60 lưng ghế 135 khớp tính tay: keo cần 180 kg, kế hoạch mẫu đã giữ 408 kg (100 phôi × 4 kg × 1,02 hao hụt), tồn 500 → khả dụng 92, **mua thêm 88**; chế độ cấp 1 chỉ ra phôi; lưu → Chờ duyệt → Quản trị duyệt |
+| UF3 Nghiệm thu QC | 15–20 | Phát lệnh lấy nguyên sản phẩm của kế hoạch; làm đủ 60 → **Chờ QC** (không tự Hoàn thành); QC đạt 58 · huỷ 2 (form tự bù ô "đạt") → lệnh **tự Hoàn thành**, kế hoạch theo đó Hoàn thành (trang chủ ảnh 36) |
+| Bổ sung | 21–37 | Tài khoản + form sửa · hàng hoá · BOM 3 cấp mở rộng · thông tin hệ thống · thủ kho quản lý đối tác · phiếu đề nghị: tổ trưởng lập → thủ kho duyệt → hoàn tất sinh `PX-0001` trị giá 1.461.000 đ (= 48 × 21.000 + 420 × 150 + 60 × 6.500) · bản in A4 · tồn kho · thẻ kho Mouse 8ly 100 → −48 → 52 · báo cáo NXT · trang chủ · tiến độ tổ |
+
+**Lỗi giao diện phát hiện khi rà — đều thừa hưởng từ bản gốc, đã sửa** (test API không thể bắt được vì backend vẫn đúng):
+
+| # | Lỗi | Ảnh hưởng | Sửa |
+|---|---|---|---|
+| 1 | Lớp `.btn` không đặt màu nền | Nút chỉ có lớp `btn` hiện thành **nút xám mặc định của trình duyệt**: Đăng nhập, Tạo tài khoản, Lưu thay đổi, Thêm mới hàng hoá… | `index.css`: nền tối mặc định cho `.btn`; 4 nút hành động chính thêm `btn-primary` |
+| 2 | `.btn-ghost` chỉ khai báo trong `<style>` riêng của 4 trang | Trang Sản xuất dùng mà không khai báo → tab và nút lọc lệnh cũng xám | Khai báo chung trong `index.css` |
+| 3 | `.input-field` **không được khai báo ở đâu** (21 chỗ) | Form thêm / sửa hàng hoá, form BOM, ô tra thẻ kho: ô nhập trắng viền đen lạc tông | `index.css`: dùng chung style với `.form-input` |
+| 4 | Menu *Danh Mục* hiện cho Thủ kho nhưng route `/catalog` chỉ cho Quản trị | Thủ kho bấm vào ra **trang 403**, trong khi M0 4.1 P08 cho thủ kho thêm / sửa đối tác (backend đã cho) | `App.jsx` mở route cho Thủ kho; `CatalogPage` ẩn tab Tổ (P06) và nút xoá đối tác (P09) với Thủ kho — backend vẫn chặn hai việc đó (K7) |
+
+Lỗi 4 cho thấy giới hạn của K7: test đọc ma trận M0 nhưng chỉ đối chiếu **backend**; định tuyến frontend khai báo riêng ở `App.jsx` /
+`Sidebar.jsx` nên lệch được mà không ca nào đỏ. Hướng làm tiếp: sinh danh sách vai trò của menu và route frontend từ cùng bảng M0.
 
 ## 5. Giải thích để phản biện
 
@@ -244,10 +265,13 @@ Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổ
    công cụ lint, chưa có bản vá, không nằm trong bản build.
 7. **Vì sao còn 73 lỗi lint?** — Đều là kiểu viết thừa hưởng từ bản gốc, không gây lỗi chạy (mục 2.3). Lỗi có thể ảnh hưởng người dùng đã sửa;
    sửa hàng loạt 73 chỗ ở 15 trang có rủi ro làm hỏng giao diện đã kiểm thử, không đáng ở giai đoạn này.
+8. **Đã có 302 ca kiểm thử, sao vẫn phải rà giao diện bằng tay?** — Ca kiểm thử gọi thẳng API, không nhìn thấy giao diện. Khi rà 4 luồng
+   đã tìm ra 4 lỗi mà mọi ca đều xanh (mục 4): 3 lỗi CSS làm nút / ô nhập hiện kiểu mặc định của trình duyệt và 1 lỗi route frontend
+   chặn Thủ kho khỏi trang đối tác dù backend cho phép. Kịch bản chụp ảnh giữ lại được, nên lần sau chạy một lệnh là đi lại cả 4 luồng.
 
 ## 6. Nội dung cho báo cáo
 - [x] Bảng ca kiểm thử + kết quả (`M8-bang-ca-kiem-thu.md`)
 - [x] Kết quả đo theo chỉ số K1–K7 (mục 1.2) + đo hiệu năng (`M8-do-hieu-nang.md`)
 - [x] Rà soát bảo mật (mục 2.1–2.2)
 - [x] Hướng dẫn cài đặt & cấu hình (`HUONG-DAN-CAI-DAT.md`)
-- [ ] Ảnh chụp màn hình các chức năng (mục 4)
+- [x] Ảnh chụp màn hình các chức năng — 37 ảnh theo 4 luồng B4 (`anh-giao-dien/README.md`, mục 4)

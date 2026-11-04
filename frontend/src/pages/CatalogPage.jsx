@@ -19,6 +19,8 @@ const CatalogPage = () => {
   const [tsForm, setTsForm] = useState({ id: '', maTo: '', tenTo: '', moTa: '', trangThai: true });
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+  // Thủ kho chỉ thêm / sửa đối tác (M0 4.1 P08); xoá đối tác (P09) và danh mục tổ (P06) là của Quản trị
+  const laQuanTri = userInfo?.vaiTro === 'ADMIN';
 
   useEffect(() => {
     fetchCatalogs();
@@ -133,12 +135,14 @@ const CatalogPage = () => {
           >
             <Users size={18} style={{ marginRight: '0.5rem' }} /> Đối Tác (NCC/Đại lý)
           </button>
-          <button 
-            className={`btn ${activeTab === 'TOSANXUAT' ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setActiveTab('TOSANXUAT')}
-          >
-            <Briefcase size={18} style={{ marginRight: '0.5rem' }} /> Tổ Sản Xuất
-          </button>
+          {laQuanTri && (
+            <button
+              className={`btn ${activeTab === 'TOSANXUAT' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => setActiveTab('TOSANXUAT')}
+            >
+              <Briefcase size={18} style={{ marginRight: '0.5rem' }} /> Tổ Sản Xuất
+            </button>
+          )}
         </div>
       </div>
 
@@ -191,7 +195,7 @@ const CatalogPage = () => {
                   <td style={{ padding: '1rem' }}><TrangThai dangDung={item.trangThai} /></td>
                   <td style={{ padding: '1rem', textAlign: 'right' }}>
                     <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
-                    <button onClick={() => handleDelete(item.id, 'DOITAC')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>
+                    {laQuanTri && <button onClick={() => handleDelete(item.id, 'DOITAC')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>}
                   </td>
                 </tr>
               ))}

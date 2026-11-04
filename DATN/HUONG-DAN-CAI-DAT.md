@@ -82,6 +82,7 @@ Hai lệnh sinh tài liệu kiểm thử cho báo cáo (không bắt buộc):
 |---|---|---|
 | `npm run test:baocao` | `DATN/M8-bang-ca-kiem-thu.md` — bảng ca kiểm thử theo từng AC + ràng buộc CSDL | ~1 phút |
 | `npm run test:hieunang` | `DATN/M8-do-hieu-nang.md` — đo hiệu năng trên CSDL riêng `QLSX_XuongGT_HieuNang_Test` cỡ dữ liệu thật | vài phút |
+| `npm run chup:anh` | `DATN/anh-giao-dien/` — đi lại 4 luồng B4, 37 ảnh + `README.md` (cần Microsoft Edge — có sẵn trên Windows 10/11; dùng cổng 5098, 5176, 9233) | ~2 phút |
 
 Kiểm thử **không bao giờ** chạy trên CSDL chính: `config/db.js` từ chối mọi tên CSDL không kết thúc bằng `_Test`.
 

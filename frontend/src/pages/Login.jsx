@@ -64,7 +64,7 @@ const Login = () => {
             />
           </div>
           
-          <button type="submit" className="btn" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', marginBottom: '1.5rem' }}>
+          <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '0.875rem', fontSize: '1rem', marginBottom: '1.5rem', justifyContent: 'center' }}>
             Đăng nhập
           </button>
         </form>

@@ -96,7 +96,8 @@
 - [x] Hoàn thiện: lint 91 → 73 lỗi (sửa 18 lỗi ảnh hưởng người dùng), `npm audit` đã đánh giá từng gói
 - [x] `npm audit fix` (không --force, 03/11): backend 9 → 2, frontend 17 → 6 (còn lại: `uuid` đòi hạ Sequelize 3.x; `minimatch` trong eslint chưa có bản vá) — chạy lại 302/302 · 124/124 · 47/47 · build · đo hiệu năng
 - [x] Đóng gói + hướng dẫn cài đặt: `HUONG-DAN-CAI-DAT.md`, README gốc, `npm run db:demo`, `vite preview` cổng 5175
-- [ ] Rà giao diện theo 4 luồng B4 + chụp ảnh (`DATN/anh-giao-dien/`)
+- [x] Rà giao diện theo 4 luồng B4 + chụp ảnh (03/11): `npm run chup:anh` → **37 ảnh** `DATN/anh-giao-dien/` + `README.md` (Edge headless qua CDP, CSDL riêng `QLSX_XuongGT_Anh_Test`, 0 lỗi console)
+- [x] Sửa 4 lỗi giao diện tìm ra khi rà (thừa hưởng bản gốc): `.btn` không nền → nút xám mặc định; `.btn-ghost` chỉ khai báo trong 4 trang; `.input-field` không khai báo (21 ô); menu Danh mục của Thủ kho dẫn tới 403 (mở route + ẩn tab Tổ / nút xoá)
 
 ## M9 — Báo cáo & bảo vệ
 - [ ] Viết thuyết minh (theo M0–M8)

@@ -179,7 +179,7 @@ const HangHoaPage = () => {
               <Upload size={18} /> Import Giá
             </button>
             <button
-              className="btn"
+              className="btn btn-primary"
               onClick={openAddModal}
               style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
             >
