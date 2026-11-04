@@ -15,6 +15,10 @@ const fmtSo = (n) => {
   return v.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
 };
 
+// Tìm không dấu: "lung ghe" khớp "Lưng ghế"
+const boDau = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const SO_GOI_Y = 8;
+
 const ProductionPage = () => {
   const [activeTab, setActiveTab] = useState('LIST'); // LIST, CREATE, DETAIL, LENH_SX, TONG_HOP
 
@@ -37,6 +41,8 @@ const ProductionPage = () => {
   // Lọc sản phẩm trong Form
   const [productSearchTerm, setProductSearchTerm] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState('ALL'); // ALL, THANH_PHAM, BAN_THANH_PHAM
+  const [goiYMo, setGoiYMo] = useState(false);   // danh sách gợi ý dưới ô tìm nhanh
+  const [goiYTro, setGoiYTro] = useState(0);     // dòng gợi ý đang trỏ (phím ↑ ↓)
 
   // Form Lập KHSX
   const [selectedTPs, setSelectedTPs] = useState([]);
@@ -530,6 +536,42 @@ const ProductionPage = () => {
     return <span className="badge" style={{ background: c.bg, color: c.color }}>{to?.tenTo || '-'}</span>;
   };
 
+  // Bộ lọc nhanh — dùng chung cho danh sách gợi ý và các ô chọn thành phẩm
+  const hopBoLoc = (h) => {
+    // Sản phẩm đã gán tổ khác tổ đang chọn → loại (ưu tiên lọc theo tổ)
+    if (toSanXuatId && h.toSanXuatId && String(h.toSanXuatId) !== toSanXuatId) return false;
+    if (productCategoryFilter !== 'ALL' && h.loaiHangHoa !== productCategoryFilter) return false;
+    // Khớp TỪNG TỪ, không cần liền nhau: "phoi 135" khớp "Phôi Ghế 135 mỏng"
+    const cacTu = boDau(productSearchTerm).split(/\s+/).filter(Boolean);
+    const chuoi = boDau(`${h.maHangHoa} ${h.tenHangHoa}`);
+    return cacTu.every(t => chuoi.includes(t));
+  };
+  const khopGoiY = productSearchTerm.trim() ? hangHoaList.filter(hopBoLoc) : [];
+  const goiY = khopGoiY.slice(0, SO_GOI_Y);
+
+  // Chọn gợi ý → điền vào dòng thành phẩm còn trống, hết dòng trống thì thêm dòng
+  const chonGoiY = (h) => {
+    const id = String(h.id);
+    if (selectedTPs.some(t => String(t.thanhPhamId) === id)) {   // sửa kế hoạch cũ: id dòng có thể là số
+      toast(`${h.maHangHoa} đã có trong kế hoạch — sửa số lượng ở dòng đó`);
+    } else {
+      const trong = selectedTPs.find(t => !t.thanhPhamId);
+      setSelectedTPs(trong
+        ? selectedTPs.map(t => (t.id === trong.id ? { ...t, thanhPhamId: id } : t))
+        : [...selectedTPs, { id: Date.now(), thanhPhamId: id, soLuong: 1 }]);
+    }
+    setProductSearchTerm('');
+    setGoiYMo(false);
+  };
+
+  const xuLyPhimGoiY = (e) => {
+    if (e.key === 'Escape') { setGoiYMo(false); return; }
+    if (!goiY.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setGoiYMo(true); setGoiYTro(i => (i + 1) % goiY.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setGoiYTro(i => (i - 1 + goiY.length) % goiY.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); chonGoiY(goiY[Math.min(goiYTro, goiY.length - 1)]); }
+  };
+
   return (
     <div className="animate-fade-in">
       <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
@@ -835,33 +877,55 @@ const ProductionPage = () => {
               </div>
               <div style={{ position: 'relative' }}>
                 <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
-                <input 
-                  type="text" 
-                  className="form-input" 
-                  placeholder="Gõ mã hoặc tên để lọc danh sách dưới..." 
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Gõ mã hoặc tên (không dấu cũng được) — chọn gợi ý để thêm vào kế hoạch..."
                   value={productSearchTerm}
-                  onChange={(e) => setProductSearchTerm(e.target.value)}
+                  onChange={(e) => { setProductSearchTerm(e.target.value); setGoiYMo(true); setGoiYTro(0); }}
+                  onFocus={() => setGoiYMo(true)}
+                  onBlur={() => setGoiYMo(false)}
+                  onKeyDown={xuLyPhimGoiY}
+                  role="combobox"
+                  aria-expanded={goiYMo && !!productSearchTerm.trim()}
                   style={{ paddingLeft: '2.25rem', fontSize: '0.85rem', height: '36px' }}
                 />
+                {goiYMo && productSearchTerm.trim() && (
+                  <div role="listbox" style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, right: 0, zIndex: 50, maxHeight: '300px', overflowY: 'auto', background: 'var(--bg-secondary)', border: '1px solid var(--glass-border)', borderRadius: '8px', boxShadow: '0 8px 24px rgba(0,0,0,0.45)' }}>
+                    {goiY.length === 0 ? (
+                      <div style={{ padding: '0.65rem 0.85rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                        Không có mã nào khớp{toSanXuatId ? ' trong tổ đã chọn' : ''}{productCategoryFilter !== 'ALL' ? ' với loại đang lọc' : ''} — chỉ hiện mã đã có BOM
+                      </div>
+                    ) : goiY.map((h, i) => {
+                      const daChon = selectedTPs.some(t => String(t.thanhPhamId) === String(h.id));
+                      const laTP = h.loaiHangHoa === 'THANH_PHAM';
+                      return (
+                        <div key={h.id} role="option" aria-selected={i === goiYTro}
+                          onMouseDown={(e) => { e.preventDefault(); chonGoiY(h); }}   // mousedown: chạy trước khi ô tìm mất focus
+                          onMouseEnter={() => setGoiYTro(i)}
+                          style={{ padding: '0.5rem 0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.6rem', borderBottom: '1px solid rgba(255,255,255,0.04)', background: i === goiYTro ? 'rgba(59,130,246,0.15)' : 'transparent', opacity: daChon ? 0.55 : 1 }}>
+                          <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.05rem 0.35rem', borderRadius: '4px', color: laTP ? '#3b82f6' : '#f59e0b', background: laTP ? 'rgba(59,130,246,0.15)' : 'rgba(245,158,11,0.15)' }}>{laTP ? 'TP' : 'BTP'}</span>
+                          <span style={{ fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{h.maHangHoa}</span>
+                          <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.tenHangHoa}</span>
+                          {daChon
+                            ? <span style={{ fontSize: '0.72rem', color: '#10b981', whiteSpace: 'nowrap' }}>✓ đã chọn</span>
+                            : h.toSanXuat && <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{h.toSanXuat.tenTo}</span>}
+                        </div>
+                      );
+                    })}
+                    {khopGoiY.length > SO_GOI_Y && (
+                      <div style={{ padding: '0.45rem 0.85rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                        … còn {khopGoiY.length - SO_GOI_Y} mã nữa — gõ thêm để thu hẹp
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
             {selectedTPs.map((row, index) => {
-              const filteredOptions = hangHoaList.filter(h => {
-                // 1. Lọc theo Tổ sản xuất đã chọn (ƯU TIÊN)
-                // Nếu sản phẩm đã được gán tổ, và tổ đó khác tổ đang chọn -> loại
-                if (toSanXuatId && h.toSanXuatId && String(h.toSanXuatId) !== toSanXuatId) return false;
-
-                // 2. Lọc theo Phân loại (TP/BTP)
-                if (productCategoryFilter !== 'ALL' && h.loaiHangHoa !== productCategoryFilter) return false;
-
-                // 3. Lọc theo Từ khóa
-                if (productSearchTerm) {
-                  const kw = productSearchTerm.toLowerCase();
-                  return h.maHangHoa?.toLowerCase().includes(kw) || h.tenHangHoa?.toLowerCase().includes(kw);
-                }
-                return true;
-              });
+              // Luôn giữ mã dòng này đang chọn trong danh sách, kể cả khi nó không khớp từ khoá đang gõ
+              const filteredOptions = hangHoaList.filter(h => hopBoLoc(h) || String(h.id) === String(row.thanhPhamId));
 
               return (
                 <div key={row.id} style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', alignItems: 'center' }}>

@@ -1,6 +1,6 @@
 # Ảnh giao diện — QLSX Xưởng GT (bản SQL Server)
 
-> Sinh bởi `DATN/kiem-thu/chup-giao-dien.mjs` lúc **2026-11-04 02:36:55 (UTC)** — **không chụp tay**.
+> Sinh bởi `DATN/kiem-thu/chup-giao-dien.mjs` lúc **2026-11-04 02:52:15 (UTC)** — **không chụp tay**.
 > Chạy lại: `npm run chup:anh` trong `backend` (CSDL riêng `QLSX_XuongGT_Anh_Test` tạo lại từ dữ liệu mẫu, Edge headless 1600×900).
 > Kịch bản: `DATN/kiem-thu/chup-giao-dien.kichban.mjs` — thao tác như người dùng (bấm theo chữ trên nút, nhập vào ô theo nhãn).
 
