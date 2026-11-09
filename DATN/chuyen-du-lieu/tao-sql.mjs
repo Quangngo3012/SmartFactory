@@ -4,8 +4,15 @@
    Chạy:  node DATN/chuyen-du-lieu/tao-sql.mjs        (chỉ sinh file + in báo cáo, KHÔNG đụng CSDL)
    Nạp:   cd backend && npm run db:demo:that          (sinh lại file rồi tạo lại CSDL QLSX_XuongGT từ đầu)
 
-   Phạm vi (SV chốt 04/11/2026): danh mục + BOM. KHÔNG chuyển người dùng (giữ 5 tài khoản demo),
-   tồn kho, chứng từ → CSDL sau khi nạp chưa có tồn, bóc tách kế hoạch sẽ báo thiếu toàn bộ.
+   Phạm vi (SV chốt 04/11 + 09/11/2026): danh mục + BOM + tồn kho hiện tại. KHÔNG chuyển người dùng
+   (giữ 5 tài khoản demo), chứng từ, thẻ kho cũ.
+
+   Tồn kho: ghi thành MỘT phiếu NHAP_KHAC "tồn đầu kỳ" — TonKho, phiếu và TheKho khớp nhau, nên thẻ kho và
+   báo cáo Nhập–Xuất–Tồn có điểm xuất phát, mã phiếu sau đó nối tiếp (sp_DongBoSequence). Quy tắc riêng:
+   - Dòng tồn = 0 vẫn giữ trong TonKho (khớp danh sách app thật) nhưng không sinh phiếu / thẻ kho (CHECK > 0).
+   - Bản trùng mã đã bỏ mà có tồn: bằng đúng tồn của bản giữ lại → coi là nhập trùng, KHÔNG cộng dồn;
+       khác nhau → lỗi nặng (không đoán được số đúng).
+   - Có tồn CÁCH LY → lỗi nặng: ô này phải đi cùng phiếu trả lại + QC, chưa chuyển được.
 
    Quy tắc chuyển (lỗi nặng → dừng, thoát mã 1, không sinh file):
    - Bỏ rác kiểm thử: mã bắt đầu "UAT" (script UAT của app thật tạo trên CSDL thật, không dọn) + BOM của chúng.
@@ -149,6 +156,44 @@ const duyet = (u, duong) => {
 };
 for (const u of con.keys()) if (!mau.get(u)) duyet(u, []);
 
+/* ---------- Tồn kho hiện tại ---------- */
+if (!goc.tonKho) {
+  console.error('!! Snapshot chưa có tồn kho → chạy lại: node DATN/chuyen-du-lieu/xuat-mongo.mjs');
+  process.exit(1);
+}
+const r2 = (n) => Math.round(Number(n || 0) * 100) / 100;
+const tonTheoHang = new Map(goc.tonKho.map((t) => [t.hangHoa, t]));
+const tonGiu = [];
+const tonBoQua = [];
+for (const t of goc.tonKho) {
+  const h = hangTheoMongo.get(t.hangHoa);
+  if (!h) { loiNang.push(`Tồn kho ${t._id}: hàng hoá ${t.hangHoa} không có trong danh mục`); continue; }
+  if (Number(t.soLuongCachLy || 0) > 0) loiNang.push(`${h.maHangHoa} có tồn cách ly ${t.soLuongCachLy} — chưa chuyển được (cần phiếu trả lại + QC)`);
+  if (laRacUAT(h)) { tonBoQua.push({ h, t, lyDo: 'rác UAT' }); continue; }
+  const id = idHang.get(t.hangHoa);
+  if (!id) {   // bản trùng mã đã bỏ ở trên
+    const giu = boQua.find((x) => x.bo._id === t.hangHoa).giu;
+    const tonBanGiu = Number(tonTheoHang.get(giu._id)?.soLuong || 0);
+    if (Number(t.soLuong || 0) > 0 && Number(t.soLuong) !== tonBanGiu) {
+      loiNang.push(`"${h.maHangHoa}" tồn ${t.soLuong} khác "${giu.maHangHoa}" tồn ${tonBanGiu} — không đoán được số đúng, gộp tay ở app thật`);
+    }
+    tonBoQua.push({ h, t, lyDo: `trùng mã, tồn bằng "${giu.maHangHoa}" — không cộng dồn` });
+    continue;
+  }
+  const soLuong = r4(t.soLuong);
+  if (soLuong < 0) loiNang.push(`${h.maHangHoa} tồn âm (${t.soLuong})`);
+  else if (soLuong !== Number(t.soLuong || 0)) canhBao.push(`${h.maHangHoa}: tồn làm tròn ${t.soLuong} → ${soLuong}`);
+  if (Number(t.donGiaBinhQuan || 0) < 0 || Number(t.giaTriTon || 0) < 0) loiNang.push(`${h.maHangHoa} đơn giá / giá trị tồn âm`);
+  tonGiu.push({ id, soLuong, donGia: r4(t.donGiaBinhQuan), giaTri: r2(t.giaTriTon), viTri: t.viTri || 'Kho Tổng', tao: t.createdAt, sua: t.updatedAt });
+}
+tonGiu.sort((a, b) => a.id - b.id);
+const tonDuong = tonGiu.filter((t) => t.soLuong > 0);
+const tongTon = tonGiu.reduce((s, t) => s + Math.round(t.soLuong * 10000), 0) / 10000;
+const capNhatTonCuoi = goc.tonKho.map((t) => String(t.updatedAt)).sort().at(-1);
+const NGUOI_THU_KHO = 2;   // tài khoản demo Thủ kho
+const MA_PHIEU_TON_DAU = 'PN-0001';
+const DIEN_GIAI_TON_DAU = `Tồn đầu kỳ chuyển từ hệ thống cũ (trích ${goc.thoiDiem.slice(0, 10)})`;
+
 /* ---------- Dòng INSERT ---------- */
 const dongHang = hangGiu.map((h, i) => {
   const t = timTo(h.toSanXuat);
@@ -167,6 +212,9 @@ const dongDoiTac = goc.doiTac.map((d) => `(${sqlChuoi(d.maDoiTac, 50, 'maDoiTac'
 const dongBom = bomGiu.map((x, i) => `(${i + 1}, ${x.tp}, ${sqlNgay(x.b.ngayHieuLuc)}, '${x.trangThai}', ${sqlNgay(x.b.createdAt)}, ${sqlNgay(x.b.updatedAt)})`);
 const dongBomCT = bomGiu.flatMap((x, i) => x.dong.map((d) => `(${i + 1}, ${d.vt}, ${d.soLuong}, ${d.haoHut})`));
 const ch = goc.cauHinh[0] || {};
+const dongTon = tonGiu.map((t) => `(${t.id}, ${t.soLuong}, ${t.donGia}, ${t.giaTri}, ${sqlChuoi(t.viTri, 100, 'viTri')}, ${sqlNgay(t.tao)}, ${sqlNgay(t.sua)})`);
+const dongPhieuCT = tonDuong.map((t) => `(1, ${t.id}, ${t.soLuong}, ${t.donGia})`);
+const dongTheKho = tonDuong.map((t) => `(${t.id}, 1, 'NHAP', ${t.soLuong}, 0, ${t.soLuong}, ${t.donGia}, ${r2(t.soLuong * t.donGia)}, ${sqlChuoi(DIEN_GIAI_TON_DAU)}, ${NGUOI_THU_KHO}, ${sqlNgay(goc.thoiDiem)})`);
 
 // Tổ của tài khoản tổ trưởng demo: tổ May (đúng vai trò mẫu cũ "Tổ trưởng May bọc"), không có thì tổ đang dùng đầu tiên
 const toTruong = to.find((t) => khoaSoSanh(t.maTo) === 'may') || to.find((t) => t.trangThai !== false);
@@ -180,6 +228,8 @@ for (const h of racUAT) console.log(`   bỏ "${h.maHangHoa}" ${h.tenHangHoa}  �
 for (const { bo, giu } of boQua) console.log(`   bỏ "${bo.maHangHoa}" ${bo.tenHangHoa}  — giữ "${giu.maHangHoa}" ${giu.tenHangHoa}`);
 console.log(`BOM      : ${goc.bom.length} → ${bomGiu.length}  (bỏ ${bomRacUAT.length} BOM rác UAT)   dòng vật tư ${soDongGoc} → ${dongBomCT.length}`);
 console.log(`Tổ ${to.length} · Kho ${goc.kho.length} · Đối tác ${goc.doiTac.length} · tổ trưởng demo gắn "${toTruong?.tenTo}"`);
+console.log(`Tồn kho  : ${goc.tonKho.length} → ${tonGiu.length} dòng, ${tonDuong.length} mã còn tồn, tổng ${tongTon} · có giá ${tonGiu.filter((t) => t.donGia > 0).length} mã · lần cập nhật cuối ${capNhatTonCuoi.slice(0, 10)}`);
+for (const { h, t, lyDo } of tonBoQua) console.log(`   bỏ tồn "${h.maHangHoa}" = ${t.soLuong}  — ${lyDo}`);
 for (const c of canhBao) console.log(`-- ${c}`);
 if (loiNang.length) {
   for (const l of loiNang) console.error(`!! ${l}`);
@@ -249,7 +299,19 @@ ${insert('INSERT dbo.DinhMucBOM (Id, thanhPhamId, ngayHieuLuc, trangThai, create
 SET IDENTITY_INSERT dbo.DinhMucBOM OFF;
 ${insert('INSERT dbo.DinhMucBOM_ChiTiet (bomId, vatTuId, soLuong, haoHut_PhanTram)', dongBomCT)}
 
+/* Tồn kho hiện tại — ${dongTon.length} dòng; một phiếu tồn đầu kỳ cho ${dongPhieuCT.length} mã còn tồn */
+SET IDENTITY_INSERT dbo.PhieuNhapXuat ON;
+INSERT dbo.PhieuNhapXuat (Id, maPhieu, loaiPhieu, nguoiThucHien, ngayThucHien, ghiChu) VALUES
+ (1, '${MA_PHIEU_TON_DAU}', 'NHAP_KHAC', ${NGUOI_THU_KHO}, ${sqlNgay(goc.thoiDiem)}, ${sqlChuoi(DIEN_GIAI_TON_DAU)});
+SET IDENTITY_INSERT dbo.PhieuNhapXuat OFF;
+${insert('INSERT dbo.PhieuNhapXuat_ChiTiet (phieuId, hangHoaId, soLuong, donGia)', dongPhieuCT)}
+${insert('INSERT dbo.TonKho (hangHoaId, soLuong, donGiaBinhQuan, giaTriTon, viTri, createdAt, updatedAt)', dongTon)}
+${insert('INSERT dbo.TheKho (hangHoaId, phieuId, loaiGiaoDich, soLuongGiaoDich, tonTruoc, tonSau, donGiaVon, thanhTienVon, dienGiai, nguoiThucHien, ngayGiaoDich)', dongTheKho)}
+
 COMMIT;
+GO
+
+EXEC dbo.sp_DongBoSequence;   -- phiếu nhập tiếp theo là PN-0002, không đụng ${MA_PHIEU_TON_DAU}
 GO
 
 /* Đối chiếu sau khi nạp — chay-sql.ps1 thoát mã 1 nếu soDat < tongCa */
@@ -261,9 +323,16 @@ SELECT COUNT(*) AS tongCa, SUM(dat) AS soDat FROM (VALUES
   (CASE WHEN (SELECT COUNT(*) FROM dbo.DinhMucBOM)         = ${dongBom.length}   THEN 1 ELSE 0 END),
   (CASE WHEN (SELECT COUNT(*) FROM dbo.DinhMucBOM_ChiTiet) = ${dongBomCT.length} THEN 1 ELSE 0 END),
   (CASE WHEN (SELECT COUNT(*) FROM dbo.ToSanXuat)          = ${to.length}        THEN 1 ELSE 0 END),
-  (CASE WHEN @la > 0 THEN 1 ELSE 0 END)   -- bóc tách được mọi thành phẩm có BOM, không lỗi
+  (CASE WHEN @la > 0 THEN 1 ELSE 0 END),  -- bóc tách được mọi thành phẩm có BOM, không lỗi
+  (CASE WHEN (SELECT COUNT(*) FROM dbo.TonKho) = ${dongTon.length} THEN 1 ELSE 0 END),
+  (CASE WHEN (SELECT SUM(soLuong) FROM dbo.TonKho) = ${tongTon} THEN 1 ELSE 0 END),
+  (CASE WHEN (SELECT COUNT(*) FROM dbo.PhieuNhapXuat_ChiTiet) = ${dongPhieuCT.length} THEN 1 ELSE 0 END),
+  (CASE WHEN (SELECT COUNT(*) FROM dbo.TheKho) = ${dongTheKho.length} THEN 1 ELSE 0 END),
+  -- mọi mã còn tồn đều có dòng thẻ kho đúng số, không có thẻ kho nào lệch tồn
+  (CASE WHEN NOT EXISTS (SELECT 1 FROM dbo.TonKho t LEFT JOIN dbo.TheKho k ON k.hangHoaId = t.hangHoaId
+                         WHERE (t.soLuong > 0 AND k.Id IS NULL) OR k.tonSau <> t.soLuong) THEN 1 ELSE 0 END)
 ) k(dat);
-PRINT N'Đã nạp dữ liệu thật: ${dongHang.length} hàng hoá, ${dongBom.length} BOM, ${dongBomCT.length} dòng vật tư.';
+PRINT N'Đã nạp dữ liệu thật: ${dongHang.length} hàng hoá, ${dongBom.length} BOM, ${dongBomCT.length} dòng vật tư, ${dongTon.length} dòng tồn (${dongPhieuCT.length} mã còn tồn).';
 GO
 `;
 fs.writeFileSync(RA, '﻿' + sql, 'utf8');   // BOM UTF-8: chay-sql.ps1 đọc UTF-8

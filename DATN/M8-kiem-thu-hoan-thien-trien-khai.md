@@ -213,7 +213,7 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 |---|---|
 | `npm run db:login` | Tạo `.env` + login SQL `qlsx_app` (chạy lại không đổi mật khẩu — đã kiểm: mã băm `.env` trước / sau như nhau) |
 | `npm run db:demo` *(mới)* | Xoá và tạo lại CSDL chính `QLSX_XuongGT` với dữ liệu mẫu — cài lần đầu hoặc đưa dữ liệu demo về ban đầu |
-| `npm run db:demo:that` *(04/11)* | Như `db:demo` nhưng nạp **danh mục + BOM thật** của xưởng thay dữ liệu mẫu — chỉ chạy được trên máy có snapshot (mục 8) |
+| `npm run db:demo:that` *(04/11)* | Như `db:demo` nhưng nạp **danh mục, BOM, tồn kho thật** của xưởng thay dữ liệu mẫu — chỉ chạy được trên máy có snapshot (mục 8) |
 | `npm test` · `npm run db:kiemthu` | Toàn bộ ca API · ràng buộc CSDL |
 | `npm run test:baocao` *(mới)* | Như `npm test` + sinh `M8-bang-ca-kiem-thu.md` |
 | `npm run test:hieunang` *(mới)* | Sinh dữ liệu cỡ thật + đo → `M8-do-hieu-nang.md` |
@@ -358,11 +358,11 @@ một file tự chết giữa chừng: ghi đúng mã thoát 7 và dòng stderr)
 > Lợi ích chắc chắn là CSDL thôi tự đóng / mở; tốc độ thì 2 lần đo lúc bật chênh nhau gấp đôi (theo tải máy) nên **không kết luận** nhanh hơn. Thời gian cả bộ `npm test` không đổi (đối chứng: bật 121,7 s · tắt 118–125 s) — ở đó
 > phần lớn là nạp thư viện (riêng `tedious` ~0,9 s / tiến trình). Cả bộ chậm hơn sáng 04/11 (65 s) là do môi trường máy, cùng mã nguồn.
 
-## 8. Chuyển dữ liệu thật: danh mục + BOM (04/11/2026 — SV chọn)
+## 8. Chuyển dữ liệu thật: danh mục, BOM, tồn kho (04/11 + 09/11/2026 — SV chọn)
 
 **Vì sao:** CSDL demo chỉ có dữ liệu mẫu (14 mã, 4 BOM), trong khi app thật của xưởng có 832 mã và 161 BOM. SV chọn **thay hẳn CSDL demo
-`QLSX_XuongGT`** bằng dữ liệu thật, phạm vi **danh mục + BOM**: hàng hoá, tổ, kho, đối tác, thông tin công ty, BOM. **Không** chuyển người dùng
-(giữ 5 tài khoản demo), tồn kho hay chứng từ. CSDL kiểm thử, CSDL chụp ảnh và CSDL đo hiệu năng **vẫn dùng `sample_data.sql`**, nên 333 ca
+`QLSX_XuongGT`** bằng dữ liệu thật: hàng hoá, tổ, kho, đối tác, thông tin công ty, BOM (04/11) và **tồn kho hiện tại** (09/11 — để kế hoạch báo đủ / thiếu
+sát thực tế). **Không** chuyển người dùng (giữ 5 tài khoản demo), chứng từ hay thẻ kho cũ. CSDL kiểm thử, CSDL chụp ảnh và CSDL đo hiệu năng **vẫn dùng `sample_data.sql`**, nên 333 ca
 kiểm thử và 46 ảnh không bị ảnh hưởng.
 
 **Hai bước, tách nhau có chủ ý** (`DATN/chuyen-du-lieu/`):
@@ -386,6 +386,9 @@ kiểm thử và 46 ảnh không bị ảnh hưởng.
 | Đơn vị tính viết nhiều kiểu (`Cái`, `cuộn`/`Cuộn`, `mét`/`Met`, `Lit`/`Lít`…) | Giữ nguyên; làm tròn theo ĐVT đã so sánh không phân biệt hoa thường / dấu (`fn_LamTronTheoDVT`) |
 | 75/98 thành phẩm có **mã = tên** (vd `BP01SEFY`) | Giữ nguyên — dữ liệu gốc của xưởng, để xưởng tự chuẩn hoá |
 | 1 BOM có "thành phẩm" thuộc loại `VAT_TU` | Chính là BOM rác UAT ở trên → đã bỏ |
+| **Tồn kho của mã trùng:** `GT01-70005` và `Gt01-70005` cùng tồn 142 | Coi là nhập trùng, giữ 142 — **không** cộng thành 284. Hai bản trùng mà tồn khác nhau thì dừng, không đoán |
+| 275 dòng tồn = 0 | Giữ trong `TonKho` cho khớp danh sách app thật, không sinh phiếu / thẻ kho (`CK_PNXCT_soLuong`, `CK_TheKho_khongAm` yêu cầu > 0) |
+| 13 mã ĐVT rời rạc có tồn lẻ (vd `GT05-70039` = 1,5 Cái) | Giữ nguyên số trên hệ thống cũ |
 
 **Kết quả:** 828 mã hàng (832 trên Mongo − 2 mã rác UAT − 2 bản trùng mã) · 160 BOM · 1.328 dòng vật tư (1.337 − 8 dòng gộp − 1 dòng UAT)
 · 4 tổ · 2 kho · 2 đối tác · thông tin công ty. Tổ trưởng demo gắn với *Tổ May*. BOM sâu nhất 3 cấp, không có vòng lặp.
@@ -394,6 +397,14 @@ kiểm thử và 46 ảnh không bị ảnh hưởng.
 cộng 0,5 vào một dòng BOM của phôi trong SQL: script báo **lệch 3** (ở chính phôi đó và ở thành phẩm dùng phôi, cả hai chế độ), trả lại thì về 0.
 Trên giao diện: trang BOM hiện 160 thành phẩm; bóc tách 100 *Lưng ghế 90 dày vàng* qua API mất 75 ms.
 
-**Hạn chế:** chưa có tồn kho nên mọi kế hoạch đều báo phải mua toàn bộ; muốn chuyển tồn thì ghi thành **phiếu nhập tồn đầu kỳ qua F5.0** (đúng
-một đường ghi kho — D8) và làm tròn 4 số lẻ trước khi ghi thẻ kho (DATABASE.md mục 5.2). Dữ liệu là bản chụp tại một thời điểm: app thật đổi
-BOM thì phải chạy lại bước 1.
+**Tồn kho (09/11):** 755 dòng, **480 mã còn tồn**, tổng số lượng 55.119,397. Toàn bộ ghi thành **một phiếu `NHAP_KHAC` `PN-0001` "tồn đầu kỳ"**, để
+`TonKho`, phiếu và `TheKho` khớp nhau; `sp_DongBoSequence` cho phiếu kế tiếp lấy `PN-0002`. File SQL ghi thẳng 3 bảng như `sample_data.sql` (nạp ban đầu khi CSDL
+còn trống) — **khác với SRS 0.4** vốn định ghi tồn đầu kỳ qua F5.0, nên kết quả được đối chiếu riêng như dưới đây. Tự đối chiếu sau khi nạp **10/10**; `doi-chieu.mjs` so **từng mã: lệch 0**, tổng số lượng khớp
+đúng (cố ý +1 vào một mã: báo lệch 1, trả lại về 0). Thử trên API: thẻ kho có dòng tồn đầu kỳ `0 → 2.399`, báo cáo N-X-T ra 480 mã, nhập thêm 1 đơn vị lấy
+đúng mã `PN-0002` và tồn lên 2.400 (đã nạp lại CSDL để bỏ phiếu thử). Bóc tách 100 *Lưng ghế 90 dày vàng*: 44 vật tư, 29 đủ, 15 thiếu, 59 ms.
+
+**Hạn chế (nói thẳng với hội đồng):**
+- Số tồn là số **trên hệ thống cũ**, lần cập nhật cuối **09/09/2026**, chưa kiểm kê đối chiếu với kho thực tế.
+- Chỉ **3/480 mã có giá**, tổng giá trị tồn khoảng 1 triệu đồng → **không dùng làm số giá trị tồn kho thật**; khớp tình trạng "chờ kế toán điền giá" của hệ giá thành.
+- Vì là phiếu đầu tiên, báo cáo N-X-T của kỳ chứa ngày trích hiện số này ở cột **Nhập trong kỳ**; từ kỳ sau mới nằm ở **Tồn đầu kỳ**.
+- Không có lịch sử giao dịch trước ngày trích. Dữ liệu là bản chụp tại một thời điểm: app thật đổi thì phải chạy lại bước 1.

@@ -39,7 +39,8 @@
 - [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (đã có: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
 - [x] Chuyển dữ liệu thật Mongo → SQL, phần **danh mục + BOM** (SV chọn 04/11, thay CSDL demo): `DATN/chuyen-du-lieu/` — đọc Mongo
       → snapshot (không lên git) → `npm run db:demo:that`; 828 mã · 160 BOM · 1.328 dòng; đối chiếu bóc tách 320/320 lệch 0 (M8 mục 8)
-- [ ] (Tuỳ chọn) chuyển tồn kho đầu kỳ (phiếu nhập qua F5.0) / lịch sử chứng từ
+- [x] Chuyển **tồn kho hiện tại** (SV chọn 09/11): 755 dòng, 480 mã còn tồn, một phiếu tồn đầu kỳ `PN-0001`; đối chiếu từng mã lệch 0 (M8 mục 8)
+- [ ] (Tuỳ chọn) chuyển lịch sử chứng từ / thẻ kho cũ
 
 ## M0 — Phân tích & thiết kế
 - [x] Sơ đồ use-case tổng quát + theo tác nhân (5 sơ đồ) + ma trận phân quyền

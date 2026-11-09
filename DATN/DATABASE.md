@@ -192,4 +192,5 @@ KH-DEMO-01 (đã duyệt) giữ chỗ 408 kg keo cho 100 lưng ghế 90. Lập K
 - [ ] Vẽ ERD hoàn chỉnh (SSMS Database Diagram hoặc draw.io) → xuất ảnh cho báo cáo
 - [ ] View / stored procedure báo cáo nhập–xuất–tồn theo kỳ (thay aggregation `tonKhoController`)
 - [x] Script chuyển dữ liệu Mongo → SQL — phần danh mục + BOM (`DATN/chuyen-du-lieu/`, `npm run db:demo:that`, 04/11; mục 5.1 đã xử lý)
-- [ ] Chuyển tồn kho đầu kỳ / chứng từ (mục 5.2 — làm tròn 4 số lẻ trước khi ghi thẻ kho)
+- [x] Chuyển tồn kho hiện tại (09/11): một phiếu tồn đầu kỳ `NHAP_KHAC`, làm tròn 4 số lẻ theo mục 5.2 — dữ liệu nguồn không có số quá 4 lẻ
+- [ ] Chuyển lịch sử chứng từ / thẻ kho cũ

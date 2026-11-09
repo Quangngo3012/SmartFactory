@@ -39,7 +39,12 @@ const boTach = (id, soLuong, chiCapMot, kq = new Map()) => {
 
 let soLan = 0;
 let soLech = 0;
+let tonSql = [];
 try {
+  // Tồn kho: mỗi mã (không phân biệt hoa thường, vì 2 bản trùng mã có cùng số tồn) phải đúng số của Mongo
+  tonSql = await sequelize.query(
+    `SELECT UPPER(h.maHangHoa) AS ma, t.soLuong FROM dbo.TonKho t JOIN dbo.HangHoa h ON h.Id = t.hangHoaId`,
+    { type: QueryTypes.SELECT });
   for (const chiCapMot of [0, 1]) {
     for (const tpId of bom.keys()) {
       const ma = hang.get(tpId).maHangHoa;
@@ -63,5 +68,21 @@ try {
 } finally {
   await sequelize.close();
 }
+
+const tonMongo = new Map();
+for (const t of goc.tonKho) {
+  const ma = hang.get(t.hangHoa).maHangHoa.toUpperCase();
+  if (!/^UAT/i.test(ma)) tonMongo.set(ma, Number(t.soLuong || 0));
+}
+const tonMoi = new Map(tonSql.map((r) => [r.ma, Number(r.soLuong)]));
+const lechTon = [...new Set([...tonMongo.keys(), ...tonMoi.keys()])]
+  .filter((k) => !tonMongo.has(k) || !tonMoi.has(k) || Math.abs(tonMongo.get(k) - tonMoi.get(k)) > 1e-6);
+for (const k of lechTon.slice(0, 10)) console.log(`!! tồn ${k}: mongo=${tonMongo.get(k)} sql=${tonMoi.get(k)}`);
+const soLechTon = lechTon.length;
+const soMaTon = tonMongo.size;
+const cong = (m) => [...m.values()].reduce((s, n) => s + Math.round(n * 10000), 0) / 10000;
+const tongMongo = cong(tonMongo);
+const tongSql = cong(tonMoi);
 console.log(`== Đối chiếu ${soLan} lần bóc tách (${bom.size} thành phẩm × 2 chế độ) → lệch ${soLech}`);
-if (soLech) process.exit(1);
+console.log(`== Đối chiếu tồn kho ${soMaTon} mã, SQL ${tonSql.length} dòng → lệch ${soLechTon} · tổng SL Mongo ${tongMongo} / SQL ${tongSql}`);
+if (soLech || soLechTon) process.exit(1);

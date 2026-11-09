@@ -248,7 +248,7 @@
      13 s. Đã loại giả thuyết `AUTO_CLOSE` và TLS bằng thí nghiệm (M8 mục 7.1). Reporter giờ giữ mã thoát + stderr để không mất dấu.
    - Phần mở rộng còn treo: tab *Tổng hợp vật tư* (`/api/khsx/tong-hop-vat-tu`, đang ẩn); script migrate (mục 13).
 13. ✅ (04/11) **Chuyển dữ liệu thật Mongo → SQL, phần danh mục + BOM** (`DATN/chuyen-du-lieu/`, `npm run db:demo:that`, M8 mục 8) — đã gộp
-    dòng BOM trùng cố ý. Còn tuỳ chọn: tồn kho đầu kỳ / chứng từ (làm tròn số 4 lẻ trước khi ghi thẻ kho).
+    dòng BOM trùng cố ý. Tồn kho hiện tại đã chuyển 09/11 (phiếu tồn đầu kỳ `PN-0001`). Còn tuỳ chọn: lịch sử chứng từ / thẻ kho cũ.
 14. **M7** (tuỳ chọn) AI: trợ lý tra cứu tồn kho / gợi ý đặt mua.
 15. **M9** báo cáo theo mẫu M02 (đang chưa dựng khung chương), slide theo template
    trường, câu hỏi phản biện. Có thể viết báo cáo song song từ bây giờ (chương 1–2 dùng nội dung M0).

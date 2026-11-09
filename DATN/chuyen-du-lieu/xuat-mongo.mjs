@@ -10,7 +10,7 @@
    - Chỉ gọi find() — không có lệnh ghi nào chạm tới dữ liệu của xưởng.
    - Bước 2 (tao-sql.mjs) đọc file JSON, chạy lại bao nhiêu lần cũng không cần mạng / Atlas.
 
-   Phạm vi (SV chốt 04/11/2026): danh mục + BOM — không lấy người dùng, tồn kho, chứng từ.
+   Phạm vi (SV chốt 04/11 + 09/11/2026): danh mục + BOM + tồn kho hiện tại — không lấy người dùng, chứng từ, thẻ kho.
    ============================================================ */
 import { createRequire } from 'node:module';
 import dns from 'node:dns';
@@ -29,6 +29,7 @@ const COLLECTION = {
   kho: 'khos',
   doiTac: 'doitacs',
   cauHinh: 'cauhinhhethongs',
+  tonKho: 'tonkhos',
 };
 
 // Đọc đúng 1 khoá MONGODB_URI từ .env của app thật — không in ra, không ghi lại
