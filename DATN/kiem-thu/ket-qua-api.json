@@ -1,5 +1,5 @@
 {
- "thoiDiem": "2026-11-04T04:26:17.581Z",
+ "thoiDiem": "2026-11-16T11:33:53.812Z",
  "node": "v24.15.0",
  "ketQua": [
   {
@@ -10,7 +10,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 207,
+   "thoiGianMs": 204,
    "loi": null
   },
   {
@@ -21,7 +21,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -32,7 +32,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 7,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -43,7 +43,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 2,
+   "thoiGianMs": 3,
    "loi": null
   },
   {
@@ -54,7 +54,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 1,
+   "thoiGianMs": 2,
    "loi": null
   },
   {
@@ -65,7 +65,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 60,
+   "thoiGianMs": 59,
    "loi": null
   },
   {
@@ -76,7 +76,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -87,7 +87,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 23,
    "loi": null
   },
   {
@@ -98,7 +98,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -109,7 +109,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -120,7 +120,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -131,7 +131,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -142,7 +142,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -160,7 +160,7 @@
    "file": "k7.maTranPhanQuyen.test.js",
    "duongDan": [
     "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "POST /api/hanghoa · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+    "POST /api/hanghoa · P04 Thêm/sửa/xoá hàng hoá, import giá vốn, import danh mục từ Excel → được: ADMIN"
    ],
    "dat": true,
    "boQua": false,
@@ -171,7 +171,7 @@
    "file": "k7.maTranPhanQuyen.test.js",
    "duongDan": [
     "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "POST /api/hanghoa/import-gia · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+    "POST /api/hanghoa/import-gia · P04 Thêm/sửa/xoá hàng hoá, import giá vốn, import danh mục từ Excel → được: ADMIN"
    ],
    "dat": true,
    "boQua": false,
@@ -182,40 +182,18 @@
    "file": "k7.maTranPhanQuyen.test.js",
    "duongDan": [
     "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "PUT /api/hanghoa/:id · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
+    "POST /api/hanghoa/import · P04 Thêm/sửa/xoá hàng hoá, import giá vốn, import danh mục từ Excel → được: ADMIN"
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
    "file": "k7.maTranPhanQuyen.test.js",
    "duongDan": [
     "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "DELETE /api/hanghoa/:id · P04 Thêm/sửa/xoá hàng hoá, import giá vốn → được: ADMIN"
-   ],
-   "dat": true,
-   "boQua": false,
-   "thoiGianMs": 11,
-   "loi": null
-  },
-  {
-   "file": "k7.maTranPhanQuyen.test.js",
-   "duongDan": [
-    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "GET /api/kho · P05 Xem kho, tổ sản xuất, thông tin công ty → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
-   ],
-   "dat": true,
-   "boQua": false,
-   "thoiGianMs": 16,
-   "loi": null
-  },
-  {
-   "file": "k7.maTranPhanQuyen.test.js",
-   "duongDan": [
-    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "POST /api/kho · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+    "PUT /api/hanghoa/:id · P04 Thêm/sửa/xoá hàng hoá, import giá vốn, import danh mục từ Excel → được: ADMIN"
    ],
    "dat": true,
    "boQua": false,
@@ -226,11 +204,44 @@
    "file": "k7.maTranPhanQuyen.test.js",
    "duongDan": [
     "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "DELETE /api/hanghoa/:id · P04 Thêm/sửa/xoá hàng hoá, import giá vốn, import danh mục từ Excel → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 12,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "GET /api/kho · P05 Xem kho, tổ sản xuất, thông tin công ty → được: ADMIN, QUAN_DOC, THU_KHO, QA_QC, TO_TRUONG"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 13,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/kho · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 9,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
     "PUT /api/kho/:id · P06 Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống → được: ADMIN"
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 10,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -252,7 +263,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -263,7 +274,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -274,7 +285,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -307,7 +318,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -318,7 +329,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -329,7 +340,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -340,7 +351,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -351,7 +362,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 20,
    "loi": null
   },
   {
@@ -362,7 +373,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -373,7 +384,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 27,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -384,7 +395,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -406,7 +417,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -417,18 +428,29 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
    "file": "k7.maTranPhanQuyen.test.js",
    "duongDan": [
     "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
-    "POST /api/bom · P10 Thêm/sửa BOM → được: ADMIN, QUAN_DOC"
+    "POST /api/bom · P10 Thêm/sửa BOM, import BOM từ Excel → được: ADMIN, QUAN_DOC"
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 7,
+   "thoiGianMs": 9,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/bom/import · P10 Thêm/sửa BOM, import BOM từ Excel → được: ADMIN, QUAN_DOC"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -439,7 +461,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -461,7 +483,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -472,7 +494,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 30,
+   "thoiGianMs": 25,
    "loi": null
   },
   {
@@ -483,7 +505,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -494,7 +516,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -505,7 +527,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -516,7 +538,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -527,7 +549,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 20,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -538,7 +560,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -549,7 +571,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -560,7 +582,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -593,7 +615,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 10,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -604,7 +626,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 24,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -615,7 +637,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -626,7 +648,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -648,7 +670,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 37,
+   "thoiGianMs": 40,
    "loi": null
   },
   {
@@ -659,7 +681,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -681,7 +703,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -692,7 +714,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 10,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -703,7 +725,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -725,7 +747,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -758,7 +780,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -769,7 +791,18 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 36,
+   "thoiGianMs": 38,
+   "loi": null
+  },
+  {
+   "file": "k7.maTranPhanQuyen.test.js",
+   "duongDan": [
+    "K7 · Ma trận phân quyền — mọi route × 5 vai trò (M0 mục 4.1)",
+    "POST /api/tonkho/kiem-ke · P28 Kiểm kê / điều chỉnh tồn kho (sinh phiếu nhập khác / xuất khác), kể cả nạp file Excel → được: ADMIN, THU_KHO"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -791,7 +824,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 23,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -867,7 +900,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 108,
+   "thoiGianMs": 107,
    "loi": null
   },
   {
@@ -878,7 +911,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 64,
+   "thoiGianMs": 59,
    "loi": null
   },
   {
@@ -889,7 +922,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 54,
+   "thoiGianMs": 53,
    "loi": null
   },
   {
@@ -900,7 +933,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 109,
+   "thoiGianMs": 110,
    "loi": null
   },
   {
@@ -922,7 +955,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 143,
+   "thoiGianMs": 138,
    "loi": null
   },
   {
@@ -944,7 +977,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 3,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -955,7 +988,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 136,
+   "thoiGianMs": 135,
    "loi": null
   },
   {
@@ -966,7 +999,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 329,
+   "thoiGianMs": 330,
    "loi": null
   },
   {
@@ -977,7 +1010,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 161,
+   "thoiGianMs": 159,
    "loi": null
   },
   {
@@ -988,7 +1021,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 58,
+   "thoiGianMs": 59,
    "loi": null
   },
   {
@@ -999,7 +1032,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 129,
+   "thoiGianMs": 131,
    "loi": null
   },
   {
@@ -1010,7 +1043,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 76,
+   "thoiGianMs": 71,
    "loi": null
   },
   {
@@ -1021,7 +1054,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 4,
+   "thoiGianMs": 3,
    "loi": null
   },
   {
@@ -1054,7 +1087,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 208,
+   "thoiGianMs": 206,
    "loi": null
   },
   {
@@ -1065,7 +1098,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 158,
+   "thoiGianMs": 159,
    "loi": null
   },
   {
@@ -1076,7 +1109,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 154,
+   "thoiGianMs": 138,
    "loi": null
   },
   {
@@ -1087,7 +1120,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 211,
+   "thoiGianMs": 208,
    "loi": null
   },
   {
@@ -1098,7 +1131,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 143,
+   "thoiGianMs": 165,
    "loi": null
   },
   {
@@ -1109,7 +1142,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -1120,7 +1153,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 91,
+   "thoiGianMs": 89,
    "loi": null
   },
   {
@@ -1131,7 +1164,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 86,
+   "thoiGianMs": 108,
    "loi": null
   },
   {
@@ -1142,7 +1175,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 170,
+   "thoiGianMs": 159,
    "loi": null
   },
   {
@@ -1153,7 +1186,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 7,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -1164,7 +1197,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 166,
+   "thoiGianMs": 175,
    "loi": null
   },
   {
@@ -1175,7 +1208,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 238,
+   "thoiGianMs": 230,
    "loi": null
   },
   {
@@ -1197,7 +1230,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 25,
+   "thoiGianMs": 21,
    "loi": null
   },
   {
@@ -1208,7 +1241,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -1219,7 +1252,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 55,
+   "thoiGianMs": 47,
    "loi": null
   },
   {
@@ -1230,7 +1263,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 78,
+   "thoiGianMs": 73,
    "loi": null
   },
   {
@@ -1241,7 +1274,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 19,
    "loi": null
   },
   {
@@ -1252,7 +1285,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 47,
+   "thoiGianMs": 46,
    "loi": null
   },
   {
@@ -1263,7 +1296,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 27,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -1274,7 +1307,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -1285,7 +1318,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -1296,7 +1329,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 14,
    "loi": null
   },
   {
@@ -1307,7 +1340,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 11,
    "loi": null
   },
   {
@@ -1329,7 +1362,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 37,
+   "thoiGianMs": 34,
    "loi": null
   },
   {
@@ -1340,7 +1373,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 39,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -1351,7 +1384,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -1373,7 +1406,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 33,
+   "thoiGianMs": 25,
    "loi": null
   },
   {
@@ -1384,7 +1417,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 19,
    "loi": null
   },
   {
@@ -1395,7 +1428,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -1406,7 +1439,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 10,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -1417,7 +1450,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -1428,7 +1461,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -1439,7 +1472,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 40,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -1450,7 +1483,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 25,
    "loi": null
   },
   {
@@ -1461,7 +1494,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 74,
+   "thoiGianMs": 70,
    "loi": null
   },
   {
@@ -1472,7 +1505,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -1483,7 +1516,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -1571,7 +1604,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 198,
+   "thoiGianMs": 191,
    "loi": null
   },
   {
@@ -1593,7 +1626,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 65,
+   "thoiGianMs": 62,
    "loi": null
   },
   {
@@ -1604,7 +1637,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 27,
    "loi": null
   },
   {
@@ -1626,7 +1659,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -1637,7 +1670,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 30,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -1648,7 +1681,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 206,
+   "thoiGianMs": 213,
    "loi": null
   },
   {
@@ -1659,7 +1692,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -1670,7 +1703,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -1681,7 +1714,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 291,
+   "thoiGianMs": 262,
    "loi": null
   },
   {
@@ -1692,7 +1725,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 56,
+   "thoiGianMs": 61,
    "loi": null
   },
   {
@@ -1703,7 +1736,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 198,
+   "thoiGianMs": 206,
    "loi": null
   },
   {
@@ -1714,7 +1747,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 27,
    "loi": null
   },
   {
@@ -1736,7 +1769,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 140,
+   "thoiGianMs": 138,
    "loi": null
   },
   {
@@ -1758,7 +1791,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 80,
+   "thoiGianMs": 83,
    "loi": null
   },
   {
@@ -1769,7 +1802,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 157,
+   "thoiGianMs": 163,
    "loi": null
   },
   {
@@ -1780,7 +1813,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 20,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -1813,7 +1846,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 172,
+   "thoiGianMs": 175,
    "loi": null
   },
   {
@@ -1824,7 +1857,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -1835,7 +1868,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 170,
+   "thoiGianMs": 177,
    "loi": null
   },
   {
@@ -1846,7 +1879,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 114,
+   "thoiGianMs": 107,
    "loi": null
   },
   {
@@ -1868,7 +1901,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 277,
+   "thoiGianMs": 282,
    "loi": null
   },
   {
@@ -1879,7 +1912,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 138,
+   "thoiGianMs": 132,
    "loi": null
   },
   {
@@ -1890,7 +1923,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 144,
+   "thoiGianMs": 139,
    "loi": null
   },
   {
@@ -1901,7 +1934,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 34,
+   "thoiGianMs": 33,
    "loi": null
   },
   {
@@ -1912,7 +1945,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 32,
    "loi": null
   },
   {
@@ -1923,7 +1956,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 309,
+   "thoiGianMs": 307,
    "loi": null
   },
   {
@@ -1934,7 +1967,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 243,
+   "thoiGianMs": 245,
    "loi": null
   },
   {
@@ -1945,7 +1978,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 261,
+   "thoiGianMs": 260,
    "loi": null
   },
   {
@@ -1967,7 +2000,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 311,
+   "thoiGianMs": 296,
    "loi": null
   },
   {
@@ -1978,7 +2011,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 372,
+   "thoiGianMs": 363,
    "loi": null
   },
   {
@@ -1989,7 +2022,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 746,
+   "thoiGianMs": 743,
    "loi": null
   },
   {
@@ -2000,7 +2033,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 83,
+   "thoiGianMs": 85,
    "loi": null
   },
   {
@@ -2011,7 +2044,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 41,
+   "thoiGianMs": 43,
    "loi": null
   },
   {
@@ -2022,7 +2055,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -2033,7 +2066,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 172,
+   "thoiGianMs": 182,
    "loi": null
   },
   {
@@ -2044,7 +2077,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 233,
+   "thoiGianMs": 223,
    "loi": null
   },
   {
@@ -2055,7 +2088,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 53,
    "loi": null
   },
   {
@@ -2066,7 +2099,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 30,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -2077,7 +2110,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 17,
    "loi": null
   },
   {
@@ -2088,7 +2121,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 47,
    "loi": null
   },
   {
@@ -2099,7 +2132,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 84,
+   "thoiGianMs": 77,
    "loi": null
   },
   {
@@ -2110,7 +2143,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 64,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -2121,7 +2154,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 58,
+   "thoiGianMs": 63,
    "loi": null
   },
   {
@@ -2143,7 +2176,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 312,
+   "thoiGianMs": 311,
    "loi": null
   },
   {
@@ -2154,7 +2187,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 277,
+   "thoiGianMs": 275,
    "loi": null
   },
   {
@@ -2165,7 +2198,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 132,
+   "thoiGianMs": 129,
    "loi": null
   },
   {
@@ -2176,7 +2209,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 46,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -2187,7 +2220,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -2198,7 +2231,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 26,
+   "thoiGianMs": 27,
    "loi": null
   },
   {
@@ -2209,7 +2242,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 10,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -2220,7 +2253,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 5,
    "loi": null
   },
   {
@@ -2231,7 +2264,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 84,
+   "thoiGianMs": 67,
    "loi": null
   },
   {
@@ -2242,7 +2275,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 18,
+   "thoiGianMs": 16,
    "loi": null
   },
   {
@@ -2253,7 +2286,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 54,
    "loi": null
   },
   {
@@ -2264,7 +2297,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 32,
    "loi": null
   },
   {
@@ -2286,7 +2319,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 17,
+   "thoiGianMs": 19,
    "loi": null
   },
   {
@@ -2297,7 +2330,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 63,
+   "thoiGianMs": 62,
    "loi": null
   },
   {
@@ -2308,7 +2341,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 54,
+   "thoiGianMs": 45,
    "loi": null
   },
   {
@@ -2319,7 +2352,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 16,
+   "thoiGianMs": 15,
    "loi": null
   },
   {
@@ -2341,7 +2374,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -2352,7 +2385,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 111,
+   "thoiGianMs": 104,
    "loi": null
   },
   {
@@ -2374,7 +2407,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 72,
+   "thoiGianMs": 68,
    "loi": null
   },
   {
@@ -2385,7 +2418,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 147,
+   "thoiGianMs": 149,
    "loi": null
   },
   {
@@ -2396,7 +2429,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 613,
+   "thoiGianMs": 610,
    "loi": null
   },
   {
@@ -2407,7 +2440,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 328,
+   "thoiGianMs": 279,
    "loi": null
   },
   {
@@ -2418,7 +2451,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 59,
+   "thoiGianMs": 53,
    "loi": null
   },
   {
@@ -2429,7 +2462,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 60,
+   "thoiGianMs": 56,
    "loi": null
   },
   {
@@ -2440,7 +2473,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 228,
+   "thoiGianMs": 243,
    "loi": null
   },
   {
@@ -2451,7 +2484,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 77,
+   "thoiGianMs": 66,
    "loi": null
   },
   {
@@ -2462,7 +2495,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 238,
+   "thoiGianMs": 246,
    "loi": null
   },
   {
@@ -2473,7 +2506,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 22,
+   "thoiGianMs": 23,
    "loi": null
   },
   {
@@ -2484,7 +2517,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 181,
+   "thoiGianMs": 146,
    "loi": null
   },
   {
@@ -2495,7 +2528,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 101,
+   "thoiGianMs": 92,
    "loi": null
   },
   {
@@ -2506,7 +2539,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 85,
+   "thoiGianMs": 87,
    "loi": null
   },
   {
@@ -2517,7 +2550,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 87,
+   "thoiGianMs": 84,
    "loi": null
   },
   {
@@ -2528,7 +2561,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 5,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -2539,7 +2572,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 48,
+   "thoiGianMs": 41,
    "loi": null
   },
   {
@@ -2605,7 +2638,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 181,
+   "thoiGianMs": 148,
    "loi": null
   },
   {
@@ -2627,7 +2660,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 9,
    "loi": null
   },
   {
@@ -2638,7 +2671,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 77,
+   "thoiGianMs": 80,
    "loi": null
   },
   {
@@ -2649,7 +2682,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 41,
+   "thoiGianMs": 35,
    "loi": null
   },
   {
@@ -2660,7 +2693,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 119,
+   "thoiGianMs": 97,
    "loi": null
   },
   {
@@ -2671,7 +2704,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -2682,7 +2715,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 21,
+   "thoiGianMs": 23,
    "loi": null
   },
   {
@@ -2693,7 +2726,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 48,
+   "thoiGianMs": 38,
    "loi": null
   },
   {
@@ -2704,7 +2737,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 62,
+   "thoiGianMs": 58,
    "loi": null
   },
   {
@@ -2715,7 +2748,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 187,
+   "thoiGianMs": 179,
    "loi": null
   },
   {
@@ -2726,7 +2759,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 115,
+   "thoiGianMs": 105,
    "loi": null
   },
   {
@@ -2737,7 +2770,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -2759,7 +2792,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 200,
+   "thoiGianMs": 203,
    "loi": null
   },
   {
@@ -2781,7 +2814,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 37,
+   "thoiGianMs": 39,
    "loi": null
   },
   {
@@ -2803,7 +2836,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 62,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -2814,7 +2847,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 52,
+   "thoiGianMs": 50,
    "loi": null
   },
   {
@@ -2825,7 +2858,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 84,
+   "thoiGianMs": 83,
    "loi": null
   },
   {
@@ -2847,7 +2880,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 51,
+   "thoiGianMs": 53,
    "loi": null
   },
   {
@@ -2869,7 +2902,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 84,
+   "thoiGianMs": 87,
    "loi": null
   },
   {
@@ -2880,7 +2913,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 559,
+   "thoiGianMs": 568,
    "loi": null
   },
   {
@@ -2891,7 +2924,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 73,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -2902,7 +2935,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 190,
+   "thoiGianMs": 179,
    "loi": null
   },
   {
@@ -2913,7 +2946,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 101,
+   "thoiGianMs": 104,
    "loi": null
   },
   {
@@ -2924,7 +2957,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 112,
+   "thoiGianMs": 121,
    "loi": null
   },
   {
@@ -2935,7 +2968,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 32,
    "loi": null
   },
   {
@@ -2946,7 +2979,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -2957,7 +2990,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 69,
+   "thoiGianMs": 70,
    "loi": null
   },
   {
@@ -2968,7 +3001,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 239,
+   "thoiGianMs": 251,
    "loi": null
   },
   {
@@ -2979,7 +3012,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 44,
+   "thoiGianMs": 61,
    "loi": null
   },
   {
@@ -2990,7 +3023,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 116,
+   "thoiGianMs": 80,
    "loi": null
   },
   {
@@ -3001,7 +3034,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 83,
+   "thoiGianMs": 81,
    "loi": null
   },
   {
@@ -3012,7 +3045,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 8,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -3034,7 +3067,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 53,
+   "thoiGianMs": 51,
    "loi": null
   },
   {
@@ -3045,7 +3078,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 29,
+   "thoiGianMs": 31,
    "loi": null
   },
   {
@@ -3056,7 +3089,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 36,
+   "thoiGianMs": 30,
    "loi": null
   },
   {
@@ -3100,7 +3133,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 58,
+   "thoiGianMs": 64,
    "loi": null
   },
   {
@@ -3111,7 +3144,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 566,
+   "thoiGianMs": 552,
    "loi": null
   },
   {
@@ -3122,7 +3155,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 552,
+   "thoiGianMs": 562,
    "loi": null
   },
   {
@@ -3133,7 +3166,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 49,
+   "thoiGianMs": 46,
    "loi": null
   },
   {
@@ -3144,7 +3177,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 78,
+   "thoiGianMs": 114,
    "loi": null
   },
   {
@@ -3166,7 +3199,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 30,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -3177,7 +3210,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 67,
+   "thoiGianMs": 60,
    "loi": null
   },
   {
@@ -3188,7 +3221,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 181,
+   "thoiGianMs": 172,
    "loi": null
   },
   {
@@ -3243,7 +3276,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 77,
+   "thoiGianMs": 68,
    "loi": null
   },
   {
@@ -3254,7 +3287,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 82,
+   "thoiGianMs": 77,
    "loi": null
   },
   {
@@ -3265,7 +3298,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 61,
+   "thoiGianMs": 59,
    "loi": null
   },
   {
@@ -3276,7 +3309,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 43,
+   "thoiGianMs": 35,
    "loi": null
   },
   {
@@ -3287,7 +3320,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 90,
+   "thoiGianMs": 71,
    "loi": null
   },
   {
@@ -3298,7 +3331,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 101,
+   "thoiGianMs": 99,
    "loi": null
   },
   {
@@ -3309,7 +3342,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 31,
+   "thoiGianMs": 35,
    "loi": null
   },
   {
@@ -3320,7 +3353,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 38,
+   "thoiGianMs": 37,
    "loi": null
   },
   {
@@ -3331,7 +3364,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 70,
+   "thoiGianMs": 65,
    "loi": null
   },
   {
@@ -3353,7 +3386,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -3364,7 +3397,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 36,
+   "thoiGianMs": 34,
    "loi": null
   },
   {
@@ -3375,7 +3408,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 27,
+   "thoiGianMs": 24,
    "loi": null
   },
   {
@@ -3386,7 +3419,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 15,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -3408,7 +3441,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 45,
+   "thoiGianMs": 43,
    "loi": null
   },
   {
@@ -3419,7 +3452,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 9,
+   "thoiGianMs": 8,
    "loi": null
   },
   {
@@ -3430,7 +3463,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -3441,7 +3474,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 40,
+   "thoiGianMs": 29,
    "loi": null
   },
   {
@@ -3452,7 +3485,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 83,
+   "thoiGianMs": 121,
    "loi": null
   },
   {
@@ -3463,7 +3496,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 39,
+   "thoiGianMs": 41,
    "loi": null
   },
   {
@@ -3474,7 +3507,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 14,
+   "thoiGianMs": 13,
    "loi": null
   },
   {
@@ -3496,7 +3529,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 25,
+   "thoiGianMs": 22,
    "loi": null
   },
   {
@@ -3507,7 +3540,194 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 28,
+   "thoiGianMs": 24,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "Đọc số từ file",
+    "số Excel, chuỗi số, dấu phẩy thập phân kiểu Việt đều đọc được; làm tròn 4 số lẻ"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 1,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "Đọc số từ file",
+    "chặn \"15.000\" (dấu chấm hàng nghìn), chữ, số âm, 0 khi cần dương, ô trống khi bắt buộc"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 0,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-AD-07 · Import danh mục hàng hoá từ Excel",
+    "US-AD-07 AC1 · file hợp lệ → thêm mã mới, nhận tên loại tiếng Việt và tổ theo mã hoặc tên"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 40,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-AD-07 · Import danh mục hàng hoá từ Excel",
+    "US-AD-07 AC2 · mã đã có → cập nhật; ô để trống giữ giá trị cũ; mã không phân biệt hoa thường"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 14,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-AD-07 · Import danh mục hàng hoá từ Excel",
+    "US-AD-07 AC3 · có dòng lỗi → 400, liệt kê từng dòng, KHÔNG ghi dòng nào (kể cả dòng đúng)"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 12,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-AD-07 · Import danh mục hàng hoá từ Excel",
+    "US-AD-07 AC4 · file rỗng → 400; không phải Quản trị → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-QD-07 · Import định mức BOM từ Excel",
+    "US-QD-07 AC1 · mỗi dòng một vật tư, gộp theo sản phẩm → tạo BOM nhiều cấp, bóc tách đúng"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 97,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-QD-07 · Import định mức BOM từ Excel",
+    "US-QD-07 AC2 · sản phẩm đã có BOM → THAY THẾ toàn bộ dòng; hai dòng cùng vật tư cùng hao hụt → cộng dồn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 17,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-QD-07 · Import định mức BOM từ Excel",
+    "US-QD-07 AC3 · dòng lỗi (mã không có, sản phẩm là vật tư, số lượng 0, tự chứa) → 400, không ghi định mức nào"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 7,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-QD-07 · Import định mức BOM từ Excel",
+    "US-QD-07 AC4 · file tạo vòng lặp (phôi chứa lại thành phẩm) → 400 \"vòng lặp\", định mức cũ còn nguyên"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 21,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-QD-07 · Import định mức BOM từ Excel",
+    "US-QD-07 AC5 · Thủ kho / QC không import được BOM → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 5,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-TK-06 · Kiểm kê / điều chỉnh tồn kho",
+    "US-TK-06 AC1 · mã chưa có tồn, nhập số thực tế → sinh phiếu NHẬP KHÁC, có thẻ kho 0 → 10"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 31,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-TK-06 · Kiểm kê / điều chỉnh tồn kho",
+    "US-TK-06 AC2 · một file: mã thừa, mã thiếu, mã trùng số → 1 phiếu nhập + 1 phiếu xuất, mã trùng số bỏ qua"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 74,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-TK-06 · Kiểm kê / điều chỉnh tồn kho",
+    "US-TK-06 AC3 · đưa tồn về 0 (\"xoá tồn\") → phiếu XUẤT KHÁC đúng số đang có; thẻ kho liên hoàn"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 16,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-TK-06 · Kiểm kê / điều chỉnh tồn kho",
+    "US-TK-06 AC4 · số trùng tồn hệ thống → 200, không sinh phiếu nào"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 8,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-TK-06 · Kiểm kê / điều chỉnh tồn kho",
+    "US-TK-06 AC5 · thiếu lý do / mã không có / số âm / mã lặp → 400, không điều chỉnh dòng nào"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 13,
+   "loi": null
+  },
+  {
+   "file": "mod7.importKiemKe.test.js",
+   "duongDan": [
+    "US-TK-06 · Kiểm kê / điều chỉnh tồn kho",
+    "US-TK-06 AC6 · Quản đốc / QC không điều chỉnh tồn được → 403"
+   ],
+   "dat": true,
+   "boQua": false,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -3518,7 +3738,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 87,
+   "thoiGianMs": 40,
    "loi": null
   },
   {
@@ -3540,7 +3760,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 4,
    "loi": null
   },
   {
@@ -3562,7 +3782,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 3,
    "loi": null
   },
   {
@@ -3573,7 +3793,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 3,
+   "thoiGianMs": 7,
    "loi": null
   },
   {
@@ -3584,7 +3804,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 12,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -3595,7 +3815,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 7,
+   "thoiGianMs": 6,
    "loi": null
   },
   {
@@ -3606,7 +3826,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 6,
+   "thoiGianMs": 3,
    "loi": null
   },
   {
@@ -3617,7 +3837,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 11,
+   "thoiGianMs": 10,
    "loi": null
   },
   {
@@ -3639,7 +3859,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 13,
+   "thoiGianMs": 12,
    "loi": null
   },
   {
@@ -3661,7 +3881,7 @@
    ],
    "dat": true,
    "boQua": false,
-   "thoiGianMs": 332,
+   "thoiGianMs": 354,
    "loi": null
   }
  ]

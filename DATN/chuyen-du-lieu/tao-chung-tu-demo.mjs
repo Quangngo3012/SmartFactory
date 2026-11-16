@@ -13,7 +13,8 @@
                KH2 Đôn nhỏ 135 đen             → duyệt → lệnh ĐANG THỰC HIỆN (12/20) → xuất NVL → trả lại hàng lỗi → QC → xuất bù chờ duyệt
                KH3 Lõi gối cổ F4 (Tổ PU)       → duyệt → lệnh CHƯA THỰC HIỆN
                KH4 Lưng ghế 90 dày vàng (Tổ May) → CHỜ DUYỆT (bóc tách báo thiếu — đã nhập mua một phần)
-               KH5 Phôi ghế 135 (Tổ Composite) → ĐANG LẬP
+               KH5 Phôi ghế 135 (Tổ Composite) → duyệt → lệnh ĐANG THỰC HIỆN (6/15) + phiếu xin NVL chờ duyệt
+               KH6 Lõi gối lưng F4 (Tổ PU)     → ĐANG LẬP
      Lệnh độc lập Tay ghế 135 xanh (Tổ May)    → làm đủ → CHỜ QC; tổ trưởng Tổ May lập phiếu xin NVL
      Kho       nhập mua (+ QC đầu vào) · xuất bán · nhập kiểm kê thừa
      Đề nghị   đủ loại: xuất NVL, trả lại, xuất bù, xuất bán, điều chuyển, nhập NVL bị từ chối
@@ -127,11 +128,17 @@ try {
   const l3 = await phatLenh({ keHoachId: kh3.id, ngayYeuCau: ngaySau(10), ghiChu: `Lõi gối cổ F4` });
 
   const kh4 = await lapKH('MAY', ke4, 'CHO_DUYET');
-  const kh5 = await lapKH('CPS', [{ thanhPhamId: id('GT03-50004'), soLuong: 15 }], 'DANG_LAP');
+  // Tổ Composite cũng phải có lệnh đang làm — trang Tiến độ tổ của Quản trị mở tổ đầu tiên (Composite) mặc định
+  const ke5 = [{ thanhPhamId: id('GT03-50004'), soLuong: 15 }];
+  const kh5 = await lapKH('CPS', ke5, 'CHO_DUYET');
+  await duyetKH(kh5);
+  const l5 = await phatLenh({ keHoachId: kh5.id, ngayYeuCau: ngaySau(5), ghiChu: 'Phôi ghế 135 cho đợt lắp tháng sau' });
+  await tienDo(l5, [{ sanPhamId: ke5[0].thanhPhamId, soLuongDaLam: 6 }]);
+  const kh6 = await lapKH('PU', [{ thanhPhamId: id('GT05-10042'), soLuong: 20 }], 'DANG_LAP');
 
   const sp4 = id('GT01-40004');
   const l4 = await phatLenh({ toSanXuatId: to.get('MAY'), ngayYeuCau: ngaySau(2), ghiChu: `Lệnh gấp, không qua kế hoạch`, danhSachSanPham: [{ sanPhamId: sp4, soLuongYeuCau: 15 }] });
-  ghi(`Kế hoạch ${[kh1, kh2, kh3, kh4, kh5].map((k) => k.maKeHoach).join(', ')} · lệnh ${[l1, l2, l3, l4].map((l) => l.maLenh).join(', ')}`);
+  ghi(`Kế hoạch ${[kh1, kh2, kh3, kh4, kh5, kh6].map((k) => k.maKeHoach).join(', ')} · lệnh ${[l1, l2, l3, l4, l5].map((l) => l.maLenh).join(', ')}`);
 
   /* ---------- 3. Phiếu đề nghị ---------- */
   console.log('== Phiếu đề nghị');
@@ -188,7 +195,13 @@ try {
     danhSachHang: [{ hangHoaId: id('GT05-50001'), slCan: 50, donGia: 65000 }],
   });
   await goi('THU_KHO', 'PUT', `/api/phieudenghi/${d7.id}/tuchoi`, { lyDo: `Trùng với phiếu nhập mua ${pn.maPhieu}` });
-  ghi(`${[d1, d2, d3, d4, d5, d6, d7].map((d) => d.maPhieu).join(', ')}`);
+  // Tổ Composite xin NVL cho lệnh phôi ghế — còn chờ duyệt (hiện ở thẻ "Phiếu chờ duyệt" của Tiến độ tổ)
+  const nvl5 = await vatTuCap1(ke5, 4);
+  const d8 = await lapPDN('QUAN_DOC', {
+    loaiPhieu: 'XUAT_NVL', toSanXuatId: to.get('CPS'), khoXuatId: KHO_CHINH, nguoiDeNghi: 'Quản đốc xưởng',
+    lyDo: `Xuất NVL cho lệnh ${l5.maLenh}`, danhSachHang: nvl5.map(({ hangHoaId, slCan }) => ({ hangHoaId, slCan })),
+  });
+  ghi(`${[d1, d2, d3, d4, d5, d6, d7, d8].map((d) => d.maPhieu).join(', ')}`);
 
   /* ---------- 4. Kiểm định chất lượng ---------- */
   console.log('== Kiểm định QC');

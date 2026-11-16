@@ -6,6 +6,7 @@ import { ToSanXuat } from '../models/DanhMuc.js';
 import { LoiNghiepVu } from '../utils/loi.js';
 import { layToSanXuat } from '../utils/danhMucHopLe.js';
 import { mauLike } from '../utils/timKiem.js';
+import { docSoFile, docChuoiFile, khoaMa, kiemDanhSachImport, soDong } from '../utils/docFile.js';
 
 const TRUONG_SUA = ['tenHangHoa', 'loaiHangHoa', 'donViTinh', 'quyCach', 'tonToiThieu', 'giaVon'];
 // Kèm tổ phụ trách (S4 — khoá ngoại) để giao diện hiện tên tổ, không phải tra lại danh mục
@@ -176,4 +177,98 @@ export const importGiaVon = async (req, res) => {
   });
 
   res.json({ message: `Đã cập nhật ${updated} mã hàng.`, updated, notFound, dongLoi });
+};
+
+// ---------- Import danh mục hàng hoá từ Excel (US-AD-07) ----------
+
+const TEN_LOAI = new Map([
+  ['VAT_TU', 'VAT_TU'], ['VẬT TƯ', 'VAT_TU'], ['NVL', 'VAT_TU'], ['NGUYÊN VẬT LIỆU', 'VAT_TU'],
+  ['BAN_THANH_PHAM', 'BAN_THANH_PHAM'], ['BÁN THÀNH PHẨM', 'BAN_THANH_PHAM'], ['BTP', 'BAN_THANH_PHAM'],
+  ['THANH_PHAM', 'THANH_PHAM'], ['THÀNH PHẨM', 'THANH_PHAM'], ['TP', 'THANH_PHAM'],
+]);
+
+// POST /api/hanghoa/import — ADMIN. Thân: { items: [{ dong, maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach, tonToiThieu, giaVon, toSanXuat }] }
+// Mã chưa có → thêm; mã đã có → cập nhật (ô để trống giữ giá trị cũ). CÓ DÒNG LỖI THÌ KHÔNG GHI DÒNG NÀO: người dùng sửa file rồi nạp lại,
+// không phải dò xem dòng nào đã vào dòng nào chưa.
+export const importHangHoa = async (req, res) => {
+  const { items } = req.body;
+  const loiKhung = kiemDanhSachImport(items);
+  if (loiKhung) throw new LoiNghiepVu(400, loiKhung);
+
+  const dsTo = await ToSanXuat.findAll({ attributes: ['id', 'maTo', 'tenTo', 'trangThai'] });
+  const timTo = (s) => dsTo.find((t) => khoaMa(t.maTo) === khoaMa(s) || khoaMa(t.tenTo) === khoaMa(s));
+  const daCo = new Map((await HangHoa.findAll()).map((h) => [khoaMa(h.maHangHoa), h]));
+
+  const dongLoi = [];
+  const hopLe = [];
+  const daGap = new Map();
+  items.forEach((it, i) => {
+    const dong = soDong(it, i);
+    const ma = docChuoiFile(it?.maHangHoa);
+    const loi = (lyDo) => dongLoi.push({ dong, ma, lyDo });
+    if (!ma) return loi('Thiếu mã hàng hoá');
+    if (ma.length > 50) return loi('Mã hàng hoá tối đa 50 ký tự');
+    if (daGap.has(khoaMa(ma))) return loi(`Mã lặp lại (đã có ở dòng ${daGap.get(khoaMa(ma))})`);
+    daGap.set(khoaMa(ma), dong);
+
+    const cu = daCo.get(khoaMa(ma));
+    const ten = docChuoiFile(it.tenHangHoa);
+    const dvt = docChuoiFile(it.donViTinh);
+    const tenLoai = docChuoiFile(it.loaiHangHoa);
+    const loai = TEN_LOAI.get(khoaMa(tenLoai));
+    if (!cu && !ten) return loi('Thiếu tên hàng hoá');
+    if (!cu && !dvt) return loi('Thiếu đơn vị tính');
+    if (!cu && !tenLoai) return loi('Thiếu loại hàng (Vật tư / Bán thành phẩm / Thành phẩm)');
+    if (tenLoai && !loai) return loi(`Loại hàng "${tenLoai}" không hợp lệ — ghi Vật tư, Bán thành phẩm hoặc Thành phẩm`);
+    if (ten.length > 300) return loi('Tên hàng hoá tối đa 300 ký tự');
+    if (dvt.length > 30) return loi('Đơn vị tính tối đa 30 ký tự');
+    const quyCach = docChuoiFile(it.quyCach);
+    if (quyCach.length > 300) return loi('Quy cách tối đa 300 ký tự');
+
+    const tonTT = docSoFile(it.tonToiThieu, 'Tồn tối thiểu', { choTrong: true, macDinh: null });
+    if (tonTT.loi) return loi(tonTT.loi);
+    const gia = docSoFile(it.giaVon, 'Giá vốn', { choTrong: true, macDinh: null });
+    if (gia.loi) return loi(gia.loi);
+
+    const tenTo = docChuoiFile(it.toSanXuat);
+    const to = tenTo ? timTo(tenTo) : null;
+    if (tenTo && !to) return loi(`Không có tổ sản xuất "${tenTo}" trong danh mục`);
+    if (to && !to.trangThai) return loi(`Tổ sản xuất "${to.tenTo}" đã ngừng sử dụng`);
+
+    // Đổi loại của mã đang là sản phẩm có BOM thành Vật tư thì BOM đó vô nghĩa → chặn ở bước ghi (kiểm CSDL)
+    hopLe.push({
+      dong, ma, cu,
+      giaTri: {
+        ...(ten && { tenHangHoa: ten }), ...(loai && { loaiHangHoa: loai }), ...(dvt && { donViTinh: dvt }),
+        ...(quyCach && { quyCach }), ...(tonTT.so !== null && { tonToiThieu: tonTT.so }), ...(gia.so !== null && { giaVon: gia.so }),
+        ...(to && { toSanXuatId: to.id }),
+      },
+    });
+  });
+
+  // Mã đang có BOM (là sản phẩm) không được đổi thành Vật tư
+  const doiThanhVatTu = hopLe.filter((d) => d.cu && d.cu.loaiHangHoa !== 'VAT_TU' && d.giaTri.loaiHangHoa === 'VAT_TU');
+  if (doiThanhVatTu.length) {
+    const coBOM = await sequelize.query('SELECT DISTINCT thanhPhamId FROM dbo.DinhMucBOM WHERE thanhPhamId IN (:ids)',
+      { replacements: { ids: doiThanhVatTu.map((d) => d.cu.id) }, type: QueryTypes.SELECT });
+    const idCoBOM = new Set(coBOM.map((r) => r.thanhPhamId));
+    for (const d of doiThanhVatTu) {
+      if (idCoBOM.has(d.cu.id)) dongLoi.push({ dong: d.dong, ma: d.ma, lyDo: 'Mã này đang có định mức BOM — không đổi thành Vật tư được' });
+    }
+  }
+
+  if (dongLoi.length) {
+    dongLoi.sort((a, b) => a.dong - b.dong);
+    return res.status(400).json({ message: `File có ${dongLoi.length} dòng lỗi — chưa ghi dòng nào. Hãy sửa file rồi nạp lại.`, dongLoi });
+  }
+
+  let created = 0;
+  let updated = 0;
+  await sequelize.transaction(async (t) => {
+    for (const { ma, cu, giaTri } of hopLe) {
+      if (cu) { await cu.update(giaTri, { transaction: t }); updated += 1; }
+      else { await HangHoa.create({ maHangHoa: ma, quyCach: '', ...giaTri }, { transaction: t }); created += 1; }
+    }
+  });
+  res.json({ message: `Đã thêm ${created} mã mới, cập nhật ${updated} mã.`, created, updated });
 };

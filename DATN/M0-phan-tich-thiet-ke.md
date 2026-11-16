@@ -71,13 +71,13 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | P01 | Đổi mật khẩu, cập nhật họ tên của chính mình | ✓ | ✓ | ✓ | ✓ | ✓ |
 | P02 | Tài khoản người dùng (tạo, sửa, khoá, xoá) | ✓ | | | | |
 | P03 | Xem hàng hoá (danh sách để chọn) | ✓ | ✓ | ✓ | ✓ | ✓ *(không kèm giá vốn)* |
-| P04 | Thêm/sửa/xoá hàng hoá, import giá vốn | ✓ | | | | |
+| P04 | Thêm/sửa/xoá hàng hoá, import giá vốn, import danh mục từ Excel | ✓ | | | | |
 | P05 | Xem kho, tổ sản xuất, thông tin công ty | ✓ | ✓ | ✓ | ✓ | ✓ |
 | P06 | Kho, tổ sản xuất, cấu hình công ty, thông tin hệ thống | ✓ | | | | |
 | P07 | Xem tồn kho, báo cáo, dashboard, BOM, đối tác | ✓ | ✓ | ✓ | ✓ | |
 | P08 | Thêm/sửa đối tác | ✓ | | ✓ | | |
 | P09 | Xoá đối tác | ✓ | | | | |
-| P10 | Thêm/sửa BOM | ✓ | ✓ | | | |
+| P10 | Thêm/sửa BOM, import BOM từ Excel | ✓ | ✓ | | | |
 | P11 | Xoá BOM | ✓ | | | | |
 | P12 | Xem kế hoạch sản xuất | ✓ | ✓ | ✓ | ✓ | |
 | P13 | Lập / sửa / xoá kế hoạch, bóc tách | ✓ | ✓ | | | |
@@ -95,6 +95,7 @@ Xưởng sản xuất lưng ghế composite bọc simili, đệm PU… của Cô
 | P25 | Xem / theo dõi phiếu đề nghị | ✓ | ✓ | ✓ | ✓ | ✓ *(tổ mình)* |
 | P26 | Duyệt / từ chối / hoàn tất phiếu đề nghị | ✓ | | ✓ | | |
 | P27 | Huỷ phiếu nhập/xuất kho lập sai bằng phiếu đảo *(v7)* | ✓ | | | | |
+| P28 | Kiểm kê / điều chỉnh tồn kho (sinh phiếu nhập khác / xuất khác), kể cả nạp file Excel *(16/11)* | ✓ | | ✓ | | |
 
 *Đăng nhập* (`POST /api/auth/login`) là route công khai duy nhất — không nằm trong bảng; mọi route khác chưa đăng nhập → **401**.
 

@@ -1,7 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { Layers, ChevronRight, ChevronDown, Package, Save, Printer, Trash2, Search, GitBranch, List, ChevronsDown, ChevronsUp } from 'lucide-react';
+import { Layers, ChevronRight, ChevronDown, Package, Save, Printer, Trash2, Search, GitBranch, List, ChevronsDown, ChevronsUp, Upload } from 'lucide-react';
 import BOMModal from '../components/BOMModal';
+import ImportExcelModal from '../components/ImportExcelModal';
+
+// Cột file import định mức (US-QD-07): mỗi dòng MỘT vật tư của một sản phẩm
+const COT_BOM = [
+  { khoa: 'maThanhPham', tieuDe: 'Mã sản phẩm', batBuoc: true, ghiChu: 'Thành phẩm / bán thành phẩm' },
+  { khoa: 'maVatTu', tieuDe: 'Mã vật tư', batBuoc: true, ghiChu: 'Vật tư hoặc bán thành phẩm con' },
+  { khoa: 'soLuong', tieuDe: 'Số lượng', batBuoc: true, ghiChu: 'Định mức cho 1 sản phẩm (> 0)' },
+  { khoa: 'haoHut', tieuDe: 'Hao hụt %', ghiChu: '0–100, để trống = 0' },
+];
 import { API_BASE_URL } from '../services/api';
 
 const LOAI_LABEL = {
@@ -46,6 +55,8 @@ const BOMPage = () => {
   }, []);
 
   // chonId: giữ nguyên BOM đang xem sau khi lưu (không có thì chọn BOM đầu danh sách)
+  const [moImport, setMoImport] = useState(false);
+
   const fetchBOMs = async (chonId) => {
     try {
       setLoading(true);
@@ -187,6 +198,9 @@ const BOMPage = () => {
             <>
               <button className="btn btn-primary" onClick={() => setIsAddModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Layers size={18} /> Khai báo mới
+              </button>
+              <button className="btn" onClick={() => setMoImport(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+                <Upload size={18} /> Import Excel
               </button>
             </>
           )}
@@ -588,6 +602,15 @@ const BOMPage = () => {
         onClose={() => setIsAddModalOpen(false)}
         onSuccess={fetchBOMs}
       />
+      {moImport && (
+        <ImportExcelModal
+          tieuDe="Import định mức BOM từ Excel"
+          moTa="Mỗi dòng là một vật tư của một sản phẩm; các dòng cùng mã sản phẩm gộp thành một định mức. Sản phẩm đã có định mức sẽ bị THAY THẾ toàn bộ bằng các dòng trong file. Sản phẩm không có trong file giữ nguyên."
+          cot={COT_BOM} duongDan="/api/bom/import" tenFileMau="mau_dinh_muc_bom.xlsx"
+          dongMau={(boms[0]?.danhSachVatTu || []).slice(0, 3).map(d => ({ maThanhPham: boms[0].thanhPham?.maHangHoa, maVatTu: d.vatTu?.maHangHoa, soLuong: d.soLuong, haoHut: d.haoHut_PhanTram }))}
+          onXong={() => fetchBOMs()} onDong={() => setMoImport(false)}
+        />
+      )}
     </div>
   );
 };

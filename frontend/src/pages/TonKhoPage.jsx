@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { PackageSearch, AlertTriangle, PackageOpen, LayoutGrid, Search, Filter, Printer, FileDown, FileText, Calendar, History, ArrowDownCircle, ArrowUpCircle, ChevronLeft, ChevronRight, RefreshCw, Activity } from 'lucide-react';
-import { API_BASE_URL } from '../services/api';
+import { PackageSearch, AlertTriangle, PackageOpen, LayoutGrid, Search, Filter, Printer, FileDown, FileText, Calendar, History, ArrowDownCircle, ArrowUpCircle, ChevronLeft, ChevronRight, RefreshCw, Activity, Edit2, Trash2, Upload, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { API_BASE_URL, getAuthHeaders } from '../services/api';
+import ImportExcelModal from '../components/ImportExcelModal';
+
+// Cột file kiểm kê (US-TK-06) — tiêu đề phải khớp file mẫu
+const COT_KIEM_KE = [
+  { khoa: 'maHangHoa', tieuDe: 'Mã hàng', batBuoc: true, ghiChu: 'Mã đã có trong danh mục' },
+  { khoa: 'soLuongThucTe', tieuDe: 'Số lượng thực tế', batBuoc: true, ghiChu: 'Số đếm được ở kho (≥ 0)' },
+];
 
 const TonKhoPage = () => {
   const [activeTab, setActiveTab] = useState('CURRENT'); // CURRENT, REPORT, THEKHO
@@ -34,6 +42,31 @@ const TonKhoPage = () => {
   const [toDate, setToDate] = useState(today.toISOString().split('T')[0]);
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+  // Điều chỉnh tồn (US-TK-06): Quản trị + Thủ kho. Không sửa thẳng số tồn — máy chủ sinh phiếu nhập khác / xuất khác cho phần chênh lệch
+  const duocDieuChinh = ['ADMIN', 'THU_KHO'].includes(userInfo?.vaiTro);
+  const [moImport, setMoImport] = useState(false);
+  const [dieuChinh, setDieuChinh] = useState(null);   // { item, soLuong, lyDo, veKhong }
+  const [dangLuu, setDangLuu] = useState(false);
+
+  const moDieuChinh = (item, veKhong = false) => setDieuChinh({ item, soLuong: veKhong ? '0' : String(item.soLuong), lyDo: '', veKhong });
+  const luuDieuChinh = async () => {
+    const so = Number(String(dieuChinh.soLuong).replace(',', '.'));
+    if (String(dieuChinh.soLuong).trim() === '' || !Number.isFinite(so) || so < 0) return toast.error('Số lượng thực tế phải là số không âm');
+    if (!dieuChinh.lyDo.trim()) return toast.error('Hãy ghi lý do điều chỉnh');
+    setDangLuu(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/tonkho/kiem-ke`, {
+        method: 'POST', headers: getAuthHeaders(),
+        body: JSON.stringify({ ghiChu: dieuChinh.lyDo.trim(), items: [{ hangHoaId: dieuChinh.item.hangHoaId, soLuongThucTe: so }] }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast.error(data.dongLoi?.[0]?.lyDo || data.message || 'Không điều chỉnh được');
+      toast.success(data.message);
+      setDieuChinh(null);
+      fetchTonKho();
+    } catch { toast.error('Lỗi kết nối server'); }
+    finally { setDangLuu(false); }
+  };
 
   useEffect(() => {
     fetchTonKho();
@@ -313,6 +346,11 @@ const TonKhoPage = () => {
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem' }}>
+                {duocDieuChinh && (
+                  <button className="btn" onClick={() => setMoImport(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+                    <Upload size={18} /> Import kiểm kê
+                  </button>
+                )}
                 <button className="btn btn-primary" onClick={handlePrint}>
                   <Printer size={18} /> In Báo Cáo
                 </button>
@@ -337,13 +375,14 @@ const TonKhoPage = () => {
                     <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', width: '15%' }}>Loại</th>
                     <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', width: '15%' }}>Vị trí</th>
                     <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', textAlign: 'right', width: '20%' }}>Tồn kho hiện tại</th>
+                    {duocDieuChinh && <th className="no-print" style={{ padding: '1rem', color: 'var(--text-secondary)', textAlign: 'center', width: '90px' }}>Điều chỉnh</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan="5" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Đang tải dữ liệu kho...</td></tr>
+                    <tr><td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Đang tải dữ liệu kho...</td></tr>
                   ) : filteredList.length === 0 ? (
-                    <tr><td colSpan="5" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}><PackageOpen size={48} opacity={0.5} style={{ margin: '0 auto 1rem' }} />Không tìm thấy hàng hóa nào phù hợp.</td></tr>
+                    <tr><td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}><PackageOpen size={48} opacity={0.5} style={{ margin: '0 auto 1rem' }} />Không tìm thấy hàng hóa nào phù hợp.</td></tr>
                   ) : (
                     filteredList.map(item => {
                       const isLowStock = item.duoiToiThieu;
@@ -375,6 +414,12 @@ const TonKhoPage = () => {
                               )}
                             </div>
                           </td>
+                          {duocDieuChinh && (
+                            <td className="no-print" style={{ padding: '0.5rem', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                              <button className="btn btn-ghost" title="Sửa số tồn (kiểm kê)" onClick={() => moDieuChinh(item)} style={{ padding: '0.35rem' }}><Edit2 size={16} color="#3b82f6" /></button>
+                              <button className="btn btn-ghost" title="Xoá tồn (đưa về 0)" disabled={!(item.soLuong > 0)} onClick={() => moDieuChinh(item, true)} style={{ padding: '0.35rem', opacity: item.soLuong > 0 ? 1 : 0.3 }}><Trash2 size={16} color="#ef4444" /></button>
+                            </td>
+                          )}
                         </tr>
                       )
                     })
@@ -627,6 +672,45 @@ const TonKhoPage = () => {
         .btn-ghost:hover { background: rgba(255,255,255,0.05); color: white; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
+
+      {moImport && (
+        <ImportExcelModal
+          tieuDe="Import kiểm kê tồn kho từ Excel"
+          moTa="Mỗi dòng là số đếm thực tế của một mã hàng. Hệ thống so với tồn hiện tại rồi tự lập phiếu Nhập khác (thừa) / Xuất khác (thiếu) cho phần chênh lệch — thẻ kho ghi lại đầy đủ. Mã không có trong file giữ nguyên."
+          cot={COT_KIEM_KE} duongDan="/api/tonkho/kiem-ke" tenFileMau="mau_kiem_ke_ton_kho.xlsx" canLyDo
+          dongMau={tonKhoList.slice(0, 3).map(t => ({ maHangHoa: t.hangHoa?.maHangHoa, soLuongThucTe: t.soLuong }))}
+          onXong={fetchTonKho} onDong={() => setMoImport(false)}
+        />
+      )}
+
+      {dieuChinh && createPortal(
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+          <div className="glass-panel" style={{ width: 'min(480px, 100%)', maxHeight: '90vh', overflowY: 'auto', borderRadius: '14px', padding: '1.5rem', background: 'var(--bg-secondary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{dieuChinh.veKhong ? 'Xoá tồn kho (đưa về 0)' : 'Sửa số tồn kho'}</h3>
+              <button className="btn btn-ghost" onClick={() => setDieuChinh(null)} aria-label="Đóng"><X size={18} /></button>
+            </div>
+            <p style={{ margin: '0 0 1rem' }}>
+              <strong>{dieuChinh.item.hangHoa?.maHangHoa}</strong> — {dieuChinh.item.hangHoa?.tenHangHoa}<br />
+              <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Tồn trên hệ thống: {dieuChinh.item.soLuong.toLocaleString('vi-VN')} {dieuChinh.item.hangHoa?.donViTinh}</span>
+            </p>
+            <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '0.35rem' }}>Số lượng thực tế</label>
+            <input className="form-input" type="number" min="0" step="any" value={dieuChinh.soLuong} disabled={dieuChinh.veKhong} aria-label="Số lượng thực tế"
+              onChange={e => setDieuChinh({ ...dieuChinh, soLuong: e.target.value })} style={{ width: '100%', marginBottom: '1rem' }} />
+            <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '0.35rem' }}>Lý do (bắt buộc)</label>
+            <input className="form-input" value={dieuChinh.lyDo} maxLength={500} aria-label="Lý do điều chỉnh" placeholder="vd: Kiểm kê cuối tháng, hàng hỏng loại bỏ..."
+              onChange={e => setDieuChinh({ ...dieuChinh, lyDo: e.target.value })} style={{ width: '100%', marginBottom: '0.75rem' }} />
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', margin: '0 0 1.25rem' }}>
+              Hệ thống không sửa thẳng số tồn: phần chênh lệch được ghi thành phiếu Nhập khác / Xuất khác, xem lại được ở Thẻ kho.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <button className="btn btn-secondary" onClick={() => setDieuChinh(null)}>Huỷ</button>
+              <button className="btn btn-primary" onClick={luuDieuChinh} disabled={dangLuu}>{dangLuu ? 'Đang lưu...' : dieuChinh.veKhong ? 'Xoá tồn' : 'Lưu điều chỉnh'}</button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 };

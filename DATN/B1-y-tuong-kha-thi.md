@@ -40,7 +40,7 @@ có ràng buộc toàn vẹn ở cơ sở dữ liệu, để số liệu sản x
 
 | # | Chỉ số | Mục tiêu | Cách đo (ở M8) |
 |---|---|---|---|
-| K1 | Chức năng | **28 user story / 140 AC** đạt *(sau bổ sung sửa / xoá 04/11; sau Q3 — vai trò Tổ trưởng: 26 / 124; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
+| K1 | Chức năng | **31 user story / 155 AC** đạt *(sau import Excel + kiểm kê 16/11; sau bổ sung sửa / xoá 04/11: 28 / 140; sau Q3 — vai trò Tổ trưởng: 26 / 124; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
 | K2 | Đúng số liệu bóc tách | Khớp **100 %** với tính tay trên bộ dữ liệu mẫu (BOM 3 cấp, vật tư dùng chung) | Ca kiểm thử US-QD-02 AC1–AC3 |
 | K3 | Đúng giá vốn | Sai lệch **0 đ** so với tính tay; xuất hết tồn → giá trị tồn **= 0** | Ca kiểm thử US-TK-01, TK-02 |
 | K4 | Toàn vẹn kho | Với mọi mã hàng: **tồn kho = tồn sau của dòng thẻ kho cuối cùng**; không mã nào tồn âm | Câu SQL đối chiếu chạy trên toàn CSDL |

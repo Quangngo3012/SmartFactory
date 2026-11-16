@@ -30,7 +30,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 | AI lập trình (Claude Code) | Ngữ cảnh đầy đủ để code **từng module** mà không tự đoán nghiệp vụ — đọc kèm `SYSTEM-PROMPT.md` |
 
 **Phạm vi:** bản đồ án chuyển hệ thống QLSX đang chạy thật tại xưởng (Node.js + MongoDB) sang **SQL Server**, giữ Node.js/Express + React.
-28 user story / 140 tiêu chí chấp nhận / 34 chức năng / 6 module *(sau bổ sung sửa / xoá chứng từ 04/11 — schema v7)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
+31 user story / 155 tiêu chí chấp nhận / 37 chức năng / 6 module *(sau bổ sung sửa / xoá chứng từ 04/11 — schema v7 — và import Excel + kiểm kê 16/11)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
 
 ### 0.2 Cách đọc và thứ tự ưu tiên khi các phần lệch nhau
 
@@ -92,7 +92,7 @@ Rà soát bằng tay khi gộp + 13 tiêu chí tự động (Phụ lục A). Cá
 | `GET /api/dashboard` | Trang chủ sau đăng nhập (số mặt hàng, dưới tồn tối thiểu, top 10 tồn, giá trị tồn). Không có story riêng → làm **cuối MOD-6** nếu còn thời gian (B1 mục 2.2); trong lúc chưa có, trang chủ chỉ hiện lời chào + lối tắt theo vai trò |
 | `GET /api/khsx/tong-hop-vat-tu` | Tab "Tổng hợp vật tư" toàn xưởng (có trong ma trận phân quyền M0). Mở rộng của MOD-3, dùng lại `KHSX_NhuCau` → làm sau F3.5 nếu còn thời gian, **không tính vào K1** |
 | `GET /api/hanghoa/:id/giachanh` | Ước tính giá thành theo BOM × giá vốn định mức — thuộc hệ tính giá thành (chưa làm ở bản đang chạy) → **ngoài phạm vi**, hướng phát triển |
-| `POST /api/bom/import` · `POST /api/tonkho/init` · `POST /api/tonkho/import-bulk` | Công cụ nạp dữ liệu ban đầu từ Excel. **Không làm thành API**: nạp tồn qua API riêng là đường ghi kho thứ hai (trái D8). Thay bằng script chuyển dữ liệu; tồn đầu kỳ ghi thành phiếu nhập qua F5.0 |
+| `POST /api/tonkho/init` · `POST /api/tonkho/import-bulk` · `POST /api/tonkho/update` | Bản gốc ghi **đè thẳng** số tồn — đường ghi kho thứ hai (trái D8), tồn đổi mà thẻ kho không có dòng nào. **Không làm.** *(16/11, SV yêu cầu import Excel + sửa / xoá tồn)* thay bằng **F5.8 kiểm kê** `POST /api/tonkho/kiem-ke`: chênh lệch thành phiếu nhập khác / xuất khác qua F5.0. Nạp BOM và danh mục hàng hoá từ Excel làm thành **F3.6**, **F2.6** (lúc đầu định để script chuyển dữ liệu lo) |
 
 ### 0.5 Câu hỏi mở — phương án mặc định tạm và trả lời
 

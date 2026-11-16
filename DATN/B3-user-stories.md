@@ -20,14 +20,14 @@
 
 | Tác nhân | Story riêng | + Dùng chung | Tổng | Số AC |
 |---|:-:|:-:|:-:|:-:|
-| Quản trị (`ADMIN`) | 6 | 3 | 9 | 28 + 12 |
-| Quản đốc (`QUAN_DOC`) | 6 | 3 | 9 | 38 + 12 |
-| Thủ kho (`THU_KHO`) | 5 | 3 | 8 | 24 + 12 |
+| Quản trị (`ADMIN`) | 7 | 3 | 10 | 32 + 12 |
+| Quản đốc (`QUAN_DOC`) | 7 | 3 | 10 | 43 + 12 |
+| Thủ kho (`THU_KHO`) | 6 | 3 | 9 | 30 + 12 |
 | QA/QC (`QA_QC`) | 5 | 3 | 8 | 23 + 12 |
 | Tổ trưởng (`TO_TRUONG`) | 3 | 2 | 5 | 15 + 8 |
-| **Cộng (không đếm trùng)** | **25** | **3** | **28** | **140** (60 happy · 80 error) |
+| **Cộng (không đếm trùng)** | **28** | **3** | **31** | **155** (68 happy · 87 error) |
 
-> Kiểm tra tự động: cả 28 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
+> Kiểm tra tự động: cả 31 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
 >
 > *04/11/2026 — bổ sung sửa / xoá theo yêu cầu SV:* US-AD-06 (huỷ phiếu kho bằng phiếu đảo), US-QC-05 (nháp / sửa / xoá phiếu QC),
 > US-QD-04 AC5–AC7 (sửa lệnh), US-QD-06 AC7–AC9 (xoá phiếu đề nghị chờ duyệt) — +2 story, +16 AC.
@@ -168,6 +168,21 @@
 
 ---
 
+### US-AD-07 · Nạp danh mục hàng hoá từ file Excel
+*Use case: UC04 · API: `POST /api/hanghoa/import` · thêm 16/11/2026*
+
+> **Là** Quản trị, **tôi muốn** nạp cả danh mục hàng hoá từ một file Excel, **để** không phải gõ tay hàng trăm mã khi khởi tạo hoặc
+> cập nhật hàng loạt — và nếu file có chỗ sai thì biết rõ sai ở dòng nào trước khi dữ liệu bị ghi dở dang.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** file mẫu `.xlsx` có 4 dòng mã chưa tồn tại, cột *Loại* ghi tiếng Việt (*Thành phẩm*, *BTP*, *vật tư*), cột *Tổ sản xuất* ghi mã hoặc tên tổ; **When** Quản trị chọn file và bấm **Nạp**; **Then** hệ thống thêm đủ 4 mã, đổi *Loại* về đúng mã loại, gắn đúng tổ, báo *"Đã thêm 4 mã mới, cập nhật 0 mã."*. |
+| AC2 | Happy | **Given** mã *VT-001* đã có, tồn tối thiểu 20; **When** nạp file có dòng `vt-001` (viết thường) chỉ điền tên mới và giá vốn 32.500; **Then** cập nhật tên + giá vốn của *VT-001*, **ô để trống giữ giá trị cũ** (ĐVT, tồn tối thiểu), không sinh mã trùng. |
+| AC3 | Error | **Given** file 6 dòng, trong đó 5 dòng sai (thiếu tên, loại không hợp lệ, mã lặp lại, giá vốn ghi `15.000`, tổ không có); **When** nạp; **Then** báo *"File có 5 dòng lỗi — chưa ghi dòng nào. Hãy sửa file rồi nạp lại."* kèm bảng **số dòng – mã – lý do**; dòng đúng duy nhất **cũng không được ghi**. |
+| AC4 | Error | **Given** file chỉ có dòng tiêu đề; **When** nạp; **Then** báo *"File không có dòng dữ liệu nào"*. Thủ kho gọi thẳng API → **403**. |
+
+---
+
 ## Tác nhân: Quản đốc (`QUAN_DOC`)
 
 ### US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp
@@ -264,6 +279,22 @@
 
 ---
 
+### US-QD-07 · Nạp định mức BOM từ file Excel
+*Use case: UC05 · API: `POST /api/bom/import` · thêm 16/11/2026*
+
+> **Là** Quản đốc, **tôi muốn** nạp định mức của nhiều sản phẩm từ một file Excel (mỗi dòng một vật tư), **để** đưa nhanh bộ định mức
+> đang quản lý bằng Excel vào hệ thống mà vẫn được kiểm tra đủ như khi khai báo từng định mức.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** file có 3 dòng: thành phẩm *TP1* gồm phôi *BTP1* × 1 và vải × 1,2 (hao hụt 5 %), phôi *BTP1* gồm keo × 2,5; **When** nạp; **Then** tạo 2 định mức, báo *"Đã thêm 2 định mức mới, thay thế 0 định mức."*; bóc tách 10 *TP1* ra đúng **12,6** vải và **25** keo. |
+| AC2 | Happy | **Given** *BTP1* đã có định mức; **When** nạp file có 2 dòng cùng *BTP1* – keo (1 và 0,5, cùng hao hụt); **Then** định mức cũ bị **thay thế toàn bộ**, hai dòng cùng vật tư **cộng dồn** thành 1,5. |
+| AC3 | Error | **Given** file có dòng mã vật tư không tồn tại, dòng sản phẩm là *Vật tư*, dòng số lượng 0, dòng sản phẩm tự chứa chính nó; **When** nạp; **Then** báo *"File có 4 dòng lỗi — chưa ghi định mức nào. Hãy sửa file rồi nạp lại."* kèm số dòng và lý do; số dòng định mức trong CSDL không đổi. |
+| AC4 | Error | **Given** *TP1* đang chứa *BTP1*; **When** nạp file khai *BTP1* chứa *TP1*; **Then** báo dòng đó *"Định mức tạo vòng lặp: …"*, định mức cũ của *BTP1* còn nguyên. |
+| AC5 | Error | **Given** Thủ kho hoặc QC; **When** gọi API nạp định mức; **Then** **403**. |
+
+---
+
 ## Tác nhân: Thủ kho (`THU_KHO`)
 
 ### US-TK-01 · Nhập mua có đơn giá — tính giá vốn bình quân
@@ -334,6 +365,23 @@
 | AC4 | Error | **Given** `PDTL-0003` đã trả 8, đã xuất bù 5; **When** lập phiếu xuất bù thêm 4; **Then** từ chối: *"[VT-001] Vải simili: xuất bù 4 vượt số còn bù được 3 (đã trả 8, đã/đang bù 5)"*. |
 | AC5 | Error | **Given** `PDTL-0003` chưa hoàn tất; **When** lập phiếu xuất bù; **Then** báo *"Phiếu PDTL-0003 chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"*. |
 | AC6 | Error | **Given** hai phiếu trả lại cùng phiếu gốc được duyệt song song, tổng vượt số đã xuất; **When** hoàn tất phiếu thứ hai; **Then** hạn mức được **kiểm lại ngay trong transaction** → từ chối phiếu thứ hai. |
+
+---
+
+### US-TK-06 · Kiểm kê — điều chỉnh tồn kho
+*Use case: UC09 · API: `POST /api/tonkho/kiem-ke` · thêm 16/11/2026*
+
+> **Là** Thủ kho, **tôi muốn** nhập số đếm thực tế của từng mã (sửa một mã trên màn hình hoặc nạp cả file Excel kiểm kê), **để** tồn trên
+> hệ thống khớp kho thật — mà mỗi lần tồn thay đổi vẫn có phiếu và thẻ kho giải thích, không ai sửa thẳng con số.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** *VT-001* chưa có tồn; **When** Thủ kho nhập số thực tế **10**, lý do *Tồn đầu kỳ*; **Then** hệ thống sinh phiếu *Nhập khác* `PN-xxxx` 10 đơn vị, thẻ kho ghi **0 → 10** với diễn giải `Kiểm kê: Tồn đầu kỳ`. |
+| AC2 | Happy | **Given** tồn *VT-001* = 10, *VT-002* = 8, *BTP-01* = 3; **When** nạp file kiểm kê 12,5 / 6 / 3; **Then** **một** phiếu *Nhập khác* (+2,5) và **một** phiếu *Xuất khác* (−2); *BTP-01* trùng số nên không sinh dòng nào; báo số mã tăng 1, giảm 1, không đổi 1. |
+| AC3 | Happy | **Given** *VT-002* tồn 6; **When** Quản trị bấm **Xoá tồn** (đưa về 0), lý do *Hàng hỏng, loại bỏ*; **Then** sinh phiếu *Xuất khác* đúng 6; thẻ kho liên hoàn 0 → 8 → 6 → 0. |
+| AC4 | Happy | **Given** tồn *VT-001* = 12,5; **When** nhập số thực tế 12,5; **Then** báo *"Số thực tế trùng với tồn trên hệ thống — không có gì để điều chỉnh."*, không sinh phiếu. |
+| AC5 | Error | **Given** màn hình điều chỉnh; **When** để trống lý do; **Then** báo *"Phải ghi lý do điều chỉnh tồn kho"*. File có mã không tồn tại, số âm hoặc mã lặp lại → *"Có 3 dòng lỗi — chưa điều chỉnh dòng nào. Hãy sửa rồi nạp lại."*, tồn không đổi. |
+| AC6 | Error | **Given** Quản đốc hoặc QC; **When** gọi API điều chỉnh tồn; **Then** **403**. |
 
 ---
 
@@ -491,5 +539,5 @@
 3. **Ai được lập phiếu đề nghị?** Hiện Quản trị, Quản đốc, Thủ kho đều lập được. Tổ trưởng có cần tài khoản riêng không, hay Quản đốc lập thay?
    ✅ *Trả lời 02/11:* tổ trưởng **được** lập phiếu đề nghị (không báo tiến độ) → thêm tác nhân Tổ trưởng, US-TT-01…03.
    Câu 1, 2 trả lời **không** (giữ mặc định tạm) — xem `SRS.md` mục 0.5.
-4. **Phạm vi đồ án:** 28 story / 140 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
+4. **Phạm vi đồ án:** 31 story / 155 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
    **US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03** (kế hoạch → lệnh → nghiệm thu) và **US-TK-01 → TK-02 → TK-04** (kho + giá vốn).

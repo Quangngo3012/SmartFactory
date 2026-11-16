@@ -42,6 +42,8 @@
 - [x] Chuyển **tồn kho hiện tại** (SV chọn 09/11): 755 dòng, 480 mã còn tồn, một phiếu tồn đầu kỳ `PN-0001`; đối chiếu từng mã lệch 0 (M8 mục 8)
 - [x] Chứng từ demo trên nền dữ liệu thật (16/11): `tao-chung-tu-demo.mjs` qua API, tự chạy sau `db:demo:that` — 5 KH, 4 lệnh, 6 QC,
       7 phiếu đề nghị, phiếu kho đủ loại; mọi trang có dữ liệu (M8 mục 8)
+- [x] Import Excel hàng hoá + BOM, kiểm kê / sửa / xoá tồn kho (SV yêu cầu 16/11): F2.6, F3.6, F5.8 · US-AD-07, QD-07, TK-06 · P28 —
+      353/353 test, 155 AC, 69 API, SRS 0 lỗi (M8 mục 9). Tiến độ tổ: thêm dữ liệu Tổ Composite vào kịch bản demo
 - [ ] (Tuỳ chọn) chuyển lịch sử chứng từ / thẻ kho cũ
 
 ## M0 — Phân tích & thiết kế

@@ -1,7 +1,7 @@
 # M8 — Kiểm thử, hoàn thiện & triển khai
 
-> **Trạng thái (04/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **333/333** · AC **140/140** · ràng buộc CSDL **52/52** ·
-> phân quyền 66 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
+> **Trạng thái (04/11/2026): đã đo xong 7/7 chỉ số B1 (K1–K7).** Kiểm thử API **353/353** · AC **155/155** *(cập nhật 16/11 — mục 9)* · ràng buộc CSDL **52/52** ·
+> phân quyền 69 route × 5 vai trò không lệch ma trận M0 · hiệu năng 22/22 thao tác dưới ngưỡng trên dữ liệu cỡ thật ·
 > hướng dẫn cài đặt đã chạy lại từng bước · `npm audit fix` đã chạy và kiểm lại (mục 2.2) ·
 > rà 4 luồng B4 trên giao diện: **46 ảnh chụp tự động**, tìm và sửa **4 lỗi giao diện** mà test API không bắt được (mục 4) ·
 > **bổ sung sửa / xoá chứng từ** theo yêu cầu SV (04/11, schema v7 — mục 7).
@@ -411,14 +411,14 @@ còn trống) — **khác với SRS 0.4** vốn định ghi tồn đầu kỳ qu
 
 **Chứng từ demo trên nền dữ liệu đã chuyển (16/11 — SV yêu cầu "có dữ liệu demo ở các page"):** danh mục / BOM / tồn đã chuyển sang, nhưng chưa có
 chứng từ nên trang kế hoạch, lệnh, QC, phiếu đề nghị, dashboard trống. `tao-chung-tu-demo.mjs` (tự chạy sau `db:demo:that` qua hook
-`postdb:demo:that`) dựng **chứng từ minh hoạ** bằng chính API của ứng dụng — 56 lệnh gọi, đăng nhập đúng vai trò — nên tồn kho, thẻ kho,
+`postdb:demo:that`) dựng **chứng từ minh hoạ** bằng chính API của ứng dụng — 62 lệnh gọi, đăng nhập đúng vai trò — nên tồn kho, thẻ kho,
 giá vốn, mã chứng từ, trạng thái lệnh / kế hoạch đều do nghiệp vụ thật tính ra. Đơn giá nhập mua là **giá minh hoạ**; ghi chú chứng từ
 không đánh dấu "(demo)" (SV chốt 16/11). Dùng các mã hàng có đủ tồn cho vật tư cấp 1.
 
 | Trang | Có gì |
 |---|---|
-| Kế hoạch | 5 KH, đủ trạng thái: Đang lập · Chờ duyệt (lưng ghế 90 vàng — bóc tách báo thiếu) · 2 Đã duyệt · Hoàn thành (tự chuyển khi lệnh xong) |
-| Lệnh SX | 4 lệnh: Chưa thực hiện · Đang thực hiện 12/20 · Chờ QC (lệnh độc lập Tổ May) · Hoàn thành |
+| Kế hoạch | 6 KH, đủ trạng thái: Đang lập · Chờ duyệt (lưng ghế 90 vàng — bóc tách báo thiếu) · 3 Đã duyệt · Hoàn thành (tự chuyển khi lệnh xong) |
+| Lệnh SX | 5 lệnh: Chưa thực hiện · 2 Đang thực hiện (12/20, 6/15) · Chờ QC (lệnh độc lập Tổ May) · Hoàn thành |
 | QC | 6 phiếu: đầu vào, đầu ra (đạt / huỷ, đạt / sửa lại), kiểm xuất kho xác suất, hàng trả lại (đạt 1 → giải phóng cách ly, huỷ 1), 1 phiếu nháp |
 | Phiếu đề nghị | Xuất NVL (hoàn tất) → trả lại hàng lỗi → xuất bù (chờ duyệt) · tổ trưởng xin NVL · xuất bán (đã duyệt) · điều chuyển (chờ duyệt) · nhập NVL (từ chối) |
 | Phiếu kho | Tồn đầu kỳ `PN-0001` · nhập mua · xuất bán · kiểm kê thừa · các phiếu sinh tự động từ phiếu đề nghị và QC (PX, PCL, xuất huỷ) |
@@ -427,3 +427,32 @@ không đánh dấu "(demo)" (SV chốt 16/11). Dùng các mã hàng có đủ t
 `doi-chieu.mjs` nay so tồn với **phiếu tồn đầu kỳ `PN-0001`** (không phải tồn hiện tại, vì chứng từ demo đã làm tồn đổi): 480 mã, lệch 0.
 Trình bày với hội đồng: *danh mục, BOM, tồn đầu kỳ chuyển từ hệ thống bản MongoDB — theo SV, đó cũng là dữ liệu SV nhập để chạy thử,
 chưa phải số liệu sản xuất chính thức; chứng từ phát sinh sau đó là kịch bản chạy qua hệ thống.*
+
+## 9. Import Excel và kiểm kê tồn kho (16/11/2026 — theo yêu cầu SV)
+
+SV dùng thử và yêu cầu: trang **Hàng hoá, BOM, Tồn kho** có nút nạp file Excel và thêm / sửa / xoá. Hàng hoá và BOM đã có thêm / sửa / xoá;
+phần mới là ba chức năng dưới đây (B3: US-AD-07, US-QD-07, US-TK-06 · B5: F2.6, F3.6, F5.8 · M0: P28).
+
+| Trang | Mới | Cách làm |
+|---|---|---|
+| Hàng hoá | **Import Excel** | Mã mới → thêm, mã đã có → cập nhật (ô trống giữ giá trị cũ). Nhận tên loại tiếng Việt, tổ theo mã hoặc tên |
+| Định mức BOM | **Import Excel** | Mỗi dòng một vật tư; cùng mã sản phẩm gộp thành một định mức, thay định mức cũ. Dùng **chung hàm ghi với form** nên vẫn kiểm vòng lặp |
+| Tồn kho | **Import kiểm kê**, nút **Sửa**, **Xoá** từng dòng *(Quản trị, Thủ kho)* | Nhập **số thực tế**; hệ thống tự lập phiếu *Nhập khác* / *Xuất khác* cho phần chênh lệch qua F5.0 |
+
+**Ba quyết định cần giải thích được:**
+1. **Sửa / xoá tồn kho không sửa thẳng con số.** Nếu cho ghi đè `TonKho` thì tồn đổi mà thẻ kho không có dòng nào, báo cáo N-X-T lệch, và có đường ghi kho thứ hai
+   (trái D8 — bản gốc có đúng lỗi này ở `/tonkho/update`). Nên "sửa" = kiểm kê: chênh lệch thành chứng từ, xem lại được ở thẻ kho, huỷ được bằng phiếu đảo.
+   "Xoá" = đưa tồn về 0 bằng phiếu xuất khác. Trang tồn kho liệt kê mọi mã hàng (kể cả tồn 0) nên "thêm" cũng chính là nhập số thực tế cho mã đang 0.
+2. **File có dòng lỗi thì không ghi dòng nào**, trả bảng *số dòng – mã – lý do*. Ghi phần đúng trước thì người dùng phải dò dòng nào đã vào; sửa file rồi nạp lại gọn hơn.
+3. **Đọc file ở trình duyệt, kiểm tra ở máy chủ.** Trình duyệt chỉ đổi `.xlsx` thành JSON (thư viện `read-excel-file`, tải khi mở hộp thoại); mọi quy tắc
+   nằm ở API nên gọi thẳng API cũng không lách được. Số ghi kiểu `15.000` bị chặn (máy hiểu thành 15); `0,5` được hiểu là 0.5.
+
+**Kiểm thử:** `tests/mod7.importKiemKe.test.js` — 17 ca / 15 AC, chỉ dùng mã tự tạo `IMP-…` nên không đụng dữ liệu mẫu. Cả bộ **353/353**, AC **155/155**, K7 **69 route**,
+SRS 0 lỗi / 0 cảnh báo, `npm run build` được. Thử trên trình duyệt (CSDL demo): nạp file kiểm kê 3 dòng có 1 mã sai → hiện đúng dòng 5 và lý do, tồn không đổi;
+sửa tồn `GT01-10001` 49 → 52 → sinh `PN-0005`, bảng cập nhật ngay. **Chưa thử trên trình duyệt:** nút *Tải file mẫu* (thư viện ghi file đã thử ở Node, ghi rồi đọc lại đúng)
+và bước nạp thành công ở hai trang Hàng hoá, BOM (API của chúng đã có ca kiểm thử).
+
+**Tiến độ tổ không có dữ liệu:** trang mở tổ đầu tiên (Tổ Composite) mà kịch bản demo chưa có lệnh nào của tổ này → bổ sung vào `tao-chung-tu-demo.mjs`
+một kế hoạch đã duyệt, lệnh đang làm 6/15 và một phiếu xin NVL chờ duyệt cho Tổ Composite (62 lệnh gọi API).
+
+**Thư viện thêm (frontend):** `read-excel-file`, `write-excel-file` — `npm audit` không thêm cảnh báo nào.

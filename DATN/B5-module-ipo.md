@@ -43,12 +43,12 @@
 | Module | Đối tượng dữ liệu (bảng) | Story | Số chức năng |
 |---|---|---|:-:|
 | **MOD-1 Xác thực & Người dùng** | `NguoiDung` | US-CH-01, CH-02, AD-01, AD-02 | 6 |
-| **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05 | 5 |
-| **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03 | 5 |
+| **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05, AD-07 *(16/11)* | 6 |
+| **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03, QD-07 *(16/11)* | 6 |
 | **MOD-4 Sản xuất & Chất lượng** | `LenhSanXuat`, `LenhSX_SanPham`, `KiemTraChatLuong`, `QC_ChiTiet`, `QC_PhieuKhoSinhRa` | US-QD-04, QD-05, QC-01…05 | 6 |
-| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06, TT-01, TT-02 *(v6)*, AD-06 *(v7)* | 8 |
+| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06, TT-01, TT-02 *(v6)*, AD-06 *(v7)*, TK-06 *(16/11)* | 9 |
 | **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` (+ `LenhSanXuat`, `PhieuDeNghi` cho F6.4) | US-CH-03, TT-03 *(v6)* | 4 |
-| | | **28 story** | **34** |
+| | | **31 story** | **37** |
 
 ### 1.2 Phụ thuộc giữa module (Low Coupling)
 
@@ -226,6 +226,21 @@
 
 ---
 
+### F2.6 Nạp danh mục hàng hoá từ Excel *(16/11)*
+`POST /api/hanghoa/import` 🔧 · Quyền: `ADMIN` (M0 P04) · Story: US-AD-07
+
+- **Input:** `{ items: [{ dong, maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach?, toSanXuat?, tonToiThieu?, giaVon? }] }` — giao diện đọc file
+  `.xlsx` ngay trên trình duyệt (`read-excel-file`), ghép cột theo **dòng tiêu đề** của file mẫu, gửi kèm số dòng gốc. Tối đa 5.000 dòng.
+- **Processing:**
+  1. `items` rỗng / không phải mảng → 400.
+  2. Kiểm **mọi** dòng trước khi ghi: thiếu mã; mã lặp lại trong file (không phân biệt hoa thường — CSDL `Vietnamese_CI_AS`); mã mới thiếu tên / ĐVT / loại;
+     loại không thuộc *Vật tư / Bán thành phẩm / Thành phẩm* (nhận cả mã `VAT_TU`… và viết tắt NVL, BTP, TP); quá độ dài cột; số (tồn tối thiểu, giá vốn)
+     không hợp lệ, âm, hoặc dạng `15.000`; tổ (tra theo **mã hoặc tên**) không có / đã ngừng dùng; mã đang có BOM mà đổi thành *Vật tư*.
+  3. **Có dòng lỗi → 400, không ghi dòng nào** (khác F2.2 ghi phần hợp lệ: ở đây thêm mã mới, ghi dở thì khó dò lại).
+  4. Không lỗi → một transaction: mã chưa có → `INSERT`; mã đã có → `UPDATE` **chỉ các ô có giá trị** (ô trống giữ giá trị cũ). Mã hàng không đổi.
+- **Output:** `200 { message: "Đã thêm N mã mới, cập nhật M mã.", created, updated }` ·
+  `400 { message: "File có N dòng lỗi — chưa ghi dòng nào. Hãy sửa file rồi nạp lại.", dongLoi: [{ dong, ma, lyDo }] }` / *"File không có dòng dữ liệu nào"* · `403`
+
 ## MOD-3 · BOM & Kế hoạch sản xuất (MRP)
 
 ### F3.1 Lưu định mức BOM
@@ -325,6 +340,19 @@
   *"Kế hoạch đã có lệnh sản xuất — không xoá được"* · `404`
 
 ---
+
+### F3.6 Nạp định mức BOM từ Excel *(16/11)*
+`POST /api/bom/import` 🔧 · Quyền: `ADMIN`, `QUAN_DOC` (M0 P10) · Story: US-QD-07
+
+- **Input:** `{ items: [{ dong, maThanhPham, maVatTu, soLuong, haoHut? }] }` — **mỗi dòng một vật tư**; các dòng cùng `maThanhPham` là một định mức. Tối đa 10.000 dòng.
+- **Processing:**
+  1. Kiểm mọi dòng: thiếu mã; mã sản phẩm / vật tư không có trong danh mục; sản phẩm là *Vật tư*; sản phẩm tự chứa chính nó; số lượng ≤ 0 hoặc
+     không phải số; hao hụt ngoài 0–100. Có lỗi → 400, không ghi gì.
+  2. Một transaction cho cả file. Với từng sản phẩm: gộp dòng trùng vật tư như F3.1 (cùng hao hụt → cộng dồn, khác → lỗi), rồi gọi **đúng hàm ghi của F3.1**
+     (kiểm vòng lặp bằng `fn_VongLapBOM`, thay toàn bộ dòng nếu sản phẩm đã có định mức). Vì chung transaction, vòng lặp **giữa các định mức trong cùng file** cũng bị bắt.
+  3. Một định mức lỗi → huỷ cả transaction, báo dòng đầu của định mức đó. Sản phẩm không có trong file giữ nguyên định mức.
+- **Output:** `200 { message: "Đã thêm N định mức mới, thay thế M định mức.", created, updated }` ·
+  `400 { message: "File có N dòng lỗi — chưa ghi định mức nào. Hãy sửa file rồi nạp lại.", dongLoi }` (lý do có thể là *"Định mức tạo vòng lặp: …"*) · `403`
 
 ## MOD-4 · Sản xuất & Kiểm tra chất lượng
 
@@ -470,7 +498,7 @@
 ## MOD-5 · Kho & Phiếu đề nghị
 
 ### F5.0 Ghi một biến động kho *(dịch vụ lõi — điểm ghi kho DUY NHẤT)*
-`ghiBienDongKho({ hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap?, donGiaXuat?, phieuId, nguoiThucHien, dienGiai }, transaction)` · Dùng bởi F4.6, F5.1, F5.5, F5.7
+`ghiBienDongKho({ hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap?, donGiaXuat?, phieuId, nguoiThucHien, dienGiai }, transaction)` · Dùng bởi F4.6, F5.1, F5.5, F5.7, F5.8
 
 - **Input:** như trên; `loaiTon` ∈ `THUONG | CACH_LY`; `soLuong` > 0.
 - **Processing** (luôn chạy **bên trong transaction của người gọi**):
@@ -650,6 +678,24 @@
 
 ---
 
+### F5.8 Kiểm kê — điều chỉnh tồn kho *(16/11)*
+`POST /api/tonkho/kiem-ke` 🔧 · Quyền: `ADMIN`, `THU_KHO` (M0 P28) · Story: US-TK-06
+
+- **Input:** `{ ghiChu, items: [{ dong?, maHangHoa | hangHoaId, soLuongThucTe }] }` — lý do bắt buộc (≤ 500 ký tự). Giao diện dùng chung cho 3 thao tác:
+  **sửa** tồn một mã, **xoá** tồn (số thực tế = 0), **nạp file Excel** kiểm kê.
+- **Processing — KHÔNG sửa thẳng bảng `TonKho` (giữ D8: một đường ghi kho):**
+  1. Kiểm mọi dòng: mã không có, mã lặp lại, số âm / không phải số → 400, không điều chỉnh dòng nào.
+  2. Một transaction: khoá từng dòng tồn (`UPDLOCK, HOLDLOCK` — như F5.0) rồi tính `chênh lệch = thực tế − tồn thường` (làm tròn 4 số lẻ).
+     Phiếu xuất chen vào giữa phải chờ, nên số điều chỉnh không sai.
+  3. Các mã **thừa** gom vào **một** phiếu `NHAP_KHAC` (mã `PN`), các mã **thiếu** vào **một** phiếu `XUAT_KHAC` (mã `PX`), ghi từng dòng qua **F5.0**
+     (`lapPhieuKhoHeThong`): nhập khác không có đơn giá → kế thừa giá bình quân hiện hành; xuất theo giá bình quân. Ghi chú / diễn giải thẻ kho = `"Kiểm kê: <lý do>"`.
+     Mã trùng số → bỏ qua. Chỉ điều chỉnh **tồn thường**; tồn cách ly do QC xử lý (F4.6).
+- **Output:** `200 { message, soTang, soGiam, khongDoi, phieuNhap, phieuXuat }` — *"Đã điều chỉnh N mã (tăng a, giảm b) — phiếu …"* hoặc
+  *"Số thực tế trùng với tồn trên hệ thống — không có gì để điều chỉnh."* ·
+  `400` *"Phải ghi lý do điều chỉnh tồn kho"* / `{ message: "Có N dòng lỗi — chưa điều chỉnh dòng nào. Hãy sửa rồi nạp lại.", dongLoi }` · `403`
+- **Vì sao không có API "sửa tồn" trực tiếp:** bản gốc có `/tonkho/update`, `/init`, `/import-bulk` ghi đè số tồn — tồn đổi mà thẻ kho không có dòng nào,
+  báo cáo N-X-T không khớp. Ở đây mọi thay đổi đều là chứng từ, huỷ được bằng phiếu đảo (F5.7).
+
 ## MOD-6 · Báo cáo *(chỉ đọc)*
 
 ### F6.1 Tồn kho hiện tại
@@ -742,6 +788,8 @@ Mọi story của Bước 3 đều có chức năng hiện thực — dùng bả
 | US-TT-01 | F5.2 | | US-QC-04 | F4.6, F5.0 |
 | US-TT-02 | F5.2, F5.6, F1.6 | | US-TT-03 | F6.4 |
 | US-AD-06 | F5.7, F5.0 | | US-QC-05 | F4.4, F4.5 |
+| US-AD-07 | F2.6 | | US-QD-07 | F3.6, F3.1 |
+| US-TK-06 | F5.8, F5.0 | | | |
 
 **Thứ tự hiện thực (Bước 6)** — theo phụ thuộc, module sau chỉ cần module trước:
 `MOD-1 → MOD-2 → MOD-5 (F5.0, F5.1) → MOD-3 → MOD-4 (F4.1–F4.5) → MOD-5 (F5.2–F5.6) → MOD-4 (F4.6) → MOD-6`

@@ -2,6 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, Plus, Edit2, Trash2, ChevronLeft, ChevronRight, Upload, Download, X, CheckCircle, AlertCircle } from 'lucide-react';
 import HangHoaModal from '../components/HangHoaModal';
+import ImportExcelModal from '../components/ImportExcelModal';
+
+// Cột file import danh mục (US-AD-07) — tiêu đề phải khớp file mẫu
+const COT_HANG_HOA = [
+  { khoa: 'maHangHoa', tieuDe: 'Mã hàng', batBuoc: true, ghiChu: 'Mã mới → thêm · mã đã có → cập nhật' },
+  { khoa: 'tenHangHoa', tieuDe: 'Tên hàng hoá', batBuoc: true, ghiChu: 'Bắt buộc với mã mới' },
+  { khoa: 'loaiHangHoa', tieuDe: 'Loại', batBuoc: true, ghiChu: 'Vật tư / Bán thành phẩm / Thành phẩm' },
+  { khoa: 'donViTinh', tieuDe: 'ĐVT', batBuoc: true, ghiChu: 'Cái, Bộ, Met, kg…' },
+  { khoa: 'quyCach', tieuDe: 'Quy cách' },
+  { khoa: 'toSanXuat', tieuDe: 'Tổ sản xuất', ghiChu: 'Mã hoặc tên tổ' },
+  { khoa: 'tonToiThieu', tieuDe: 'Tồn tối thiểu' },
+  { khoa: 'giaVon', tieuDe: 'Giá vốn', ghiChu: 'Số liền, vd 15000' },
+];
+const DONG_MAU_HANG_HOA = [
+  { maHangHoa: 'VT-0001', tenHangHoa: 'Simili màu vàng', loaiHangHoa: 'Vật tư', donViTinh: 'Met', quyCach: 'Khổ 1,4 m', tonToiThieu: 50, giaVon: 45000 },
+  { maHangHoa: 'TP-0001', tenHangHoa: 'Lưng ghế 90 simili vàng', loaiHangHoa: 'Thành phẩm', donViTinh: 'Cái' },
+];
 import { API_BASE_URL } from '../services/api';
 import { docBangGiaVon } from '../utils/docCSV';
 import toast from 'react-hot-toast';
@@ -22,6 +39,7 @@ const HangHoaPage = () => {
   const [importPreview, setImportPreview] = useState(null); // { items, loiDong, loiFile } — đọc ở trình duyệt
   const [importKetQua, setImportKetQua] = useState(null);   // { message, updated, notFound, dongLoi } — máy chủ trả về
   const [importLoading, setImportLoading] = useState(false);
+  const [moImportExcel, setMoImportExcel] = useState(false);
 
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   const isAdmin = userInfo?.vaiTro === 'ADMIN';
@@ -177,6 +195,9 @@ const HangHoaPage = () => {
               style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}
             >
               <Upload size={18} /> Import Giá
+            </button>
+            <button className="btn" onClick={() => setMoImportExcel(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+              <Upload size={18} /> Import Excel
             </button>
             <button
               className="btn btn-primary"
@@ -451,6 +472,14 @@ const HangHoaPage = () => {
           </div>
         </div>,
         document.body
+      )}
+      {moImportExcel && (
+        <ImportExcelModal
+          tieuDe="Import danh mục hàng hoá từ Excel"
+          moTa="Mỗi dòng một mã hàng. Mã chưa có sẽ được thêm mới; mã đã có sẽ được cập nhật (ô để trống giữ nguyên giá trị cũ). Không đổi được mã hàng."
+          cot={COT_HANG_HOA} duongDan="/api/hanghoa/import" tenFileMau="mau_danh_muc_hang_hoa.xlsx" dongMau={DONG_MAU_HANG_HOA}
+          onXong={() => fetchHangHoa(1)} onDong={() => setMoImportExcel(false)}
+        />
       )}
     </div>
   );

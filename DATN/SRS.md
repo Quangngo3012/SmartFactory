@@ -37,7 +37,7 @@ Tài liệu gom toàn bộ hồ sơ phân tích (Bước 1–5) vào **một ngu
 | AI lập trình (Claude Code) | Ngữ cảnh đầy đủ để code **từng module** mà không tự đoán nghiệp vụ — đọc kèm `SYSTEM-PROMPT.md` |
 
 **Phạm vi:** bản đồ án chuyển hệ thống QLSX đang chạy thật tại xưởng (Node.js + MongoDB) sang **SQL Server**, giữ Node.js/Express + React.
-28 user story / 140 tiêu chí chấp nhận / 34 chức năng / 6 module *(sau bổ sung sửa / xoá chứng từ 04/11 — schema v7)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
+31 user story / 155 tiêu chí chấp nhận / 37 chức năng / 6 module *(sau bổ sung sửa / xoá chứng từ 04/11 — schema v7 — và import Excel + kiểm kê 16/11)*. Ngoài phạm vi: xem mục 0.4 (bảng X10) và mục 0.5.
 
 ### 0.2 Cách đọc và thứ tự ưu tiên khi các phần lệch nhau
 
@@ -99,7 +99,7 @@ Rà soát bằng tay khi gộp + 13 tiêu chí tự động (Phụ lục A). Cá
 | `GET /api/dashboard` | Trang chủ sau đăng nhập (số mặt hàng, dưới tồn tối thiểu, top 10 tồn, giá trị tồn). Không có story riêng → làm **cuối MOD-6** nếu còn thời gian (B1 mục 2.2); trong lúc chưa có, trang chủ chỉ hiện lời chào + lối tắt theo vai trò |
 | `GET /api/khsx/tong-hop-vat-tu` | Tab "Tổng hợp vật tư" toàn xưởng (có trong ma trận phân quyền M0). Mở rộng của MOD-3, dùng lại `KHSX_NhuCau` → làm sau F3.5 nếu còn thời gian, **không tính vào K1** |
 | `GET /api/hanghoa/:id/giachanh` | Ước tính giá thành theo BOM × giá vốn định mức — thuộc hệ tính giá thành (chưa làm ở bản đang chạy) → **ngoài phạm vi**, hướng phát triển |
-| `POST /api/bom/import` · `POST /api/tonkho/init` · `POST /api/tonkho/import-bulk` | Công cụ nạp dữ liệu ban đầu từ Excel. **Không làm thành API**: nạp tồn qua API riêng là đường ghi kho thứ hai (trái D8). Thay bằng script chuyển dữ liệu; tồn đầu kỳ ghi thành phiếu nhập qua F5.0 |
+| `POST /api/tonkho/init` · `POST /api/tonkho/import-bulk` · `POST /api/tonkho/update` | Bản gốc ghi **đè thẳng** số tồn — đường ghi kho thứ hai (trái D8), tồn đổi mà thẻ kho không có dòng nào. **Không làm.** *(16/11, SV yêu cầu import Excel + sửa / xoá tồn)* thay bằng **F5.8 kiểm kê** `POST /api/tonkho/kiem-ke`: chênh lệch thành phiếu nhập khác / xuất khác qua F5.0. Nạp BOM và danh mục hàng hoá từ Excel làm thành **F3.6**, **F2.6** (lúc đầu định để script chuyển dữ liệu lo) |
 
 ### 0.5 Câu hỏi mở — phương án mặc định tạm và trả lời
 
@@ -207,7 +207,7 @@ có ràng buộc toàn vẹn ở cơ sở dữ liệu, để số liệu sản x
 
 | # | Chỉ số | Mục tiêu | Cách đo (ở M8) |
 |---|---|---|---|
-| K1 | Chức năng | **28 user story / 140 AC** đạt *(sau bổ sung sửa / xoá 04/11; sau Q3 — vai trò Tổ trưởng: 26 / 124; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
+| K1 | Chức năng | **31 user story / 155 AC** đạt *(sau import Excel + kiểm kê 16/11; sau bổ sung sửa / xoá 04/11: 28 / 140; sau Q3 — vai trò Tổ trưởng: 26 / 124; ban đầu 23 / 107)*; tối thiểu 2 luồng ưu tiên chạy trọn vẹn (xem Bước 3, câu hỏi mở 4) | Chạy lần lượt từng AC, ghi đạt / không đạt |
 | K2 | Đúng số liệu bóc tách | Khớp **100 %** với tính tay trên bộ dữ liệu mẫu (BOM 3 cấp, vật tư dùng chung) | Ca kiểm thử US-QD-02 AC1–AC3 |
 | K3 | Đúng giá vốn | Sai lệch **0 đ** so với tính tay; xuất hết tồn → giá trị tồn **= 0** | Ca kiểm thử US-TK-01, TK-02 |
 | K4 | Toàn vẹn kho | Với mọi mã hàng: **tồn kho = tồn sau của dòng thẻ kho cuối cùng**; không mã nào tồn âm | Câu SQL đối chiếu chạy trên toàn CSDL |
@@ -360,14 +360,14 @@ Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay
 
 | Tác nhân | Story riêng | + Dùng chung | Tổng | Số AC |
 |---|:-:|:-:|:-:|:-:|
-| Quản trị (`ADMIN`) | 6 | 3 | 9 | 28 + 12 |
-| Quản đốc (`QUAN_DOC`) | 6 | 3 | 9 | 38 + 12 |
-| Thủ kho (`THU_KHO`) | 5 | 3 | 8 | 24 + 12 |
+| Quản trị (`ADMIN`) | 7 | 3 | 10 | 32 + 12 |
+| Quản đốc (`QUAN_DOC`) | 7 | 3 | 10 | 43 + 12 |
+| Thủ kho (`THU_KHO`) | 6 | 3 | 9 | 30 + 12 |
 | QA/QC (`QA_QC`) | 5 | 3 | 8 | 23 + 12 |
 | Tổ trưởng (`TO_TRUONG`) | 3 | 2 | 5 | 15 + 8 |
-| **Cộng (không đếm trùng)** | **25** | **3** | **28** | **140** (60 happy · 80 error) |
+| **Cộng (không đếm trùng)** | **28** | **3** | **31** | **155** (68 happy · 87 error) |
 
-> Kiểm tra tự động: cả 28 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
+> Kiểm tra tự động: cả 31 story đều có ≥ 1 AC happy **và** ≥ 1 AC error (đúng yêu cầu "100% đầy đủ AC").
 >
 > *04/11/2026 — bổ sung sửa / xoá theo yêu cầu SV:* US-AD-06 (huỷ phiếu kho bằng phiếu đảo), US-QC-05 (nháp / sửa / xoá phiếu QC),
 > US-QD-04 AC5–AC7 (sửa lệnh), US-QD-06 AC7–AC9 (xoá phiếu đề nghị chờ duyệt) — +2 story, +16 AC.
@@ -508,6 +508,21 @@ Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay
 
 ---
 
+#### US-AD-07 · Nạp danh mục hàng hoá từ file Excel
+*Use case: UC04 · API: `POST /api/hanghoa/import` · thêm 16/11/2026*
+
+> **Là** Quản trị, **tôi muốn** nạp cả danh mục hàng hoá từ một file Excel, **để** không phải gõ tay hàng trăm mã khi khởi tạo hoặc
+> cập nhật hàng loạt — và nếu file có chỗ sai thì biết rõ sai ở dòng nào trước khi dữ liệu bị ghi dở dang.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** file mẫu `.xlsx` có 4 dòng mã chưa tồn tại, cột *Loại* ghi tiếng Việt (*Thành phẩm*, *BTP*, *vật tư*), cột *Tổ sản xuất* ghi mã hoặc tên tổ; **When** Quản trị chọn file và bấm **Nạp**; **Then** hệ thống thêm đủ 4 mã, đổi *Loại* về đúng mã loại, gắn đúng tổ, báo *"Đã thêm 4 mã mới, cập nhật 0 mã."*. |
+| AC2 | Happy | **Given** mã *VT-001* đã có, tồn tối thiểu 20; **When** nạp file có dòng `vt-001` (viết thường) chỉ điền tên mới và giá vốn 32.500; **Then** cập nhật tên + giá vốn của *VT-001*, **ô để trống giữ giá trị cũ** (ĐVT, tồn tối thiểu), không sinh mã trùng. |
+| AC3 | Error | **Given** file 6 dòng, trong đó 5 dòng sai (thiếu tên, loại không hợp lệ, mã lặp lại, giá vốn ghi `15.000`, tổ không có); **When** nạp; **Then** báo *"File có 5 dòng lỗi — chưa ghi dòng nào. Hãy sửa file rồi nạp lại."* kèm bảng **số dòng – mã – lý do**; dòng đúng duy nhất **cũng không được ghi**. |
+| AC4 | Error | **Given** file chỉ có dòng tiêu đề; **When** nạp; **Then** báo *"File không có dòng dữ liệu nào"*. Thủ kho gọi thẳng API → **403**. |
+
+---
+
 ### Tác nhân: Quản đốc (`QUAN_DOC`)
 
 #### US-QD-01 · Khai báo định mức vật tư (BOM) đa cấp
@@ -604,6 +619,22 @@ Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay
 
 ---
 
+#### US-QD-07 · Nạp định mức BOM từ file Excel
+*Use case: UC05 · API: `POST /api/bom/import` · thêm 16/11/2026*
+
+> **Là** Quản đốc, **tôi muốn** nạp định mức của nhiều sản phẩm từ một file Excel (mỗi dòng một vật tư), **để** đưa nhanh bộ định mức
+> đang quản lý bằng Excel vào hệ thống mà vẫn được kiểm tra đủ như khi khai báo từng định mức.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** file có 3 dòng: thành phẩm *TP1* gồm phôi *BTP1* × 1 và vải × 1,2 (hao hụt 5 %), phôi *BTP1* gồm keo × 2,5; **When** nạp; **Then** tạo 2 định mức, báo *"Đã thêm 2 định mức mới, thay thế 0 định mức."*; bóc tách 10 *TP1* ra đúng **12,6** vải và **25** keo. |
+| AC2 | Happy | **Given** *BTP1* đã có định mức; **When** nạp file có 2 dòng cùng *BTP1* – keo (1 và 0,5, cùng hao hụt); **Then** định mức cũ bị **thay thế toàn bộ**, hai dòng cùng vật tư **cộng dồn** thành 1,5. |
+| AC3 | Error | **Given** file có dòng mã vật tư không tồn tại, dòng sản phẩm là *Vật tư*, dòng số lượng 0, dòng sản phẩm tự chứa chính nó; **When** nạp; **Then** báo *"File có 4 dòng lỗi — chưa ghi định mức nào. Hãy sửa file rồi nạp lại."* kèm số dòng và lý do; số dòng định mức trong CSDL không đổi. |
+| AC4 | Error | **Given** *TP1* đang chứa *BTP1*; **When** nạp file khai *BTP1* chứa *TP1*; **Then** báo dòng đó *"Định mức tạo vòng lặp: …"*, định mức cũ của *BTP1* còn nguyên. |
+| AC5 | Error | **Given** Thủ kho hoặc QC; **When** gọi API nạp định mức; **Then** **403**. |
+
+---
+
 ### Tác nhân: Thủ kho (`THU_KHO`)
 
 #### US-TK-01 · Nhập mua có đơn giá — tính giá vốn bình quân
@@ -674,6 +705,23 @@ Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay
 | AC4 | Error | **Given** `PDTL-0003` đã trả 8, đã xuất bù 5; **When** lập phiếu xuất bù thêm 4; **Then** từ chối: *"[VT-001] Vải simili: xuất bù 4 vượt số còn bù được 3 (đã trả 8, đã/đang bù 5)"*. |
 | AC5 | Error | **Given** `PDTL-0003` chưa hoàn tất; **When** lập phiếu xuất bù; **Then** báo *"Phiếu PDTL-0003 chưa hoàn tất nhập hàng trả lại — chưa xuất bù được"*. |
 | AC6 | Error | **Given** hai phiếu trả lại cùng phiếu gốc được duyệt song song, tổng vượt số đã xuất; **When** hoàn tất phiếu thứ hai; **Then** hạn mức được **kiểm lại ngay trong transaction** → từ chối phiếu thứ hai. |
+
+---
+
+#### US-TK-06 · Kiểm kê — điều chỉnh tồn kho
+*Use case: UC09 · API: `POST /api/tonkho/kiem-ke` · thêm 16/11/2026*
+
+> **Là** Thủ kho, **tôi muốn** nhập số đếm thực tế của từng mã (sửa một mã trên màn hình hoặc nạp cả file Excel kiểm kê), **để** tồn trên
+> hệ thống khớp kho thật — mà mỗi lần tồn thay đổi vẫn có phiếu và thẻ kho giải thích, không ai sửa thẳng con số.
+
+| AC | Loại | Given – When – Then |
+|---|---|---|
+| AC1 | Happy | **Given** *VT-001* chưa có tồn; **When** Thủ kho nhập số thực tế **10**, lý do *Tồn đầu kỳ*; **Then** hệ thống sinh phiếu *Nhập khác* `PN-xxxx` 10 đơn vị, thẻ kho ghi **0 → 10** với diễn giải `Kiểm kê: Tồn đầu kỳ`. |
+| AC2 | Happy | **Given** tồn *VT-001* = 10, *VT-002* = 8, *BTP-01* = 3; **When** nạp file kiểm kê 12,5 / 6 / 3; **Then** **một** phiếu *Nhập khác* (+2,5) và **một** phiếu *Xuất khác* (−2); *BTP-01* trùng số nên không sinh dòng nào; báo số mã tăng 1, giảm 1, không đổi 1. |
+| AC3 | Happy | **Given** *VT-002* tồn 6; **When** Quản trị bấm **Xoá tồn** (đưa về 0), lý do *Hàng hỏng, loại bỏ*; **Then** sinh phiếu *Xuất khác* đúng 6; thẻ kho liên hoàn 0 → 8 → 6 → 0. |
+| AC4 | Happy | **Given** tồn *VT-001* = 12,5; **When** nhập số thực tế 12,5; **Then** báo *"Số thực tế trùng với tồn trên hệ thống — không có gì để điều chỉnh."*, không sinh phiếu. |
+| AC5 | Error | **Given** màn hình điều chỉnh; **When** để trống lý do; **Then** báo *"Phải ghi lý do điều chỉnh tồn kho"*. File có mã không tồn tại, số âm hoặc mã lặp lại → *"Có 3 dòng lỗi — chưa điều chỉnh dòng nào. Hãy sửa rồi nạp lại."*, tồn không đổi. |
+| AC6 | Error | **Given** Quản đốc hoặc QC; **When** gọi API điều chỉnh tồn; **Then** **403**. |
 
 ---
 
@@ -831,7 +879,7 @@ Nguyên tắc: **người lập không tự duyệt** — mọi việc làm thay
 3. **Ai được lập phiếu đề nghị?** Hiện Quản trị, Quản đốc, Thủ kho đều lập được. Tổ trưởng có cần tài khoản riêng không, hay Quản đốc lập thay?
    ✅ *Trả lời 02/11:* tổ trưởng **được** lập phiếu đề nghị (không báo tiến độ) → thêm tác nhân Tổ trưởng, US-TT-01…03.
    Câu 1, 2 trả lời **không** (giữ mặc định tạm) — xem `SRS.md` mục 0.5.
-4. **Phạm vi đồ án:** 28 story / 140 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
+4. **Phạm vi đồ án:** 31 story / 155 AC *(lúc hỏi: 23 / 107)* là toàn bộ hệ thống. Nếu thời gian không đủ, đề xuất ưu tiên demo trọn luồng
    **US-QD-02 → QD-03 → AD-03 → QD-04 → QD-05 → QC-03** (kế hoạch → lệnh → nghiệm thu) và **US-TK-01 → TK-02 → TK-04** (kho + giá vốn).
 
 ---
@@ -1074,12 +1122,12 @@ flowchart TD
 | Module | Đối tượng dữ liệu (bảng) | Story | Số chức năng |
 |---|---|---|:-:|
 | **MOD-1 Xác thực & Người dùng** | `NguoiDung` | US-CH-01, CH-02, AD-01, AD-02 | 6 |
-| **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05 | 5 |
-| **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03 | 5 |
+| **MOD-2 Danh mục** | `HangHoa`, `Kho`, `ToSanXuat`, `DoiTac`, `CauHinhHeThong` | US-AD-04, AD-05, AD-07 *(16/11)* | 6 |
+| **MOD-3 BOM & Kế hoạch (MRP)** | `DinhMucBOM(_ChiTiet)`, `KeHoachSanXuat`, `KHSX_ThanhPham`, `KHSX_VatTu`, `KHSX_NhuCau` | US-QD-01, QD-02, QD-03, AD-03, QD-07 *(16/11)* | 6 |
 | **MOD-4 Sản xuất & Chất lượng** | `LenhSanXuat`, `LenhSX_SanPham`, `KiemTraChatLuong`, `QC_ChiTiet`, `QC_PhieuKhoSinhRa` | US-QD-04, QD-05, QC-01…05 | 6 |
-| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06, TT-01, TT-02 *(v6)*, AD-06 *(v7)* | 8 |
+| **MOD-5 Kho & Phiếu đề nghị** | `TonKho`, `TheKho`, `PhieuNhapXuat(_ChiTiet)`, `PhieuDeNghi(_ChiTiet)` | US-TK-01…05, QD-06, TT-01, TT-02 *(v6)*, AD-06 *(v7)*, TK-06 *(16/11)* | 9 |
 | **MOD-6 Báo cáo** | *chỉ đọc* `TonKho`, `TheKho`, `HangHoa` (+ `LenhSanXuat`, `PhieuDeNghi` cho F6.4) | US-CH-03, TT-03 *(v6)* | 4 |
-| | | **28 story** | **34** |
+| | | **31 story** | **37** |
 
 #### 1.2 Phụ thuộc giữa module (Low Coupling)
 
@@ -1257,6 +1305,21 @@ flowchart TD
 
 ---
 
+#### F2.6 Nạp danh mục hàng hoá từ Excel *(16/11)*
+`POST /api/hanghoa/import` 🔧 · Quyền: `ADMIN` (M0 P04) · Story: US-AD-07
+
+- **Input:** `{ items: [{ dong, maHangHoa, tenHangHoa, loaiHangHoa, donViTinh, quyCach?, toSanXuat?, tonToiThieu?, giaVon? }] }` — giao diện đọc file
+  `.xlsx` ngay trên trình duyệt (`read-excel-file`), ghép cột theo **dòng tiêu đề** của file mẫu, gửi kèm số dòng gốc. Tối đa 5.000 dòng.
+- **Processing:**
+  1. `items` rỗng / không phải mảng → 400.
+  2. Kiểm **mọi** dòng trước khi ghi: thiếu mã; mã lặp lại trong file (không phân biệt hoa thường — CSDL `Vietnamese_CI_AS`); mã mới thiếu tên / ĐVT / loại;
+     loại không thuộc *Vật tư / Bán thành phẩm / Thành phẩm* (nhận cả mã `VAT_TU`… và viết tắt NVL, BTP, TP); quá độ dài cột; số (tồn tối thiểu, giá vốn)
+     không hợp lệ, âm, hoặc dạng `15.000`; tổ (tra theo **mã hoặc tên**) không có / đã ngừng dùng; mã đang có BOM mà đổi thành *Vật tư*.
+  3. **Có dòng lỗi → 400, không ghi dòng nào** (khác F2.2 ghi phần hợp lệ: ở đây thêm mã mới, ghi dở thì khó dò lại).
+  4. Không lỗi → một transaction: mã chưa có → `INSERT`; mã đã có → `UPDATE` **chỉ các ô có giá trị** (ô trống giữ giá trị cũ). Mã hàng không đổi.
+- **Output:** `200 { message: "Đã thêm N mã mới, cập nhật M mã.", created, updated }` ·
+  `400 { message: "File có N dòng lỗi — chưa ghi dòng nào. Hãy sửa file rồi nạp lại.", dongLoi: [{ dong, ma, lyDo }] }` / *"File không có dòng dữ liệu nào"* · `403`
+
 ### MOD-3 · BOM & Kế hoạch sản xuất (MRP)
 
 #### F3.1 Lưu định mức BOM
@@ -1356,6 +1419,19 @@ flowchart TD
   *"Kế hoạch đã có lệnh sản xuất — không xoá được"* · `404`
 
 ---
+
+#### F3.6 Nạp định mức BOM từ Excel *(16/11)*
+`POST /api/bom/import` 🔧 · Quyền: `ADMIN`, `QUAN_DOC` (M0 P10) · Story: US-QD-07
+
+- **Input:** `{ items: [{ dong, maThanhPham, maVatTu, soLuong, haoHut? }] }` — **mỗi dòng một vật tư**; các dòng cùng `maThanhPham` là một định mức. Tối đa 10.000 dòng.
+- **Processing:**
+  1. Kiểm mọi dòng: thiếu mã; mã sản phẩm / vật tư không có trong danh mục; sản phẩm là *Vật tư*; sản phẩm tự chứa chính nó; số lượng ≤ 0 hoặc
+     không phải số; hao hụt ngoài 0–100. Có lỗi → 400, không ghi gì.
+  2. Một transaction cho cả file. Với từng sản phẩm: gộp dòng trùng vật tư như F3.1 (cùng hao hụt → cộng dồn, khác → lỗi), rồi gọi **đúng hàm ghi của F3.1**
+     (kiểm vòng lặp bằng `fn_VongLapBOM`, thay toàn bộ dòng nếu sản phẩm đã có định mức). Vì chung transaction, vòng lặp **giữa các định mức trong cùng file** cũng bị bắt.
+  3. Một định mức lỗi → huỷ cả transaction, báo dòng đầu của định mức đó. Sản phẩm không có trong file giữ nguyên định mức.
+- **Output:** `200 { message: "Đã thêm N định mức mới, thay thế M định mức.", created, updated }` ·
+  `400 { message: "File có N dòng lỗi — chưa ghi định mức nào. Hãy sửa file rồi nạp lại.", dongLoi }` (lý do có thể là *"Định mức tạo vòng lặp: …"*) · `403`
 
 ### MOD-4 · Sản xuất & Kiểm tra chất lượng
 
@@ -1501,7 +1577,7 @@ flowchart TD
 ### MOD-5 · Kho & Phiếu đề nghị
 
 #### F5.0 Ghi một biến động kho *(dịch vụ lõi — điểm ghi kho DUY NHẤT)*
-`ghiBienDongKho({ hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap?, donGiaXuat?, phieuId, nguoiThucHien, dienGiai }, transaction)` · Dùng bởi F4.6, F5.1, F5.5, F5.7
+`ghiBienDongKho({ hangHoaId, soLuong, laNhap, loaiTon, donGiaNhap?, donGiaXuat?, phieuId, nguoiThucHien, dienGiai }, transaction)` · Dùng bởi F4.6, F5.1, F5.5, F5.7, F5.8
 
 - **Input:** như trên; `loaiTon` ∈ `THUONG | CACH_LY`; `soLuong` > 0.
 - **Processing** (luôn chạy **bên trong transaction của người gọi**):
@@ -1681,6 +1757,24 @@ flowchart TD
 
 ---
 
+#### F5.8 Kiểm kê — điều chỉnh tồn kho *(16/11)*
+`POST /api/tonkho/kiem-ke` 🔧 · Quyền: `ADMIN`, `THU_KHO` (M0 P28) · Story: US-TK-06
+
+- **Input:** `{ ghiChu, items: [{ dong?, maHangHoa | hangHoaId, soLuongThucTe }] }` — lý do bắt buộc (≤ 500 ký tự). Giao diện dùng chung cho 3 thao tác:
+  **sửa** tồn một mã, **xoá** tồn (số thực tế = 0), **nạp file Excel** kiểm kê.
+- **Processing — KHÔNG sửa thẳng bảng `TonKho` (giữ D8: một đường ghi kho):**
+  1. Kiểm mọi dòng: mã không có, mã lặp lại, số âm / không phải số → 400, không điều chỉnh dòng nào.
+  2. Một transaction: khoá từng dòng tồn (`UPDLOCK, HOLDLOCK` — như F5.0) rồi tính `chênh lệch = thực tế − tồn thường` (làm tròn 4 số lẻ).
+     Phiếu xuất chen vào giữa phải chờ, nên số điều chỉnh không sai.
+  3. Các mã **thừa** gom vào **một** phiếu `NHAP_KHAC` (mã `PN`), các mã **thiếu** vào **một** phiếu `XUAT_KHAC` (mã `PX`), ghi từng dòng qua **F5.0**
+     (`lapPhieuKhoHeThong`): nhập khác không có đơn giá → kế thừa giá bình quân hiện hành; xuất theo giá bình quân. Ghi chú / diễn giải thẻ kho = `"Kiểm kê: <lý do>"`.
+     Mã trùng số → bỏ qua. Chỉ điều chỉnh **tồn thường**; tồn cách ly do QC xử lý (F4.6).
+- **Output:** `200 { message, soTang, soGiam, khongDoi, phieuNhap, phieuXuat }` — *"Đã điều chỉnh N mã (tăng a, giảm b) — phiếu …"* hoặc
+  *"Số thực tế trùng với tồn trên hệ thống — không có gì để điều chỉnh."* ·
+  `400` *"Phải ghi lý do điều chỉnh tồn kho"* / `{ message: "Có N dòng lỗi — chưa điều chỉnh dòng nào. Hãy sửa rồi nạp lại.", dongLoi }` · `403`
+- **Vì sao không có API "sửa tồn" trực tiếp:** bản gốc có `/tonkho/update`, `/init`, `/import-bulk` ghi đè số tồn — tồn đổi mà thẻ kho không có dòng nào,
+  báo cáo N-X-T không khớp. Ở đây mọi thay đổi đều là chứng từ, huỷ được bằng phiếu đảo (F5.7).
+
 ### MOD-6 · Báo cáo *(chỉ đọc)*
 
 #### F6.1 Tồn kho hiện tại
@@ -1773,6 +1867,8 @@ Mọi story của Bước 3 đều có chức năng hiện thực — dùng bả
 | US-TT-01 | F5.2 | | US-QC-04 | F4.6, F5.0 |
 | US-TT-02 | F5.2, F5.6, F1.6 | | US-TT-03 | F6.4 |
 | US-AD-06 | F5.7, F5.0 | | US-QC-05 | F4.4, F4.5 |
+| US-AD-07 | F2.6 | | US-QD-07 | F3.6, F3.1 |
+| US-TK-06 | F5.8, F5.0 | | | |
 
 **Thứ tự hiện thực (Bước 6)** — theo phụ thuộc, module sau chỉ cần module trước:
 `MOD-1 → MOD-2 → MOD-5 (F5.0, F5.1) → MOD-3 → MOD-4 (F4.1–F4.5) → MOD-5 (F5.2–F5.6) → MOD-4 (F4.6) → MOD-6`
@@ -1808,17 +1904,17 @@ Ca kiểm thử S1–S3: `sql/test_schema.sql` ca 27–36 · S5: ca 37–38 · S
 
 | Mục kiểm tra | Kết quả | Chi tiết |
 |---|:-:|---|
-| R1. Mỗi story có cả AC happy lẫn AC error | ✅ ĐẠT | 28/28 story đủ cả hai loại |
-| R2. Số story / AC khai báo khớp số đếm | ✅ ĐẠT | 28 story · 140 AC (60 happy · 80 error) |
-| R3. Mọi story đều có chức năng hiện thực (ma trận truy vết) | ✅ ĐẠT | 28/28 story được truy vết |
-| R4. Chức năng (F) đặc tả đủ và không thừa | ✅ ĐẠT | 34 chức năng, tất cả đều được dùng |
+| R1. Mỗi story có cả AC happy lẫn AC error | ✅ ĐẠT | 31/31 story đủ cả hai loại |
+| R2. Số story / AC khai báo khớp số đếm | ✅ ĐẠT | 31 story · 155 AC (68 happy · 87 error) |
+| R3. Mọi story đều có chức năng hiện thực (ma trận truy vết) | ✅ ĐẠT | 31/31 story được truy vết |
+| R4. Chức năng (F) đặc tả đủ và không thừa | ✅ ĐẠT | 37 chức năng, tất cả đều được dùng |
 | R5. Ghi chú "Story:" trong chức năng khớp ma trận | ✅ ĐẠT |  |
 | R6. Use case dẫn chiếu tồn tại | ✅ ĐẠT | 15 use case trong M0 |
 | R7. Bảng CSDL của các module khớp schema.sql | ✅ ĐẠT | 24 bảng (23 nghiệp vụ + DanhMucMa) |
 | R8. API nêu trong story có đặc tả I-P-O | ✅ ĐẠT |  |
-| R9. API trong SRS có route ở bản đang chạy, hoặc được đánh dấu 🔧 là API mới | ✅ ĐẠT | 58 API giữ nguyên đường dẫn; API mới: F1.4: PUT /api/auth/users/:p, F4.1: PUT /api/lenhsx/:p, F4.4: DELETE /api/qaqc/:p, F5.2: DELETE /api/phieudenghi/:p, F5.7: POST /api/phieunhapxuat/:p/huy, F6.4: GET /api/dashboard/tien-do-to |
-| R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 6 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
-| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 66/66 API — MOD-1: 8/8 · MOD-2: 20/20 · MOD-3: 10/10 · MOD-4: 11/11 · MOD-5: 13/13 · MOD-6: 4/4 |
+| R9. API trong SRS có route ở bản đang chạy, hoặc được đánh dấu 🔧 là API mới | ✅ ĐẠT | 61 API giữ nguyên đường dẫn; API mới: F1.4: PUT /api/auth/users/:p, F2.6: POST /api/hanghoa/import, F4.1: PUT /api/lenhsx/:p, F4.4: DELETE /api/qaqc/:p, F5.2: DELETE /api/phieudenghi/:p, F5.7: POST /api/phieunhapxuat/:p/huy, F5.8: POST /api/tonkho/kiem-ke, F6.4: GET /api/dashboard/tien-do-to |
+| R10. Route ở bản đang chạy mà SRS không đặc tả đều đã có quyết định | ✅ ĐẠT | 5 route ngoài phạm vi, đã ghi quyết định ở Phần 0 mục 0.4 |
+| R14. Tiến độ: API đã hiện thực trên bản SQL Server (`backend/app.js`) | ✅ ĐẠT | 69/69 API — MOD-1: 8/8 · MOD-2: 21/21 · MOD-3: 11/11 · MOD-4: 11/11 · MOD-5: 14/14 · MOD-6: 4/4 |
 | R11. Thông báo lỗi trong AC có ở đầu ra của chức năng | ✅ ĐẠT |  |
 | R12. Số liệu CSDL trong tài liệu khớp schema.sql / test_schema.sql | ✅ ĐẠT | 24 bảng · 46 FK · 51 CHECK · 52 ca kiểm thử |
 | R13. File được dẫn chiếu tồn tại hoặc đã khai báo "sẽ tạo" | ✅ ĐẠT |  |

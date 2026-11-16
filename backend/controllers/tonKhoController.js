@@ -1,10 +1,12 @@
-// MOD-6 · Báo cáo kho (chỉ đọc) — SRS Bước 5 F6.1–F6.3, story US-CH-03.
+// MOD-6 · Báo cáo kho (chỉ đọc) — SRS Bước 5 F6.1–F6.3, story US-CH-03. Cuối file: kiểm kê / điều chỉnh tồn (F5.8, US-TK-06) — ghi qua F5.0.
 // Mọi số đọc từ TonKho / TheKho do F5.0 ghi — báo cáo không tự tính lại giá vốn.
 import { QueryTypes } from 'sequelize';
 import sequelize from '../config/db.js';
 import HangHoa from '../models/HangHoa.js';
 import { LoiNghiepVu } from '../utils/loi.js';
 import { mauLike } from '../utils/timKiem.js';
+import { docSoFile, docChuoiFile, khoaMa, kiemDanhSachImport, soDong } from '../utils/docFile.js';
+import { lapPhieuKhoHeThong } from '../services/khoService.js';
 
 const LOAI_HANG = ['VAT_TU', 'BAN_THANH_PHAM', 'THANH_PHAM'];
 const chon = (sql, replacements) => sequelize.query(sql, { replacements, type: QueryTypes.SELECT });
@@ -120,4 +122,70 @@ export const getBaoCaoNXT = async (req, res) => {
     FROM Ky WHERE tonDauKy <> 0 OR nhapTrongKy <> 0 OR xuatTrongKy <> 0
     ORDER BY loaiHangHoa, maHangHoa`, { tu, den });
   res.json(dong);
+};
+
+// ---------- Kiểm kê / điều chỉnh tồn kho (US-TK-06) ----------
+// POST /api/tonkho/kiem-ke — ADMIN, THU_KHO. Thân: { ghiChu, items: [{ dong, maHangHoa | hangHoaId, soLuongThucTe }] }
+// Dùng cho cả ba thao tác trên trang Tồn kho: sửa tồn một mã, đưa tồn về 0, nạp file kiểm kê Excel.
+// KHÔNG sửa thẳng bảng TonKho (SRS D8 — một đường ghi kho): chênh lệch được ghi thành phiếu NHẬP KHÁC (thừa) và / hoặc XUẤT KHÁC (thiếu)
+// qua F5.0, nên thẻ kho luôn giải thích được vì sao tồn đổi. Chỉ điều chỉnh tồn THƯỜNG; tồn cách ly do QC xử lý (F4.6).
+// Có dòng lỗi thì không ghi dòng nào.
+export const kiemKe = async (req, res) => {
+  const { items } = req.body;
+  const ghiChu = docChuoiFile(req.body.ghiChu);
+  if (!ghiChu) throw new LoiNghiepVu(400, 'Phải ghi lý do điều chỉnh tồn kho');
+  if (ghiChu.length > 500) throw new LoiNghiepVu(400, 'Lý do tối đa 500 ký tự');
+  const loiKhung = kiemDanhSachImport(items);
+  if (loiKhung) throw new LoiNghiepVu(400, loiKhung);
+
+  const dsHang = await HangHoa.findAll({ attributes: ['id', 'maHangHoa', 'tenHangHoa'] });
+  const theoMa = new Map(dsHang.map((h) => [khoaMa(h.maHangHoa), h]));
+  const theoId = new Map(dsHang.map((h) => [h.id, h]));
+
+  const dongLoi = [];
+  const hopLe = [];
+  const daGap = new Map();
+  items.forEach((it, i) => {
+    const dong = soDong(it, i);
+    const ma = docChuoiFile(it?.maHangHoa);
+    const loi = (lyDo) => dongLoi.push({ dong, ma: ma || String(it?.hangHoaId ?? ''), lyDo });
+    const hh = it?.hangHoaId ? theoId.get(Number(it.hangHoaId)) : theoMa.get(khoaMa(ma));
+    if (!ma && !it?.hangHoaId) return loi('Thiếu mã hàng hoá');
+    if (!hh) return loi(`Không có mã "${ma || it.hangHoaId}" trong danh mục hàng hoá`);
+    if (daGap.has(hh.id)) return loi(`Mã lặp lại (đã có ở dòng ${daGap.get(hh.id)})`);
+    daGap.set(hh.id, dong);
+    const sl = docSoFile(it.soLuongThucTe, 'Số lượng thực tế');
+    if (sl.loi) return loi(sl.loi);
+    hopLe.push({ hangHoa: hh, thucTe: sl.so });
+  });
+  if (dongLoi.length) {
+    dongLoi.sort((a, b) => a.dong - b.dong);
+    return res.status(400).json({ message: `Có ${dongLoi.length} dòng lỗi — chưa điều chỉnh dòng nào. Hãy sửa rồi nạp lại.`, dongLoi });
+  }
+
+  const kq = await sequelize.transaction(async (t) => {
+    // Khoá từng dòng tồn rồi mới tính chênh lệch (cùng kiểu khoá với F5.0) — phiếu xuất chen vào giữa không làm sai số điều chỉnh
+    const tang = [];
+    const giam = [];
+    for (const { hangHoa, thucTe } of hopLe) {
+      const [tk] = await sequelize.query('SELECT soLuong FROM dbo.TonKho WITH (UPDLOCK, HOLDLOCK) WHERE hangHoaId = :id',
+        { replacements: { id: hangHoa.id }, type: QueryTypes.SELECT, transaction: t });
+      const lech = Math.round((thucTe - Number(tk?.soLuong ?? 0)) * 10000) / 10000;
+      if (lech > 0) tang.push({ hangHoaId: hangHoa.id, soLuong: lech });
+      else if (lech < 0) giam.push({ hangHoaId: hangHoa.id, soLuong: -lech });
+    }
+    const chung = { nguoiThucHienId: req.user.id, ghiChu: `Kiểm kê: ${ghiChu}`, dienGiai: `Kiểm kê: ${ghiChu}` };
+    const phieuNhap = tang.length ? await lapPhieuKhoHeThong({ ...chung, loaiPhieu: 'NHAP_KHAC', cacDong: tang }, t) : null;
+    const phieuXuat = giam.length ? await lapPhieuKhoHeThong({ ...chung, loaiPhieu: 'XUAT_KHAC', cacDong: giam }, t) : null;
+    return { soTang: tang.length, soGiam: giam.length, khongDoi: hopLe.length - tang.length - giam.length, phieuNhap, phieuXuat };
+  });
+
+  const cacPhieu = [kq.phieuNhap?.maPhieu, kq.phieuXuat?.maPhieu].filter(Boolean);
+  res.json({
+    message: cacPhieu.length
+      ? `Đã điều chỉnh ${kq.soTang + kq.soGiam} mã (tăng ${kq.soTang}, giảm ${kq.soGiam}) — phiếu ${cacPhieu.join(', ')}.`
+      : 'Số thực tế trùng với tồn trên hệ thống — không có gì để điều chỉnh.',
+    soTang: kq.soTang, soGiam: kq.soGiam, khongDoi: kq.khongDoi,
+    phieuNhap: kq.phieuNhap?.maPhieu ?? null, phieuXuat: kq.phieuXuat?.maPhieu ?? null,
+  });
 };
