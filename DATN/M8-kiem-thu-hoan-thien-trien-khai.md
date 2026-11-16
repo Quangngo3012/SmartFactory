@@ -409,11 +409,11 @@ còn trống) — **khác với SRS 0.4** vốn định ghi tồn đầu kỳ qu
 - Vì là phiếu đầu tiên, báo cáo N-X-T của kỳ chứa ngày trích hiện số này ở cột **Nhập trong kỳ**; từ kỳ sau mới nằm ở **Tồn đầu kỳ**.
 - Không có lịch sử giao dịch trước ngày trích. Dữ liệu là bản chụp tại một thời điểm: app thật đổi thì phải chạy lại bước 1.
 
-**Chứng từ demo trên nền dữ liệu thật (16/11 — SV yêu cầu "có dữ liệu demo ở các page"):** danh mục / BOM / tồn là thật, nhưng chưa có
+**Chứng từ demo trên nền dữ liệu đã chuyển (16/11 — SV yêu cầu "có dữ liệu demo ở các page"):** danh mục / BOM / tồn đã chuyển sang, nhưng chưa có
 chứng từ nên trang kế hoạch, lệnh, QC, phiếu đề nghị, dashboard trống. `tao-chung-tu-demo.mjs` (tự chạy sau `db:demo:that` qua hook
 `postdb:demo:that`) dựng **chứng từ minh hoạ** bằng chính API của ứng dụng — 56 lệnh gọi, đăng nhập đúng vai trò — nên tồn kho, thẻ kho,
-giá vốn, mã chứng từ, trạng thái lệnh / kế hoạch đều do nghiệp vụ thật tính ra. Mọi chứng từ ghi chú có **"(demo)"**; đơn giá nhập mua là
-**giá minh hoạ**. Dùng hàng hoá thật có đủ tồn cho vật tư cấp 1.
+giá vốn, mã chứng từ, trạng thái lệnh / kế hoạch đều do nghiệp vụ thật tính ra. Đơn giá nhập mua là **giá minh hoạ**; ghi chú chứng từ
+không đánh dấu "(demo)" (SV chốt 16/11). Dùng các mã hàng có đủ tồn cho vật tư cấp 1.
 
 | Trang | Có gì |
 |---|---|
@@ -425,4 +425,5 @@ giá vốn, mã chứng từ, trạng thái lệnh / kế hoạch đều do nghi
 | Trang chủ / Tiến độ tổ | KPI kế hoạch, tỷ lệ đạt QC 91,1 % · tổ trưởng Tổ May thấy lệnh chờ QC và phiếu của tổ |
 
 `doi-chieu.mjs` nay so tồn với **phiếu tồn đầu kỳ `PN-0001`** (không phải tồn hiện tại, vì chứng từ demo đã làm tồn đổi): 480 mã, lệch 0.
-Trình bày với hội đồng: *danh mục, BOM, tồn đầu kỳ là số thật của xưởng; chứng từ phát sinh sau đó là kịch bản minh hoạ chạy qua hệ thống.*
+Trình bày với hội đồng: *danh mục, BOM, tồn đầu kỳ chuyển từ hệ thống bản MongoDB — theo SV, đó cũng là dữ liệu SV nhập để chạy thử,
+chưa phải số liệu sản xuất chính thức; chứng từ phát sinh sau đó là kịch bản chạy qua hệ thống.*
