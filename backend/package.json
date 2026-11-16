@@ -17,6 +17,7 @@
     "db:demo": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT -TaoLai -ChacChan schema.sql bom_mrp.sql sample_data.sql",
     "predb:demo:that": "node ../DATN/chuyen-du-lieu/tao-sql.mjs",
     "db:demo:that": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT -TaoLai -ChacChan schema.sql bom_mrp.sql ../chuyen-du-lieu/snapshot/du-lieu-that.sql",
+    "postdb:demo:that": "node ../DATN/chuyen-du-lieu/tao-chung-tu-demo.mjs",
     "db:kiemthu":"powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test test_schema.sql",
     "db:login": "powershell -NoProfile -ExecutionPolicy Bypass -File ../DATN/sql/tao-login.ps1"
   },

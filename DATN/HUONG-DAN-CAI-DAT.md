@@ -73,7 +73,7 @@ Kết quả mong đợi ở cuối `db:demo`: dòng `== Đã cấp quyền đọ
 Cần sẵn bản trích `DATN/chuyen-du-lieu/snapshot/mongo.json` (không lên git; script trích đã gỡ khỏi repo — M8 mục 8).
 
 ```powershell
-cd backend; npm run db:demo:that            # sinh SQL từ snapshot rồi xoá + tạo lại QLSX_XuongGT, tự đối chiếu số dòng
+cd backend; npm run db:demo:that            # sinh SQL từ snapshot → xoá + tạo lại QLSX_XuongGT → tự đối chiếu → dựng chứng từ demo qua API
 node ../DATN/chuyen-du-lieu/doi-chieu.mjs   # so bóc tách mọi thành phẩm + tồn từng mã với dữ liệu Mongo gốc — mong đợi "lệch 0"
 ```
 Quy tắc chuyển và kết quả: M8 mục 8. Muốn quay về dữ liệu mẫu: `npm run db:demo`.

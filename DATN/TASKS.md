@@ -40,6 +40,8 @@
 - [x] Chuyển dữ liệu thật Mongo → SQL, phần **danh mục + BOM** (SV chọn 04/11, thay CSDL demo): `DATN/chuyen-du-lieu/` — đọc Mongo
       → snapshot (không lên git) → `npm run db:demo:that`; 828 mã · 160 BOM · 1.328 dòng; đối chiếu bóc tách 320/320 lệch 0 (M8 mục 8)
 - [x] Chuyển **tồn kho hiện tại** (SV chọn 09/11): 755 dòng, 480 mã còn tồn, một phiếu tồn đầu kỳ `PN-0001`; đối chiếu từng mã lệch 0 (M8 mục 8)
+- [x] Chứng từ demo trên nền dữ liệu thật (16/11): `tao-chung-tu-demo.mjs` qua API, tự chạy sau `db:demo:that` — 5 KH, 4 lệnh, 6 QC,
+      7 phiếu đề nghị, phiếu kho đủ loại; mọi trang có dữ liệu (M8 mục 8)
 - [ ] (Tuỳ chọn) chuyển lịch sử chứng từ / thẻ kho cũ
 
 ## M0 — Phân tích & thiết kế

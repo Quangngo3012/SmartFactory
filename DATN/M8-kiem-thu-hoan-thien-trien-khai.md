@@ -408,3 +408,21 @@ còn trống) — **khác với SRS 0.4** vốn định ghi tồn đầu kỳ qu
 - Chỉ **3/480 mã có giá**, tổng giá trị tồn khoảng 1 triệu đồng → **không dùng làm số giá trị tồn kho thật**; khớp tình trạng "chờ kế toán điền giá" của hệ giá thành.
 - Vì là phiếu đầu tiên, báo cáo N-X-T của kỳ chứa ngày trích hiện số này ở cột **Nhập trong kỳ**; từ kỳ sau mới nằm ở **Tồn đầu kỳ**.
 - Không có lịch sử giao dịch trước ngày trích. Dữ liệu là bản chụp tại một thời điểm: app thật đổi thì phải chạy lại bước 1.
+
+**Chứng từ demo trên nền dữ liệu thật (16/11 — SV yêu cầu "có dữ liệu demo ở các page"):** danh mục / BOM / tồn là thật, nhưng chưa có
+chứng từ nên trang kế hoạch, lệnh, QC, phiếu đề nghị, dashboard trống. `tao-chung-tu-demo.mjs` (tự chạy sau `db:demo:that` qua hook
+`postdb:demo:that`) dựng **chứng từ minh hoạ** bằng chính API của ứng dụng — 56 lệnh gọi, đăng nhập đúng vai trò — nên tồn kho, thẻ kho,
+giá vốn, mã chứng từ, trạng thái lệnh / kế hoạch đều do nghiệp vụ thật tính ra. Mọi chứng từ ghi chú có **"(demo)"**; đơn giá nhập mua là
+**giá minh hoạ**. Dùng hàng hoá thật có đủ tồn cho vật tư cấp 1.
+
+| Trang | Có gì |
+|---|---|
+| Kế hoạch | 5 KH, đủ trạng thái: Đang lập · Chờ duyệt (lưng ghế 90 vàng — bóc tách báo thiếu) · 2 Đã duyệt · Hoàn thành (tự chuyển khi lệnh xong) |
+| Lệnh SX | 4 lệnh: Chưa thực hiện · Đang thực hiện 12/20 · Chờ QC (lệnh độc lập Tổ May) · Hoàn thành |
+| QC | 6 phiếu: đầu vào, đầu ra (đạt / huỷ, đạt / sửa lại), kiểm xuất kho xác suất, hàng trả lại (đạt 1 → giải phóng cách ly, huỷ 1), 1 phiếu nháp |
+| Phiếu đề nghị | Xuất NVL (hoàn tất) → trả lại hàng lỗi → xuất bù (chờ duyệt) · tổ trưởng xin NVL · xuất bán (đã duyệt) · điều chuyển (chờ duyệt) · nhập NVL (từ chối) |
+| Phiếu kho | Tồn đầu kỳ `PN-0001` · nhập mua · xuất bán · kiểm kê thừa · các phiếu sinh tự động từ phiếu đề nghị và QC (PX, PCL, xuất huỷ) |
+| Trang chủ / Tiến độ tổ | KPI kế hoạch, tỷ lệ đạt QC 91,1 % · tổ trưởng Tổ May thấy lệnh chờ QC và phiếu của tổ |
+
+`doi-chieu.mjs` nay so tồn với **phiếu tồn đầu kỳ `PN-0001`** (không phải tồn hiện tại, vì chứng từ demo đã làm tồn đổi): 480 mã, lệch 0.
+Trình bày với hội đồng: *danh mục, BOM, tồn đầu kỳ là số thật của xưởng; chứng từ phát sinh sau đó là kịch bản minh hoạ chạy qua hệ thống.*
