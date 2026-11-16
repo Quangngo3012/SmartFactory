@@ -70,8 +70,9 @@ Kết quả mong đợi ở cuối `db:demo`: dòng `== Đã cấp quyền đọ
 
 **Dữ liệu thật của xưởng (chỉ trên máy SV — máy có app thật Xưởng GT):** thay dữ liệu mẫu bằng danh mục, BOM, tồn kho thật (828 mã, 160 BOM, 480 mã còn tồn).
 
+Cần sẵn bản trích `DATN/chuyen-du-lieu/snapshot/mongo.json` (không lên git; script trích đã gỡ khỏi repo — M8 mục 8).
+
 ```powershell
-node DATN/chuyen-du-lieu/xuat-mongo.mjs     # (ở thư mục gốc) CHỈ ĐỌC MongoDB của xưởng → DATN/chuyen-du-lieu/snapshot/ (không lên git)
 cd backend; npm run db:demo:that            # sinh SQL từ snapshot rồi xoá + tạo lại QLSX_XuongGT, tự đối chiếu số dòng
 node ../DATN/chuyen-du-lieu/doi-chieu.mjs   # so bóc tách mọi thành phẩm + tồn từng mã với dữ liệu Mongo gốc — mong đợi "lệch 0"
 ```

@@ -369,7 +369,7 @@ kiểm thử và 46 ảnh không bị ảnh hưởng.
 
 | Bước | Lệnh | Việc |
 |---|---|---|
-| 1 | `node DATN/chuyen-du-lieu/xuat-mongo.mjs` | **Chỉ đọc** MongoDB của xưởng (`find()`, không có lệnh ghi) → `snapshot/mongo.json`. Mượn chuỗi kết nối + driver của app thật lúc chạy, không lưu lại — bản đồ án vẫn không có chuỗi kết nối Atlas |
+| 1 | `xuat-mongo.mjs` *(đã gỡ khỏi repo 16/11)* | **Chỉ đọc** MongoDB của xưởng (`find()`, không có lệnh ghi) → `snapshot/mongo.json`. Mượn chuỗi kết nối + driver của app thật lúc chạy, không lưu lại. Chạy 2 lần (04/11, 09/11) rồi gỡ theo quyết định của SV, để mã nộp không còn file nào trỏ tới cấu hình app thật — bản đồ án không kết nối được MongoDB của xưởng. Bản cuối xem lịch sử git (commit `bf66d60`) |
 | 2 | `cd backend && npm run db:demo:that` | `tao-sql.mjs` kiểm tra + biến đổi → `snapshot/du-lieu-that.sql`, rồi `chay-sql.ps1 -TaoLai` dựng lại `QLSX_XuongGT` (schema → hàm BOM → dữ liệu) và tự đối chiếu số dòng (5/5) |
 | Kiểm | `node DATN/chuyen-du-lieu/doi-chieu.mjs` | Bóc tách **mọi** thành phẩm ở **cả hai** chế độ bằng hàm SQL, so với bóc tách tính lại trên dữ liệu Mongo **gốc** |
 

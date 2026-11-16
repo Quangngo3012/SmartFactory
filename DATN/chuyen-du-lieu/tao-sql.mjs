@@ -1,5 +1,6 @@
 /* ============================================================
-   Bước 2/2 chuyển dữ liệu thật: snapshot/mongo.json → snapshot/du-lieu-that.sql
+   Chuyển dữ liệu thật: snapshot/mongo.json → snapshot/du-lieu-that.sql
+   (Bước trích MongoDB → snapshot/mongo.json đã làm xong và gỡ script khỏi repo 16/11 — M8 mục 8)
    ------------------------------------------------------------
    Chạy:  node DATN/chuyen-du-lieu/tao-sql.mjs        (chỉ sinh file + in báo cáo, KHÔNG đụng CSDL)
    Nạp:   cd backend && npm run db:demo:that          (sinh lại file rồi tạo lại CSDL QLSX_XuongGT từ đầu)
@@ -37,7 +38,7 @@ const RA = path.join(THU_MUC, 'du-lieu-that.sql');
 const MAT_KHAU_DEMO = '$2b$10$WtMe65F2NMTShEQfxIoJQ.UPmH/ccvErFr2.5BHy2lQcldBJuW9DS';   // Demo@2026 — giống sample_data.sql
 
 if (!fs.existsSync(VAO)) {
-  console.error(`!! Chưa có ${path.relative(process.cwd(), VAO)} → chạy trước: node DATN/chuyen-du-lieu/xuat-mongo.mjs`);
+  console.error(`!! Chưa có ${path.relative(process.cwd(), VAO)} — bản trích dữ liệu thật chỉ có trên máy SV (M8 mục 8). Dùng dữ liệu mẫu: npm run db:demo`);
   process.exit(1);
 }
 const goc = JSON.parse(fs.readFileSync(VAO, 'utf8'));
@@ -158,7 +159,7 @@ for (const u of con.keys()) if (!mau.get(u)) duyet(u, []);
 
 /* ---------- Tồn kho hiện tại ---------- */
 if (!goc.tonKho) {
-  console.error('!! Snapshot chưa có tồn kho → chạy lại: node DATN/chuyen-du-lieu/xuat-mongo.mjs');
+  console.error('!! Snapshot chưa có tồn kho (bản trích trước 09/11) — cần bản trích mới (M8 mục 8)');
   process.exit(1);
 }
 const r2 = (n) => Math.round(Number(n || 0) * 100) / 100;
