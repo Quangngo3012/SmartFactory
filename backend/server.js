@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT) || 5002; // 5001 là app thật của xư�
 try {
   const tt = await kiemTraKetNoi();
   app.listen(PORT, () => {
-    logger.info(`Backend QLSX (SQL Server) chạy ở cổng ${PORT} — CSDL ${tt.csdl}, login ${tt.dangNhap}, SQL Server ${tt.phienBan}`);
+    logger.info(`Backend SmartFactory (SQL Server) chạy ở cổng ${PORT} — CSDL ${tt.csdl}, login ${tt.dangNhap}, SQL Server ${tt.phienBan}`);
   });
 } catch (err) {
   logger.error(`Không kết nối được SQL Server: ${err.message}`);
