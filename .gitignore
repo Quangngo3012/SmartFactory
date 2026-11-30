@@ -19,3 +19,10 @@ DATN/M03_*
 DATN/Thuyết minh*
 DATN/BaoCaoTotNghiep*.docx
 EMS-Final.docx
+# Tài liệu nội bộ / bảo mật — giữ trên máy, không đưa lên git (repo công khai)
+#   bài giảng môn học của giảng viên
+/6 b*.pdf
+#   ghi chú nội bộ của app thật đang chạy ở xưởng (có thông tin cấu hình bảo mật)
+docs/CLAUDE-ban-goc-mongodb.md
+#   mã nguồn gốc MongoDB của app thật — chỉ dùng trên máy dev để đối chiếu khi chuyển đổi
+backend/_mongo/
