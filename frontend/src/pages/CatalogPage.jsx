@@ -185,7 +185,7 @@ const CatalogPage = () => {
                   <td style={{ padding: '1rem' }}>
                     <span className="badge" style={{ 
                       background: item.loaiDoiTac === 'NCC' ? 'rgba(16,185,129,0.1)' : 'rgba(56,189,248,0.1)', 
-                      color: item.loaiDoiTac === 'NCC' ? '#10b981' : '#38bdf8', padding: '0.2rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem' 
+                      color: item.loaiDoiTac === 'NCC' ? '#059669' : '#0284c7', padding: '0.2rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem' 
                     }}>
                       {item.loaiDoiTac === 'NCC' ? 'Nhà Cung Cấp' : (item.loaiDoiTac === 'DAI_LY' ? 'Đại Lý' : 'Khách Lẻ')}
                     </span>
@@ -194,7 +194,7 @@ const CatalogPage = () => {
                   <td style={{ padding: '1rem' }}>{item.diaChi || '-'}</td>
                   <td style={{ padding: '1rem' }}><TrangThai dangDung={item.trangThai} /></td>
                   <td style={{ padding: '1rem', textAlign: 'right' }}>
-                    <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
+                    <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#0284c7', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
                     {laQuanTri && <button onClick={() => handleDelete(item.id, 'DOITAC')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>}
                   </td>
                 </tr>
@@ -207,7 +207,7 @@ const CatalogPage = () => {
                   <td style={{ padding: '1rem', color: 'var(--text-secondary)' }}>{item.moTa || '---'}</td>
                   <td style={{ padding: '1rem' }}><TrangThai dangDung={item.trangThai} /></td>
                   <td style={{ padding: '1rem', textAlign: 'right' }}>
-                    <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
+                    <button onClick={() => handleOpenModal(true, item)} className="icon-btn" style={{ color: '#0284c7', marginRight: '0.5rem' }}><Edit2 size={16}/></button>
                     <button onClick={() => handleDelete(item.id, 'TOSANXUAT')} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16}/></button>
                   </td>
                 </tr>
@@ -224,10 +224,10 @@ const CatalogPage = () => {
       {/* Modal Form — createPortal: .glass-panel / hiệu ứng có transform làm hỏng position: fixed */}
       {showModal && createPortal(
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(4px)' }}>
-          <div className="glass-panel" style={{ width: '500px', padding: '2rem', borderRadius: '12px', background: '#1a1f2e', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '1rem' }}>
-              <h3 style={{ margin: 0, color: 'white' }}>{isEditing ? 'Cập Nhật' : 'Thêm Mới'} {activeTab === 'DOITAC' ? 'Đối Tác' : 'Tổ Sản Xuất'}</h3>
-              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer' }}><X size={20}/></button>
+          <div className="glass-panel" style={{ width: '500px', padding: '2rem', borderRadius: '12px', background: '#fff', border: '1px solid rgba(15,23,42,0.1)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(15,23,42,0.1)', paddingBottom: '1rem' }}>
+              <h3 style={{ margin: 0, color: 'var(--text-primary)' }}>{isEditing ? 'Cập Nhật' : 'Thêm Mới'} {activeTab === 'DOITAC' ? 'Đối Tác' : 'Tổ Sản Xuất'}</h3>
+              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer' }}><X size={20}/></button>
             </div>
 
             {activeTab === 'DOITAC' ? (
@@ -302,7 +302,7 @@ const CatalogPage = () => {
 
       <style>{`
         .btn-ghost { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.5rem 1rem; border-radius: 6px; }
-        .row-hover:hover { background: rgba(255,255,255,0.03); }
+        .row-hover:hover { background: rgba(15,23,42,0.03); }
         .icon-btn { background: none; border: none; cursor: pointer; transition: transform 0.2s; }
         .icon-btn:hover { transform: scale(1.1); }
       `}</style>
@@ -312,7 +312,7 @@ const CatalogPage = () => {
 
 // Đang dùng / ngừng dùng: danh mục ngừng dùng không còn hiện trong ô chọn của phiếu mới, nhưng chứng từ cũ vẫn giữ tên
 const TrangThai = ({ dangDung }) => (
-  <span style={{ color: dangDung ? '#10b981' : '#94a3b8', fontSize: '0.85rem' }}>{dangDung ? 'Đang dùng' : 'Ngừng dùng'}</span>
+  <span style={{ color: dangDung ? '#059669' : '#64748b', fontSize: '0.85rem' }}>{dangDung ? 'Đang dùng' : 'Ngừng dùng'}</span>
 );
 
 const ODangDung = ({ checked, onChange }) => (

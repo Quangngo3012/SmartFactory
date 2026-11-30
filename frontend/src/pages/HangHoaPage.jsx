@@ -167,10 +167,10 @@ const HangHoaPage = () => {
 
   const getBadgeStyle = (type) => {
     switch(type) {
-      case 'THANH_PHAM': return { bg: 'rgba(16, 185, 129, 0.2)', color: '#10b981' };
+      case 'THANH_PHAM': return { bg: 'rgba(16, 185, 129, 0.2)', color: '#059669' };
       case 'BAN_THANH_PHAM': return { bg: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6' };
-      case 'VAT_TU': return { bg: 'rgba(148, 163, 184, 0.2)', color: '#94a3b8' };
-      default: return { bg: 'rgba(255, 255, 255, 0.1)', color: 'white' };
+      case 'VAT_TU': return { bg: 'rgba(148, 163, 184, 0.2)', color: '#64748b' };
+      default: return { bg: 'rgba(15,23,42,0.1)', color: 'var(--text-primary)' };
     }
   };
 
@@ -192,11 +192,11 @@ const HangHoaPage = () => {
             <button
               className="btn"
               onClick={() => { setImportPreview(null); setImportModal(true); }}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(245,158,11,0.15)', color: '#d97706', border: '1px solid rgba(245,158,11,0.3)' }}
             >
               <Upload size={18} /> Import Giá
             </button>
-            <button className="btn" onClick={() => setMoImportExcel(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+            <button className="btn" onClick={() => setMoImportExcel(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#059669', border: '1px solid rgba(16,185,129,0.3)' }}>
               <Upload size={18} /> Import Excel
             </button>
             <button
@@ -219,13 +219,13 @@ const HangHoaPage = () => {
               placeholder="Tìm kiếm theo mã hoặc tên hàng hoá..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{ width: '100%', padding: '0.75rem 1rem 0.75rem 2.5rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white', outline: 'none' }}
+              style={{ width: '100%', padding: '0.75rem 1rem 0.75rem 2.5rem', borderRadius: '8px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', outline: 'none' }}
             />
           </div>
           <select 
             value={filterType} 
             onChange={(e) => setFilterType(e.target.value)}
-            style={{ padding: '0.75rem 1rem', borderRadius: '8px', background: '#1e293b', border: '1px solid var(--glass-border)', color: 'white', outline: 'none', cursor: 'pointer' }}
+            style={{ padding: '0.75rem 1rem', borderRadius: '8px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', outline: 'none', cursor: 'pointer' }}
           >
             <option value="">Tất cả phân loại</option>
             <option value="THANH_PHAM">Thành Phẩm</option>
@@ -240,7 +240,7 @@ const HangHoaPage = () => {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                 <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Mã Hàng</th>
                 <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Tên Hàng Hoá</th>
                 <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Phân Loại</th>
@@ -281,7 +281,7 @@ const HangHoaPage = () => {
                       <td style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>{item.donViTinh}</td>
                       <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
                         {item.tonToiThieu > 0
-                          ? <span style={{ fontWeight: 600, color: '#f59e0b' }}>{item.tonToiThieu}</span>
+                          ? <span style={{ fontWeight: 600, color: '#d97706' }}>{item.tonToiThieu}</span>
                           : <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>—</span>
                         }
                       </td>
@@ -315,7 +315,7 @@ const HangHoaPage = () => {
       {/* Thêm CSS cho hover row trực tiếp ở đây hoặc index.css đều được */}
       <style>{`
         .table-row-hover:hover {
-          background: rgba(255, 255, 255, 0.03);
+          background: rgba(15,23,42,0.03);
         }
       `}</style>
 
@@ -366,11 +366,11 @@ const HangHoaPage = () => {
               {importKetQua ? (
                 <>
                   {/* Báo cáo của MÁY CHỦ sau khi ghi (US-AD-04 AC2, AC5) */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10b981' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#059669' }}>
                     <CheckCircle size={18} /> <strong>{importKetQua.message}</strong>
                   </div>
                   {importKetQua.notFound?.length > 0 && (
-                    <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: '8px', padding: '0.75rem 1rem', color: '#f59e0b', fontSize: '0.85rem' }}>
+                    <div style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: '8px', padding: '0.75rem 1rem', color: '#d97706', fontSize: '0.85rem' }}>
                       Không tìm thấy {importKetQua.notFound.length} mã: {importKetQua.notFound.join(', ')}
                     </div>
                   )}
@@ -391,13 +391,13 @@ const HangHoaPage = () => {
                   <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0 }}>
                     File CSV cần có 2 cột bắt buộc: <strong>maHangHoa</strong> và <strong>giaVon</strong>. Cột ghiChu tùy chọn.
                   </p>
-                  <div style={{ background: 'rgba(0,0,0,0.25)', borderRadius: '8px', padding: '0.75rem 1rem', fontFamily: 'monospace', fontSize: '0.8rem', color: '#94a3b8', lineHeight: 1.8 }}>
+                  <div style={{ background: '#fff', borderRadius: '8px', padding: '0.75rem 1rem', fontFamily: 'monospace', fontSize: '0.8rem', color: '#64748b', lineHeight: 1.8 }}>
                     <div>maHangHoa,giaVon,ghiChu</div>
                     <div>VT001,15000,"Thép tấm, dày 2 mm"</div>
                     <div>VT002,8500,Ốc vít</div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.75rem' }}>
-                    <button type="button" onClick={downloadMauCSV} className="btn" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)' }}>
+                    <button type="button" onClick={downloadMauCSV} className="btn" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center', background: 'rgba(15,23,42,0.05)', border: '1px solid var(--glass-border)' }}>
                       <Download size={16} /> Tải file mẫu
                     </button>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1, justifyContent: 'center', cursor: 'pointer', background: 'var(--accent-primary)', color: 'white', padding: '0.6rem 1rem', borderRadius: '8px', fontWeight: 500, fontSize: '0.9rem' }}>
@@ -423,14 +423,14 @@ const HangHoaPage = () => {
                   )}
                   {importPreview.items?.length > 0 ? (
                     <>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10b981' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#059669' }}>
                         <CheckCircle size={18} />
                         <span>
                           Đọc được <strong>{importPreview.items.length}</strong> dòng
                           {importPreview.loiDong?.length > 0 && <> — <strong style={{ color: '#ef4444' }}>{importPreview.loiDong.length}</strong> dòng lỗi sẽ được báo lại, không ghi</>}
                         </span>
                       </div>
-                      <div style={{ maxHeight: '200px', overflowY: 'auto', background: 'rgba(0,0,0,0.2)', borderRadius: '8px', padding: '0.5rem' }}>
+                      <div style={{ maxHeight: '200px', overflowY: 'auto', background: '#fff', borderRadius: '8px', padding: '0.5rem' }}>
                         <table style={{ width: '100%', fontSize: '0.8rem', borderCollapse: 'collapse' }}>
                           <thead>
                             <tr style={{ color: 'var(--text-secondary)' }}>

@@ -365,7 +365,7 @@ const HangHoaModal = ({ isOpen, onClose, onSuccess, initialData = null }) => {
           )}
 
           <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
-            <button type="button" onClick={onClose} className="btn" style={{ background: 'transparent', color: 'white', border: '1px solid var(--glass-border)' }}>
+            <button type="button" onClick={onClose} className="btn" style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--glass-border)' }}>
               Hủy
             </button>
             <button type="submit" disabled={loading} className="btn" style={{ background: 'var(--accent-primary)', color: 'white', display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: '120px', justifyContent: 'center' }}>

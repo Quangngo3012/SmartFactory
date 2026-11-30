@@ -24,9 +24,9 @@ const LOAI_NHAP = ['NHAP_NVL', 'TRA_LAI_SX'];
 const LOAI_CAN_TO = ['XUAT_NVL', 'TRA_LAI_SX'];
 
 const TRANG_THAI_MAP = {
-  CHO_DUYET:  { label: 'Chờ duyệt',  color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' },
+  CHO_DUYET:  { label: 'Chờ duyệt',  color: '#d97706', bg: 'rgba(245,158,11,0.15)' },
   DA_DUYET:   { label: 'Đã duyệt',   color: '#3b82f6', bg: 'rgba(59,130,246,0.15)' },
-  HOAN_THANH: { label: 'Hoàn thành', color: '#10b981', bg: 'rgba(16,185,129,0.15)' },
+  HOAN_THANH: { label: 'Hoàn thành', color: '#059669', bg: 'rgba(16,185,129,0.15)' },
   TU_CHOI:    { label: 'Từ chối',    color: '#ef4444', bg: 'rgba(239,68,68,0.15)'  },
 };
 
@@ -647,9 +647,9 @@ const PhieuDeNghiPage = () => {
   };
 
   // ─── Render ───────────────────────────────────────────────────────────────
-  const inputCls = { width: '100%', padding: '0.55rem 0.75rem', borderRadius: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', outline: 'none', boxSizing: 'border-box', fontSize: '0.88rem' };
+  const inputCls = { width: '100%', padding: '0.55rem 0.75rem', borderRadius: '8px', background: 'rgba(15,23,42,0.07)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', outline: 'none', boxSizing: 'border-box', fontSize: '0.88rem' };
   const labelCls = { display: 'block', marginBottom: '0.35rem', fontSize: '0.82rem', color: 'var(--text-secondary)' };
-  const chip = (color) => ({ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.2rem 0.55rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, color, background: 'rgba(255,255,255,0.05)', border: `1px solid ${color}40` });
+  const chip = (color) => ({ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', padding: '0.2rem 0.55rem', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, color, background: 'rgba(15,23,42,0.05)', border: `1px solid ${color}40` });
 
   const FormModal = () => {
     const laTraLai = formData.loaiPhieu === 'TRA_LAI_SX';
@@ -753,7 +753,7 @@ const PhieuDeNghiPage = () => {
                 ))}
               </select>
               {!khoList.length && (
-                <div style={{ fontSize: '0.75rem', color: '#f59e0b', marginTop: '0.35rem' }}>Chưa có kho nào — Quản trị thêm kho ở Cài đặt → Quản lý kho.</div>
+                <div style={{ fontSize: '0.75rem', color: '#d97706', marginTop: '0.35rem' }}>Chưa có kho nào — Quản trị thêm kho ở Cài đặt → Quản lý kho.</div>
               )}
             </div>
             {formData.loaiPhieu === 'XUAT_DIEU_CHUYEN' && (
@@ -828,7 +828,7 @@ const PhieuDeNghiPage = () => {
             <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '700px' }}>
                 <thead>
-                  <tr style={{ background: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--glass-border)' }}>
+                  <tr style={{ background: 'rgba(15,23,42,0.05)', borderBottom: '1px solid var(--glass-border)' }}>
                     {['Hàng hoá', 'Mã hàng', 'Tên hàng', 'ĐVT', laTraLai ? 'SL Trả' : 'SL Cần', 'Ghi chú', ''].map((h, i) => (
                       <th key={i} style={{ padding: '0.5rem 0.6rem', fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600, textAlign: 'left', whiteSpace: 'nowrap' }}>{h}</th>
                     ))}
@@ -889,7 +889,7 @@ const PhieuDeNghiPage = () => {
 
           {/* Actions */}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.5rem' }}>
-            <button type="button" onClick={() => setShowForm(false)} style={{ padding: '0.6rem 1.2rem', borderRadius: '8px', background: 'transparent', border: '1px solid var(--glass-border)', color: 'white', cursor: 'pointer' }}>Hủy</button>
+            <button type="button" onClick={() => setShowForm(false)} style={{ padding: '0.6rem 1.2rem', borderRadius: '8px', background: 'transparent', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', cursor: 'pointer' }}>Hủy</button>
             <button type="submit" disabled={submitting} style={{ padding: '0.6rem 1.4rem', borderRadius: '8px', background: 'var(--accent-primary)', color: 'white', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
               <Save size={16} /> {submitting ? 'Đang lưu...' : 'Lưu phiếu'}
             </button>
@@ -925,7 +925,7 @@ const PhieuDeNghiPage = () => {
         </div>
 
         {qcXacSuat && coTraLai && (
-          <div style={{ fontSize: '0.78rem', color: '#f59e0b', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+          <div style={{ fontSize: '0.78rem', color: '#d97706', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
             <AlertTriangle size={14} /> Lô này đã qua QC kiểm xác suất nhưng sản xuất vẫn trả lại hàng lỗi
           </div>
         )}
@@ -941,7 +941,7 @@ const PhieuDeNghiPage = () => {
             </thead>
             <tbody>
               {(theoDoi.theoHang || []).map(t => (
-                <tr key={t.hangHoaId} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                <tr key={t.hangHoaId} style={{ borderBottom: '1px solid rgba(15,23,42,0.04)' }}>
                   <td style={{ ...td, textAlign: 'left', fontWeight: 600 }}>{t.maHang}</td>
                   <td style={{ ...td, textAlign: 'left' }}>{t.tenHang}</td>
                   {cot.map(([k, , color]) => (
@@ -972,7 +972,7 @@ const PhieuDeNghiPage = () => {
             <span key={x.id} style={chip('#3b82f6')}>Xuất bù {x.maPhieu} · {fmt(x.tongSoLuong)} · {TRANG_THAI_MAP[x.trangThai]?.label}</span>
           ))}
           {!laXuat && (theoDoi.phieuQC || []).map(q => (
-            <span key={q.id} style={chip(q.daGhiKho ? '#10b981' : '#94a3b8')}>
+            <span key={q.id} style={chip(q.daGhiKho ? '#10b981' : '#64748b')}>
               {q.maKiemTra} · {KET_QUA_QC[q.ketQua]}
               {(q.phieuKhoSinhRa || []).length > 0 && <> → {(q.phieuKhoSinhRa || []).map(k => k.maPhieu).join(', ')}</>}
             </span>
@@ -998,7 +998,7 @@ const PhieuDeNghiPage = () => {
     const tdHienTai = theoDoi && theoDoi.id === p.id ? theoDoi : null;
     const ghiKhiDuyet = p.trangThai === 'CHO_DUYET' && isKho;
     const coDonGia = p.loaiPhieu === 'NHAP_NVL';
-    const oSo = { width: '90px', padding: '0.3rem 0.45rem', borderRadius: '6px', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--glass-border)', color: 'white', textAlign: 'right', fontSize: '0.8rem' };
+    const oSo = { width: '90px', padding: '0.3rem 0.45rem', borderRadius: '6px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', textAlign: 'right', fontSize: '0.8rem' };
     const doiNhap = (i, truong, v) => setNhapDuyet(prev => ({ ...prev, [i]: { ...prev[i], [truong]: v } }));
     const conTraDuoc = p.loaiPhieu === 'XUAT_NVL' && tdHienTai?.theoHang?.some(t => t.conTraDuoc > 0);
     const conXuatBu = p.loaiPhieu === 'TRA_LAI_SX' && tdHienTai?.theoHang?.some(t => t.conXuatBu > 0);
@@ -1014,7 +1014,7 @@ const PhieuDeNghiPage = () => {
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               {p.trangThai === 'CHO_DUYET' && isKho && (
                 <>
-                  <button onClick={() => handleDuyet(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.4)', color: '#10b981', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
+                  <button onClick={() => handleDuyet(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.4)', color: '#059669', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}>
                     <Check size={15} /> Duyệt
                   </button>
                   <button onClick={() => handleTuChoi(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#ef4444', cursor: 'pointer', fontSize: '0.85rem' }}>
@@ -1038,7 +1038,7 @@ const PhieuDeNghiPage = () => {
                 </button>
               )}
               {p.trangThai === 'CHO_DUYET' && (!laToTruong || LOAI_CAN_TO.includes(p.loaiPhieu)) && (
-                <button onClick={() => openEdit(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>
+                <button onClick={() => openEdit(p)} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(15,23,42,0.07)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.85rem' }}>
                   Sửa
                 </button>
               )}
@@ -1047,7 +1047,7 @@ const PhieuDeNghiPage = () => {
                   <Trash2 size={15} /> Xoá
                 </button>
               )}
-              <button onClick={() => { setShowPrint(true); }} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: 'pointer', fontSize: '0.85rem' }}>
+              <button onClick={() => { setShowPrint(true); }} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.9rem', borderRadius: '8px', background: 'rgba(15,23,42,0.07)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.85rem' }}>
                 <Printer size={15} /> In
               </button>
               <button onClick={() => setShowDetail(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={22} /></button>
@@ -1056,7 +1056,7 @@ const PhieuDeNghiPage = () => {
 
           <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {/* Info grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', background: 'rgba(255,255,255,0.03)', borderRadius: '10px', padding: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', background: 'rgba(15,23,42,0.03)', borderRadius: '10px', padding: '1rem' }}>
               {[
                 ['Loại phiếu', LOAI_OPTIONS.find(o => o.value === p.loaiPhieu)?.label + (p.phieuTraLai ? ' (xuất bù)' : '')],
                 ['Ngày', p.ngay ? new Date(p.ngay).toLocaleDateString('vi-VN') : '—'],
@@ -1081,7 +1081,7 @@ const PhieuDeNghiPage = () => {
             <div style={{ overflowX: 'auto', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
-                  <tr style={{ background: 'rgba(255,255,255,0.05)', borderBottom: '1px solid var(--glass-border)' }}>
+                  <tr style={{ background: 'rgba(15,23,42,0.05)', borderBottom: '1px solid var(--glass-border)' }}>
                     {['STT','Mã hàng','Tên hàng / Vật tư','ĐVT', p.loaiPhieu === 'TRA_LAI_SX' ? 'SL Trả' : 'SL Cần', laNhap ? 'Thực Nhập' : 'Thực Xuất', ...(coDonGia ? ['Đơn giá'] : []), 'Ghi chú'].map((h, i) => (
                       <th key={i} style={{ padding: '0.6rem 0.75rem', fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600, textAlign: i >= 4 && h !== 'Ghi chú' ? 'right' : 'left' }}>{h}</th>
                     ))}
@@ -1095,7 +1095,7 @@ const PhieuDeNghiPage = () => {
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem' }}>{row.tenHang}</td>
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'center' }}>{row.dvt}</td>
                       <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right', fontWeight: 600 }}>{row.slCan}</td>
-                      <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right', color: row.thucXuat > 0 ? '#10b981' : 'var(--text-secondary)', fontWeight: row.thucXuat > 0 ? 700 : 400 }}>
+                      <td style={{ padding: '0.55rem 0.75rem', fontSize: '0.82rem', textAlign: 'right', color: row.thucXuat > 0 ? '#059669' : 'var(--text-secondary)', fontWeight: row.thucXuat > 0 ? 700 : 400 }}>
                         {ghiKhiDuyet
                           ? <input type="number" min="0" step="any" placeholder={String(row.slCan)} title="Bỏ trống = dùng số đề nghị"
                               value={nhapDuyet[i]?.thucXuat ?? ''} onChange={e => doiNhap(i, 'thucXuat', e.target.value)} style={oSo} />
@@ -1115,7 +1115,7 @@ const PhieuDeNghiPage = () => {
                 </tbody>
               </table>
             </div>
-            {p.ghiChu && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Ghi chú: <span style={{ color: 'white' }}>{p.ghiChu}</span></div>}
+            {p.ghiChu && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Ghi chú: <span style={{ color: 'var(--text-primary)' }}>{p.ghiChu}</span></div>}
 
             {TruyVet({ p })}
           </div>
@@ -1138,7 +1138,7 @@ const PhieuDeNghiPage = () => {
           <button onClick={handlePrint} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.55rem 1.1rem', borderRadius: '8px', background: 'var(--accent-primary)', color: 'white', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
             <Printer size={16} /> In ngay
           </button>
-          <button onClick={() => setShowPrint(false)} style={{ padding: '0.55rem 1.1rem', borderRadius: '8px', background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', color: 'white', cursor: 'pointer' }}>Đóng</button>
+          <button onClick={() => setShowPrint(false)} style={{ padding: '0.55rem 1.1rem', borderRadius: '8px', background: 'rgba(15,23,42,0.1)', border: '1px solid rgba(15,23,42,0.2)', color: 'var(--text-primary)', cursor: 'pointer' }}>Đóng</button>
         </div>
         <div ref={printRef} style={{ background: 'white', boxShadow: '0 4px 20px rgba(0,0,0,0.5)', borderRadius: '4px' }}>
           <PrintView phieu={detailPhieu} congTy={congTy} />
@@ -1203,7 +1203,7 @@ const PhieuDeNghiPage = () => {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                 {['Mã phiếu','Loại phiếu','Ngày','Người đề nghị','Bộ phận','Số dòng','Trạng thái',''].map((h, i) => (
                   <th key={i} style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.8rem', fontWeight: 600, textAlign: 'left', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
@@ -1252,11 +1252,11 @@ const PhieuDeNghiPage = () => {
           <div style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--glass-border)' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Hiển thị {list.length} / {total} phiếu</span>
             <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-              <button onClick={() => fetchList(page - 1)} disabled={page <= 1} style={{ padding: '0.35rem 0.6rem', borderRadius: '6px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: page <= 1 ? 'not-allowed' : 'pointer', opacity: page <= 1 ? 0.4 : 1 }}>
+              <button onClick={() => fetchList(page - 1)} disabled={page <= 1} style={{ padding: '0.35rem 0.6rem', borderRadius: '6px', background: 'rgba(15,23,42,0.07)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', cursor: page <= 1 ? 'not-allowed' : 'pointer', opacity: page <= 1 ? 0.4 : 1 }}>
                 <ChevronLeft size={16} />
               </button>
               <span style={{ fontSize: '0.82rem', minWidth: '80px', textAlign: 'center' }}>Trang {page}/{totalPages}</span>
-              <button onClick={() => fetchList(page + 1)} disabled={page >= totalPages} style={{ padding: '0.35rem 0.6rem', borderRadius: '6px', background: 'rgba(255,255,255,0.07)', border: '1px solid var(--glass-border)', color: 'white', cursor: page >= totalPages ? 'not-allowed' : 'pointer', opacity: page >= totalPages ? 0.4 : 1 }}>
+              <button onClick={() => fetchList(page + 1)} disabled={page >= totalPages} style={{ padding: '0.35rem 0.6rem', borderRadius: '6px', background: 'rgba(15,23,42,0.07)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', cursor: page >= totalPages ? 'not-allowed' : 'pointer', opacity: page >= totalPages ? 0.4 : 1 }}>
                 <ChevronRight size={16} />
               </button>
             </div>

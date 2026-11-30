@@ -15,7 +15,7 @@ import { API_BASE_URL } from '../services/api';
 
 const LOAI_LABEL = {
   THANH_PHAM:    { label: 'Thành phẩm',      color: '#3b82f6', bg: 'rgba(59,130,246,0.15)' },
-  BAN_THANH_PHAM:{ label: 'Bán thành phẩm',  color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' },
+  BAN_THANH_PHAM:{ label: 'Bán thành phẩm',  color: '#d97706', bg: 'rgba(245,158,11,0.15)' },
   VAT_TU:        { label: 'Vật tư',           color: '#6b7280', bg: 'rgba(107,114,128,0.15)' },
 };
 
@@ -199,7 +199,7 @@ const BOMPage = () => {
               <button className="btn btn-primary" onClick={() => setIsAddModalOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Layers size={18} /> Khai báo mới
               </button>
-              <button className="btn" onClick={() => setMoImport(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+              <button className="btn" onClick={() => setMoImport(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#059669', border: '1px solid rgba(16,185,129,0.3)' }}>
                 <Upload size={18} /> Import Excel
               </button>
             </>
@@ -210,7 +210,7 @@ const BOMPage = () => {
       <div style={{ display: 'flex', gap: '1.5rem', flex: 1, minHeight: 0 }}>
         {/* ── Cột trái: Danh sách BOM ── */}
         <div className="glass-panel no-print" style={{ width: '350px', borderRadius: '12px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+          <div style={{ padding: '1rem 1.5rem', borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
             <h3 style={{ margin: 0, fontSize: '1rem', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>Thành Phẩm ({boms.length})</h3>
             <div style={{ position: 'relative' }}>
               <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
@@ -251,7 +251,7 @@ const BOMPage = () => {
                       padding: '0.4rem 1.5rem', fontSize: '0.72rem', fontWeight: 700,
                       letterSpacing: '0.08em', textTransform: 'uppercase',
                       color: LOAI_LABEL[group.key]?.color ?? 'var(--text-secondary)',
-                      background: LOAI_LABEL[group.key]?.bg ?? 'rgba(255,255,255,0.03)',
+                      background: LOAI_LABEL[group.key]?.bg ?? 'rgba(15,23,42,0.03)',
                       borderBottom: '1px solid var(--glass-border)',
                       position: 'sticky', top: 0, zIndex: 1,
                     }}>
@@ -295,7 +295,7 @@ const BOMPage = () => {
                   </h3>
                   <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <span>ĐVT: {selectedBOM.thanhPham?.donViTinh}</span>
-                    <span style={{ padding: '0.1rem 0.5rem', background: 'rgba(16,185,129,0.2)', color: '#10b981', borderRadius: '4px' }}>
+                    <span style={{ padding: '0.1rem 0.5rem', background: 'rgba(16,185,129,0.2)', color: '#059669', borderRadius: '4px' }}>
                       {selectedBOM.trangThai}
                     </span>
                     <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
@@ -371,7 +371,7 @@ const BOMPage = () => {
                   <div className="table-wrap">
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                       <thead>
-                        <tr style={{ borderBottom: '2px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+                        <tr style={{ borderBottom: '2px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                           <th style={{ padding: '0.7rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Mã Vật Tư</th>
                           <th style={{ padding: '0.7rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600 }}>Tên Vật Tư</th>
                           <th style={{ padding: '0.7rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 600, width: '70px' }}>ĐVT</th>
@@ -390,7 +390,7 @@ const BOMPage = () => {
                           return (
                             <tr key={`${ma}-${idx}`}
                               style={{
-                                borderBottom: '1px solid rgba(255,255,255,0.04)',
+                                borderBottom: '1px solid rgba(15,23,42,0.04)',
                                 background: bg,
                                 transition: 'background 0.15s',
                               }}
@@ -469,7 +469,7 @@ const BOMPage = () => {
                               <td style={{ padding: '0.6rem 1rem', textAlign: 'right' }}>
                                 <span style={{
                                   fontWeight: 600,
-                                  color: level === 0 ? 'var(--accent-primary)' : '#f59e0b',
+                                  color: level === 0 ? 'var(--accent-primary)' : '#d97706',
                                   fontSize: '0.9rem',
                                 }}>
                                   {Number(item.soLuong).toLocaleString('vi-VN')}
@@ -490,11 +490,11 @@ const BOMPage = () => {
                     {hasBTP && (
                       <div style={{ padding: '0.75rem 1rem', borderTop: '1px solid var(--glass-border)', display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                          <span style={{ color: '#f59e0b', fontWeight: 600 }}>▶ Bán thành phẩm:</span> click để mở/đóng BOM con
+                          <span style={{ color: '#d97706', fontWeight: 600 }}>▶ Bán thành phẩm:</span> click để mở/đóng BOM con
                         </span>
                         <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                           Số lượng <span style={{ color: 'var(--accent-primary)' }}>xanh</span> = cấp 1 &nbsp;|&nbsp;
-                          <span style={{ color: '#f59e0b' }}>vàng</span> = cấp sâu hơn
+                          <span style={{ color: '#d97706' }}>vàng</span> = cấp sâu hơn
                         </span>
                       </div>
                     )}
@@ -527,7 +527,7 @@ const BOMPage = () => {
                             const isBTP = loai === 'BAN_THANH_PHAM' && !!childBOM;
                             const loaiInfo = LOAI_LABEL[loai];
                             return (
-                              <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                              <tr key={idx} style={{ borderBottom: '1px solid rgba(15,23,42,0.05)' }}>
                                 <td style={{ padding: '0.75rem 1rem', fontWeight: 500 }}>
                                   {isBTP ? (
                                     <span style={{ color: LOAI_LABEL.BAN_THANH_PHAM.color, fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -550,7 +550,7 @@ const BOMPage = () => {
                                   {hasEditPermission ? (
                                     <input type="number" className="input-field" value={vt.soLuong}
                                       onChange={(e) => handleUpdateLocalQty(idx, 'soLuong', e.target.value)}
-                                      style={{ width: '80px', textAlign: 'right', padding: '0.25rem 0.5rem', border: '1px solid var(--accent-primary)', background: 'rgba(59,130,246,0.05)', color: 'white' }}
+                                      style={{ width: '80px', textAlign: 'right', padding: '0.25rem 0.5rem', border: '1px solid var(--accent-primary)', background: 'rgba(59,130,246,0.05)', color: 'var(--text-primary)' }}
                                     />
                                   ) : (
                                     <span style={{ fontWeight: 'bold', color: 'var(--accent-primary)' }}>{vt.soLuong}</span>
@@ -560,7 +560,7 @@ const BOMPage = () => {
                                   {hasEditPermission ? (
                                     <input type="number" className="input-field" value={vt.haoHut_PhanTram}
                                       onChange={(e) => handleUpdateLocalQty(idx, 'haoHut_PhanTram', e.target.value)}
-                                      style={{ width: '80px', textAlign: 'right', padding: '0.25rem 0.5rem', border: '1px solid var(--accent-primary)', background: 'rgba(59,130,246,0.05)', color: 'white' }}
+                                      style={{ width: '80px', textAlign: 'right', padding: '0.25rem 0.5rem', border: '1px solid var(--accent-primary)', background: 'rgba(59,130,246,0.05)', color: 'var(--text-primary)' }}
                                     />
                                   ) : (
                                     <span>{vt.haoHut_PhanTram}</span>
@@ -593,7 +593,7 @@ const BOMPage = () => {
           max-width: 250px;
         }
         .table-wrap tr:hover {
-          background: rgba(255,255,255,0.03) !important;
+          background: rgba(15,23,42,0.03) !important;
         }
       `}</style>
 

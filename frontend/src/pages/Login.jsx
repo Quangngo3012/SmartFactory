@@ -37,8 +37,7 @@ const Login = () => {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', padding: '1rem', boxSizing: 'border-box' }}>
       <div className="glass-panel" style={{ width: '400px', padding: '2.5rem', borderRadius: '16px', textAlign: 'center' }}>
-        {/* Logo có nền trắng (chữ xanh / đỏ đô) → đặt trên thẻ trắng để đọc rõ trên giao diện tối */}
-        <div style={{ background: '#fff', borderRadius: '12px', padding: '0.75rem 1rem', margin: '0 auto 1.5rem', maxWidth: '220px' }}>
+        <div style={{ margin: '0 auto 1.25rem', maxWidth: '200px' }}>
           <img src={logoLHU} alt="Logo Đại học Lạc Hồng" style={{ display: 'block', width: '100%', height: 'auto' }} />
         </div>
         <h2 style={{ marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>SmartFactory</h2>
@@ -54,7 +53,7 @@ const Login = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={{ width: '100%', padding: '0.875rem', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.2)', border: '1px solid var(--glass-border)', color: 'white', outline: 'none' }}
+              style={{ width: '100%', padding: '0.875rem', borderRadius: '10px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', outline: 'none' }}
             />
           </div>
           <div style={{ marginBottom: '1.5rem', textAlign: 'left' }}>
@@ -64,7 +63,7 @@ const Login = () => {
               value={matKhau}
               onChange={(e) => setMatKhau(e.target.value)}
               required
-              style={{ width: '100%', padding: '0.875rem', borderRadius: '10px', background: 'rgba(0, 0, 0, 0.2)', border: '1px solid var(--glass-border)', color: 'white', outline: 'none' }}
+              style={{ width: '100%', padding: '0.875rem', borderRadius: '10px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', outline: 'none' }}
             />
           </div>
           

@@ -54,7 +54,7 @@ const HangHoaSelect = ({ value, options, onChange, placeholder = '-- Chọn Hàn
             ) : filtered.map(o => (
               <button type="button" key={o.id} onClick={() => { onChange(o.id); setOpen(false); }}
                 style={{ display: 'block', width: '100%', textAlign: 'left', padding: '0.5rem 0.75rem', background: o.id === value ? 'rgba(59,130,246,0.15)' : 'transparent', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.85rem' }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
+                onMouseEnter={e => e.currentTarget.style.background = 'rgba(15,23,42,0.06)'}
                 onMouseLeave={e => e.currentTarget.style.background = (o.id === value ? 'rgba(59,130,246,0.15)' : 'transparent')}>
                 <span style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>[{o.maHangHoa}]</span> {o.tenHangHoa}
               </button>
@@ -363,9 +363,9 @@ const WarehousePage = () => {
   // ── Badge ────────────────────────────────────────────────────────────────────
   const getLoaiPhieuBadge = (loai) => {
     const s = { display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', gap: '4px', padding: '0.25rem 0.6rem', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600 };
-    const green = { ...s, background: 'rgba(16,185,129,0.15)', color: '#10b981' };
+    const green = { ...s, background: 'rgba(16,185,129,0.15)', color: '#059669' };
     const red   = { ...s, background: 'rgba(239,68,68,0.15)',  color: '#ef4444' };
-    const gray  = { ...s, background: 'rgba(148,163,184,0.15)',color: '#94a3b8' };
+    const gray  = { ...s, background: 'rgba(148,163,184,0.15)',color: '#64748b' };
     switch (loai) {
       case 'NHAP_MUA':       return <span style={green}><ArrowDownToLine size={13}/> Nhập mua</span>;
       case 'NHAP_SAN_XUAT':  return <span style={green}><ArrowDownToLine size={13}/> Nhập từ SX</span>;
@@ -375,7 +375,7 @@ const WarehousePage = () => {
       case 'NHAP_KHAC':      return <span style={green}><ArrowDownToLine size={13}/> Nhập khác</span>;
       case 'XUAT_KHAC':      return <span style={red}><ArrowUpFromLine size={13}/> Xuất khác</span>;
       // Vòng hàng lỗi SX trả lại — hệ thống tự sinh
-      case 'NHAP_TRA_LAI':       return <span style={{ ...s, background: 'rgba(249,115,22,0.15)', color: '#f97316' }}><ArrowDownToLine size={13}/> SX trả lại (cách ly)</span>;
+      case 'NHAP_TRA_LAI':       return <span style={{ ...s, background: 'rgba(249,115,22,0.15)', color: '#c2410c' }}><ArrowDownToLine size={13}/> SX trả lại (cách ly)</span>;
       case 'GIAI_PHONG_CACH_LY': return <span style={green}><ArrowDownToLine size={13}/> QC đạt → tồn thường</span>;
       case 'XUAT_HUY':           return <span style={red}><ArrowUpFromLine size={13}/> Xuất huỷ</span>;
       case 'XUAT_TRA_NCC':       return <span style={{ ...s, background: 'rgba(168,85,247,0.15)', color: '#a855f7' }}><ArrowUpFromLine size={13}/> Trả NCC</span>;
@@ -453,7 +453,7 @@ const WarehousePage = () => {
           <div className="table-wrap">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+                <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Mã Phiếu</th>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Loại Phiếu</th>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'center' }}>Số dòng</th>
@@ -513,7 +513,7 @@ const WarehousePage = () => {
                           </div>
                         )}
                         {phieu.phieuGoc && (
-                          <div style={{ marginTop: '4px', display: 'inline-block', padding: '1px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8', border: '1px solid rgba(148,163,184,0.35)' }}>
+                          <div style={{ marginTop: '4px', display: 'inline-block', padding: '1px 7px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', border: '1px solid rgba(148,163,184,0.35)' }}>
                             Đảo của {phieu.phieuGoc.maPhieu}
                           </div>
                         )}
@@ -556,7 +556,7 @@ const WarehousePage = () => {
         <div className="glass-panel animate-slide-up" style={{ padding: '2rem', borderRadius: '12px', maxWidth: '900px', margin: '0 auto', borderTop: `4px solid ${isNhapMode ? '#10b981' : '#ef4444'}` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', color: isNhapMode ? '#10b981' : '#ef4444' }}>
+              <h3 style={{ margin: 0, fontSize: '1.25rem', color: isNhapMode ? '#059669' : '#ef4444' }}>
                 {isNhapMode ? 'TẠO PHIẾU NHẬP KHO' : 'TẠO PHIẾU XUẤT KHO'}
               </h3>
               <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Điền đầy đủ thông tin hàng hóa {isNhapMode ? 'vào' : 'ra'} kho.</p>
@@ -605,7 +605,7 @@ const WarehousePage = () => {
               <div>
                 <label className="form-label">{isNhapMode ? 'Nhập Từ (Nguồn vật tư)' : 'Xuất Cho (Đơn vị nhận)'}</label>
                 <div style={{ position: 'relative' }}>
-                  {isNhapMode ? <Truck size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#10b981' }} /> : <UserCheck size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#ef4444' }} />}
+                  {isNhapMode ? <Truck size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#059669' }} /> : <UserCheck size={15} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#ef4444' }} />}
                   <select className="form-input" style={{ paddingLeft: '2.25rem' }} value={doiTac} onChange={e => setDoiTac(e.target.value)} required>
                     <option value="">-- Chọn Đơn Vị --</option>
                     {isNhapMode ? (
@@ -712,7 +712,7 @@ const WarehousePage = () => {
                         </div>
                         <div>
                           <label style={miniLabel}>= Đơn giá cơ sở (₫/{dvCoSo})</label>
-                          <div className="form-input" style={{ textAlign: 'right', background: 'rgba(255,255,255,0.03)', color: row.donGia > 0 ? 'var(--text-primary)' : 'var(--text-secondary)', cursor: 'default' }}>
+                          <div className="form-input" style={{ textAlign: 'right', background: 'rgba(15,23,42,0.03)', color: row.donGia > 0 ? 'var(--text-primary)' : 'var(--text-secondary)', cursor: 'default' }}>
                             {row.donGia > 0 ? fmt(row.donGia) : '—'}
                           </div>
                         </div>
@@ -757,7 +757,7 @@ const WarehousePage = () => {
               {danhSachHang.length > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '1rem', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--glass-border)' }}>
                   <span style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>Tổng cộng:</span>
-                  <span style={{ fontSize: '1.1rem', fontWeight: 700, color: isNhapMode ? '#10b981' : '#ef4444' }}>{fmt(tongTienForm())} ₫</span>
+                  <span style={{ fontSize: '1.1rem', fontWeight: 700, color: isNhapMode ? '#059669' : '#ef4444' }}>{fmt(tongTienForm())} ₫</span>
                 </div>
               )}
             </div>
@@ -807,7 +807,7 @@ const WarehousePage = () => {
                 <p>Hệ thống Quản lý Sản xuất & Kho SmartFactory</p>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <h1 style={{ color: selectedPhieu.loaiPhieu.includes('NHAP') ? '#10b981' : '#ef4444' }}>
+                <h1 style={{ color: selectedPhieu.loaiPhieu.includes('NHAP') ? '#059669' : '#ef4444' }}>
                   {selectedPhieu.loaiPhieu.includes('NHAP') ? 'PHIẾU NHẬP KHO' : 'PHIẾU XUẤT KHO'}
                 </h1>
                 <p><b>Số:</b> {selectedPhieu.maPhieu}</p>
@@ -912,11 +912,11 @@ const WarehousePage = () => {
         .btn-green:hover { background: #059669; }
         .btn-red { background: #ef4444; color: white; border: none; }
         .btn-red:hover { background: #dc2626; }
-        .btn-green-outline { border: 1px solid #10b981; color: #10b981; background: transparent; }
-        .btn-red-outline { border: 1px solid #ef4444; color: #ef4444; background: transparent; }
+        .btn-green-outline { border: 1px solid #059669; color: #047857; background: transparent; }
+        .btn-red-outline { border: 1px solid #dc2626; color: #b91c1c; background: transparent; }
         .btn-ghost { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; }
         .link-btn { background: none; border: none; color: var(--accent-primary); font-weight: bold; cursor: pointer; text-decoration: underline; font-size: 0.9rem; }
-        .row-hover:hover { background: rgba(255,255,255,0.03); }
+        .row-hover:hover { background: rgba(15,23,42,0.03); }
         .view-controls { display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 1rem; }
         .print-content { padding: 3rem; background: white; color: black; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
         .print-header { display: flex; justify-content: space-between; margin-bottom: 2rem; border-bottom: 2px solid #eee; padding-bottom: 1rem; }

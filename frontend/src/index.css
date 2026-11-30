@@ -1,15 +1,17 @@
+/* Giao diện sáng, đơn giản: nền xám rất nhạt, khối nội dung trắng, viền mảnh */
 :root {
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --accent-primary: #3b82f6;
-  --accent-hover: #2563eb;
-  --glass-bg: rgba(30, 41, 59, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --danger: #ef4444;
-  --success: #10b981;
-  --warning: #f59e0b;
+  color-scheme: light;
+  --bg-primary: #f1f5f9;
+  --bg-secondary: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --accent-primary: #2563eb;
+  --accent-hover: #1d4ed8;
+  --glass-bg: #ffffff;
+  --glass-border: #dbe2ea;
+  --danger: #dc2626;
+  --success: #059669;
+  --warning: #d97706;
 }
 
 body {
@@ -21,23 +23,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
-  background-attachment: fixed;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* Glassmorphism Utilities */
+/* Khối nội dung (tên lớp giữ từ giao diện kính mờ cũ để không phải sửa các trang) */
 .glass-panel {
   background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .layout-container {
@@ -67,9 +63,7 @@ body {
   font-size: 1.25rem;
   font-weight: 700;
   margin: 0;
-  background: linear-gradient(to right, #60a5fa, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #1e40af;
 }
 
 .sidebar-nav {
@@ -91,12 +85,13 @@ body {
 
 .nav-item:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+  background: #f1f5f9;
 }
 
 .nav-item.active {
-  color: var(--text-primary);
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--accent-primary);
+  font-weight: 600;
+  background: #eff6ff;
   border-right: 3px solid var(--accent-primary);
 }
 
@@ -136,7 +131,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.05);
+  background: #fff;
   border: 1px solid var(--glass-border);
   color: var(--text-primary);
   border-radius: 8px;
@@ -152,7 +147,7 @@ body {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(15, 23, 42, 0.35);
   z-index: 9;
 }
 
@@ -251,8 +246,8 @@ body {
   transition: all 0.2s ease;
   border: 1px solid transparent;
   font-size: 0.875rem;
-  /* Mặc định nút phụ nền tối — thiếu 2 dòng này thì nút chỉ có lớp "btn" hiện thành nút xám của trình duyệt */
-  background: rgba(255, 255, 255, 0.05);
+  /* Mặc định nút phụ — thiếu 2 dòng này thì nút chỉ có lớp "btn" hiện thành nút xám của trình duyệt */
+  background: #f1f5f9;
   color: var(--text-primary);
 }
 
@@ -263,7 +258,7 @@ body {
 }
 
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: #f1f5f9;
   color: var(--text-primary);
 }
 
@@ -274,17 +269,16 @@ body {
 
 .btn-primary:hover {
   background: var(--accent-hover);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
+  background: #fff;
   color: var(--text-primary);
-  border: 1px solid var(--glass-border);
+  border: 1px solid #cbd5e1;
 }
 
 .btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #f1f5f9;
 }
 
 .btn:disabled {
@@ -296,8 +290,8 @@ body {
 .form-input,
 .input-field {
   width: 100%;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border);
+  background: #fff;
+  border: 1px solid #cbd5e1;
   color: var(--text-primary);
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -308,11 +302,11 @@ body {
 .form-input:focus,
 .input-field:focus {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
 }
 
 select option {
-  background: #1e293b;
+  background: #fff;
   color: var(--text-primary);
 }
 
@@ -324,11 +318,11 @@ select option {
   font-weight: 600;
 }
 
-.badge-gray { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
-.badge-yellow { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
-.badge-green { background: rgba(16, 185, 129, 0.2); color: #10b981; }
-.badge-blue { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
-.badge-red { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+.badge-yellow { background: #fef3c7; color: #b45309; }
+.badge-green { background: #d1fae5; color: #047857; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-red { background: #fee2e2; color: #b91c1c; }
 
 /* Form Label */
 .form-label {

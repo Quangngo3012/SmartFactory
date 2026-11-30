@@ -162,7 +162,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                   </button>
                 </div>
 
-                <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
+                <div style={{ background: '#fff', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
                   {danhSachVatTu.length === 0 ? (
                     <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chưa có vật tư nào. Bấm nút Thêm để bắt đầu.</div>
                   ) : (
@@ -181,7 +181,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                         {danhSachVatTu.map((vt, index) => {
                           const selectedItem = hangHoaList.find(h => h.id === Number(vt.vatTuId));
                           return (
-                            <tr key={index} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                            <tr key={index} style={{ borderBottom: '1px solid rgba(15,23,42,0.05)' }}>
                               <td style={{ padding: '0.75rem', fontSize: '0.875rem', color: 'var(--accent-primary)' }}>
                                 {selectedItem?.maHangHoa || '-'}
                               </td>
@@ -190,7 +190,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                                   className="input-field" 
                                   value={vt.vatTuId} 
                                   onChange={(e) => handleChangeVatTu(index, 'vatTuId', e.target.value)}
-                                  style={{ width: '100%', border: 'none', background: 'rgba(255,255,255,0.05)' }}
+                                  style={{ width: '100%', border: 'none', background: 'rgba(15,23,42,0.05)' }}
                                 >
                                   <option value="">-- Chọn vật tư --</option>
                                   {vatTus.map((v) => (
@@ -207,7 +207,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                                   className="input-field"
                                   value={vt.soLuong} 
                                   onChange={(e) => handleChangeVatTu(index, 'soLuong', Number(e.target.value))}
-                                  style={{ width: '100%', textAlign: 'right', border: 'none', background: 'rgba(255,255,255,0.05)' }}
+                                  style={{ width: '100%', textAlign: 'right', border: 'none', background: 'rgba(15,23,42,0.05)' }}
                                   min="0.001"
                                   step="0.001"
                                 />
@@ -218,7 +218,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
                                   className="input-field"
                                   value={vt.haoHut_PhanTram} 
                                   onChange={(e) => handleChangeVatTu(index, 'haoHut_PhanTram', Number(e.target.value))}
-                                  style={{ width: '100%', textAlign: 'right', border: 'none', background: 'rgba(255,255,255,0.05)' }}
+                                  style={{ width: '100%', textAlign: 'right', border: 'none', background: 'rgba(15,23,42,0.05)' }}
                                   min="0"
                                   max="100"
                                   step="any"
@@ -248,7 +248,7 @@ const BOMModal = ({ isOpen, onClose, onSuccess }) => {
         </div>
 
         {/* Footer */}
-        <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'flex-end', gap: '1rem', background: 'rgba(255,255,255,0.02)' }}>
+        <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'flex-end', gap: '1rem', background: 'rgba(15,23,42,0.02)' }}>
           <button type="button" onClick={onClose} className="btn" style={{ background: 'transparent', color: 'var(--text-primary)', border: '1px solid var(--glass-border)' }}>
             Hủy
           </button>

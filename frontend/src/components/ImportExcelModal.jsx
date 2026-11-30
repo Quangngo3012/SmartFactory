@@ -71,7 +71,7 @@ export default function ImportExcelModal({ tieuDe, moTa, cot, duongDan, tenFileM
 
         <div style={{ overflowX: 'auto', marginBottom: '1rem' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead><tr>{cot.map((c) => <th key={c.khoa} style={{ ...o, color: c.batBuoc ? '#f59e0b' : 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{c.tieuDe}{c.batBuoc ? ' *' : ''}</th>)}</tr></thead>
+            <thead><tr>{cot.map((c) => <th key={c.khoa} style={{ ...o, color: c.batBuoc ? '#d97706' : 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{c.tieuDe}{c.batBuoc ? ' *' : ''}</th>)}</tr></thead>
             <tbody><tr>{cot.map((c) => <td key={c.khoa} style={{ ...o, color: 'var(--text-secondary)' }}>{c.ghiChu || ''}</td>)}</tr></tbody>
           </table>
         </div>
@@ -117,7 +117,7 @@ export default function ImportExcelModal({ tieuDe, moTa, cot, duongDan, tenFileM
 
         {ketQua && (
           <div style={{ marginBottom: '1rem' }}>
-            <div style={{ color: ketQua.ok ? '#10b981' : '#ef4444', display: 'flex', gap: '0.5rem', alignItems: 'center', fontWeight: 600 }}>
+            <div style={{ color: ketQua.ok ? '#059669' : '#ef4444', display: 'flex', gap: '0.5rem', alignItems: 'center', fontWeight: 600 }}>
               {ketQua.ok ? <CheckCircle size={18} /> : <AlertCircle size={18} />} {ketQua.message}
             </div>
             {ketQua.dongLoi.length > 0 && (

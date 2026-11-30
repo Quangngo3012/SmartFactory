@@ -177,8 +177,8 @@ const TonKhoPage = () => {
   const getLoaiHangBadge = (loai) => {
     switch(loai) {
       case 'VAT_TU': return <span style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>Vật Tư</span>;
-      case 'BAN_THANH_PHAM': return <span style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>Bán Thành Phẩm</span>;
-      case 'THANH_PHAM': return <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#10b981', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>Thành Phẩm</span>;
+      case 'BAN_THANH_PHAM': return <span style={{ background: 'rgba(245, 158, 11, 0.2)', color: '#d97706', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>Bán Thành Phẩm</span>;
+      case 'THANH_PHAM': return <span style={{ background: 'rgba(16, 185, 129, 0.2)', color: '#059669', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>Thành Phẩm</span>;
       default: return null;
     }
   };
@@ -226,20 +226,20 @@ const TonKhoPage = () => {
 
     return (
       <div style={{ marginBottom: '2.5rem' }}>
-        <h3 style={{ fontSize: '1.05rem', marginBottom: '1rem', display: 'inline-flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '8px', borderLeft: `4px solid ${accentColor}` }}>
+        <h3 style={{ fontSize: '1.05rem', marginBottom: '1rem', display: 'inline-flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 1rem', background: 'rgba(15,23,42,0.05)', borderRadius: '8px', borderLeft: `4px solid ${accentColor}` }}>
           {title}
-          <span style={{ fontSize: '0.8rem', background: 'rgba(255,255,255,0.08)', padding: '0.1rem 0.5rem', borderRadius: '4px', color: 'var(--text-secondary)' }}>{dataList.length} mã</span>
+          <span style={{ fontSize: '0.8rem', background: 'rgba(15,23,42,0.08)', padding: '0.1rem 0.5rem', borderRadius: '4px', color: 'var(--text-secondary)' }}>{dataList.length} mã</span>
         </h3>
         <div className="glass-panel" style={{ borderRadius: '12px', overflow: 'hidden' }}>
           <div className="table-wrap">
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+                <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Mã Hàng</th>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Tên Hàng Hóa</th>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'center' }}>ĐVT</th>
                   <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'right' }}>Tồn Đầu Kỳ</th>
-                  <th style={{ padding: '0.85rem 1rem', color: '#10b981', fontSize: '0.82rem', textAlign: 'right' }}>Nhập Trong Kỳ</th>
+                  <th style={{ padding: '0.85rem 1rem', color: '#059669', fontSize: '0.82rem', textAlign: 'right' }}>Nhập Trong Kỳ</th>
                   <th style={{ padding: '0.85rem 1rem', color: '#ef4444', fontSize: '0.82rem', textAlign: 'right' }}>Xuất Trong Kỳ</th>
                   <th style={{ padding: '0.85rem 1rem', color: accentColor, fontSize: '0.82rem', textAlign: 'right' }}>Tồn Cuối Kỳ</th>
                 </tr>
@@ -256,7 +256,7 @@ const TonKhoPage = () => {
                         <td style={{ padding: '0.85rem 1rem', fontSize: '0.88rem' }}>{item.tenHangHoa}</td>
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'center', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.donViTinh}</td>
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 500 }}>{fmt(item.tonDauKy)}</td>
-                        <td style={{ padding: '0.85rem 1rem', textAlign: 'right', color: item.nhapTrongKy > 0 ? '#10b981' : 'var(--text-secondary)', fontWeight: item.nhapTrongKy > 0 ? 700 : 400 }}>
+                        <td style={{ padding: '0.85rem 1rem', textAlign: 'right', color: item.nhapTrongKy > 0 ? '#059669' : 'var(--text-secondary)', fontWeight: item.nhapTrongKy > 0 ? 700 : 400 }}>
                           {item.nhapTrongKy > 0 ? `+${fmt(item.nhapTrongKy)}` : '—'}
                         </td>
                         <td style={{ padding: '0.85rem 1rem', textAlign: 'right', color: item.xuatTrongKy > 0 ? '#ef4444' : 'var(--text-secondary)', fontWeight: item.xuatTrongKy > 0 ? 700 : 400 }}>
@@ -273,7 +273,7 @@ const TonKhoPage = () => {
                   <tr style={{ borderTop: `2px solid ${accentColor}30`, background: `${accentColor}10` }}>
                     <td colSpan="3" style={{ padding: '0.85rem 1rem', fontWeight: 700, fontSize: '0.88rem', color: accentColor }}>TỔNG CỘNG</td>
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700 }}>{fmt(totals.tonDauKy)}</td>
-                    <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700, color: '#10b981' }}>+{fmt(totals.nhapTrongKy)}</td>
+                    <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700, color: '#059669' }}>+{fmt(totals.nhapTrongKy)}</td>
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700, color: '#ef4444' }}>-{fmt(totals.xuatTrongKy)}</td>
                     <td style={{ padding: '0.85rem 1rem', textAlign: 'right', fontWeight: 700, color: accentColor, fontSize: '1rem' }}>{fmt(totals.tonCuoiKy)}</td>
                   </tr>
@@ -327,27 +327,27 @@ const TonKhoPage = () => {
                     placeholder="Tìm mã/tên hàng hóa..." 
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    style={{ width: '100%', padding: '0.5rem 1rem 0.5rem 2.5rem', borderRadius: '6px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' }}
+                    style={{ width: '100%', padding: '0.5rem 1rem 0.5rem 2.5rem', borderRadius: '6px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' }}
                   />
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,0,0,0.2)', padding: '0.25rem', borderRadius: '6px', border: '1px solid var(--glass-border)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#fff', padding: '0.25rem', borderRadius: '6px', border: '1px solid var(--glass-border)' }}>
                   <Filter size={18} style={{ marginLeft: '0.5rem', color: 'var(--text-secondary)' }} />
                   <select 
                     value={filterType} 
                     onChange={(e) => setFilterType(e.target.value)}
-                    style={{ background: 'transparent', border: 'none', color: 'white', padding: '0.5rem', outline: 'none' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--text-primary)', padding: '0.5rem', outline: 'none' }}
                   >
-                    <option value="ALL" style={{ background: '#1e293b' }}>Tất cả loại hàng</option>
-                    <option value="VAT_TU" style={{ background: '#1e293b' }}>Chỉ Vật Tư</option>
-                    <option value="BAN_THANH_PHAM" style={{ background: '#1e293b' }}>Chỉ Bán Thành Phẩm</option>
-                    <option value="THANH_PHAM" style={{ background: '#1e293b' }}>Chỉ Thành Phẩm</option>
+                    <option value="ALL" style={{ background: '#fff' }}>Tất cả loại hàng</option>
+                    <option value="VAT_TU" style={{ background: '#fff' }}>Chỉ Vật Tư</option>
+                    <option value="BAN_THANH_PHAM" style={{ background: '#fff' }}>Chỉ Bán Thành Phẩm</option>
+                    <option value="THANH_PHAM" style={{ background: '#fff' }}>Chỉ Thành Phẩm</option>
                   </select>
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem' }}>
                 {duocDieuChinh && (
-                  <button className="btn" onClick={() => setMoImport(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#10b981', border: '1px solid rgba(16,185,129,0.3)' }}>
+                  <button className="btn" onClick={() => setMoImport(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(16,185,129,0.15)', color: '#059669', border: '1px solid rgba(16,185,129,0.3)' }}>
                     <Upload size={18} /> Import kiểm kê
                   </button>
                 )}
@@ -369,7 +369,7 @@ const TonKhoPage = () => {
             <div className="table-wrap">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+                  <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                     <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', width: '15%' }}>Mã Hàng</th>
                     <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', width: '35%' }}>Tên Hàng Hóa</th>
                     <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)', width: '15%' }}>Loại</th>
@@ -487,7 +487,7 @@ const TonKhoPage = () => {
                 placeholder="Tìm mã / tên hàng trong báo cáo..."
                 value={reportSearch}
                 onChange={e => setReportSearch(e.target.value)}
-                style={{ width: '100%', padding: '0.6rem 1rem 0.6rem 2.25rem', borderRadius: '8px', background: 'rgba(255,255,255,0.05)', border: '1px solid var(--glass-border)', color: 'white', outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.6rem 1rem 0.6rem 2.25rem', borderRadius: '8px', background: 'rgba(15,23,42,0.05)', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
             <button
@@ -497,8 +497,8 @@ const TonKhoPage = () => {
                 display: 'flex', alignItems: 'center', gap: '0.4rem',
                 padding: '0.6rem 1rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500, whiteSpace: 'nowrap',
                 border: `1px solid ${reportShowBienDong ? '#f59e0b' : 'var(--glass-border)'}`,
-                background: reportShowBienDong ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.05)',
-                color: reportShowBienDong ? '#f59e0b' : 'var(--text-secondary)',
+                background: reportShowBienDong ? 'rgba(245,158,11,0.15)' : 'rgba(15,23,42,0.05)',
+                color: reportShowBienDong ? '#d97706' : 'var(--text-secondary)',
               }}
             >
               <Activity size={15} />
@@ -586,7 +586,7 @@ const TonKhoPage = () => {
                 <div className="table-wrap">
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+                      <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                         <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Ngày GD</th>
                         <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Loại</th>
                         <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem', textAlign: 'right' }}>Số Lượng</th>
@@ -601,13 +601,13 @@ const TonKhoPage = () => {
                       {tkData.transactions.length === 0 ? (
                         <tr><td colSpan={8} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Không có giao dịch nào trong khoảng thời gian này</td></tr>
                       ) : tkData.transactions.map(tx => (
-                        <tr key={tx.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }} className="table-row-hover">
+                        <tr key={tx.id} style={{ borderBottom: '1px solid rgba(15,23,42,0.04)' }} className="table-row-hover">
                           <td style={{ padding: '0.75rem 1rem', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
                             {new Date(tx.ngayGiaoDich).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                           </td>
                           <td style={{ padding: '0.75rem 1rem' }}>
                             {tx.loaiGiaoDich === 'NHAP'
-                              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: '#10b981', background: 'rgba(16,185,129,0.12)', padding: '0.2rem 0.55rem', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600 }}><ArrowDownCircle size={13} /> Nhập</span>
+                              ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: '#059669', background: 'rgba(16,185,129,0.12)', padding: '0.2rem 0.55rem', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600 }}><ArrowDownCircle size={13} /> Nhập</span>
                               : <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', color: '#ef4444', background: 'rgba(239,68,68,0.12)', padding: '0.2rem 0.55rem', borderRadius: '6px', fontSize: '0.78rem', fontWeight: 600 }}><ArrowUpCircle size={13} /> Xuất</span>
                             }
                             {/* Dòng của ô cách ly: tồn trước/sau là tồn cách ly, không phải tồn thường */}
@@ -615,7 +615,7 @@ const TonKhoPage = () => {
                               <span title="Giao dịch trên tồn cách ly — tồn trước/sau là số cách ly" style={{ marginLeft: '0.3rem', color: '#f97316', background: 'rgba(249,115,22,0.12)', padding: '0.2rem 0.45rem', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 600 }}>Cách ly</span>
                             )}
                           </td>
-                          <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: 700, color: tx.loaiGiaoDich === 'NHAP' ? '#10b981' : '#ef4444' }}>
+                          <td style={{ padding: '0.75rem 1rem', textAlign: 'right', fontWeight: 700, color: tx.loaiGiaoDich === 'NHAP' ? '#059669' : '#ef4444' }}>
                             {tx.loaiGiaoDich === 'NHAP' ? '+' : '-'}{tx.soLuongGiaoDich}
                           </td>
                           <td style={{ padding: '0.75rem 1rem', textAlign: 'right', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{tx.tonTruoc}</td>
@@ -642,7 +642,7 @@ const TonKhoPage = () => {
                       <ChevronLeft size={16} /> Trước
                     </button>
                     <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                      Trang <strong style={{ color: 'white' }}>{tkPage}</strong> / {tkData.pages}
+                      Trang <strong style={{ color: 'var(--text-primary)' }}>{tkPage}</strong> / {tkData.pages}
                     </span>
                     <button
                       onClick={() => fetchTheKho(tkMaHangInput, tkPage + 1)}
@@ -667,9 +667,9 @@ const TonKhoPage = () => {
       )}
 
       <style>{`
-        .table-row-hover:hover { background: rgba(255, 255, 255, 0.03); }
+        .table-row-hover:hover { background: rgba(15,23,42,0.03); }
         .btn-ghost { background: transparent; border: none; color: var(--text-secondary); cursor: pointer; padding: 0.5rem 1rem; border-radius: 6px; transition: all 0.2s; }
-        .btn-ghost:hover { background: rgba(255,255,255,0.05); color: white; }
+        .btn-ghost:hover { background: rgba(15,23,42,0.05); color: var(--text-primary); }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>
 

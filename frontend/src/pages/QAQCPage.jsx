@@ -9,16 +9,16 @@ import {
 import { API_BASE_URL } from '../services/api';
 
 const BADGE = {
-  DAT:           { label: 'Đạt',            bg: 'rgba(16,185,129,0.15)',  color: '#10b981' },
+  DAT:           { label: 'Đạt',            bg: 'rgba(16,185,129,0.15)',  color: '#059669' },
   KHONG_DAT:     { label: 'Không Đạt',      bg: 'rgba(239,68,68,0.15)',   color: '#ef4444' },
-  DUYET_MOT_PHAN:{ label: 'Duyệt một phần', bg: 'rgba(245,158,11,0.15)',  color: '#f59e0b' },
-  CHO_KIEM_TRA:  { label: 'Chờ kiểm tra',   bg: 'rgba(148,163,184,0.15)', color: '#94a3b8' },
+  DUYET_MOT_PHAN:{ label: 'Duyệt một phần', bg: 'rgba(245,158,11,0.15)',  color: '#d97706' },
+  CHO_KIEM_TRA:  { label: 'Chờ kiểm tra',   bg: 'rgba(148,163,184,0.15)', color: '#64748b' },
 };
 
 const LOAI_KD = {
   DAU_VAO:      { label: 'Đầu vào',      full: 'Đầu vào (Vật tư nhập kho)',          color: '#3b82f6' },
-  XUAT_KHO:     { label: 'Xuất kho',     full: 'Hàng xuất kho cho sản xuất',         color: '#06b6d4' },
-  HANG_TRA_LAI: { label: 'Hàng trả lại', full: 'Xử lý hàng SX trả lại (cách ly)',    color: '#f97316' },
+  XUAT_KHO:     { label: 'Xuất kho',     full: 'Hàng xuất kho cho sản xuất',         color: '#0e7490' },
+  HANG_TRA_LAI: { label: 'Hàng trả lại', full: 'Xử lý hàng SX trả lại (cách ly)',    color: '#c2410c' },
   DAU_RA:       { label: 'Đầu ra',       full: 'Đầu ra (Thành phẩm)',                color: '#8b5cf6' },
 };
 
@@ -38,7 +38,7 @@ const StatusBadge = ({ status }) => {
 };
 
 const LoaiBadge = ({ loai }) => {
-  const m = LOAI_KD[loai] || { label: loai, color: '#94a3b8' };
+  const m = LOAI_KD[loai] || { label: loai, color: '#64748b' };
   return (
     <span style={{ padding: '0.2rem 0.5rem', borderRadius: '4px', background: `${m.color}26`, color: m.color, fontSize: '0.78rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
       {m.label}
@@ -423,7 +423,7 @@ const QAQCPage = () => {
 
         <form onSubmit={handleSubmit}>
           {chiGhiChu && (
-            <div style={{ marginBottom: '1rem', padding: '0.65rem 0.9rem', borderRadius: '8px', fontSize: '0.82rem', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', color: '#f59e0b' }}>
+            <div style={{ marginBottom: '1rem', padding: '0.65rem 0.9rem', borderRadius: '8px', fontSize: '0.82rem', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', color: '#d97706' }}>
               Phiếu đã ghi kho (đã sinh phiếu nhập / xuất) — chỉ sửa được ghi chú. Sai số lượng thì lập phiếu kho điều chỉnh.
             </div>
           )}
@@ -503,9 +503,9 @@ const QAQCPage = () => {
                   </select>
                 </div>
                 <div style={{ gridColumn: '1 / -1', fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.6, padding: '0.6rem 0.8rem', borderRadius: '8px', background: 'rgba(249,115,22,0.08)', border: '1px solid rgba(249,115,22,0.25)' }}>
-                  Mỗi dòng phải chia hết số xử lý vào 4 hướng. Lưu là <strong style={{ color: '#f97316' }}>ghi kho ngay</strong>:
-                  <span style={{ color: '#10b981' }}> Đạt</span> → chuyển về tồn thường ·
-                  <span style={{ color: '#f59e0b' }}> Sửa lại</span> → vẫn nằm cách ly, sửa xong lập phiếu kiểm lại ·
+                  Mỗi dòng phải chia hết số xử lý vào 4 hướng. Lưu là <strong style={{ color: '#c2410c' }}>ghi kho ngay</strong>:
+                  <span style={{ color: '#059669' }}> Đạt</span> → chuyển về tồn thường ·
+                  <span style={{ color: '#d97706' }}> Sửa lại</span> → vẫn nằm cách ly, sửa xong lập phiếu kiểm lại ·
                   <span style={{ color: '#a855f7' }}> Trả NCC</span> → xuất trả nhà cung cấp ·
                   <span style={{ color: '#ef4444' }}> Huỷ</span> → xuất huỷ.
                 </div>
@@ -516,7 +516,7 @@ const QAQCPage = () => {
           <div style={{ marginBottom: '1.5rem' }}>
             <h4 style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: '0.75rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--glass-border)' }}>Chi tiết hàng hoá kiểm tra</h4>
             {danhSachKiemTra.map((item) => (
-              <div key={item.id} style={{ display: 'grid', gridTemplateColumns: cotDong, gap: '0.5rem', alignItems: 'flex-end', marginBottom: '0.75rem', padding: '0.75rem', background: 'rgba(0,0,0,0.2)', borderRadius: '8px' }}>
+              <div key={item.id} style={{ display: 'grid', gridTemplateColumns: cotDong, gap: '0.5rem', alignItems: 'flex-end', marginBottom: '0.75rem', padding: '0.75rem', background: '#fff', borderRadius: '8px' }}>
                 <div>
                   <label style={lblStyle}>Hàng Hoá</label>
                   <select className="form-input" value={item.hangHoa} onChange={e => updateRow(item.id, 'hangHoa', e.target.value)} required disabled={khoaHangHoa}>
@@ -538,11 +538,11 @@ const QAQCPage = () => {
                   {item._max !== undefined && <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>chờ xử lý {fmt(item._max)}</div>}
                 </div>
                 <div>
-                  <label style={{ ...lblStyle, color: '#10b981' }} title={laTraLai ? 'Không lỗi — chuyển về tồn thường' : ''}>SL Đạt</label>
+                  <label style={{ ...lblStyle, color: '#059669' }} title={laTraLai ? 'Không lỗi — chuyển về tồn thường' : ''}>SL Đạt</label>
                   <input type="number" className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongDat} onChange={e => updateRow(item.id, 'soLuongDat', e.target.value)} />
                 </div>
                 <div>
-                  <label style={{ ...lblStyle, color: '#f59e0b' }} title={laTraLai ? 'Vẫn nằm cách ly — sửa xong lập phiếu kiểm lại' : 'Lỗi nhưng sửa được — trả về tổ SX làm lại, sau đó kiểm lần nữa'}>SL Sửa Lại</label>
+                  <label style={{ ...lblStyle, color: '#d97706' }} title={laTraLai ? 'Vẫn nằm cách ly — sửa xong lập phiếu kiểm lại' : 'Lỗi nhưng sửa được — trả về tổ SX làm lại, sau đó kiểm lần nữa'}>SL Sửa Lại</label>
                   <input type="number" className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongSuaLai} onChange={e => updateRow(item.id, 'soLuongSuaLai', e.target.value)} />
                 </div>
                 <div>
@@ -615,7 +615,7 @@ const QAQCPage = () => {
         </div>
 
         {/* Info header */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem', padding: '1rem', background: 'rgba(0,0,0,0.2)', borderRadius: '10px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem', marginBottom: '1.5rem', padding: '1rem', background: '#fff', borderRadius: '10px' }}>
           {[
             ['Loại kiểm định', LOAI_KD[d.loaiKiemDinh]?.full || d.loaiKiemDinh],
             ['Hình thức', dXacSuat ? 'Kiểm xác suất' : 'Kiểm toàn bộ'],
@@ -639,7 +639,7 @@ const QAQCPage = () => {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', alignItems: 'center', marginBottom: '1rem', fontSize: '0.82rem' }}>
             <span style={{ color: 'var(--text-secondary)' }}>Phiếu kho đã sinh:</span>
             {d.phieuKhoSinhRa.map(k => (
-              <span key={k.id} style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: 'rgba(16,185,129,0.12)', color: '#10b981', fontWeight: 600, fontSize: '0.78rem' }}>
+              <span key={k.id} style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', background: 'rgba(16,185,129,0.12)', color: '#059669', fontWeight: 600, fontSize: '0.78rem' }}>
                 {k.maPhieu} · {LOAI_PHIEU_KHO[k.loaiPhieu] || k.loaiPhieu}
               </span>
             ))}
@@ -650,7 +650,7 @@ const QAQCPage = () => {
         <div className="glass-panel" style={{ borderRadius: '10px', overflow: 'auto', marginBottom: '1rem' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid var(--glass-border)' }}>
+              <tr style={{ background: 'rgba(15,23,42,0.03)', borderBottom: '1px solid var(--glass-border)' }}>
                 {cot.map(h => (
                   <th key={h} style={{ padding: '0.75rem 1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', textAlign: canhPhai(h) ? 'right' : 'left', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
@@ -661,7 +661,7 @@ const QAQCPage = () => {
                 const pct = item.soLuongKiemTra > 0 ? ((item.soLuongDat / item.soLuongKiemTra) * 100).toFixed(0) : 0;
                 const so = (n, color) => <td style={{ ...td, color: n > 0 ? color : 'var(--text-secondary)', fontWeight: n > 0 ? 600 : 400 }}>{n > 0 ? fmt(n) : '—'}</td>;
                 return (
-                  <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }} className="table-row-hover">
+                  <tr key={idx} style={{ borderBottom: '1px solid rgba(15,23,42,0.04)' }} className="table-row-hover">
                     <td style={{ padding: '0.75rem 1rem', fontSize: '0.85rem', fontWeight: 600 }}>{item.hangHoa?.maHangHoa || '—'}</td>
                     <td style={{ padding: '0.75rem 1rem', fontSize: '0.85rem' }}>{item.hangHoa?.tenHangHoa || '—'}</td>
                     <td style={{ padding: '0.75rem 1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.hangHoa?.donViTinh || '—'}</td>
@@ -671,7 +671,7 @@ const QAQCPage = () => {
                     {so(item.soLuongSuaLai, '#f59e0b')}
                     {so(item.soLuongHuy, '#ef4444')}
                     {dTraLai && so(item.soLuongTraNCC, '#a855f7')}
-                    <td style={{ ...td, color: Number(pct) >= 80 ? '#10b981' : Number(pct) >= 50 ? '#f59e0b' : '#ef4444', fontWeight: 600 }}>{pct}%</td>
+                    <td style={{ ...td, color: Number(pct) >= 80 ? '#059669' : Number(pct) >= 50 ? '#d97706' : '#ef4444', fontWeight: 600 }}>{pct}%</td>
                     <td style={{ padding: '0.75rem 1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.loaiLoi || '—'}</td>
                   </tr>
                 );
@@ -682,7 +682,7 @@ const QAQCPage = () => {
 
         {d.ghiChu && (
           <div style={{ padding: '1rem', background: 'rgba(0,0,0,0.15)', borderRadius: '8px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            <strong style={{ color: 'white' }}>Ghi chú: </strong>{d.ghiChu}
+            <strong style={{ color: 'var(--text-primary)' }}>Ghi chú: </strong>{d.ghiChu}
           </div>
         )}
       </div>
@@ -704,14 +704,14 @@ const QAQCPage = () => {
       <div className="glass-panel" style={{ padding: '1rem 1.25rem', borderRadius: '12px', marginBottom: '1.5rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div style={{ flex: '0 1 180px' }}>
           <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.3rem' }}>Loại kiểm định</label>
-          <select value={filterLoai} onChange={e => setFilterLoai(e.target.value)} style={{ width: '100%', padding: '0.55rem 0.75rem', background: 'rgba(0,0,0,0.25)', border: '1px solid var(--glass-border)', borderRadius: '6px', color: 'white', fontSize: '0.85rem' }}>
+          <select value={filterLoai} onChange={e => setFilterLoai(e.target.value)} style={{ width: '100%', padding: '0.55rem 0.75rem', background: '#fff', border: '1px solid var(--glass-border)', borderRadius: '6px', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
             <option value="">Tất cả</option>
             {Object.entries(LOAI_KD).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
         </div>
         <div style={{ flex: '0 1 160px' }}>
           <label style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.3rem' }}>Kết quả</label>
-          <select value={filterKetQua} onChange={e => setFilterKetQua(e.target.value)} style={{ width: '100%', padding: '0.55rem 0.75rem', background: 'rgba(0,0,0,0.25)', border: '1px solid var(--glass-border)', borderRadius: '6px', color: 'white', fontSize: '0.85rem' }}>
+          <select value={filterKetQua} onChange={e => setFilterKetQua(e.target.value)} style={{ width: '100%', padding: '0.55rem 0.75rem', background: '#fff', border: '1px solid var(--glass-border)', borderRadius: '6px', color: 'var(--text-primary)', fontSize: '0.85rem' }}>
             <option value="">Tất cả</option>
             <option value="DAT">Đạt</option>
             <option value="KHONG_DAT">Không đạt</option>
@@ -743,7 +743,7 @@ const QAQCPage = () => {
         <div className="table-wrap">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                 <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Mã Phiếu</th>
                 <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Loại KĐ</th>
                 <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.82rem' }}>Tham chiếu</th>
@@ -780,7 +780,7 @@ const QAQCPage = () => {
                       </button>
                       {suaDuoc(item) && (
                         <button type="button" onClick={() => openEdit(item)} title={item.daGhiKho ? 'Phiếu đã ghi kho — chỉ sửa ghi chú' : 'Sửa phiếu'}
-                          style={{ marginLeft: '0.35rem', background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.3)', color: '#38bdf8', padding: '0.35rem 0.55rem', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
+                          style={{ marginLeft: '0.35rem', background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.3)', color: '#0284c7', padding: '0.35rem 0.55rem', borderRadius: '6px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
                           <Pencil size={13} /> Sửa
                         </button>
                       )}
@@ -806,7 +806,7 @@ const QAQCPage = () => {
               <ChevronLeft size={16} /> Trước
             </button>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Trang <strong style={{ color: 'white' }}>{page}</strong> / {totalPages}
+              Trang <strong style={{ color: 'var(--text-primary)' }}>{page}</strong> / {totalPages}
             </span>
             <button onClick={() => fetchList(page + 1)} disabled={page >= totalPages}
               style={{ background: 'none', border: '1px solid var(--glass-border)', color: page >= totalPages ? 'var(--text-secondary)' : 'white', padding: '0.4rem 0.75rem', borderRadius: '6px', cursor: page >= totalPages ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
@@ -820,8 +820,8 @@ const QAQCPage = () => {
       {detailModal}
 
       <style>{`
-        .table-row-hover:hover { background: rgba(255,255,255,0.03); }
-        select option { background: #1e293b; }
+        .table-row-hover:hover { background: rgba(15,23,42,0.03); }
+        select option { background: #fff; }
       `}</style>
     </div>
   );

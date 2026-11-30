@@ -50,8 +50,8 @@ const SettingsPage = () => {
 
       <style>{`
         .btn-ghost { background: transparent; border: 1px solid var(--glass-border); color: var(--text-secondary); cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; }
-        .btn-ghost:hover { background: rgba(255,255,255,0.04); }
-        .row-hover:hover { background: rgba(255,255,255,0.03); }
+        .btn-ghost:hover { background: rgba(15,23,42,0.04); }
+        .row-hover:hover { background: rgba(15,23,42,0.03); }
         .icon-btn { background: none; border: none; cursor: pointer; transition: transform 0.2s; }
         .icon-btn:hover { transform: scale(1.15); }
       `}</style>
@@ -116,7 +116,7 @@ const CongTyTab = ({ hdrs, jsonHdrs }) => {
           <div style={{
             width: '180px', height: '180px', borderRadius: '12px', border: '1px dashed var(--glass-border)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-            background: 'rgba(255,255,255,0.02)', marginBottom: '0.75rem'
+            background: 'rgba(15,23,42,0.02)', marginBottom: '0.75rem'
           }}>
             {form.logo
               ? <img src={form.logo} alt="logo" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
@@ -251,14 +251,14 @@ const KhoTab = ({ hdrs, jsonHdrs }) => {
                 <td style={{ padding: '0.85rem' }}>
                   <span style={{
                     fontSize: '0.78rem', padding: '0.2rem 0.6rem', borderRadius: '4px',
-                    color: item.trangThai ? '#10b981' : '#94a3b8',
+                    color: item.trangThai ? '#059669' : '#64748b',
                     background: item.trangThai ? 'rgba(16,185,129,0.12)' : 'rgba(148,163,184,0.12)'
                   }}>
                     {item.trangThai ? 'Đang dùng' : 'Ngừng dùng'}
                   </span>
                 </td>
                 <td style={{ padding: '0.85rem', textAlign: 'right' }}>
-                  <button onClick={() => openModal(true, item)} className="icon-btn" style={{ color: '#38bdf8', marginRight: '0.6rem' }}><Edit2 size={16} /></button>
+                  <button onClick={() => openModal(true, item)} className="icon-btn" style={{ color: '#0284c7', marginRight: '0.6rem' }}><Edit2 size={16} /></button>
                   <button onClick={() => handleDelete(item.id)} className="icon-btn" style={{ color: '#ef4444' }}><Trash2 size={16} /></button>
                 </td>
               </tr>
@@ -269,10 +269,10 @@ const KhoTab = ({ hdrs, jsonHdrs }) => {
 
       {showModal && createPortal(
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, backdropFilter: 'blur(4px)' }}>
-          <div className="glass-panel" style={{ width: '480px', maxWidth: '92vw', padding: '2rem', borderRadius: '12px', background: '#1a1f2e', border: '1px solid rgba(255,255,255,0.1)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '1rem' }}>
+          <div className="glass-panel" style={{ width: '480px', maxWidth: '92vw', padding: '2rem', borderRadius: '12px', background: '#fff', border: '1px solid rgba(15,23,42,0.1)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid rgba(15,23,42,0.1)', paddingBottom: '1rem' }}>
               <h3 style={{ margin: 0 }}>{isEditing ? 'Cập nhật Kho' : 'Thêm Kho'}</h3>
-              <button onClick={() => setShowModal(false)} className="icon-btn" style={{ color: 'white' }}><X size={20} /></button>
+              <button onClick={() => setShowModal(false)} className="icon-btn" style={{ color: 'var(--text-primary)' }}><X size={20} /></button>
             </div>
             <form onSubmit={handleSave}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>

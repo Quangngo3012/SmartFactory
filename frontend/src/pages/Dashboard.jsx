@@ -87,7 +87,7 @@ const Dashboard = () => {
             </div>
           </div>
           <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.75rem' }}>
-            Chờ duyệt: <span style={{ color: '#f59e0b', fontWeight: 'bold' }}>{khsx.CHO_DUYET || 0}</span> · Đã duyệt: <span style={{ color: '#10b981', fontWeight: 'bold' }}>{khsx.DA_DUYET || 0}</span>
+            Chờ duyệt: <span style={{ color: '#d97706', fontWeight: 'bold' }}>{khsx.CHO_DUYET || 0}</span> · Đã duyệt: <span style={{ color: '#059669', fontWeight: 'bold' }}>{khsx.DA_DUYET || 0}</span>
           </p>
         </div>
 
@@ -96,7 +96,7 @@ const Dashboard = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tỷ Lệ Đạt QA</p>
-              <p style={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1, color: '#10b981' }}>{tyLeDat}%</p>
+              <p style={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1, color: '#059669' }}>{tyLeDat}%</p>
             </div>
             <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <CheckCircle size={20} color="#10b981" />
@@ -112,13 +112,13 @@ const Dashboard = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tỷ Lệ Lỗi</p>
-              <p style={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1, color: Number(tyLeLoi) > 5 ? '#ef4444' : '#f59e0b' }}>{tyLeLoi}%</p>
+              <p style={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1, color: Number(tyLeLoi) > 5 ? '#ef4444' : '#d97706' }}>{tyLeLoi}%</p>
             </div>
             <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: `rgba(${Number(tyLeLoi) > 5 ? '239,68,68' : '245,158,11'}, 0.15)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <XCircle size={20} color={Number(tyLeLoi) > 5 ? '#ef4444' : '#f59e0b'} />
             </div>
           </div>
-          <div style={{ marginTop: '0.75rem', background: 'rgba(255,255,255,0.05)', borderRadius: '99px', height: '6px', overflow: 'hidden' }}>
+          <div style={{ marginTop: '0.75rem', background: 'rgba(15,23,42,0.05)', borderRadius: '99px', height: '6px', overflow: 'hidden' }}>
             <div style={{ width: `${Math.min(Number(tyLeLoi), 100)}%`, height: '100%', background: Number(tyLeLoi) > 5 ? '#ef4444' : '#f59e0b', borderRadius: '99px', transition: 'width 0.8s ease' }}></div>
           </div>
         </div>
@@ -128,7 +128,7 @@ const Dashboard = () => {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Cảnh Báo Kho</p>
-              <p style={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1, color: soMucCanhBao > 0 ? '#ef4444' : '#10b981' }}>{soMucCanhBao}</p>
+              <p style={{ fontSize: '2rem', fontWeight: 'bold', lineHeight: 1, color: soMucCanhBao > 0 ? '#ef4444' : '#059669' }}>{soMucCanhBao}</p>
             </div>
             <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: `rgba(${soMucCanhBao > 0 ? '239,68,68' : '16,185,129'}, 0.15)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {soMucCanhBao > 0 ? <AlertTriangle size={20} color="#ef4444" /> : <CheckCircle size={20} color="#10b981" />}
@@ -170,7 +170,7 @@ const Dashboard = () => {
                         </div>
                         <div style={{ fontSize: '0.65rem', color: 'var(--text-secondary)' }}>{item.maHangHoa}</div>
                       </div>
-                      <div style={{ flex: 1, height: '26px', borderRadius: '5px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+                      <div style={{ flex: 1, height: '26px', borderRadius: '5px', background: 'rgba(15,23,42,0.04)', border: '1px solid rgba(15,23,42,0.06)', overflow: 'hidden' }}>
                         <div style={{
                           width: `${pct}%`, height: '100%',
                           background: isThieu ? '#ef4444' : color,
@@ -211,10 +211,10 @@ const Dashboard = () => {
             </div>
           ) : (() => {
             const stages = [
-              { label: 'Đang lập',   value: khsx.DANG_LAP    || 0, color: '#94a3b8', rgb: '148,163,184' },
-              { label: 'Chờ duyệt', value: khsx.CHO_DUYET   || 0, color: '#f59e0b', rgb: '245,158,11'  },
+              { label: 'Đang lập',   value: khsx.DANG_LAP    || 0, color: '#64748b', rgb: '148,163,184' },
+              { label: 'Chờ duyệt', value: khsx.CHO_DUYET   || 0, color: '#d97706', rgb: '245,158,11'  },
               { label: 'Đã duyệt',  value: khsx.DA_DUYET    || 0, color: '#3b82f6', rgb: '59,130,246'  },
-              { label: 'Hoàn thành',value: khsx.HOAN_THANH  || 0, color: '#10b981', rgb: '16,185,129'  },
+              { label: 'Hoàn thành',value: khsx.HOAN_THANH  || 0, color: '#059669', rgb: '16,185,129'  },
             ];
             return (
               <>
@@ -226,12 +226,12 @@ const Dashboard = () => {
                         flex: 1,
                         padding: '0.85rem 0.5rem',
                         borderRadius: '10px',
-                        background: s.value > 0 ? `rgba(${s.rgb},0.12)` : 'rgba(255,255,255,0.03)',
-                        border: `1px solid ${s.value > 0 ? `rgba(${s.rgb},0.4)` : 'rgba(255,255,255,0.07)'}`,
+                        background: s.value > 0 ? `rgba(${s.rgb},0.12)` : 'rgba(15,23,42,0.03)',
+                        border: `1px solid ${s.value > 0 ? `rgba(${s.rgb},0.4)` : 'rgba(15,23,42,0.07)'}`,
                         textAlign: 'center',
                         transition: 'all 0.3s',
                       }}>
-                        <div style={{ fontSize: '1.75rem', fontWeight: 700, lineHeight: 1, color: s.value > 0 ? s.color : 'rgba(255,255,255,0.2)' }}>
+                        <div style={{ fontSize: '1.75rem', fontWeight: 700, lineHeight: 1, color: s.value > 0 ? s.color : 'rgba(15,23,42,0.2)' }}>
                           {s.value}
                         </div>
                         <div style={{ fontSize: '0.68rem', marginTop: '0.35rem', color: s.value > 0 ? 'var(--text-primary)' : 'var(--text-secondary)', lineHeight: 1.3 }}>
@@ -250,7 +250,7 @@ const Dashboard = () => {
                 {/* Stacked bar showing proportions */}
                 <div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Phân bổ theo trạng thái</div>
-                  <div style={{ height: '10px', borderRadius: '99px', overflow: 'hidden', display: 'flex', gap: '2px', background: 'rgba(255,255,255,0.05)' }}>
+                  <div style={{ height: '10px', borderRadius: '99px', overflow: 'hidden', display: 'flex', gap: '2px', background: 'rgba(15,23,42,0.05)' }}>
                     {stages.map(s => (
                       <div key={s.label} style={{
                         flex: s.value || 0,
@@ -287,7 +287,7 @@ const Dashboard = () => {
             {/* Biểu đồ tròn đơn giản bằng CSS */}
             <div style={{ position: 'relative', width: '140px', height: '140px' }}>
               <svg viewBox="0 0 36 36" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="3" />
+                <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(15,23,42,0.05)" strokeWidth="3" />
                 <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10b981" strokeWidth="3"
                   strokeDasharray={`${tyLeDat} ${100 - tyLeDat}`}
                   strokeLinecap="round"
@@ -295,7 +295,7 @@ const Dashboard = () => {
                 />
               </svg>
               <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#10b981' }}>{tyLeDat}%</div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#059669' }}>{tyLeDat}%</div>
                 <div style={{ fontSize: '0.65rem', color: 'var(--text-secondary)' }}>Đạt</div>
               </div>
             </div>
@@ -310,7 +310,7 @@ const Dashboard = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#10b981' }}></div>
                 <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Đạt:</span>
-                <span style={{ fontWeight: 'bold', color: '#10b981' }}>{qaqc.tongDat}</span>
+                <span style={{ fontWeight: 'bold', color: '#059669' }}>{qaqc.tongDat}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <div style={{ width: '12px', height: '12px', borderRadius: '3px', background: '#ef4444' }}></div>

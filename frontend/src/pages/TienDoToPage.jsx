@@ -10,14 +10,14 @@ const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
 const ngayVN = (d) => (d ? new Date(d).toLocaleDateString('vi-VN') : '—');
 
 const TRANG_THAI_LENH = {
-  CHUA_THUC_HIEN: { nhan: 'Chưa thực hiện', mau: '#94a3b8' },
+  CHUA_THUC_HIEN: { nhan: 'Chưa thực hiện', mau: '#64748b' },
   DANG_THUC_HIEN: { nhan: 'Đang thực hiện', mau: '#3b82f6' },
-  CHO_QC: { nhan: 'Chờ QC', mau: '#f59e0b' },
+  CHO_QC: { nhan: 'Chờ QC', mau: '#b45309' },
 };
 const TRANG_THAI_PHIEU = {
-  CHO_DUYET: { nhan: 'Chờ duyệt', mau: '#f59e0b' },
+  CHO_DUYET: { nhan: 'Chờ duyệt', mau: '#b45309' },
   DA_DUYET: { nhan: 'Đã duyệt', mau: '#3b82f6' },
-  HOAN_THANH: { nhan: 'Hoàn thành', mau: '#10b981' },
+  HOAN_THANH: { nhan: 'Hoàn thành', mau: '#047857' },
   TU_CHOI: { nhan: 'Từ chối', mau: '#ef4444' },
 };
 const LOAI_PHIEU = {
@@ -44,13 +44,13 @@ const TheSo = ({ nhan, so, mau, icon, ghiChu }) => (
 // Thanh tiến độ hai màu: xanh = QC đã kết luận đạt, vàng = tổ đã làm nhưng chưa được QC kết luận đạt
 const ThanhTienDo = ({ dat, daLam }) => (
   <div>
-    <div style={{ display: 'flex', height: '8px', borderRadius: '99px', overflow: 'hidden', background: 'rgba(255,255,255,0.06)' }}>
+    <div style={{ display: 'flex', height: '8px', borderRadius: '99px', overflow: 'hidden', background: 'rgba(15,23,42,0.06)' }}>
       <div style={{ width: `${Math.min(dat, 100)}%`, background: '#10b981' }} />
       <div style={{ width: `${Math.max(0, Math.min(daLam, 100) - Math.min(dat, 100))}%`, background: '#f59e0b' }} />
     </div>
     <div style={{ display: 'flex', gap: '1rem', fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
-      <span><span style={{ color: '#f59e0b' }}>■</span> Đã làm {daLam}%</span>
-      <span><span style={{ color: '#10b981' }}>■</span> QC đạt {dat}%</span>
+      <span><span style={{ color: '#d97706' }}>■</span> Đã làm {daLam}%</span>
+      <span><span style={{ color: '#059669' }}>■</span> QC đạt {dat}%</span>
     </div>
   </div>
 );
@@ -131,8 +131,8 @@ const TienDoToPage = () => {
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
             <TheSo nhan="Lệnh đang làm" so={soLieu.lenhDangLam} mau="#3b82f6" icon={<Hammer size={20} color="#3b82f6" />} ghiChu="Gồm cả lệnh chưa bắt đầu" />
-            <TheSo nhan="Lệnh chờ QC" so={soLieu.lenhChoQC} mau="#f59e0b" icon={<Clock size={20} color="#f59e0b" />} ghiChu="Đã làm đủ, chờ QC kết luận" />
-            <TheSo nhan="Hoàn thành tháng này" so={soLieu.lenhHoanThanhThang} mau="#10b981" icon={<CheckCircle size={20} color="#10b981" />} />
+            <TheSo nhan="Lệnh chờ QC" so={soLieu.lenhChoQC} mau="#b45309" icon={<Clock size={20} color="#b45309" />} ghiChu="Đã làm đủ, chờ QC kết luận" />
+            <TheSo nhan="Hoàn thành tháng này" so={soLieu.lenhHoanThanhThang} mau="#047857" icon={<CheckCircle size={20} color="#047857" />} />
             <TheSo nhan="Phiếu chờ duyệt" so={soLieu.phieuChoDuyet} mau="#a855f7" icon={<FileText size={20} color="#a855f7" />} ghiChu="Phiếu đề nghị của tổ chờ Thủ kho duyệt" />
           </div>
 
@@ -140,7 +140,7 @@ const TienDoToPage = () => {
           {lenh.length === 0 && <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>Tổ không có lệnh nào đang mở.</p>}
           <div style={{ display: 'grid', gap: '1rem', marginBottom: '2rem' }}>
             {lenh.map(l => {
-              const tt = TRANG_THAI_LENH[l.trangThai] || { nhan: l.trangThai, mau: '#94a3b8' };
+              const tt = TRANG_THAI_LENH[l.trangThai] || { nhan: l.trangThai, mau: '#64748b' };
               return (
                 <div key={l.id} className="glass-panel" style={{ padding: '1.1rem 1.25rem', borderRadius: '12px', border: l.quaHan ? '1px solid rgba(239,68,68,0.45)' : undefined }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
@@ -172,9 +172,9 @@ const TienDoToPage = () => {
                             <td style={{ textAlign: 'left', padding: '0.4rem 0.5rem' }}>[{d.sanPham?.maHangHoa}] {d.sanPham?.tenHangHoa}</td>
                             <td style={{ padding: '0.4rem 0.5rem' }}>{fmt(d.soLuongYeuCau)}</td>
                             <td style={{ padding: '0.4rem 0.5rem' }}>{fmt(d.soLuongDaLam)}</td>
-                            <td style={{ padding: '0.4rem 0.5rem', color: '#10b981' }}>{fmt(d.soLuongDat)}</td>
+                            <td style={{ padding: '0.4rem 0.5rem', color: '#059669' }}>{fmt(d.soLuongDat)}</td>
                             <td style={{ padding: '0.4rem 0.5rem', color: d.soLuongHuy ? '#ef4444' : undefined }}>{fmt(d.soLuongHuy)}</td>
-                            <td style={{ padding: '0.4rem 0.5rem', color: d.soLuongSuaLai ? '#f59e0b' : undefined }}>{fmt(d.soLuongSuaLai)}</td>
+                            <td style={{ padding: '0.4rem 0.5rem', color: d.soLuongSuaLai ? '#d97706' : undefined }}>{fmt(d.soLuongSuaLai)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -202,7 +202,7 @@ const TienDoToPage = () => {
                   <tr><td colSpan={5} style={{ padding: '1.25rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Chưa có phiếu đề nghị nào.</td></tr>
                 )}
                 {phieu.map(p => {
-                  const tt = TRANG_THAI_PHIEU[p.trangThai] || { nhan: p.trangThai, mau: '#94a3b8' };
+                  const tt = TRANG_THAI_PHIEU[p.trangThai] || { nhan: p.trangThai, mau: '#64748b' };
                   return (
                     <tr key={p.id} className="table-row-hover" style={{ borderBottom: '1px solid var(--glass-border)', cursor: 'pointer' }}
                       onClick={() => navigate(`/phieudenghi?ma=${encodeURIComponent(p.maPhieu)}`)} title="Mở ở trang Phiếu đề nghị">

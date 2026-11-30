@@ -15,7 +15,7 @@ const VAI_TRO_OPTIONS = [
 const ChonTo = ({ dsTo, value, onChange }) => (
   <div>
     <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Tổ phụ trách <span style={{ color: '#ef4444' }}>*</span></label>
-    <select required value={value} onChange={e => onChange(e.target.value)} style={{ ...inputStyle, background: '#1e293b' }}>
+    <select required value={value} onChange={e => onChange(e.target.value)} style={{ ...inputStyle, background: '#fff' }}>
       <option value="">-- Chọn tổ --</option>
       {dsTo.filter(t => t.trangThai || String(t.id) === String(value)).map(t => (
         <option key={t.id} value={t.id}>{t.tenTo}{t.trangThai ? '' : ' (ngừng sử dụng)'}</option>
@@ -23,7 +23,7 @@ const ChonTo = ({ dsTo, value, onChange }) => (
     </select>
   </div>
 );
-const inputStyle = { width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' };
+const inputStyle = { width: '100%', padding: '0.75rem', borderRadius: '8px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' };
 
 const UsersPage = () => {
   const [users, setUsers] = useState([]);
@@ -165,11 +165,11 @@ const UsersPage = () => {
   const getRoleBadge = (role) => {
     switch(role) {
       case 'ADMIN': return { bg: 'rgba(239, 68, 68, 0.2)', color: '#ef4444', icon: <Shield size={14} />, label: 'Quản trị viên' };
-      case 'QUAN_DOC': return { bg: 'rgba(245, 158, 11, 0.2)', color: '#f59e0b', icon: <Layers size={14} />, label: 'Quản Đốc' };
+      case 'QUAN_DOC': return { bg: 'rgba(245, 158, 11, 0.2)', color: '#d97706', icon: <Layers size={14} />, label: 'Quản Đốc' };
       case 'THU_KHO': return { bg: 'rgba(59, 130, 246, 0.2)', color: '#3b82f6', icon: <Package size={14} />, label: 'Thủ Kho' };
-      case 'QA_QC': return { bg: 'rgba(16, 185, 129, 0.2)', color: '#10b981', icon: <CheckCircle size={14} />, label: 'QA/QC' };
-      case 'TO_TRUONG': return { bg: 'rgba(168, 85, 247, 0.2)', color: '#c084fc', icon: <Users size={14} />, label: 'Tổ trưởng' };
-      default: return { bg: 'rgba(255, 255, 255, 0.1)', color: 'white', label: role };
+      case 'QA_QC': return { bg: 'rgba(16, 185, 129, 0.2)', color: '#059669', icon: <CheckCircle size={14} />, label: 'QA/QC' };
+      case 'TO_TRUONG': return { bg: 'rgba(168, 85, 247, 0.2)', color: '#9333ea', icon: <Users size={14} />, label: 'Tổ trưởng' };
+      default: return { bg: 'rgba(15,23,42,0.1)', color: 'var(--text-primary)', label: role };
     }
   };
 
@@ -182,13 +182,13 @@ const UsersPage = () => {
         <button 
           className="btn" 
           onClick={() => setShowAddForm(!showAddForm)}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: showAddForm ? 'rgba(255,255,255,0.1)' : 'var(--accent-primary)' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: showAddForm ? 'rgba(15,23,42,0.1)' : 'var(--accent-primary)', color: showAddForm ? 'var(--text-primary)' : 'white' }}
         >
           {showAddForm ? 'Đóng form' : <><UserPlus size={18} /> Cấp tài khoản mới</>}
         </button>
       </div>
 
-      {success && <div style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid rgba(16, 185, 129, 0.2)' }}>{success}</div>}
+      {success && <div style={{ padding: '1rem', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid rgba(16, 185, 129, 0.2)' }}>{success}</div>}
       {error && <div style={{ padding: '1rem', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid rgba(239, 68, 68, 0.2)' }}>{error}</div>}
 
       {showAddForm && (
@@ -197,11 +197,11 @@ const UsersPage = () => {
           <form onSubmit={handleRegister} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Họ Tên</label>
-              <input type="text" required value={formData.hoTen} onChange={e => setFormData({...formData, hoTen: e.target.value})} style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' }} />
+              <input type="text" required value={formData.hoTen} onChange={e => setFormData({...formData, hoTen: e.target.value})} style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' }} />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Email đăng nhập</label>
-              <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: 'rgba(0,0,0,0.2)', border: '1px solid var(--glass-border)', color: 'white' }} />
+              <input type="email" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)' }} />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Mật khẩu khởi tạo</label>
@@ -209,7 +209,7 @@ const UsersPage = () => {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Vai trò (Quyền hạn)</label>
-              <select value={formData.vaiTro} onChange={e => setFormData({...formData, vaiTro: e.target.value})} style={{ ...inputStyle, background: '#1e293b' }}>
+              <select value={formData.vaiTro} onChange={e => setFormData({...formData, vaiTro: e.target.value})} style={{ ...inputStyle, background: '#fff' }}>
                 {VAI_TRO_OPTIONS.map(([v, nhan]) => <option key={v} value={v}>{nhan}</option>)}
               </select>
             </div>
@@ -227,7 +227,7 @@ const UsersPage = () => {
         <div className="table-wrap">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+              <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                 <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>Mã NV</th>
                 <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>Họ tên</th>
                 <th style={{ padding: '1rem 1.5rem', color: 'var(--text-secondary)' }}>Email</th>
@@ -256,7 +256,7 @@ const UsersPage = () => {
                       </td>
                       <td style={{ padding: '1rem 1.5rem' }}>
                         {u.trangThai === 'HoatDong' ? (
-                          <span style={{ color: '#10b981', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><Lock size={14} opacity={0} /> Hoạt động</span>
+                          <span style={{ color: '#059669', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><Lock size={14} opacity={0} /> Hoạt động</span>
                         ) : (
                           <span style={{ color: '#ef4444', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}><Lock size={14} /> Tạm khóa</span>
                         )}
@@ -274,7 +274,7 @@ const UsersPage = () => {
                           <>
                             <button
                               onClick={() => handleToggleStatus(u.id)}
-                              style={{ background: 'transparent', border: 'none', color: u.trangThai === 'HoatDong' ? '#f59e0b' : '#10b981', cursor: 'pointer', padding: '0.5rem', marginRight: '0.5rem' }}
+                              style={{ background: 'transparent', border: 'none', color: u.trangThai === 'HoatDong' ? '#d97706' : '#059669', cursor: 'pointer', padding: '0.5rem', marginRight: '0.5rem' }}
                               title={u.trangThai === 'HoatDong' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
                             >
                               {u.trangThai === 'HoatDong' ? <Lock size={18} /> : <Unlock size={18} />}
@@ -317,7 +317,7 @@ const UsersPage = () => {
               </div>
               <div>
                 <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Vai trò</label>
-                <select value={editForm.vaiTro} disabled={editForm.id === idCuaToi} onChange={e => setEditForm({ ...editForm, vaiTro: e.target.value })} style={{ ...inputStyle, background: '#1e293b' }}>
+                <select value={editForm.vaiTro} disabled={editForm.id === idCuaToi} onChange={e => setEditForm({ ...editForm, vaiTro: e.target.value })} style={{ ...inputStyle, background: '#fff' }}>
                   {VAI_TRO_OPTIONS.map(([v, nhan]) => <option key={v} value={v}>{nhan}</option>)}
                 </select>
                 {editForm.id === idCuaToi && <small style={{ color: 'var(--text-secondary)' }}>Không tự đổi vai trò của chính mình (tránh mất quyền Quản trị).</small>}
@@ -330,7 +330,7 @@ const UsersPage = () => {
                 <input type="password" minLength={6} maxLength={128} placeholder="Để trống = giữ mật khẩu cũ" value={editForm.matKhau} onChange={e => setEditForm({ ...editForm, matKhau: e.target.value })} style={inputStyle} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <button type="button" className="btn" onClick={() => setEditForm(null)} style={{ background: 'rgba(255,255,255,0.1)' }}>Huỷ</button>
+                <button type="button" className="btn" onClick={() => setEditForm(null)} style={{ background: 'rgba(15,23,42,0.1)' }}>Huỷ</button>
                 <button type="submit" className="btn btn-primary">Lưu thay đổi</button>
               </div>
             </form>
@@ -339,7 +339,7 @@ const UsersPage = () => {
         document.body
       )}
       <style>{`
-        .table-row-hover:hover { background: rgba(255, 255, 255, 0.03); }
+        .table-row-hover:hover { background: rgba(15,23,42,0.03); }
       `}</style>
     </div>
   );

@@ -521,10 +521,10 @@ const ProductionPage = () => {
 
   const getLenhStatusBadge = (status) => {
     switch (status) {
-      case 'CHUA_THUC_HIEN': return <span style={{ background: 'rgba(148,163,184,0.2)', color: '#94a3b8', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Chưa thực hiện</span>;
-      case 'DANG_THUC_HIEN': return <span style={{ background: 'rgba(245,158,11,0.2)', color: '#f59e0b', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Đang thực hiện</span>;
+      case 'CHUA_THUC_HIEN': return <span style={{ background: 'rgba(148,163,184,0.2)', color: '#64748b', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Chưa thực hiện</span>;
+      case 'DANG_THUC_HIEN': return <span style={{ background: 'rgba(245,158,11,0.2)', color: '#d97706', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Đang thực hiện</span>;
       case 'CHO_QC':         return <span style={{ background: 'rgba(59,130,246,0.2)', color: '#3b82f6', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }} title="Tổ SX đã làm đủ số lượng, đang chờ QC nghiệm thu">Chờ QC</span>;
-      case 'HOAN_THANH':     return <span style={{ background: 'rgba(16,185,129,0.2)', color: '#10b981', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Hoàn thành</span>;
+      case 'HOAN_THANH':     return <span style={{ background: 'rgba(16,185,129,0.2)', color: '#059669', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Hoàn thành</span>;
       case 'DA_HUY':         return <span style={{ background: 'rgba(239,68,68,0.2)', color: '#ef4444', padding: '0.2rem 0.6rem', borderRadius: '99px', fontSize: '0.78rem', fontWeight: 600 }}>Đã hủy</span>;
       default: return <span>{status}</span>;
     }
@@ -546,17 +546,17 @@ const ProductionPage = () => {
 
   const getToBadge = (to) => {
     const colors = {
-      'TO-COMP': { bg: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa' },
-      'TO-MAY': { bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' },
-      'TO_COMPOSITE': { bg: 'rgba(139, 92, 246, 0.15)', color: '#a78bfa' },
-      'TO_MAY': { bg: 'rgba(59, 130, 246, 0.15)', color: '#60a5fa' },
-      'TO_PU': { bg: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24' },
-      'TO_BOC_GHE': { bg: 'rgba(16, 185, 129, 0.15)', color: '#34d399' },
+      'TO-COMP': { bg: 'rgba(139, 92, 246, 0.15)', color: '#7c3aed' },
+      'TO-MAY': { bg: 'rgba(59, 130, 246, 0.15)', color: '#2563eb' },
+      'TO_COMPOSITE': { bg: 'rgba(139, 92, 246, 0.15)', color: '#7c3aed' },
+      'TO_MAY': { bg: 'rgba(59, 130, 246, 0.15)', color: '#2563eb' },
+      'TO_PU': { bg: 'rgba(245, 158, 11, 0.15)', color: '#d97706' },
+      'TO_BOC_GHE': { bg: 'rgba(16, 185, 129, 0.15)', color: '#059669' },
     };
     
     
     // Nếu có mapping màu thì dùng, không thì dùng mặc định
-    const c = colors[to?.maTo] || { bg: 'rgba(148,163,184,0.2)', color: '#94a3b8' };
+    const c = colors[to?.maTo] || { bg: 'rgba(148,163,184,0.2)', color: '#64748b' };
     
     return <span className="badge" style={{ background: c.bg, color: c.color }}>{to?.tenTo || '-'}</span>;
   };
@@ -604,7 +604,7 @@ const ProductionPage = () => {
           <ClipboardList size={24} color="var(--accent-primary)" /> Quản Lý Sản Xuất
         </h2>
         
-        <div style={{ display: 'flex', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', padding: '0.25rem', borderRadius: '8px' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', background: 'rgba(15,23,42,0.05)', padding: '0.25rem', borderRadius: '8px' }}>
           <button
             className={`btn ${activeTab === 'LIST' || activeTab === 'DETAIL' ? 'btn-primary' : 'btn-ghost'}`}
             onClick={() => { setActiveTab('LIST'); setSelectedKHSX(null); }}
@@ -790,7 +790,7 @@ const ProductionPage = () => {
             </div>
 
             {/* Thông tin chung */}
-            <div className="grid-2" style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
+            <div className="grid-2" style={{ marginBottom: '2rem', padding: '1.5rem', background: 'rgba(15,23,42,0.02)', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>
               <div>
                 <p style={{ margin: '0.5rem 0' }}><span style={{ color: 'var(--text-secondary)' }}>Tổ Sản xuất:</span> <strong>{selectedKHSX.toSanXuat?.tenTo || '-'}</strong></p>
                 <p style={{ margin: '0.5rem 0' }}><span style={{ color: 'var(--text-secondary)' }}>Người lập:</span> <strong>{selectedKHSX.nguoiLap?.hoTen}</strong></p>
@@ -807,7 +807,7 @@ const ProductionPage = () => {
             <h3 style={{ marginBottom: '1rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--glass-border)' }}>Danh sách Thành phẩm sản xuất</h3>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '2rem' }}>
               <thead>
-                <tr style={{ borderBottom: '2px solid var(--glass-border)', background: 'rgba(255,255,255,0.03)' }}>
+                <tr style={{ borderBottom: '2px solid var(--glass-border)', background: 'rgba(15,23,42,0.03)' }}>
                   <th style={{ padding: '0.75rem', textAlign: 'center', width: '50px' }}>STT</th>
                   <th style={{ padding: '0.75rem' }}>Mã Hàng</th>
                   <th style={{ padding: '0.75rem' }}>Tên Thành Phẩm</th>
@@ -881,7 +881,7 @@ const ProductionPage = () => {
             </div>
 
             {/* BỘ LỌC SẢN PHẨM NHANH */}
-            <div style={{ background: 'rgba(255,255,255,0.03)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid var(--glass-border)' }}>
+            <div style={{ background: 'rgba(15,23,42,0.03)', padding: '1rem', borderRadius: '8px', marginBottom: '1.5rem', border: '1px solid var(--glass-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                 <span style={{ fontSize: '0.85rem', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Bộ lọc tìm sản phẩm nhanh:</span>
                 <div style={{ display: 'flex', gap: '0.25rem' }}>
@@ -891,8 +891,8 @@ const ProductionPage = () => {
                       onClick={() => setProductCategoryFilter(cat)}
                       style={{ 
                         padding: '0.25rem 0.6rem', fontSize: '0.7rem', borderRadius: '4px', border: 'none', cursor: 'pointer',
-                        background: productCategoryFilter === cat ? 'var(--accent-primary)' : 'rgba(255,255,255,0.1)',
-                        color: 'white'
+                        background: productCategoryFilter === cat ? 'var(--accent-primary)' : 'rgba(15,23,42,0.1)',
+                        color: productCategoryFilter === cat ? 'white' : 'var(--text-primary)'
                       }}
                      >
                        {cat === 'ALL' ? 'Tất cả' : (cat === 'THANH_PHAM' ? 'Thành phẩm' : 'Bán thành phẩm')}
@@ -928,12 +928,12 @@ const ProductionPage = () => {
                         <div key={h.id} role="option" aria-selected={i === goiYTro}
                           onMouseDown={(e) => { e.preventDefault(); chonGoiY(h); }}   // mousedown: chạy trước khi ô tìm mất focus
                           onMouseEnter={() => setGoiYTro(i)}
-                          style={{ padding: '0.5rem 0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.6rem', borderBottom: '1px solid rgba(255,255,255,0.04)', background: i === goiYTro ? 'rgba(59,130,246,0.15)' : 'transparent', opacity: daChon ? 0.55 : 1 }}>
-                          <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.05rem 0.35rem', borderRadius: '4px', color: laTP ? '#3b82f6' : '#f59e0b', background: laTP ? 'rgba(59,130,246,0.15)' : 'rgba(245,158,11,0.15)' }}>{laTP ? 'TP' : 'BTP'}</span>
+                          style={{ padding: '0.5rem 0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.6rem', borderBottom: '1px solid rgba(15,23,42,0.04)', background: i === goiYTro ? 'rgba(59,130,246,0.15)' : 'transparent', opacity: daChon ? 0.55 : 1 }}>
+                          <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.05rem 0.35rem', borderRadius: '4px', color: laTP ? '#3b82f6' : '#d97706', background: laTP ? 'rgba(59,130,246,0.15)' : 'rgba(245,158,11,0.15)' }}>{laTP ? 'TP' : 'BTP'}</span>
                           <span style={{ fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap' }}>{h.maHangHoa}</span>
                           <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.tenHangHoa}</span>
                           {daChon
-                            ? <span style={{ fontSize: '0.72rem', color: '#10b981', whiteSpace: 'nowrap' }}>✓ đã chọn</span>
+                            ? <span style={{ fontSize: '0.72rem', color: '#059669', whiteSpace: 'nowrap' }}>✓ đã chọn</span>
                             : h.toSanXuat && <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{h.toSanXuat.tenTo}</span>}
                         </div>
                       );
@@ -1038,7 +1038,7 @@ const ProductionPage = () => {
                 <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid var(--glass-border)', position: 'sticky', top: 0, background: 'rgba(30,41,59,0.9)', backdropFilter: 'blur(4px)' }}>
+                      <tr style={{ borderBottom: '1px solid var(--glass-border)', position: 'sticky', top: 0, background: '#f8fafc', backdropFilter: 'blur(4px)' }}>
                         <th style={{ padding: '0.75rem', color: 'var(--text-secondary)' }}>{bocTachCapMot ? 'Mục cấu thành' : 'Mã VT'}</th>
                         <th style={{ padding: '0.75rem', color: 'var(--text-secondary)' }}>Tổng Cần</th>
                         <th style={{ padding: '0.75rem', color: 'var(--text-secondary)' }} title="Số lượng thực tế đang nằm trong kho">Tồn Vật Lý</th>
@@ -1049,14 +1049,14 @@ const ProductionPage = () => {
                     </thead>
                     <tbody>
                       {bocTachResult.map((vt, idx) => (
-                        <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <tr key={idx} style={{ borderBottom: '1px solid rgba(15,23,42,0.05)' }}>
                           <td style={{ padding: '0.75rem' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
                               <span style={{ fontWeight: 'bold' }}>{vt.vatTu.maHangHoa}</span>
                               {(() => {
                                 const LOAI = {
                                   THANH_PHAM:     { label: 'TP',  color: '#3b82f6', bg: 'rgba(59,130,246,0.15)' },
-                                  BAN_THANH_PHAM: { label: 'BTP', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' },
+                                  BAN_THANH_PHAM: { label: 'BTP', color: '#d97706', bg: 'rgba(245,158,11,0.15)' },
                                   VAT_TU:         { label: 'VT',  color: '#6b7280', bg: 'rgba(107,114,128,0.15)' },
                                 };
                                 const info = LOAI[vt.vatTu.loaiHangHoa];
@@ -1069,13 +1069,13 @@ const ProductionPage = () => {
                             </div>
                             <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{vt.vatTu.tenHangHoa}</div>
                           </td>
-                          <td style={{ padding: '0.75rem', fontWeight: 'bold', color: '#f59e0b' }}>
+                          <td style={{ padding: '0.75rem', fontWeight: 'bold', color: '#d97706' }}>
                             {fmtSo(vt.tongCanThiet)} <span style={{ fontSize:'0.75rem', fontWeight:'normal' }}>{vt.vatTu.donViTinh}</span>
                           </td>
                           <td style={{ padding: '0.75rem' }}>{fmtSo(vt.tonVatLy !== undefined ? vt.tonVatLy : vt.tonKhoHienTai)}</td>
                           <td style={{ padding: '0.75rem' }}>
                             {vt.daCamKet > 0 ? (
-                              <span style={{ color: '#f59e0b' }} title="Đang được kế hoạch khác giữ chỗ">−{fmtSo(vt.daCamKet)}</span>
+                              <span style={{ color: '#d97706' }} title="Đang được kế hoạch khác giữ chỗ">−{fmtSo(vt.daCamKet)}</span>
                             ) : (
                               <span style={{ color: 'var(--text-secondary)' }}>—</span>
                             )}
@@ -1089,7 +1089,7 @@ const ProductionPage = () => {
                                 +{fmtSo(vt.canMuaThem)}
                               </span>
                             ) : (
-                              <span style={{ color: '#10b981' }}><CheckCircle size={16} /></span>
+                              <span style={{ color: '#059669' }}><CheckCircle size={16} /></span>
                             )}
                           </td>
                         </tr>
@@ -1143,7 +1143,7 @@ const ProductionPage = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.9rem', background: 'rgba(255,255,255,0.05)', padding: '0.25rem', borderRadius: '8px', width: 'fit-content' }}>
+            <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.9rem', background: 'rgba(15,23,42,0.05)', padding: '0.25rem', borderRadius: '8px', width: 'fit-content' }}>
               {[['VAT_TU', 'Theo Vật Tư'], ['KE_HOACH', 'Theo Kế Hoạch']].map(([val, nhan]) => (
                 <button key={val} type="button"
                   className={`btn ${tongHopGocNhin === val ? 'btn-primary' : 'btn-ghost'}`}
@@ -1188,7 +1188,7 @@ const ProductionPage = () => {
                 <div className="table-wrap" style={{ maxHeight: '560px', overflowY: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.88rem' }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid var(--glass-border)', position: 'sticky', top: 0, background: 'rgba(30,41,59,0.95)', backdropFilter: 'blur(4px)' }}>
+                      <tr style={{ borderBottom: '1px solid var(--glass-border)', position: 'sticky', top: 0, background: '#f8fafc', backdropFilter: 'blur(4px)' }}>
                         <th style={{ padding: '0.75rem', color: 'var(--text-secondary)' }}>Vật Tư / NPL</th>
                         <th style={{ padding: '0.75rem', color: 'var(--text-secondary)', textAlign: 'right' }}>Tổng Cần</th>
                         <th style={{ padding: '0.75rem', color: 'var(--text-secondary)', textAlign: 'right' }}>Tồn Kho</th>
@@ -1207,7 +1207,7 @@ const ProductionPage = () => {
                             <React.Fragment key={d.vatTu._id}>
                               <tr
                                 onClick={() => setTongHopMoRong(moRong ? null : d.vatTu._id)}
-                                style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer', background: moRong ? 'rgba(59,130,246,0.08)' : 'transparent' }}
+                                style={{ borderBottom: '1px solid rgba(15,23,42,0.05)', cursor: 'pointer', background: moRong ? 'rgba(59,130,246,0.08)' : 'transparent' }}
                               >
                                 <td style={{ padding: '0.7rem' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -1216,7 +1216,7 @@ const ProductionPage = () => {
                                   </div>
                                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', paddingLeft: '1.2rem' }}>{d.vatTu.tenHangHoa}</div>
                                 </td>
-                                <td style={{ padding: '0.7rem', textAlign: 'right', fontWeight: 700, color: '#f59e0b' }}>
+                                <td style={{ padding: '0.7rem', textAlign: 'right', fontWeight: 700, color: '#d97706' }}>
                                   {fmtSo(d.tongCanThiet)} <span style={{ fontSize: '0.72rem', fontWeight: 400 }}>{d.vatTu.donViTinh}</span>
                                 </td>
                                 <td style={{ padding: '0.7rem', textAlign: 'right' }}>{fmtSo(d.tonKho)}</td>
@@ -1226,12 +1226,12 @@ const ProductionPage = () => {
                                       −{fmtSo(d.conThieu)}
                                     </span>
                                   ) : (
-                                    <span style={{ color: '#10b981' }}><CheckCircle size={16} /></span>
+                                    <span style={{ color: '#059669' }}><CheckCircle size={16} /></span>
                                   )}
                                 </td>
                                 <td style={{ padding: '0.7rem' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                                    <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden', minWidth: '48px' }}>
+                                    <div style={{ flex: 1, height: '6px', background: 'rgba(15,23,42,0.08)', borderRadius: '3px', overflow: 'hidden', minWidth: '48px' }}>
                                       <div style={{ width: `${d.tyLeDapUng}%`, height: '100%', background: d.tyLeDapUng >= 100 ? '#10b981' : d.tyLeDapUng >= 50 ? '#f59e0b' : '#ef4444' }} />
                                     </div>
                                     <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', minWidth: '38px', textAlign: 'right' }}>{d.tyLeDapUng}%</span>
@@ -1250,13 +1250,13 @@ const ProductionPage = () => {
                                       Nhu cầu đến từ {d.soKeHoach} kế hoạch:
                                     </div>
                                     {d.keHoachs.map((k) => (
-                                      <div key={k._id + k.maKeHoach} style={{ display: 'flex', gap: '1rem', alignItems: 'center', padding: '0.3rem 0', fontSize: '0.82rem', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                                      <div key={k._id + k.maKeHoach} style={{ display: 'flex', gap: '1rem', alignItems: 'center', padding: '0.3rem 0', fontSize: '0.82rem', borderBottom: '1px solid rgba(15,23,42,0.04)' }}>
                                         <span style={{ fontWeight: 700, minWidth: '120px' }}>{k.maKeHoach}</span>
                                         <span style={{ color: 'var(--text-secondary)', minWidth: '130px' }}>{k.toSanXuat}</span>
                                         <span className={`badge ${k.trangThai === 'DA_DUYET' ? 'badge-green' : 'badge-yellow'}`} style={{ fontSize: '0.7rem' }}>
                                           {k.trangThai === 'DA_DUYET' ? 'Đã duyệt' : 'Chờ duyệt'}
                                         </span>
-                                        <span style={{ marginLeft: 'auto', fontWeight: 700, color: '#f59e0b' }}>
+                                        <span style={{ marginLeft: 'auto', fontWeight: 700, color: '#d97706' }}>
                                           {fmtSo(k.soLuong)} {d.vatTu.donViTinh}
                                         </span>
                                       </div>
@@ -1299,7 +1299,7 @@ const ProductionPage = () => {
                           </span>
                           <span style={{ marginLeft: 'auto' }}>
                             {k.dayDuVatTu ? (
-                              <span style={{ color: '#10b981', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                              <span style={{ color: '#059669', fontWeight: 700, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                                 <CheckCircle size={16} /> Đủ vật tư ({k.soVatTu} loại)
                               </span>
                             ) : (
@@ -1314,7 +1314,7 @@ const ProductionPage = () => {
                           <div className="table-wrap" style={{ borderTop: '1px solid var(--glass-border)', maxHeight: '360px', overflowY: 'auto' }}>
                             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
                               <thead>
-                                <tr style={{ background: 'rgba(0,0,0,0.2)' }}>
+                                <tr style={{ background: '#fff' }}>
                                   <th style={{ padding: '0.6rem 1rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Vật tư thiếu</th>
                                   <th style={{ padding: '0.6rem', color: 'var(--text-secondary)', fontWeight: 500, textAlign: 'right' }}>Cần</th>
                                   <th style={{ padding: '0.6rem', color: 'var(--text-secondary)', fontWeight: 500, textAlign: 'right' }}>Được cấp</th>
@@ -1323,7 +1323,7 @@ const ProductionPage = () => {
                               </thead>
                               <tbody>
                                 {k.vatTuThieu.map((v) => (
-                                  <tr key={v.vatTu._id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                                  <tr key={v.vatTu._id} style={{ borderBottom: '1px solid rgba(15,23,42,0.05)' }}>
                                     <td style={{ padding: '0.55rem 1rem' }}>
                                       <span style={{ fontWeight: 700 }}>{v.vatTu.maHangHoa}</span>
                                       <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{v.vatTu.tenHangHoa}</div>
@@ -1331,7 +1331,7 @@ const ProductionPage = () => {
                                     <td style={{ padding: '0.55rem', textAlign: 'right' }}>
                                       {fmtSo(v.can)} <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{v.vatTu.donViTinh}</span>
                                     </td>
-                                    <td style={{ padding: '0.55rem', textAlign: 'right', color: v.duocCap > 0 ? '#10b981' : 'var(--text-secondary)' }}>
+                                    <td style={{ padding: '0.55rem', textAlign: 'right', color: v.duocCap > 0 ? '#059669' : 'var(--text-secondary)' }}>
                                       {fmtSo(v.duocCap)}
                                     </td>
                                     <td style={{ padding: '0.55rem 1rem', textAlign: 'right' }}>
@@ -1383,7 +1383,7 @@ const ProductionPage = () => {
             <div className="table-wrap">
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(255,255,255,0.02)' }}>
+                  <tr style={{ borderBottom: '1px solid var(--glass-border)', background: 'rgba(15,23,42,0.02)' }}>
                     <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Mã Lệnh</th>
                     <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Tổ SX</th>
                     <th style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)', fontSize: '0.85rem' }}>KHSX Tham chiếu</th>
@@ -1418,7 +1418,7 @@ const ProductionPage = () => {
                         </td>
                         <td style={{ padding: '0.85rem 1rem', minWidth: '140px' }}>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '3px' }}>{done}/{total} ({pct}%)</div>
-                          <div style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px' }}>
+                          <div style={{ height: '6px', background: 'rgba(15,23,42,0.1)', borderRadius: '3px' }}>
                             <div style={{ height: '100%', width: `${pct}%`, borderRadius: '3px', background: pct === 100 ? '#10b981' : '#3b82f6', transition: 'width 0.3s' }} />
                           </div>
                         </td>
@@ -1462,7 +1462,7 @@ const ProductionPage = () => {
           <div style={{ width: '100%', maxWidth: '580px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '12px', background: 'var(--glass-bg)', backdropFilter: 'blur(12px)', border: '1px solid var(--glass-border)' }}>
             <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--glass-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, fontWeight: 600 }}>
-                <Zap size={18} style={{ marginRight: '0.5rem', color: '#f59e0b' }} />
+                <Zap size={18} style={{ marginRight: '0.5rem', color: '#d97706' }} />
                 {lenhDangSua ? `Sửa lệnh ${lenhDangSua.maLenh}` : 'Phát Lệnh Sản Xuất'}
               </h3>
               <button type="button" onClick={() => setShowTaoLenh(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={22} /></button>
@@ -1471,9 +1471,9 @@ const ProductionPage = () => {
               {lenhDangSua ? (
                 <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                   {lenhDangSua.keHoach
-                    ? <>Phát từ kế hoạch <strong style={{ color: 'white' }}>{lenhDangSua.keHoach.maKeHoach}</strong> — sản phẩm và số lượng theo kế hoạch, chỉ sửa tổ, hạn và ghi chú.</>
+                    ? <>Phát từ kế hoạch <strong style={{ color: 'var(--text-primary)' }}>{lenhDangSua.keHoach.maKeHoach}</strong> — sản phẩm và số lượng theo kế hoạch, chỉ sửa tổ, hạn và ghi chú.</>
                     : 'Lệnh độc lập — sửa được cả sản phẩm và số lượng.'}
-                  {' '}Chỉ sửa được khi lệnh còn <strong style={{ color: 'white' }}>Chưa thực hiện</strong>.
+                  {' '}Chỉ sửa được khi lệnh còn <strong style={{ color: 'var(--text-primary)' }}>Chưa thực hiện</strong>.
                 </div>
               ) : (
                 <div>
@@ -1503,11 +1503,11 @@ const ProductionPage = () => {
               {lenhForm.keHoachId ? (
                 <div>
                   <label className="form-label">Danh sách sản phẩm (từ KHSX)</label>
-                  <div style={{ background: 'rgba(0,0,0,0.2)', borderRadius: '8px', overflow: 'hidden' }}>
+                  <div style={{ background: '#fff', borderRadius: '8px', overflow: 'hidden' }}>
                     {lenhForm.danhSachSanPham.map((sp, i) => (
                       <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.6rem 0.85rem', borderBottom: '1px solid var(--glass-border)' }}>
                         <span style={{ fontSize: '0.85rem' }}>{sp.maHangHoa} — {sp.tenHangHoa}</span>
-                        <span style={{ fontWeight: 600, color: '#f59e0b' }}>{sp.soLuongYeuCau} {sp.donViTinh}</span>
+                        <span style={{ fontWeight: 600, color: '#d97706' }}>{sp.soLuongYeuCau} {sp.donViTinh}</span>
                       </div>
                     ))}
                   </div>
@@ -1573,8 +1573,8 @@ const ProductionPage = () => {
             </div>
             <div style={{ padding: '1.5rem' }}>
               <div style={{ marginBottom: '1.25rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                Tổ: <strong style={{ color: 'white' }}>{selectedLenh.toSanXuat?.tenTo || '-'}</strong>
-                {selectedLenh.ngayYeuCau && <> &nbsp;·&nbsp; Hạn: <strong style={{ color: 'white' }}>{new Date(selectedLenh.ngayYeuCau).toLocaleDateString('vi-VN')}</strong></>}
+                Tổ: <strong style={{ color: 'var(--text-primary)' }}>{selectedLenh.toSanXuat?.tenTo || '-'}</strong>
+                {selectedLenh.ngayYeuCau && <> &nbsp;·&nbsp; Hạn: <strong style={{ color: 'var(--text-primary)' }}>{new Date(selectedLenh.ngayYeuCau).toLocaleDateString('vi-VN')}</strong></>}
               </div>
               <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1.25rem' }}>
                 <thead>
@@ -1596,8 +1596,8 @@ const ProductionPage = () => {
                           <div style={{ fontWeight: 500, fontSize: '0.85rem' }}>{item.sanPham?.maHangHoa}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{item.sanPham?.tenHangHoa}</div>
                           <div style={{ fontSize: '0.72rem', marginTop: '0.2rem', color: 'var(--text-secondary)' }}>
-                            QC: <span style={{ color: '#10b981' }}>đạt {item.soLuongDat}</span> · <span style={{ color: '#ef4444' }}>huỷ {item.soLuongHuy}</span>
-                            {item.soLuongSuaLai > 0 && <> · <span style={{ color: '#f59e0b' }}>đang sửa {item.soLuongSuaLai}</span></>}
+                            QC: <span style={{ color: '#059669' }}>đạt {item.soLuongDat}</span> · <span style={{ color: '#ef4444' }}>huỷ {item.soLuongHuy}</span>
+                            {item.soLuongSuaLai > 0 && <> · <span style={{ color: '#d97706' }}>đang sửa {item.soLuongSuaLai}</span></>}
                             {' '}· chờ kết luận {Math.max(0, item.soLuongDaLam - item.soLuongDat - item.soLuongHuy)}
                           </div>
                         </td>
@@ -1607,14 +1607,14 @@ const ProductionPage = () => {
                             disabled={selectedLenh.trangThai === 'HOAN_THANH' || selectedLenh.trangThai === 'DA_HUY'}
                             value={val}
                             onChange={e => setTienDoEdit(p => ({ ...p, [spId]: Number(e.target.value) }))}
-                            style={{ width: '70px', textAlign: 'center', background: 'rgba(0,0,0,0.3)', border: '1px solid var(--glass-border)', color: 'white', borderRadius: '6px', padding: '0.3rem 0.5rem' }} />
+                            style={{ width: '70px', textAlign: 'center', background: '#fff', border: '1px solid var(--glass-border)', color: 'var(--text-primary)', borderRadius: '6px', padding: '0.3rem 0.5rem' }} />
                         </td>
                         <td style={{ padding: '0.6rem 0.75rem' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px' }}>
+                            <div style={{ flex: 1, height: '6px', background: 'rgba(15,23,42,0.1)', borderRadius: '3px' }}>
                               <div style={{ height: '100%', width: `${Math.min(100, pct)}%`, background: pct >= 100 ? '#10b981' : '#3b82f6', borderRadius: '3px' }} />
                             </div>
-                            <span style={{ fontSize: '0.75rem', color: pct >= 100 ? '#10b981' : 'var(--text-secondary)', width: '32px' }}>{pct}%</span>
+                            <span style={{ fontSize: '0.75rem', color: pct >= 100 ? '#059669' : 'var(--text-secondary)', width: '32px' }}>{pct}%</span>
                           </div>
                         </td>
                       </tr>
@@ -1656,11 +1656,11 @@ const ProductionPage = () => {
 
       <style>{`
         .badge { padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: bold; }
-        .badge-gray { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
-        .badge-yellow { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
-        .badge-green { background: rgba(16, 185, 129, 0.2); color: #10b981; }
-        .badge-blue { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
-        .badge-red { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .badge-gray { background: #f1f5f9; color: #475569; }
+        .badge-yellow { background: #fef3c7; color: #b45309; }
+        .badge-green { background: #d1fae5; color: #047857; }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
       `}</style>
     </div>
   );
