@@ -1,6 +1,6 @@
 # Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-11-02)
 
-> Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc SmartFactory) tự nạp `DATN/SYSTEM-PROMPT.md`;
+> Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc `QLSX-SQL`) tự nạp `DATN/SYSTEM-PROMPT.md`;
 > nghiệp vụ đầy đủ ở `DATN/SRS.md`.
 
 ---
@@ -23,7 +23,7 @@
 
 | Thư mục | Vai trò |
 |---|---|
-| `D:\2. MYDATA\QLSX\SmartFactory\` | **Bản ĐỒ ÁN** — làm mọi việc đồ án ở đây. Có git (`main`, **chưa có commit nào**). |
+| `D:\2. MYDATA\QLSX\QLSX-SQL\` | **Bản ĐỒ ÁN** — làm mọi việc đồ án ở đây. Có git (`main`, **chưa có commit nào**). |
 | `D:\2. MYDATA\QLSX\Xưởng GT\` | **App THẬT xưởng đang dùng** (MongoDB Atlas, backend cổng **5001**, frontend 5173). Chỉ sửa khi vá lỗi app thật. |
 | `Xưởng GT\DATN\` | Bản tài liệu cũ — README có ghi chú ⛔ "không sửa ở đây". Nội dung SQL giống bản mới. |
 | `D:\1. HỌC\TỐT NGHIỆP\` | Biểu mẫu trường: M02 (trình bày báo cáo, báo cáo tiến độ), M03 (thuyết minh), bìa chính/phụ, danh mục hình/từ viết tắt, template slide .pptx, PDF báo cáo tham khảo |

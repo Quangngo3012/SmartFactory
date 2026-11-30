@@ -33,7 +33,7 @@
 - [x] S4 (schema v5, 02/11): kho / tổ sản xuất chuyển từ chuỗi tên sang **khoá ngoại** — 44 FK · 48 CHECK · `test_schema` 43/43 · cả bộ 217/217; ERD + từ điển dữ liệu sinh lại (`gen-erd.mjs` bỏ phụ thuộc sqlcmd) — M3 mục 7
 - [x] S6 (schema v6, 02/11): `NguoiDung.toSanXuatId` + `CK_NguoiDung_toTruong` — 45 FK · 49 CHECK · `test_schema` 47/47 · cả bộ 234/234; use case tổ trưởng `uc-5`
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
-- [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\SmartFactory\` (2026-10-06)
+- [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
 - [x] Login SQL `smartfactory_app` + `backend/.env` (SV chạy `npm run db:login`, 26/10) — `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; backend chạy thật cổng 5002
 - [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (đã có: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`

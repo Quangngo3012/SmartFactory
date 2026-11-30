@@ -1,6 +1,6 @@
 # CLAUDE.md — SmartFactory · Bản đồ án tốt nghiệp (MongoDB → SQL Server)
 
-> ⚠️ **ĐÂY LÀ BẢN ĐỒ ÁN** (`D:\2. MYDATA\QLSX\SmartFactory\`), copy ngày 06/10/2026 từ app đang chạy thật ở `D:\2. MYDATA\QLSX\Xưởng GT\`.
+> ⚠️ **ĐÂY LÀ BẢN ĐỒ ÁN** (`D:\2. MYDATA\QLSX\QLSX-SQL\`), copy ngày 06/10/2026 từ app đang chạy thật ở `D:\2. MYDATA\QLSX\Xưởng GT\`.
 > - **KHÔNG kết nối MongoDB Atlas của xưởng** từ thư mục này (`backend/.env` cố ý không copy).
 > - **Bắt đầu phiên mới:** đọc `DATN/TONG-KET-PHIEN.md` + `DATN/TASKS.md`.
 > - `backend/` là **bản SQL Server mới** (M1 nền xong: `app.js`, `config/db.js`, lỗi tập trung, `npm test`), gắn dần từng module theo
