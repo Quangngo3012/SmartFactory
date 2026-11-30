@@ -1,4 +1,6 @@
 // Ứng dụng Express — tách khỏi server.js để kiểm thử (supertest) dùng được mà không mở cổng mạng.
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -25,19 +27,30 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 
 const app = express();
 
+// Chạy sau reverse proxy (Traefik của Dokploy, Nginx…): tin số tầng proxy này để req.ip là IP thật của người dùng
+// — giới hạn đăng nhập theo IP (US-CH-01 AC4) mới đúng, không gộp mọi người vào IP của proxy.
+if (process.env.TRUST_PROXY) {
+  const soTang = Number(process.env.TRUST_PROXY);
+  app.set('trust proxy', Number.isInteger(soTang) ? soTang : process.env.TRUST_PROXY);
+}
+
 app.use(helmet());
 
 const nguonDuocPhep = (process.env.CORS_ORIGINS || 'http://localhost:5175')
   .split(',').map((o) => o.trim()).filter(Boolean);
-app.use(cors({
-  origin(origin, cb) {
-    if (!origin || nguonDuocPhep.includes(origin)) return cb(null, true);
-    const loi = new Error('Nguồn gọi API không được phép (CORS)');
-    loi.status = 403;
-    return cb(loi);
-  },
-  credentials: true,
-  optionsSuccessStatus: 204,
+// Cùng nguồn (giao diện do chính backend phục vụ — bản Docker): trình duyệt vẫn gửi Origin cho POST/PUT,
+// nên coi Origin có host trùng Host của yêu cầu là hợp lệ; nguồn khác vẫn phải nằm trong CORS_ORIGINS.
+const laCungNguon = (req, origin) => {
+  try { return new URL(origin).host === req.get('host'); } catch { return false; }
+};
+app.use(cors((req, cb) => {
+  const origin = req.get('origin');
+  if (!origin || nguonDuocPhep.includes(origin) || laCungNguon(req, origin)) {
+    return cb(null, { origin: true, credentials: true, optionsSuccessStatus: 204 });
+  }
+  const loi = new Error('Nguồn gọi API không được phép (CORS)');
+  loi.status = 403;
+  return cb(loi);
 }));
 
 app.use(express.json({ limit: '1mb' })); // 1 MB đủ cho logo base64 (F2.4), chặn thân request quá lớn
@@ -69,6 +82,17 @@ app.use('/api/qaqc', qaqcRoutes); // MOD-4 · Kiểm tra chất lượng (F4.4, 
 app.use('/api/phieudenghi', phieuDeNghiRoutes); // MOD-5 · Phiếu đề nghị xuất / nhập (F5.2–F5.6)
 app.use('/api/tonkho', tonKhoRoutes); // MOD-6 · Tồn kho, thẻ kho, báo cáo nhập – xuất – tồn (F6.1–F6.3)
 app.use('/api/dashboard', dashboardRoutes); // MOD-6 · Trang chủ
+
+// Bản triển khai (Docker): phục vụ luôn giao diện React đã build → một container, một tên miền, gọi API cùng nguồn.
+// Đường dẫn không phải /api và không phải tệp tĩnh → trả index.html để React Router xử lý (tải lại trang /bom vẫn được).
+const thuMucGiaoDien = process.env.THU_MUC_GIAO_DIEN;
+if (thuMucGiaoDien && fs.existsSync(path.join(thuMucGiaoDien, 'index.html'))) {
+  app.use(express.static(thuMucGiaoDien, { index: false, maxAge: '7d' }));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+    res.set('Cache-Control', 'no-cache').sendFile(path.join(thuMucGiaoDien, 'index.html'));
+  });
+}
 
 app.use(notFound);
 app.use(errorHandler);

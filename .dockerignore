@@ -1,0 +1,22 @@
+# Chỉ gửi vào Docker build những gì image cần (xem Dockerfile)
+.git
+.claude
+**/node_modules
+**/dist
+**/logs
+
+# Bí mật và cấu hình máy dev — frontend/.env có VITE_API_URL=localhost, lọt vào là giao diện gọi sai địa chỉ
+**/.env
+**/.env.*
+!**/.env.example
+
+# Không cần khi chạy
+backend/_mongo
+backend/tests
+docs
+*.docx
+*.pdf
+
+# Hồ sơ đồ án: chỉ giữ các kịch bản SQL để khởi tạo CSDL
+DATN/*
+!DATN/sql

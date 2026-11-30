@@ -116,8 +116,9 @@ npm run dev            # giao diện ở http://localhost:5175
 1. Trong `backend/.env` đổi `NODE_ENV=production` (ẩn chi tiết lỗi kỹ thuật khỏi người dùng), rồi `npm start` trong `backend`.
 2. Trong `frontend`: `npm run build` (ra thư mục `dist/`) rồi `npm run preview` → http://localhost:5175.
 
-Địa chỉ API mà giao diện gọi tới lấy từ `frontend/.env` (`VITE_API_URL`, mẫu ở `frontend/.env.example`), không có thì mặc định
-`http://localhost:5002`. Đổi cổng frontend thì phải sửa thêm `CORS_ORIGINS` trong `backend/.env` cho khớp.
+Địa chỉ API mà giao diện gọi tới lấy từ `frontend/.env` (`VITE_API_URL`, mẫu ở `frontend/.env.example`). Không có biến này
+thì chạy dev mặc định gọi `http://localhost:5002`, còn bản build gọi cùng nguồn `/api/...` (dùng khi backend phục vụ luôn giao
+diện — bản Docker, mục 6.4). Đổi cổng frontend thì phải sửa thêm `CORS_ORIGINS` trong `backend/.env` cho khớp.
 
 ### 6.3. Tài khoản demo
 
@@ -132,6 +133,12 @@ Mật khẩu chung của 5 tài khoản ghi ở phần chú thích đầu file `
 | `totruong@demo.local` | Tổ trưởng *Tổ May bọc* (`TO_TRUONG`) | Chỉ *Tiến độ tổ* + *Phiếu đề nghị* của tổ mình |
 
 Triển khai thật: Quản trị đổi mật khẩu từng tài khoản ngay sau lần đăng nhập đầu (*Người dùng → Sửa*).
+
+### 6.4. Triển khai lên máy chủ (Docker / Dokploy)
+
+[`Dockerfile`](../Dockerfile) ở gốc repo build một image gồm giao diện + API; SQL Server chạy ở container riêng.
+Bước tạo CSDL trên Linux dùng `backend/scripts/khoi-tao-csdl.js` (thay cho các script PowerShell ở mục 4).
+Các bước chi tiết: [TRIEN-KHAI-DOKPLOY.md](TRIEN-KHAI-DOKPLOY.md).
 
 ## 7. Sự cố thường gặp
 
