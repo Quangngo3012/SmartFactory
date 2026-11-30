@@ -76,7 +76,7 @@ const Dashboard = () => {
       {/* Stat Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
         {/* Card: Tổng KHSX */}
-        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px', borderLeft: '4px solid #3b82f6' }}>
+        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Kế hoạch SX</p>
@@ -92,7 +92,7 @@ const Dashboard = () => {
         </div>
 
         {/* Card: Tỷ Lệ Đạt QA */}
-        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px', borderLeft: '4px solid #10b981' }}>
+        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tỷ Lệ Đạt QA</p>
@@ -108,7 +108,7 @@ const Dashboard = () => {
         </div>
 
         {/* Card: Tỷ Lệ Lỗi */}
-        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px', borderLeft: `4px solid ${Number(tyLeLoi) > 5 ? '#ef4444' : '#f59e0b'}` }}>
+        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tỷ Lệ Lỗi</p>
@@ -124,7 +124,7 @@ const Dashboard = () => {
         </div>
 
         {/* Card: Cảnh Báo Tồn Kho */}
-        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px', borderLeft: `4px solid ${soMucCanhBao > 0 ? '#ef4444' : '#10b981'}` }}>
+        <div className="glass-panel" style={{ padding: '1.5rem', borderRadius: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Cảnh Báo Kho</p>

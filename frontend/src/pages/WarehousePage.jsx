@@ -553,7 +553,7 @@ const WarehousePage = () => {
 
       {/* ── CREATE TAB ───────────────────────────────────────────────────────── */}
       {isCreateTab && (
-        <div className="glass-panel animate-slide-up" style={{ padding: '2rem', borderRadius: '12px', maxWidth: '900px', margin: '0 auto', borderTop: `4px solid ${isNhapMode ? '#10b981' : '#ef4444'}` }}>
+        <div className="glass-panel animate-slide-up" style={{ padding: '2rem', borderRadius: '12px', maxWidth: '900px', margin: '0 auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '1.25rem', color: isNhapMode ? '#059669' : '#ef4444' }}>
@@ -800,7 +800,7 @@ const WarehousePage = () => {
             )}
             <button className="btn btn-primary" onClick={() => window.print()}><Printer size={18} /> In Phiếu</button>
           </div>
-          <div className="glass-panel print-content" style={{ borderTop: `6px solid ${selectedPhieu.loaiPhieu.includes('NHAP') ? '#10b981' : '#ef4444'}` }}>
+          <div className="glass-panel print-content">
             <div className="print-header">
               <div>
                 <h2>CÔNG TY TNHH GIA THÁI</h2>

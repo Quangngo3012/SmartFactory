@@ -29,7 +29,7 @@ const Nhan = ({ mau, children }) => (
 );
 
 const TheSo = ({ nhan, so, mau, icon, ghiChu }) => (
-  <div className="glass-panel" style={{ padding: '1.25rem 1.5rem', borderRadius: '12px', borderLeft: `4px solid ${mau}` }}>
+  <div className="glass-panel" style={{ padding: '1.25rem 1.5rem', borderRadius: '12px' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
       <div>
         <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{nhan}</p>

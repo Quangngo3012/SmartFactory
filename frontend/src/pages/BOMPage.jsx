@@ -263,7 +263,6 @@ const BOMPage = () => {
                           padding: '0.75rem 1.5rem', borderBottom: '1px solid var(--glass-border)',
                           cursor: 'pointer',
                           background: selectedBOM?.id === bom.id ? 'rgba(59,130,246,0.1)' : 'transparent',
-                          borderLeft: selectedBOM?.id === bom.id ? '3px solid var(--accent-primary)' : '3px solid transparent',
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                           transition: 'all 0.2s',
                         }}

@@ -94,7 +94,6 @@ body {
   color: var(--accent-primary);
   font-weight: 600;
   background: #eff6ff;
-  border-right: 3px solid var(--accent-primary);
 }
 
 /* Header Styling */

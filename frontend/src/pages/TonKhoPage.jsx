@@ -226,7 +226,7 @@ const TonKhoPage = () => {
 
     return (
       <div style={{ marginBottom: '2.5rem' }}>
-        <h3 style={{ fontSize: '1.05rem', marginBottom: '1rem', display: 'inline-flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 1rem', background: 'rgba(15,23,42,0.05)', borderRadius: '8px', borderLeft: `4px solid ${accentColor}` }}>
+        <h3 style={{ fontSize: '1.05rem', marginBottom: '1rem', display: 'inline-flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 1rem', background: 'rgba(15,23,42,0.05)', borderRadius: '8px' }}>
           {title}
           <span style={{ fontSize: '0.8rem', background: 'rgba(15,23,42,0.08)', padding: '0.1rem 0.5rem', borderRadius: '4px', color: 'var(--text-secondary)' }}>{dataList.length} mã</span>
         </h3>
