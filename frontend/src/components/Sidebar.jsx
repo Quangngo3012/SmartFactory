@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { NavLink } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import logoBieuTuong from '../assets/logo-lhu-bieu-tuong.png';
+import logoLHU from '../assets/logo-lhu.png';
 import {
   LayoutDashboard,
   Package,
@@ -39,7 +39,7 @@ const Sidebar = ({ isOpen, onClose }) => {
   return (
     <div className={`sidebar glass-panel ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-header">
-        <img src={logoBieuTuong} alt="Logo Đại học Lạc Hồng" style={{ height: '32px', width: 'auto', flexShrink: 0 }} />
+        <img src={logoLHU} alt="Logo Đại học Lạc Hồng" style={{ width: '150px', height: 'auto', display: 'block' }} />
         <h1>SmartFactory</h1>
       </div>
       <div className="sidebar-nav">
