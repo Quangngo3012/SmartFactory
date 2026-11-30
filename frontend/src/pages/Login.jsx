@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../services/api';
+import logoLHU from '../assets/logo-lhu.png';
 
 const Login = () => {
   const { login } = useContext(AuthContext);
@@ -34,9 +35,12 @@ const Login = () => {
 
 
   return (
-    <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', padding: '1rem', boxSizing: 'border-box' }}>
       <div className="glass-panel" style={{ width: '400px', padding: '2.5rem', borderRadius: '16px', textAlign: 'center' }}>
-        <div style={{ width: '60px', height: '60px', background: 'var(--accent-primary)', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '24px', margin: '0 auto 1.5rem' }}>SF</div>
+        {/* Logo có nền trắng (chữ xanh / đỏ đô) → đặt trên thẻ trắng để đọc rõ trên giao diện tối */}
+        <div style={{ background: '#fff', borderRadius: '12px', padding: '0.75rem 1rem', margin: '0 auto 1.5rem', maxWidth: '220px' }}>
+          <img src={logoLHU} alt="Logo Đại học Lạc Hồng" style={{ display: 'block', width: '100%', height: 'auto' }} />
+        </div>
         <h2 style={{ marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>SmartFactory</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>Đăng nhập hệ thống nội bộ</p>
         
