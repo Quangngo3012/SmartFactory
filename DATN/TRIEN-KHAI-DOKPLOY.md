@@ -84,6 +84,41 @@ giao diện gọi API cùng nguồn (`/api/...`) nên không phải cấu hình 
 Bước khởi tạo chạy lại nhiều lần vẫn an toàn: CSDL **đã có bảng** thì không chạy lại `schema.sql`
 (file này xoá rồi tạo lại bảng), chỉ cập nhật mật khẩu login và cấp lại quyền.
 
+## 2b. Dùng SQL Server có sẵn (server dùng chung, quản lý bằng CloudBeaver) thay cho bước 1
+
+Bỏ qua service `smartfactory-sql`; `DB_HOST` trỏ tới SQL Server đang có (SQL Server 2017 trở lên, kể cả 2025).
+Đưa dữ liệu lên bằng MỘT trong hai tệp xuất từ máy dev:
+
+**Cách 1 — `SmartFactory_CloudBeaver.sql` (chạy được hoàn toàn trong CloudBeaver):**
+1. SQL Editor (kết nối `master`): `CREATE DATABASE SmartFactory COLLATE Vietnamese_CI_AS;`
+2. Mở editor mới, chọn CSDL `SmartFactory` làm CSDL hiện hành → mở / dán nội dung tệp → **Execute script** (Alt+X).
+   Mỗi khối trong tệp là một câu `EXEC (N'...')` độc lập nên CloudBeaver tách theo `;` hay `GO` đều chạy đúng.
+3. Câu `SELECT` cuối tệp in số dòng từng bảng để đối chiếu (HangHoa 828, TheKho 501, TonKho 755…).
+
+**Cách 2 — `SmartFactory.bak`:** tệp phải nằm trên ổ của máy chủ SQL (CloudBeaver không tải tệp lên được).
+SQL Server chạy trong Docker:
+```bash
+docker exec -u 0 <container-sql> mkdir -p /var/opt/mssql/backup
+docker cp SmartFactory.bak <container-sql>:/var/opt/mssql/backup/
+docker exec -u 0 <container-sql> chown mssql /var/opt/mssql/backup/SmartFactory.bak
+```
+rồi chạy trong CloudBeaver (kết nối `master`):
+```sql
+RESTORE DATABASE SmartFactory FROM DISK = N'/var/opt/mssql/backup/SmartFactory.bak'
+WITH MOVE N'SmartFactory'     TO N'/var/opt/mssql/data/SmartFactory.mdf',
+     MOVE N'SmartFactory_log' TO N'/var/opt/mssql/data/SmartFactory_log.ldf',
+     RECOVERY, STATS = 10;
+```
+
+**Sau đó**, ở service ứng dụng (bước 2) đặt `DB_HOST` / `DB_PORT` của server dùng chung, chạy một lần với
+`KHOI_TAO_CSDL=1` + `DB_ADMIN_USER` / `DB_ADMIN_PASSWORD` (tài khoản có quyền tạo login), **không** đặt `DU_LIEU_MAU`.
+Bước khởi tạo thấy CSDL đã có bảng nên giữ nguyên dữ liệu, chỉ tạo login `smartfactory_app`, gắn lại user của CSDL
+(tệp `.bak` mang theo user `smartfactory_app` "mồ côi" từ máy cũ) và cấp quyền. Xong thì gỡ các biến khởi tạo như bước 2.7.
+
+⚠️ Dữ liệu xuất kèm 5 tài khoản `@demo.local` với **mật khẩu mẫu công khai** trong repo → đăng nhập `admin@demo.local`
+và **đặt lại mật khẩu cả 5 tài khoản** (Người dùng → Sửa) ngay sau khi lên server. Tệp còn chứa danh mục, BOM, tồn kho
+thật của xưởng — chỉ cấp quyền xem CSDL này cho người cần trên server dùng chung.
+
 ## 3. Biến môi trường của image
 
 | Biến | Mặc định trong image | Ý nghĩa |
@@ -106,8 +141,9 @@ Bước khởi tạo chạy lại nhiều lần vẫn an toàn: CSDL **đã có 
   ```bash
   mkdir -p /var/opt/mssql/backup
   /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C \
-    -Q "BACKUP DATABASE SmartFactory TO DISK = N'/var/opt/mssql/backup/SmartFactory.bak' WITH INIT, COMPRESSION"
+    -Q "BACKUP DATABASE SmartFactory TO DISK = N'/var/opt/mssql/backup/SmartFactory.bak' WITH INIT, CHECKSUM"
   ```
+  (Bản Express không hỗ trợ `WITH COMPRESSION` — thêm vào sẽ báo lỗi.)
   Tệp `.bak` nằm trong volume — chép ra ngoài máy chủ định kỳ.
 - **Kiểm tra sống**: `GET /api/health` → `{"trangThai":"ok","csdl":"ok"}`. Image có sẵn `HEALTHCHECK` gọi địa chỉ này.
 

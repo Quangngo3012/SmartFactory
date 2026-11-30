@@ -114,6 +114,8 @@ await db.query(`
 DECLARE @ten SYSNAME = :ten;
 DECLARE @q NVARCHAR(300) = QUOTENAME(@ten);
 IF DATABASE_PRINCIPAL_ID(@ten) IS NULL EXEC (N'CREATE USER ' + @q + N' FOR LOGIN ' + @q);
+-- CSDL khôi phục từ .bak của máy khác: user đã có nhưng "mồ côi" (SID của login máy cũ) → gắn lại vào login ở máy này
+ELSE EXEC (N'ALTER USER ' + @q + N' WITH LOGIN = ' + @q);
 EXEC (N'ALTER ROLE db_datareader ADD MEMBER ' + @q);
 EXEC (N'ALTER ROLE db_datawriter ADD MEMBER ' + @q);
 EXEC (N'GRANT EXECUTE TO ' + @q);`, { replacements: { ten: login } });
