@@ -1,7 +1,7 @@
 /* ============================================================
    Chứng từ DEMO trên nền dữ liệu thật — để mọi trang có dữ liệu khi trình bày
    ------------------------------------------------------------
-   Chạy sau npm run db:demo:that (tự chạy qua hook postdb:demo:that). CSDL: theo backend/.env (QLSX_XuongGT).
+   Chạy sau npm run db:demo:that (tự chạy qua hook postdb:demo:that). CSDL: theo backend/.env (SmartFactory).
 
    Danh mục, BOM, tồn kho lấy từ bản MongoDB; chứng từ dưới đây là kịch bản dựng thêm (đơn giá nhập mua là giá minh hoạ).
    Ghi chú chứng từ KHÔNG đánh dấu "(demo)" — SV chốt 16/11: dữ liệu bên bản MongoDB cũng là SV nhập để chạy thử.

@@ -3,7 +3,7 @@
    (Bước trích MongoDB → snapshot/mongo.json đã làm xong và gỡ script khỏi repo 16/11 — M8 mục 8)
    ------------------------------------------------------------
    Chạy:  node DATN/chuyen-du-lieu/tao-sql.mjs        (chỉ sinh file + in báo cáo, KHÔNG đụng CSDL)
-   Nạp:   cd backend && npm run db:demo:that          (sinh lại file rồi tạo lại CSDL QLSX_XuongGT từ đầu)
+   Nạp:   cd backend && npm run db:demo:that          (sinh lại file rồi tạo lại CSDL SmartFactory từ đầu)
 
    Phạm vi (SV chốt 04/11 + 09/11/2026): danh mục + BOM + tồn kho hiện tại. KHÔNG chuyển người dùng
    (giữ 5 tài khoản demo), chứng từ, thẻ kho cũ.

@@ -1,7 +1,7 @@
 /* ============================================================
-   QLSX Xưởng GT — Bóc tách BOM đa cấp + tồn khả dụng (MRP) bằng SQL
+   SmartFactory — Bóc tách BOM đa cấp + tồn khả dụng (MRP) bằng SQL
    Chạy SAU schema.sql:
-     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d QLSX_XuongGT -i bom_mrp.sql
+     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d SmartFactory -i bom_mrp.sql
    ------------------------------------------------------------
    Cài đặt tương đương bằng SQL của khsxController.js:
      explodeBOM()      → dbo.fn_BocTachBOM        (CTE đệ quy)

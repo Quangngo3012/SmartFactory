@@ -1,7 +1,7 @@
 # M8 — Bảng ca kiểm thử (sinh tự động)
 
 > Sinh bởi `DATN/kiem-thu/bang-ca-kiem-thu.mjs` từ kết quả chạy lúc **2026-11-16 11:33:53 (UTC)**,
-> Node v24.15.0, CSDL `QLSX_XuongGT_Test` tạo mới từ `schema.sql` + dữ liệu mẫu. **Không sửa tay** — chạy lại:
+> Node v24.15.0, CSDL `SmartFactory_Test` tạo mới từ `schema.sql` + dữ liệu mẫu. **Không sửa tay** — chạy lại:
 > `cd backend && npm run test:baocao`.
 
 ## 1. Tổng hợp

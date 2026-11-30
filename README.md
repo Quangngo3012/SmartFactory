@@ -1,4 +1,4 @@
-# QLSX Xưởng GT — Hệ thống quản lý sản xuất & kho (bản đồ án SQL Server)
+# SmartFactory — Hệ thống quản lý sản xuất & kho (bản đồ án SQL Server)
 
 Đồ án tốt nghiệp CNTT — Trường Đại học Lạc Hồng · Sinh viên: **Ngô Quang**.
 

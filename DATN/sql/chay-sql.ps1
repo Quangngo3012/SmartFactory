@@ -9,13 +9,13 @@
 
 .EXAMPLE
   # Tạo lại CSDL kiểm thử từ đầu (npm run db:test)
-  powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test -TaoLai schema.sql bom_mrp.sql sample_data.sql
+  powershell -File DATN/sql/chay-sql.ps1 -CSDL SmartFactory_Test -TaoLai schema.sql bom_mrp.sql sample_data.sql
 .EXAMPLE
   # Chạy các ca kiểm thử ràng buộc (npm run db:kiemthu)
-  powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test test_schema.sql
+  powershell -File DATN/sql/chay-sql.ps1 -CSDL SmartFactory_Test test_schema.sql
 .EXAMPLE
   # Như trên, ghi thêm mọi bảng kết quả ra JSON (dùng sinh bảng ca kiểm thử M8)
-  powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT_Test -XuatJson DATN/kiem-thu/ket-qua-csdl.json test_schema.sql
+  powershell -File DATN/sql/chay-sql.ps1 -CSDL SmartFactory_Test -XuatJson DATN/kiem-thu/ket-qua-csdl.json test_schema.sql
 #>
 [CmdletBinding(PositionalBinding = $false)]   # chỉ danh sách file nhận tham số không tên (tránh "schema.sql" bị gán vào -May)
 param(
@@ -110,7 +110,7 @@ foreach ($ten in $Files) {
 # ---- 3. CSDL vừa tạo lại thì cấp quyền lại cho login ứng dụng (nếu login đã có) ----
 if ($TaoLai) {
     $cauHinh = Read-EnvFile $FileEnv
-    $login = if ($cauHinh['DB_USER']) { $cauHinh['DB_USER'] } else { 'qlsx_app' }
+    $login = if ($cauHinh['DB_USER']) { $cauHinh['DB_USER'] } else { 'smartfactory_app' }
     if (Grant-QuyenUngDung $cn $login) { Write-Host "== Đã cấp quyền đọc/ghi/EXECUTE trên $CSDL cho login $login" }
     else { Write-Host "-- Login $login chưa có → chạy 'npm run db:login' (trong backend) để tạo" }
 }

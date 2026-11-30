@@ -1,4 +1,4 @@
-# System prompt — AI lập trình cho đồ án QLSX Xưởng GT (SQL Server)
+# System prompt — AI lập trình cho đồ án SmartFactory (SQL Server)
 
 > **Bước 6, Khâu 3** theo khung *"6 bước triển khai dự án phần mềm"* của GVHD: giao vai (persona), **cố định tech stack và schema**
 > để AI không tự ý đổi thư viện hay đoán nghiệp vụ.
@@ -34,13 +34,13 @@ Thứ tự ưu tiên khi các nguồn lệch nhau: **schema.sql → AC (Bước 
 |---|---|---|
 | Runtime | **Node.js 24**, ES Modules (`"type": "module"`) | Không TypeScript |
 | Backend | **Express 5** | Giữ cấu trúc `routes/` → `controllers/` → `services/` |
-| CSDL | **SQL Server 2019 Express** `.\SQLEXPRESS`, database `QLSX_XuongGT` (kiểm thử: `QLSX_XuongGT_Test`) | Collation `Vietnamese_CI_AS` |
+| CSDL | **SQL Server 2019 Express** `.\SQLEXPRESS`, database `SmartFactory` (kiểm thử: `SmartFactory_Test`) | Collation `Vietnamese_CI_AS` |
 | ORM / driver | **Sequelize 6** + **tedious** | Login SQL riêng, quyền tối thiểu (SRS D2) |
 | Xác thực | **jsonwebtoken** (30 ngày) + **bcryptjs** (salt 10) | SRS D10 |
 | Kiểm dữ liệu | **express-validator** | Trước controller |
 | Bảo mật | **helmet**, **cors** (danh sách `CORS_ORIGINS`), **express-rate-limit** | Bỏ `express-mongo-sanitize` khi module không còn MongoDB — chống injection bằng truy vấn tham số hoá |
 | Log | **winston** (`utils/logger.js`) | |
-| Kiểm thử | **node:test** + **supertest** | Ca kiểm thử mang mã AC (SRS D11). `npm test` tự tạo lại `QLSX_XuongGT_Test` trước khi chạy |
+| Kiểm thử | **node:test** + **supertest** | Ca kiểm thử mang mã AC (SRS D11). `npm test` tự tạo lại `SmartFactory_Test` trước khi chạy |
 | Frontend | **React 19** + **Vite 8** + **React Router 7** + **lucide-react** + **react-hot-toast** | CSS thuần với biến CSS sẵn có trong `index.css` |
 | Cổng | backend **5002**, frontend **5175** | 5001 / 5173 là app thật của xưởng (SRS D5) |
 

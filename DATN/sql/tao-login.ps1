@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   - Driver tedious của Sequelize không đăng nhập được bằng tài khoản Windows đang chạy → backend cần một login SQL.
-  - Login chỉ có quyền đọc + ghi dữ liệu + gọi hàm / thủ tục trên QLSX_XuongGT và QLSX_XuongGT_Test (không DDL, không sysadmin).
+  - Login chỉ có quyền đọc + ghi dữ liệu + gọi hàm / thủ tục trên SmartFactory và SmartFactory_Test (không DDL, không sysadmin).
   - Mật khẩu (và JWT_SECRET nếu chưa có) được SINH NGẪU NHIÊN và ghi thẳng vào backend/.env — không in ra màn hình.
   Chạy bằng tài khoản Windows có quyền sysadmin trên .\SQLEXPRESS:   npm run db:login   (trong thư mục backend)
 #>
@@ -45,9 +45,9 @@ if ($canGhi.Count -gt 0) {
     Write-Host ("== Đã sinh ngẫu nhiên và ghi vào backend/.env: " + (($canGhi.Keys | Sort-Object) -join ', '))
 }
 
-$login = if ($cauHinh['DB_USER']) { $cauHinh['DB_USER'] } else { 'qlsx_app' }
-$csdlChinh = if ($cauHinh['DB_NAME']) { $cauHinh['DB_NAME'] } else { 'QLSX_XuongGT' }
-$csdlTest = if ($cauHinh['DB_NAME_TEST']) { $cauHinh['DB_NAME_TEST'] } else { 'QLSX_XuongGT_Test' }
+$login = if ($cauHinh['DB_USER']) { $cauHinh['DB_USER'] } else { 'smartfactory_app' }
+$csdlChinh = if ($cauHinh['DB_NAME']) { $cauHinh['DB_NAME'] } else { 'SmartFactory' }
+$csdlTest = if ($cauHinh['DB_NAME_TEST']) { $cauHinh['DB_NAME_TEST'] } else { 'SmartFactory_Test' }
 Assert-TenHopLe $login 'login'; Assert-TenHopLe $csdlChinh 'CSDL'; Assert-TenHopLe $csdlTest 'CSDL'
 
 # ---- 2. Tạo login / đồng bộ mật khẩu với .env ----

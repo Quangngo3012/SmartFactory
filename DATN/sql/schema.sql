@@ -1,9 +1,9 @@
 /* ============================================================
-   QLSX Xưởng GT — Schema CSDL quan hệ (SQL Server / T-SQL)
+   SmartFactory — Schema CSDL quan hệ (SQL Server / T-SQL)
    Chuyển từ 14 collection MongoDB → 23 bảng quan hệ chuẩn hoá.
    Chạy trên: SQL Server 2017+ (SSMS / Azure Data Studio / sqlcmd)
 
-     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d QLSX_XuongGT -i schema.sql
+     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d SmartFactory -i schema.sql
 
    (-f 65001 bắt buộc: file UTF-8, có giá trị mặc định tiếng Việt)
    ------------------------------------------------------------
@@ -672,5 +672,5 @@ BEGIN
 END;
 GO
 
-PRINT N'Đã tạo xong schema QLSX Xưởng GT (24 bảng: 23 nghiệp vụ + DanhMucMa; 11 sequence).';
+PRINT N'Đã tạo xong schema SmartFactory (24 bảng: 23 nghiệp vụ + DanhMucMa; 11 sequence).';
 GO

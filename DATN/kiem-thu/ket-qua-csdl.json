@@ -15,7 +15,7 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Vai trò không hợp lệ (GIAM_DOC)",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_vaiTro\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\", column \u0027vaiTro\u0027."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_vaiTro\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.NguoiDung\", column \u0027vaiTro\u0027."
                                   },
                                   {
                                       "stt":  2,
@@ -29,14 +29,14 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Tồn kho âm",
-                                      "chiTiet":  "The UPDATE statement conflicted with the CHECK constraint \"CK_TonKho_khongAm\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.TonKho\"."
+                                      "chiTiet":  "The UPDATE statement conflicted with the CHECK constraint \"CK_TonKho_khongAm\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.TonKho\"."
                                   },
                                   {
                                       "stt":  4,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Thẻ kho: tồn sau ≠ tồn trước − SL xuất",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_TheKho_lienHoan\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.TheKho\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_TheKho_lienHoan\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.TheKho\"."
                                   },
                                   {
                                       "stt":  5,
@@ -50,14 +50,14 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Định mức BOM = 0",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_BOMCT_soLuong\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.DinhMucBOM_ChiTiet\", column \u0027soLuong\u0027."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_BOMCT_soLuong\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.DinhMucBOM_ChiTiet\", column \u0027soLuong\u0027."
                                   },
                                   {
                                       "stt":  7,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Hao hụt \u003e 100%",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_BOMCT_haoHut\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.DinhMucBOM_ChiTiet\", column \u0027haoHut_PhanTram\u0027."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_BOMCT_haoHut\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.DinhMucBOM_ChiTiet\", column \u0027haoHut_PhanTram\u0027."
                                   },
                                   {
                                       "stt":  8,
@@ -78,14 +78,14 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Cấu hình công ty dòng thứ 2 (singleton)",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_CauHinh_singleton\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.CauHinhHeThong\", column \u0027Id\u0027."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_CauHinh_singleton\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.CauHinhHeThong\", column \u0027Id\u0027."
                                   },
                                   {
                                       "stt":  11,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "QC ĐẦU VÀO gắn lệnh sản xuất",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_lenhChiDauRa\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KiemTraChatLuong\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_lenhChiDauRa\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.KiemTraChatLuong\"."
                                   },
                                   {
                                       "stt":  12,
@@ -99,35 +99,35 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "QC XUẤT KHO không chọn phiếu xuất NVL",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_xuatKhoCanPDN\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KiemTraChatLuong\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_xuatKhoCanPDN\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.KiemTraChatLuong\"."
                                   },
                                   {
                                       "stt":  14,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "QC HÀNG TRẢ LẠI kiểm xác suất",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_traLaiToanBo\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KiemTraChatLuong\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QC_traLaiToanBo\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.KiemTraChatLuong\"."
                                   },
                                   {
                                       "stt":  15,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Dòng QC: số lỗi ≠ sửa lại + huỷ + trả NCC",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QCCT_soLuongLoi\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.QC_ChiTiet\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_QCCT_soLuongLoi\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.QC_ChiTiet\"."
                                   },
                                   {
                                       "stt":  16,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu TRẢ LẠI SX không có phiếu xuất gốc",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_traLaiBatBuoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_traLaiBatBuoc\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuDeNghi\"."
                                   },
                                   {
                                       "stt":  17,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu TRẢ LẠI SX lý do để trống",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_traLaiBatBuoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_traLaiBatBuoc\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuDeNghi\"."
                                   },
                                   {
                                       "stt":  18,
@@ -141,14 +141,14 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu XUẤT BÁN gắn phiếu xuất gốc",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_xuatGoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_xuatGoc\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuDeNghi\"."
                                   },
                                   {
                                       "stt":  20,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Xoá hàng hoá đang được tham chiếu",
-                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_KHSXNC_HH\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.KHSX_NhuCau\", column \u0027vatTuId\u0027."
+                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_KHSXNC_HH\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.KHSX_NhuCau\", column \u0027vatTuId\u0027."
                                   },
                                   {
                                       "stt":  21,
@@ -253,7 +253,7 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu đề nghị: đơn giá âm",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDNCT_khongAm\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi_ChiTiet\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDNCT_khongAm\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuDeNghi_ChiTiet\"."
                                   },
                                   {
                                       "stt":  36,
@@ -267,7 +267,7 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu kho loại KHAC (mơ hồ nhập / xuất)",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_loai\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\", column \u0027loaiPhieu\u0027."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_loai\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuNhapXuat\", column \u0027loaiPhieu\u0027."
                                   },
                                   {
                                       "stt":  38,
@@ -281,28 +281,28 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Xoá tổ sản xuất đang được dùng",
-                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_Lenh_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.LenhSanXuat\", column \u0027toSanXuatId\u0027."
+                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_Lenh_To\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.LenhSanXuat\", column \u0027toSanXuatId\u0027."
                                   },
                                   {
                                       "stt":  40,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Kế hoạch gắn tổ không tồn tại",
-                                      "chiTiet":  "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_KHSX_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.ToSanXuat\", column \u0027Id\u0027."
+                                      "chiTiet":  "The INSERT statement conflicted with the FOREIGN KEY constraint \"FK_KHSX_To\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.ToSanXuat\", column \u0027Id\u0027."
                                   },
                                   {
                                       "stt":  41,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu xuất NVL không có tổ",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_toBatBuoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_toBatBuoc\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuDeNghi\"."
                                   },
                                   {
                                       "stt":  42,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Điều chuyển sang chính kho xuất",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_khoNhap\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuDeNghi\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PDN_khoNhap\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuDeNghi\"."
                                   },
                                   {
                                       "stt":  43,
@@ -316,14 +316,14 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Tổ trưởng không gắn tổ",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_toTruong\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_toTruong\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.NguoiDung\"."
                                   },
                                   {
                                       "stt":  45,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Thủ kho gắn tổ",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_toTruong\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_NguoiDung_toTruong\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.NguoiDung\"."
                                   },
                                   {
                                       "stt":  46,
@@ -337,21 +337,21 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Xoá tổ đang có tổ trưởng",
-                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_NguoiDung_To\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.NguoiDung\", column \u0027toSanXuatId\u0027."
+                                      "chiTiet":  "The DELETE statement conflicted with the REFERENCE constraint \"FK_NguoiDung_To\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.NguoiDung\", column \u0027toSanXuatId\u0027."
                                   },
                                   {
                                       "stt":  48,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu đảo không có phiếu gốc",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_dao\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_dao\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuNhapXuat\"."
                                   },
                                   {
                                       "stt":  49,
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu thường trỏ phiếu gốc",
-                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_dao\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\"."
+                                      "chiTiet":  "The INSERT statement conflicted with the CHECK constraint \"CK_PNX_dao\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuNhapXuat\"."
                                   },
                                   {
                                       "stt":  50,
@@ -372,7 +372,7 @@
                                       "ketQua":  "ĐẠT",
                                       "mongDoi":  "PHẢI_CHẶN",
                                       "ca":  "Phiếu đảo tự huỷ chính nó",
-                                      "chiTiet":  "The UPDATE statement conflicted with the CHECK constraint \"CK_PNX_khacGoc\". The conflict occurred in database \"QLSX_XuongGT_Test\", table \"dbo.PhieuNhapXuat\"."
+                                      "chiTiet":  "The UPDATE statement conflicted with the CHECK constraint \"CK_PNX_khacGoc\". The conflict occurred in database \"SmartFactory_Test\", table \"dbo.PhieuNhapXuat\"."
                                   }
                               ]
                  },
@@ -390,6 +390,6 @@
                               ]
                  }
              ],
-    "csdl":  "QLSX_XuongGT_Test",
+    "csdl":  "SmartFactory_Test",
     "thoiDiem":  "2026-11-16T18:33:55"
 }

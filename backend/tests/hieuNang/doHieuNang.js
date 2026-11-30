@@ -1,6 +1,6 @@
 // K6 — Đo hiệu năng trên dữ liệu cỡ thật của xưởng (B1: 830 mã hàng, ~1.000 phiếu nhập – xuất, 379 phiếu nhập mua / 1.180 dòng).
 //   cd backend && npm run test:hieunang
-// (pretest:hieunang tạo mới CSDL QLSX_XuongGT_HieuNang_Test từ schema.sql + dữ liệu mẫu.)
+// (pretest:hieunang tạo mới CSDL SmartFactory_HieuNang_Test từ schema.sql + dữ liệu mẫu.)
 //
 // 1. Sinh dữ liệu qua CHÍNH API (không chèn thẳng SQL) → tồn kho, thẻ kho, giá vốn, nhu cầu kế hoạch nhất quán như dùng thật.
 //    Số ngẫu nhiên có hạt giống cố định → chạy lại ra đúng bộ dữ liệu đó.
@@ -262,7 +262,7 @@ const r = [];
 r.push('# M8 — Đo hiệu năng (sinh tự động, chỉ số K6)');
 r.push('');
 r.push(`> Sinh bởi \`backend/tests/hieuNang/doHieuNang.js\` lúc **${moiTruong.thoiDiem.slice(0, 19).replace('T', ' ')} (UTC)**. **Không sửa tay** — chạy lại:`);
-r.push('> `cd backend && npm run test:hieunang` (tạo mới CSDL `QLSX_XuongGT_HieuNang_Test`, khoảng vài phút).');
+r.push('> `cd backend && npm run test:hieunang` (tạo mới CSDL `SmartFactory_HieuNang_Test`, khoảng vài phút).');
 r.push('');
 r.push('## 1. Môi trường đo');
 r.push('');

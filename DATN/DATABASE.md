@@ -23,19 +23,19 @@
 | [`sql/sample_data.sql`](sql/sample_data.sql) | Dữ liệu mẫu trích từ dữ liệu thật (lưng ghế composite, BOM 2 cấp) + kịch bản tồn khả dụng |
 | [`sql/test_schema.sql`](sql/test_schema.sql) | 52 ca kiểm thử ràng buộc + thuật toán, tự ROLLBACK |
 
-Máy dev: SQL Server 2019 Express, instance `.\SQLEXPRESS`, CSDL `QLSX_XuongGT` (collation `Vietnamese_CI_AS`).
+Máy dev: SQL Server 2019 Express, instance `.\SQLEXPRESS`, CSDL `SmartFactory` (collation `Vietnamese_CI_AS`).
 Chạy script bằng **`sql/chay-sql.ps1`** (PowerShell + `System.Data.SqlClient` có sẵn trong Windows, đăng nhập Windows) — từ 26/10/2026
 máy dev **thiếu ODBC Driver 17** nên `sqlcmd` báo *"Data source name not found"*. Công cụ tách khối theo `GO` như sqlcmd, dừng ở lỗi đầu tiên
 (báo file + dòng), và tự thoát mã 1 khi `test_schema.sql` không đạt đủ ca.
 
 ```bash
 # trong thư mục backend
-npm run db:test        # tạo lại QLSX_XuongGT_Test: schema → bom_mrp → sample_data ×2 (lần 2 thử đường nạp lại vào CSDL đã có dữ liệu; npm test tự chạy trước)
-npm run db:kiemthu     # 52 ca ràng buộc trên QLSX_XuongGT_Test → "đạt 52/52 ca"
+npm run db:test        # tạo lại SmartFactory_Test: schema → bom_mrp → sample_data ×2 (lần 2 thử đường nạp lại vào CSDL đã có dữ liệu; npm test tự chạy trước)
+npm run db:kiemthu     # 52 ca ràng buộc trên SmartFactory_Test → "đạt 52/52 ca"
 npm run db:login       # tạo login SQL riêng cho backend + ghi mật khẩu ngẫu nhiên vào backend/.env
 
 # chạy tay trên CSDL chính (xoá / tạo lại CSDL không phải *_Test phải kèm -ChacChan)
-powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT -TaoLai -ChacChan schema.sql bom_mrp.sql sample_data.sql
+powershell -File DATN/sql/chay-sql.ps1 -CSDL SmartFactory -TaoLai -ChacChan schema.sql bom_mrp.sql sample_data.sql
 ```
 Các script tự `SET QUOTED_IDENTIFIER ON` — bắt buộc vì có filtered index (sqlcmd mặc định OFF; SqlClient mặc định ON).
 `-TaoLai` còn đặt **`AUTO_CLOSE OFF`** cho CSDL vừa tạo: SQL Express mặc định bật, làm CSDL tự đóng mỗi khi hết kết nối và lần kết nối sau

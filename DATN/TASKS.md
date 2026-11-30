@@ -25,7 +25,7 @@
   - [ ] Q4 (thiếu thời gian thì giữ gì) — chưa có trả lời, giữ mặc định
 
 ## Nền tảng / chuyển SQL
-- [x] Chốt hệ CSDL: **SQL Server** (máy dev: SQL Server 2019 Express `.\SQLEXPRESS`, CSDL `QLSX_XuongGT`)
+- [x] Chốt hệ CSDL: **SQL Server** (máy dev: SQL Server 2019 Express `.\SQLEXPRESS`, CSDL `SmartFactory`)
 - [x] Viết `schema.sql` v2 — 23 bảng, 37 FK, 45 CHECK, đối chiếu đủ model (2026-10-05)
 - [x] Bóc tách BOM / MRP bằng CTE đệ quy (`sql/bom_mrp.sql`)
 - [x] Dữ liệu mẫu + 26 ca kiểm thử ràng buộc, 26/26 đạt (`sql/sample_data.sql`, `sql/test_schema.sql`)
@@ -33,9 +33,9 @@
 - [x] S4 (schema v5, 02/11): kho / tổ sản xuất chuyển từ chuỗi tên sang **khoá ngoại** — 44 FK · 48 CHECK · `test_schema` 43/43 · cả bộ 217/217; ERD + từ điển dữ liệu sinh lại (`gen-erd.mjs` bỏ phụ thuộc sqlcmd) — M3 mục 7
 - [x] S6 (schema v6, 02/11): `NguoiDung.toSanXuatId` + `CK_NguoiDung_toTruong` — 45 FK · 49 CHECK · `test_schema` 47/47 · cả bộ 234/234; use case tổ trưởng `uc-5`
 - [x] Vẽ ERD → xuất ảnh (sinh tự động từ CSDL: `diagrams/gen-erd.mjs`) + từ điển dữ liệu
-- [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\QLSX-SQL\` (2026-10-06)
+- [x] Tách thư mục đồ án riêng có git: `D:\2. MYDATA\QLSX\SmartFactory\` (2026-10-06)
 - [x] Cài Sequelize 6.37.8 + tedious 20.3.8, `config/db.js` (cổng 5002 / 5175, TCP 1433) — 26/10
-- [x] Login SQL `qlsx_app` + `backend/.env` (SV chạy `npm run db:login`, 26/10) — `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; backend chạy thật cổng 5002
+- [x] Login SQL `smartfactory_app` + `backend/.env` (SV chạy `npm run db:login`, 26/10) — `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; backend chạy thật cổng 5002
 - [ ] Định nghĩa model ↔ bảng + association — làm theo từng module (đã có: `NguoiDung`), tự đối chiếu schema trong `tests/nen.test.js`
 - [x] Chuyển dữ liệu thật Mongo → SQL, phần **danh mục + BOM** (SV chọn 04/11, thay CSDL demo): `DATN/chuyen-du-lieu/` — đọc Mongo
       → snapshot (không lên git) → `npm run db:demo:that`; 828 mã · 160 BOM · 1.328 dòng; đối chiếu bóc tách 320/320 lệch 0 (M8 mục 8)
@@ -56,7 +56,7 @@
 ## M1 — Nền tảng dự án (chi tiết: `M1-nen-tang-du-an.md`)
 - [x] Cấu trúc thư mục backend/frontend — code Mongo gốc chuyển vào `backend/_mongo/`; `app.js` + `server.js`
 - [x] Kết nối SQL + biến môi trường (`.env.example`, `npm run db:login`) — 14 ca có kết nối: 13 đạt, 1 bỏ qua (đối chiếu model, chạy từ MOD-1)
-- [x] Seed dữ liệu mẫu — `npm run db:test` tạo lại `QLSX_XuongGT_Test` từ `sql/*.sql`; 36/36 ca ràng buộc qua `chay-sql.ps1`
+- [x] Seed dữ liệu mẫu — `npm run db:test` tạo lại `SmartFactory_Test` từ `sql/*.sql`; 36/36 ca ràng buộc qua `chay-sql.ps1`
 - [x] Xử lý lỗi tập trung, logging — `errorMiddleware.js` + `tests/loi.test.js` 6/6
 
 ## M2 — Xác thực & phân quyền (SRS MOD-1 — chi tiết: `M2-xac-thuc-phan-quyen.md`) ✅ 26/10
@@ -103,7 +103,7 @@
 - [x] Hoàn thiện: lint 91 → 73 lỗi (sửa 18 lỗi ảnh hưởng người dùng), `npm audit` đã đánh giá từng gói
 - [x] `npm audit fix` (không --force, 03/11): backend 9 → 2, frontend 17 → 6 (còn lại: `uuid` đòi hạ Sequelize 3.x; `minimatch` trong eslint chưa có bản vá) — chạy lại 302/302 · 124/124 · 47/47 · build · đo hiệu năng
 - [x] Đóng gói + hướng dẫn cài đặt: `HUONG-DAN-CAI-DAT.md`, README gốc, `npm run db:demo`, `vite preview` cổng 5175
-- [x] Rà giao diện theo 4 luồng B4 + chụp ảnh (03/11): `npm run chup:anh` → **37 ảnh** `DATN/anh-giao-dien/` + `README.md` (Edge headless qua CDP, CSDL riêng `QLSX_XuongGT_Anh_Test`, 0 lỗi console)
+- [x] Rà giao diện theo 4 luồng B4 + chụp ảnh (03/11): `npm run chup:anh` → **37 ảnh** `DATN/anh-giao-dien/` + `README.md` (Edge headless qua CDP, CSDL riêng `SmartFactory_Anh_Test`, 0 lỗi console)
 - [x] Sửa 4 lỗi giao diện tìm ra khi rà (thừa hưởng bản gốc): `.btn` không nền → nút xám mặc định; `.btn-ghost` chỉ khai báo trong 4 trang; `.input-field` không khai báo (21 ô); menu Danh mục của Thủ kho dẫn tới 403 (mở route + ẩn tab Tổ / nút xoá)
 
 ## Bổ sung sửa / xoá chứng từ (04/11 — SV yêu cầu khi dùng thử bằng Quản trị; chi tiết: M8 mục 7)

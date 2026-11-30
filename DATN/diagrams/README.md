@@ -14,7 +14,7 @@
 ## Xuất lại ảnh
 
 ```bash
-# 1. (nếu đổi schema) sinh lại ERD + từ điển dữ liệu — cần SQL Server .\SQLEXPRESS, CSDL QLSX_XuongGT
+# 1. (nếu đổi schema) sinh lại ERD + từ điển dữ liệu — cần SQL Server .\SQLEXPRESS, CSDL SmartFactory
 node DATN/diagrams/gen-erd.mjs
 
 # 2. chạy server xuất ảnh rồi mở http://localhost:5600 — trang tự vẽ & ghi toàn bộ vào out/

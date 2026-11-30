@@ -6,8 +6,8 @@ import logger from '../utils/logger.js';
 
 const laKiemThu = process.env.NODE_ENV === 'test';
 export const tenCSDL = laKiemThu
-  ? (process.env.DB_NAME_TEST || 'QLSX_XuongGT_Test')
-  : (process.env.DB_NAME || 'QLSX_XuongGT');
+  ? (process.env.DB_NAME_TEST || 'SmartFactory_Test')
+  : (process.env.DB_NAME || 'SmartFactory');
 
 // Kiểm thử tạo lại dữ liệu từ đầu → chặn cứng việc lỡ trỏ vào CSDL thật (SRS D11)
 if (laKiemThu && !/_Test$/.test(tenCSDL)) {

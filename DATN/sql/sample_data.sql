@@ -1,7 +1,7 @@
 /* ============================================================
-   QLSX Xưởng GT — Dữ liệu mẫu (chạy lại được nhiều lần)
+   SmartFactory — Dữ liệu mẫu (chạy lại được nhiều lần)
    Chạy SAU schema.sql + bom_mrp.sql:
-     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d QLSX_XuongGT -i sample_data.sql
+     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d SmartFactory -i sample_data.sql
    ------------------------------------------------------------
    Trích & ĐƠN GIẢN HOÁ từ dữ liệu thật (lưng ghế composite bọc simili, BOM 2 cấp).
    Mã có "DEMO" là mặt hàng bịa thêm để minh hoạ. Đơn giá, tồn kho, hao hụt là số

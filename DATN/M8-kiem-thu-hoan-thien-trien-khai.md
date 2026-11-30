@@ -22,7 +22,7 @@
 | Lớp | Công cụ / file | Số ca | Kiểm cái gì |
 |---|---|---:|---|
 | Ràng buộc CSDL + thuật toán | `DATN/sql/test_schema.sql` (`npm run db:kiemthu`) | 52 | Gọi **thẳng SQL**, bỏ qua backend: CHECK, FK, UNIQUE, thẻ kho liên hoàn, bóc tách, sinh mã |
-| Kiểm thử chấp nhận | `backend/tests/mod*.test.js` (`node:test` + `supertest`, CSDL thật `QLSX_XuongGT_Test`) | 140 AC | Mỗi AC Given–When–Then của B3 có ít nhất một ca mang đúng mã AC trong tên |
+| Kiểm thử chấp nhận | `backend/tests/mod*.test.js` (`node:test` + `supertest`, CSDL thật `SmartFactory_Test`) | 140 AC | Mỗi AC Given–When–Then của B3 có ít nhất một ca mang đúng mã AC trong tên |
 | Chức năng chi tiết + nền | cùng các file trên, `nen.test.js`, `loi.test.js` | ~120 | Từng chức năng F*x.y* của B5, ánh xạ lỗi, model khớp bảng, toàn vẹn kho (K4) |
 | Ma trận phân quyền | `tests/k7.maTranPhanQuyen.test.js` *(mới — M8)* | 68 | **Mọi** route × 5 vai trò, so với bảng M0 mục 4.1 (mục 1.4) |
 | Bảo mật | `tests/baoMat.test.js` *(mới — M8)* | 4 | Chèn SQL, token giả, tiêu đề HTTP (mục 2.1) |
@@ -74,7 +74,7 @@ Chú thích đầu 3 file route vẫn ghi "xem: mọi vai trò" (đúng trước
 
 ### 1.5. Hiệu năng (K6)
 
-`npm run test:hieunang` tạo CSDL riêng `QLSX_XuongGT_HieuNang_Test`, **sinh dữ liệu cỡ thật của xưởng qua chính API** (830 mã hàng,
+`npm run test:hieunang` tạo CSDL riêng `SmartFactory_HieuNang_Test`, **sinh dữ liệu cỡ thật của xưởng qua chính API** (830 mã hàng,
 BOM 3 cấp 234 định mức, ~1.000 phiếu nhập – xuất trải 12 tháng, 1.000 phiếu đề nghị, 21 kế hoạch đang mở) rồi đo 22 thao tác,
 mỗi thao tác 1 lần khởi động + 20 lần đo, so ngưỡng với **p95**. Kết quả: [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md).
 
@@ -139,7 +139,7 @@ dính một lần. Đã tìm ra nguyên nhân thật và sửa tận gốc — x
 | Tiêu đề HTTP | Helmet: `nosniff`, chặn nhúng khung, Content-Security-Policy, ẩn `X-Powered-By` | `baoMat.test.js` |
 | Thân request quá lớn | `express.json({ limit: '1mb' })` | `loi.test.js` |
 | Chèn mã vào giao diện (XSS) | React tự thoát chuỗi; không có `dangerouslySetInnerHTML`; logo chỉ nhận `http(s)` / ảnh base64 | F2.4 (`mod2.danhMuc`) |
-| Bí mật cấu hình | `.env` không lên Git (chỉ `.env.example`); mật khẩu CSDL + `JWT_SECRET` sinh ngẫu nhiên; login `qlsx_app` chỉ đọc / ghi / EXECUTE | `git ls-files` chỉ có 2 file `.env.example` |
+| Bí mật cấu hình | `.env` không lên Git (chỉ `.env.example`); mật khẩu CSDL + `JWT_SECRET` sinh ngẫu nhiên; login `smartfactory_app` chỉ đọc / ghi / EXECUTE | `git ls-files` chỉ có 2 file `.env.example` |
 | Kiểm thử phá CSDL thật | `config/db.js` từ chối CSDL không kết thúc bằng `_Test` khi chạy kiểm thử | `nen.test.js` |
 
 ### 2.2. Thư viện phụ thuộc (`npm audit`, 03/11/2026)
@@ -211,8 +211,8 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 
 | Lệnh (trong `backend`) | Việc |
 |---|---|
-| `npm run db:login` | Tạo `.env` + login SQL `qlsx_app` (chạy lại không đổi mật khẩu — đã kiểm: mã băm `.env` trước / sau như nhau) |
-| `npm run db:demo` *(mới)* | Xoá và tạo lại CSDL chính `QLSX_XuongGT` với dữ liệu mẫu — cài lần đầu hoặc đưa dữ liệu demo về ban đầu |
+| `npm run db:login` | Tạo `.env` + login SQL `smartfactory_app` (chạy lại không đổi mật khẩu — đã kiểm: mã băm `.env` trước / sau như nhau) |
+| `npm run db:demo` *(mới)* | Xoá và tạo lại CSDL chính `SmartFactory` với dữ liệu mẫu — cài lần đầu hoặc đưa dữ liệu demo về ban đầu |
 | `npm run db:demo:that` *(04/11)* | Như `db:demo` nhưng nạp **danh mục, BOM, tồn kho thật** của xưởng thay dữ liệu mẫu — chỉ chạy được trên máy có snapshot (mục 8) |
 | `npm test` · `npm run db:kiemthu` | Toàn bộ ca API · ràng buộc CSDL |
 | `npm run test:baocao` *(mới)* | Như `npm test` + sinh `M8-bang-ca-kiem-thu.md` |
@@ -222,7 +222,7 @@ cài thư viện, tạo CSDL, kiểm thử, chạy, tài khoản demo, 8 sự c�
 Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổng 5175 (thêm `preview` vào `vite.config.js` cho khớp CORS).
 
 **Kiểm chứng repo đủ file (03/11):** `git clone` sang thư mục trống → `npm install` (backend, frontend) → `npm test` **302/302** →
-`npm run db:kiemthu` **47/47** → `npm run build` thành công. Chỉ chép thêm `backend/.env` vì máy đã có login `qlsx_app`
+`npm run db:kiemthu` **47/47** → `npm run build` thành công. Chỉ chép thêm `backend/.env` vì máy đã có login `smartfactory_app`
 (máy mới thì chạy `npm run db:login` như hướng dẫn mục 4). Các trang sửa ở M8 (Cài đặt → Thông tin hệ thống, Phiếu đề nghị, QC)
 đã mở lại trên trình duyệt: hiển thị đúng, không có lỗi console.
 
@@ -230,7 +230,7 @@ Frontend: `npm run build` → `npm run preview` phục vụ bản build ở cổ
 
 **46 ảnh, chụp tự động** — [`anh-giao-dien/README.md`](anh-giao-dien/README.md) (ảnh + chú thích theo từng luồng). Chạy lại: `npm run chup:anh`.
 
-`DATN/kiem-thu/chup-giao-dien.mjs` dựng môi trường **riêng** (CSDL `QLSX_XuongGT_Anh_Test` tạo lại từ dữ liệu mẫu, backend :5098,
+`DATN/kiem-thu/chup-giao-dien.mjs` dựng môi trường **riêng** (CSDL `SmartFactory_Anh_Test` tạo lại từ dữ liệu mẫu, backend :5098,
 frontend :5176 — không đụng CSDL demo), mở **Edge có sẵn trên Windows ở chế độ headless** và điều khiển qua Chrome DevTools Protocol
 bằng WebSocket có sẵn của Node — không cài thêm gói, ảnh luôn đúng 1600×900 dù cửa sổ nào đang mở. Kịch bản
 (`chup-giao-dien.kichban.mjs`) thao tác **như người dùng**: bấm theo chữ trên nút, nhập vào ô theo nhãn, chọn theo chữ trong ô chọn —
@@ -361,7 +361,7 @@ một file tự chết giữa chừng: ghi đúng mã thoát 7 và dòng stderr)
 ## 8. Chuyển dữ liệu thật: danh mục, BOM, tồn kho (04/11 + 09/11/2026 — SV chọn)
 
 **Vì sao:** CSDL demo chỉ có dữ liệu mẫu (14 mã, 4 BOM), trong khi app thật của xưởng có 832 mã và 161 BOM. SV chọn **thay hẳn CSDL demo
-`QLSX_XuongGT`** bằng dữ liệu thật: hàng hoá, tổ, kho, đối tác, thông tin công ty, BOM (04/11) và **tồn kho hiện tại** (09/11 — để kế hoạch báo đủ / thiếu
+`SmartFactory`** bằng dữ liệu thật: hàng hoá, tổ, kho, đối tác, thông tin công ty, BOM (04/11) và **tồn kho hiện tại** (09/11 — để kế hoạch báo đủ / thiếu
 sát thực tế). **Không** chuyển người dùng (giữ 5 tài khoản demo), chứng từ hay thẻ kho cũ. CSDL kiểm thử, CSDL chụp ảnh và CSDL đo hiệu năng **vẫn dùng `sample_data.sql`**, nên 333 ca
 kiểm thử và 46 ảnh không bị ảnh hưởng.
 
@@ -370,7 +370,7 @@ kiểm thử và 46 ảnh không bị ảnh hưởng.
 | Bước | Lệnh | Việc |
 |---|---|---|
 | 1 | `xuat-mongo.mjs` *(đã gỡ khỏi repo 16/11)* | **Chỉ đọc** MongoDB của xưởng (`find()`, không có lệnh ghi) → `snapshot/mongo.json`. Mượn chuỗi kết nối + driver của app thật lúc chạy, không lưu lại. Chạy 2 lần (04/11, 09/11) rồi gỡ theo quyết định của SV, để mã nộp không còn file nào trỏ tới cấu hình app thật — bản đồ án không kết nối được MongoDB của xưởng. Bản cuối xem lịch sử git (commit `bf66d60`) |
-| 2 | `cd backend && npm run db:demo:that` | `tao-sql.mjs` kiểm tra + biến đổi → `snapshot/du-lieu-that.sql`, rồi `chay-sql.ps1 -TaoLai` dựng lại `QLSX_XuongGT` (schema → hàm BOM → dữ liệu) và tự đối chiếu số dòng (5/5) |
+| 2 | `cd backend && npm run db:demo:that` | `tao-sql.mjs` kiểm tra + biến đổi → `snapshot/du-lieu-that.sql`, rồi `chay-sql.ps1 -TaoLai` dựng lại `SmartFactory` (schema → hàm BOM → dữ liệu) và tự đối chiếu số dòng (5/5) |
 | Kiểm | `node DATN/chuyen-du-lieu/doi-chieu.mjs` | Bóc tách **mọi** thành phẩm ở **cả hai** chế độ bằng hàm SQL, so với bóc tách tính lại trên dữ liệu Mongo **gốc** |
 
 `snapshot/` nằm trong `.gitignore` vì đó là dữ liệu kinh doanh thật. Máy của hội đồng không có thư mục này, nên vẫn cài bằng `db:demo` (dữ liệu mẫu).

@@ -1,5 +1,5 @@
 // M1 · Nền tảng: kết nối SQL Server, ngày giờ, tiếng Việt, số thập phân, sinh mã, ràng buộc → HTTP, API nền.
-// Chạy trên QLSX_XuongGT_Test vừa được tạo lại từ DATN/sql/*.sql (npm test tự gọi db:test trước).
+// Chạy trên SmartFactory_Test vừa được tạo lại từ DATN/sql/*.sql (npm test tự gọi db:test trước).
 import { describe, it, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { QueryTypes } from 'sequelize';
@@ -29,7 +29,7 @@ async function loiCua(sql) {
 describe('M1 · Kết nối SQL Server', () => {
   it('kết nối đúng CSDL kiểm thử bằng login riêng của ứng dụng', async () => {
     const tt = await kiemTraKetNoi();
-    assert.equal(tt.csdl, 'QLSX_XuongGT_Test');
+    assert.equal(tt.csdl, 'SmartFactory_Test');
     assert.equal(tt.dangNhap, process.env.DB_USER);
   });
 

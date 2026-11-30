@@ -36,8 +36,8 @@ const Login = () => {
   return (
     <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
       <div className="glass-panel" style={{ width: '400px', padding: '2.5rem', borderRadius: '16px', textAlign: 'center' }}>
-        <div style={{ width: '60px', height: '60px', background: 'var(--accent-primary)', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '24px', margin: '0 auto 1.5rem' }}>GT</div>
-        <h2 style={{ marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>CÔNG TY TNHH GIA THÁI DOCTORLOAN</h2>
+        <div style={{ width: '60px', height: '60px', background: 'var(--accent-primary)', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '24px', margin: '0 auto 1.5rem' }}>SF</div>
+        <h2 style={{ marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: 'bold' }}>SmartFactory</h2>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>Đăng nhập hệ thống nội bộ</p>
         
         {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', padding: '0.5rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '8px' }}>{error}</div>}

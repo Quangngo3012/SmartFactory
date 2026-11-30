@@ -1,4 +1,4 @@
-# Từ điển dữ liệu — CSDL `QLSX_XuongGT` (SQL Server)
+# Từ điển dữ liệu — CSDL `SmartFactory` (SQL Server)
 
 > **Sinh tự động** từ catalog SQL Server bằng `DATN/diagrams/gen-erd.mjs` — không sửa tay; sửa `sql/schema.sql` rồi chạy lại.
 > 24 bảng · 46 khoá ngoại · 51 ràng buộc CHECK · 15 ràng buộc UNIQUE.

@@ -1,7 +1,7 @@
 /* ============================================================
-   QLSX Xưởng GT — Kiểm thử ràng buộc CSDL + thuật toán bóc tách
+   SmartFactory — Kiểm thử ràng buộc CSDL + thuật toán bóc tách
    Chạy SAU sample_data.sql. Mọi thay đổi bị ROLLBACK ở cuối → dữ liệu mẫu giữ nguyên.
-     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d QLSX_XuongGT -i test_schema.sql
+     sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -d SmartFactory -i test_schema.sql
    ------------------------------------------------------------
    Mỗi ca "PHẢI_CHẶN" chạy một lệnh sai nghiệp vụ → đạt nếu CSDL báo lỗi.
    Mỗi ca "PHẢI_CHO" chạy một lệnh hợp lệ   → đạt nếu KHÔNG lỗi.

@@ -187,7 +187,7 @@ describe('F2.5 · Thông tin hệ thống', () => {
     const res = await api().get('/api/cauhinh/system-info').set(auth(tk.ADMIN));
     assert.equal(res.status, 200);
     assert.equal(res.body.csdl.ketNoi, true);
-    assert.equal(res.body.csdl.ten, 'QLSX_XuongGT_Test');
+    assert.equal(res.body.csdl.ten, 'SmartFactory_Test');
     assert.match(res.body.csdl.phienBanSQLServer, /^15\./);
     assert.ok(res.body.soLieu.hangHoa > 0 && res.body.soLieu.nguoiDung >= 4);
     const json = JSON.stringify(res.body);

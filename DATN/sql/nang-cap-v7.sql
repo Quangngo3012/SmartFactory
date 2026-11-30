@@ -2,7 +2,7 @@
    Nâng CSDL đang dùng từ v6 lên v7 — KHÔNG mất dữ liệu (CSDL tạo mới thì schema.sql đã có sẵn v7)
    v7: huỷ phiếu kho lập sai bằng phiếu đảo (US-AD-06) — xem ghi chú "Phiên bản 7" đầu schema.sql
 
-     powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT nang-cap-v7.sql
+     powershell -File DATN/sql/chay-sql.ps1 -CSDL SmartFactory nang-cap-v7.sql
 
    Chạy lại nhiều lần được: bước nào đã có thì bỏ qua.
    ============================================================ */

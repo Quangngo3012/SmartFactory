@@ -3,7 +3,7 @@
 //
 //   node DATN/diagrams/gen-erd.mjs
 //
-// Đọc catalog của database QLSX_XuongGT (.\SQLEXPRESS), ghi ra:
+// Đọc catalog của database SmartFactory (.\SQLEXPRESS), ghi ra:
 //   DATN/diagrams/erd-*.mmd           — 1 sơ đồ tổng quát (chỉ khoá) + 4 sơ đồ theo phân hệ (đủ cột)
 //   DATN/M0-tu-dien-du-lieu.md        — bảng mô tả từng cột cho chương thiết kế CSDL
 // Ý nghĩa cột lấy từ chú thích `--` trong schema.sql, thiếu thì tra bảng Y_NGHIA bên dưới.
@@ -20,7 +20,7 @@ const DATN = path.join(DIR, '..');
 // (cùng cách sql/chay-sql.ps1, đăng nhập Windows). Câu truy vấn đi qua biến môi trường → không phải thoát dấu nháy cho PowerShell.
 // Bọc FOR JSON trong SELECT (…) → trả MỘT ô NVARCHAR(MAX), không bị cắt thành nhiều dòng 2033 ký tự.
 const PS_DOC_JSON = `
-$cn = New-Object System.Data.SqlClient.SqlConnection 'Server=.\\SQLEXPRESS;Database=QLSX_XuongGT;Integrated Security=True'
+$cn = New-Object System.Data.SqlClient.SqlConnection 'Server=.\\SQLEXPRESS;Database=SmartFactory;Integrated Security=True'
 $cn.Open(); $cmd = $cn.CreateCommand(); $cmd.CommandText = $env:GEN_ERD_SQL
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $kq = $cmd.ExecuteScalar(); $cn.Close()
@@ -212,7 +212,7 @@ for (const [ten, tieuDe, ds, phu] of PHAN_HE) fs.writeFileSync(path.join(DIR, `$
 
 // ── Từ điển dữ liệu ───────────────────────────────────────────────────────
 const md = [];
-md.push('# Từ điển dữ liệu — CSDL `QLSX_XuongGT` (SQL Server)', '');
+md.push('# Từ điển dữ liệu — CSDL `SmartFactory` (SQL Server)', '');
 md.push(`> **Sinh tự động** từ catalog SQL Server bằng \`DATN/diagrams/gen-erd.mjs\` — không sửa tay; sửa \`sql/schema.sql\` rồi chạy lại.`);
 md.push(`> ${tatCaBang.length} bảng · ${fk.length} khoá ngoại · ${ck.length} ràng buộc CHECK · ${ux.length} ràng buộc UNIQUE.`, '');
 md.push('Ký hiệu cột **Khoá**: PK = khoá chính · FK = khoá ngoại · UK = duy nhất.', '');

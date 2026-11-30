@@ -5,7 +5,7 @@
 //   node DATN/kiem-thu/chup-giao-dien.mjs --giu    → chỉ dựng môi trường rồi giữ chạy (để dò giao diện bằng tay)
 //
 // Môi trường RIÊNG, không đụng CSDL demo / cổng đang dùng:
-//   CSDL QLSX_XuongGT_Anh_Test (tạo lại từ schema + bom_mrp + sample_data) · backend :5098 · frontend (vite) :5176
+//   CSDL SmartFactory_Anh_Test (tạo lại từ schema + bom_mrp + sample_data) · backend :5098 · frontend (vite) :5176
 //   Trình duyệt: Microsoft Edge có sẵn trên Windows, chạy headless, điều khiển qua Chrome DevTools Protocol
 //   (WebSocket có sẵn trong Node ≥ 22) → không cài thêm gói nào, ảnh đúng kích thước KHUNG bất kể cửa sổ đang mở.
 import { spawn, spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BACKEND = path.join(GOC, 'backend');
 const FRONTEND = path.join(GOC, 'frontend');
 const THU_MUC_ANH = path.join(GOC, 'DATN', 'anh-giao-dien');
-const CSDL = 'QLSX_XuongGT_Anh_Test';
+const CSDL = 'SmartFactory_Anh_Test';
 const CONG_API = 5098;
 const CONG_WEB = 5176;
 const CONG_CDP = 9233;
@@ -324,7 +324,7 @@ async function main() {
     }
   }
 
-  const dong = ['# Ảnh giao diện — QLSX Xưởng GT (bản SQL Server)', '',
+  const dong = ['# Ảnh giao diện — SmartFactory (bản SQL Server)', '',
     `> Sinh bởi \`DATN/kiem-thu/chup-giao-dien.mjs\` lúc **${new Date().toISOString().slice(0, 19).replace('T', ' ')} (UTC)** — **không chụp tay**.`,
     `> Chạy lại: \`npm run chup:anh\` trong \`backend\` (CSDL riêng \`${CSDL}\` tạo lại từ dữ liệu mẫu, Edge headless ${KHUNG.width}×${KHUNG.height}).`,
     '> Kịch bản: `DATN/kiem-thu/chup-giao-dien.kichban.mjs` — thao tác như người dùng (bấm theo chữ trên nút, nhập vào ô theo nhãn).', ''];

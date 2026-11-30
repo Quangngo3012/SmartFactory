@@ -40,7 +40,7 @@ if (process.argv.includes('--chay')) {
   ]);
   const maCsdl = chay('powershell', [
     '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(DATN, 'sql', 'chay-sql.ps1'),
-    '-CSDL', 'QLSX_XuongGT_Test', '-XuatJson', FILE_CSDL, 'test_schema.sql',
+    '-CSDL', 'SmartFactory_Test', '-XuatJson', FILE_CSDL, 'test_schema.sql',
   ]);
   maThoat = maApi || maCsdl;
 }
@@ -144,7 +144,7 @@ const r = [];
 r.push('# M8 — Bảng ca kiểm thử (sinh tự động)');
 r.push('');
 r.push(`> Sinh bởi \`DATN/kiem-thu/bang-ca-kiem-thu.mjs\` từ kết quả chạy lúc **${api.thoiDiem.slice(0, 19).replace('T', ' ')} (UTC)**,`);
-r.push(`> Node ${api.node}, CSDL \`QLSX_XuongGT_Test\` tạo mới từ \`schema.sql\` + dữ liệu mẫu. **Không sửa tay** — chạy lại:`);
+r.push(`> Node ${api.node}, CSDL \`SmartFactory_Test\` tạo mới từ \`schema.sql\` + dữ liệu mẫu. **Không sửa tay** — chạy lại:`);
 r.push('> `cd backend && npm run test:baocao`.');
 r.push('');
 r.push('## 1. Tổng hợp');

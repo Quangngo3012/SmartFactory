@@ -38,8 +38,8 @@ const Sidebar = ({ isOpen, onClose }) => {
   return (
     <div className={`sidebar glass-panel ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-header">
-        <div style={{ width: '32px', height: '32px', background: 'var(--accent-primary)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold' }}>GT</div>
-        <h1>Gia Thái</h1>
+        <div style={{ width: '32px', height: '32px', background: 'var(--accent-primary)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '0.85rem' }}>SF</div>
+        <h1>SmartFactory</h1>
       </div>
       <div className="sidebar-nav">
         {allowedMenus.map((item, index) => (

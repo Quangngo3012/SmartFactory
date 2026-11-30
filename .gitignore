@@ -13,3 +13,9 @@ backend/seeder/backups/
 DATN/chuyen-du-lieu/snapshot/
 # File tạm Office
 ~$*
+
+# Tài liệu có thông tin cá nhân (thuyết minh, báo cáo, file mẫu) — không đưa lên git
+DATN/M03_*
+DATN/Thuyết minh*
+DATN/BaoCaoTotNghiep*.docx
+EMS-Final.docx

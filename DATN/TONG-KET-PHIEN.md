@@ -1,6 +1,6 @@
 # Tổng kết bàn giao — Đồ án tốt nghiệp QLSX (cập nhật 2026-11-02)
 
-> Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc QLSX-SQL) tự nạp `DATN/SYSTEM-PROMPT.md`;
+> Đọc file này + `DATN/TASKS.md` khi bắt đầu phiên mới. `CLAUDE.md` (thư mục gốc SmartFactory) tự nạp `DATN/SYSTEM-PROMPT.md`;
 > nghiệp vụ đầy đủ ở `DATN/SRS.md`.
 
 ---
@@ -12,7 +12,7 @@
 - GVHD: **Nguyễn Minh Phúc**
 - Tên đề tài: **"Xây dựng ứng dụng Web quản lý sản xuất và kho cho Doanh Nghiệp"**
   (triển khai thực tế tại Công ty TNHH Gia Thái DOCTORLOAN — xưởng lưng ghế composite, đệm PU, túi simili)
-- Nền tảng: dùng chính hệ thống **QLSX Xưởng GT** đang chạy thật (MongoDB) → **chuyển sang SQL Server**:
+- Nền tảng: dùng chính hệ thống **SmartFactory** đang chạy thật (MongoDB) → **chuyển sang SQL Server**:
   giữ Node.js/Express 5 + React 19, thay Mongoose bằng **Sequelize ORM**, mảng lồng → bảng con + khoá ngoại.
 - Kế hoạch 15 tuần (theo thuyết minh): T1–2 khảo sát + thuyết minh · T3–4 phân tích thiết kế, CSDL ·
   T5–6 dựng nền + đăng nhập/phân quyền · T7 danh mục · T8–9 BOM/KHSX/MRP · T10 lệnh SX + QC ·
@@ -23,12 +23,12 @@
 
 | Thư mục | Vai trò |
 |---|---|
-| `D:\2. MYDATA\QLSX\QLSX-SQL\` | **Bản ĐỒ ÁN** — làm mọi việc đồ án ở đây. Có git (`main`, **chưa có commit nào**). |
+| `D:\2. MYDATA\QLSX\SmartFactory\` | **Bản ĐỒ ÁN** — làm mọi việc đồ án ở đây. Có git (`main`, **chưa có commit nào**). |
 | `D:\2. MYDATA\QLSX\Xưởng GT\` | **App THẬT xưởng đang dùng** (MongoDB Atlas, backend cổng **5001**, frontend 5173). Chỉ sửa khi vá lỗi app thật. |
 | `Xưởng GT\DATN\` | Bản tài liệu cũ — README có ghi chú ⛔ "không sửa ở đây". Nội dung SQL giống bản mới. |
 | `D:\1. HỌC\TỐT NGHIỆP\` | Biểu mẫu trường: M02 (trình bày báo cáo, báo cáo tiến độ), M03 (thuyết minh), bìa chính/phụ, danh mục hình/từ viết tắt, template slide .pptx, PDF báo cáo tham khảo |
 
-`QLSX-SQL` = copy `backend`, `frontend`, `DATN`, `docs`, `CLAUDE.md` từ app thật; **cố ý KHÔNG copy `backend/.env`**
+`SmartFactory` = copy `backend`, `frontend`, `DATN`, `docs`, `CLAUDE.md` từ app thật; **cố ý KHÔNG copy `backend/.env`**
 (chứa chuỗi kết nối MongoDB Atlas của xưởng) → bản đồ án không thể ghi vào dữ liệu thật.
 
 ## 3. Đã hoàn thành
@@ -40,7 +40,7 @@
   (link trong mẫu M03). Chính tả gợi ý: "Doanh Nghiệp" → "doanh nghiệp" (đang giữ như PDF của SV).
 
 ### 3.2 Thiết kế CSDL SQL Server — `DATN/sql/` + `DATN/DATABASE.md`
-- Máy dev: **SQL Server 2019 Express** `.\SQLEXPRESS`, database **`QLSX_XuongGT`** (collation Vietnamese_CI_AS).
+- Máy dev: **SQL Server 2019 Express** `.\SQLEXPRESS`, database **`SmartFactory`** (collation Vietnamese_CI_AS).
 - `schema.sql` v3: **24 bảng (23 nghiệp vụ + `DanhMucMa`) · 37 FK · 46 CHECK**, đối chiếu đủ từng model Mongoose.
   v3 (2026-10-18) thêm S1 sinh mã bằng SEQUENCE (`sp_SinhMa`, `sp_DongBoSequence`), S2 cột đơn giá phiếu đề nghị, S3 `fn_VongLapBOM`.
   Đưa quy tắc nghiệp vụ xuống CSDL: tồn không âm; thẻ kho liên hoàn (`tonSau = tonTruoc ± SL`); 1 BOM hiệu lực /
@@ -77,7 +77,7 @@
   AC có trong đặc tả, số liệu CSDL…) — hiện **0 lỗi, 0 cảnh báo**; đã thử cố tình làm sai, script bắt được.
   Phần 0 của SRS (viết tay): quyết định **D1–D11**, **10 xung đột đã xử lý X1–X10**, mặc định tạm **Q1–Q4, S4**, Definition of Done.
 - **B6 Khâu 3 — `SYSTEM-PROMPT.md`**: vai trò, tech stack + schema cố định, quy tắc code, quy trình 1 module, ranh giới an toàn.
-  `CLAUDE.md` của QLSX-SQL viết lại để **nạp file này** (`@DATN/SYSTEM-PROMPT.md`); mô tả MongoDB cũ → `docs/CLAUDE-ban-goc-mongodb.md`.
+  `CLAUDE.md` của SmartFactory viết lại để **nạp file này** (`@DATN/SYSTEM-PROMPT.md`); mô tả MongoDB cũ → `docs/CLAUDE-ban-goc-mongodb.md`.
 - Quyết định đáng nhớ: **D4** JSON trả `id` (bỏ `_id`), giữ đường dẫn API, sửa giao diện theo từng module · **D5** cổng **5002 / 5175** ·
   **Q1** phát lệnh KHÔNG giải phóng giữ chỗ — kế hoạch giữ `DA_DUYET` tới khi lệnh `HOAN_THANH`.
 - Rà soát phát hiện: app thật **không có API sửa tài khoản** (`PUT /api/auth/users/:id`) → không đổi được vai trò; bản đồ án thêm mới (F1.4 🔧).
@@ -146,13 +146,13 @@
 1. **M1 – Dựng nền bản SQL** — ✅ code xong 26/10 (chi tiết + giải thích phản biện: `M1-nen-tang-du-an.md`):
    code Mongo → `backend/_mongo/`; `app.js`/`server.js`/`config/db.js`/lỗi tập trung/`utils/sinhMa.js`; Sequelize 6.37.8 + tedious 20.3.8;
    frontend 5175 → API 5002; `.claude/launch.json` có `backend-sql`, `frontend-sql`. SQL Server: chế độ đăng nhập hỗn hợp **đã bật**, TCP 1433.
-   Login `qlsx_app` đã tạo (SV chạy `npm run db:login`); `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; commit `14baa7f`.
-   Chạy thử trong Claude Code: preview `datn-backend-sql` / `datn-frontend-sql` (khai báo trong `Xưởng GT/.claude/launch.json`
+   Login `smartfactory_app` đã tạo (SV chạy `npm run db:login`); `npm test` 19 đạt · 1 bỏ qua · 0 hỏng; commit `14baa7f`.
+   Chạy thử trong Claude Code: preview `smartfactory-backend` / `smartfactory-frontend` (khai báo trong `Xưởng GT/.claude/launch.json`
    vì phiên mở từ thư mục đó — trình xem trước chỉ đọc launch.json của thư mục gốc phiên, `cwd` phải là đường dẫn tương đối nên dùng `npm --prefix`).
 2. **MOD-1 Xác thực & Người dùng** — ✅ xong 26/10 (chi tiết + AC → ca kiểm thử + 10 câu phản biện: `M2-xac-thuc-phan-quyen.md`):
    8/8 API trên SQL, 28 ca mang mã AC (cả bộ **48/48**), API mới sửa tài khoản / đổi vai trò + form trên `UsersPage.jsx`.
    4 tài khoản demo `*@demo.local` trong `sample_data.sql` (mật khẩu demo ghi trong chú thích file). Sau khi thử trên giao diện,
-   nạp lại dữ liệu mẫu: `powershell -File DATN/sql/chay-sql.ps1 -CSDL QLSX_XuongGT sample_data.sql`.
+   nạp lại dữ liệu mẫu: `powershell -File DATN/sql/chay-sql.ps1 -CSDL SmartFactory sample_data.sql`.
 3. **MOD-2 Danh mục** — chia 2 phần (SV đã duyệt kế hoạch 28/10; chi tiết + 8 câu phản biện: `M3-ho-so-danh-muc-tai-lieu.md`):
    - **Phần A ✅ (28/10)** hàng hoá + import giá vốn CSV: 5/5 API, 20 ca (cả bộ **68/68**), bộ đọc CSV chuẩn `frontend/src/utils/docCSV.js`,
      chặn giá dạng "15.000", không đổi được mã hàng, xoá: BOM / còn tồn / có chứng từ (FK) đều chặn.

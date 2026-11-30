@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    Chạy (sau npm run db:demo:that):  node DATN/chuyen-du-lieu/doi-chieu.mjs
    Với MỌI thành phẩm có BOM đang dùng, ở CẢ HAI chế độ (nổ hết / chỉ cấp 1):
-     - SQL : dbo.fn_BocTachBOM trên CSDL QLSX_XuongGT (đọc qua login ứng dụng trong backend/.env)
+     - SQL : dbo.fn_BocTachBOM trên CSDL SmartFactory (đọc qua login ứng dụng trong backend/.env)
      - Mongo: tính lại bằng JS ngay trên snapshot/mongo.json — dữ liệu GỐC, chưa gộp dòng trùng, chưa làm tròn
    So từng vật tư, lệch > 1e-6 là báo. Bắt được: gộp dòng sai, làm tròn sai, nối sai Id, mất dòng.
    Thoát mã 1 nếu có lệch.

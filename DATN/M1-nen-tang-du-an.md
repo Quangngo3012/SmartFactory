@@ -1,7 +1,7 @@
 # M1 — Nền tảng dự án (bản SQL Server)
 
 > **Trạng thái (26/10/2026): ✅ xong.** `npm test`: **19 đạt · 1 bỏ qua · 0 hỏng** (ca bỏ qua = đối chiếu model, tự chạy từ MOD-1) ·
-> `test_schema.sql` 36/36 · backend chạy thật cổng 5002 trên `QLSX_XuongGT` bằng login `qlsx_app`; giao diện cổng 5175 gọi đúng API 5002.
+> `test_schema.sql` 36/36 · backend chạy thật cổng 5002 trên `SmartFactory` bằng login `smartfactory_app`; giao diện cổng 5175 gọi đúng API 5002.
 > Thuộc Bước 6, Khâu 4 — làm đúng quy trình trong `SYSTEM-PROMPT.md` mục 6; quyết định nền ở `SRS.md` Phần 0 (D1–D11).
 
 ## 1. Cấu trúc mã nguồn
@@ -19,7 +19,7 @@ backend/
     loi.js               ← class LoiNghiepVu(status, message)
     sinhMa.js            ← mã chứng từ từ SEQUENCE qua dbo.sp_SinhMa
     logger.js            ← winston (dùng lại từ bản gốc)
-  tests/                 ← node:test + supertest, chạy trên QLSX_XuongGT_Test
+  tests/                 ← node:test + supertest, chạy trên SmartFactory_Test
   _mongo/                ← code MongoDB gốc, CHỈ tham khảo — xoá dần khi chuyển xong từng module
 frontend/                ← React 19 + Vite, cổng 5175, gọi API cổng 5002 (frontend/.env)
 DATN/sql/
@@ -35,20 +35,20 @@ DATN/sql/
 | `PORT` | 5002 | 5001 là app thật của xưởng |
 | `CORS_ORIGINS` | `http://localhost:5175` | Chỉ giao diện bản đồ án được gọi API |
 | `DB_HOST`, `DB_PORT` | `localhost`, `1433` | SQL Express đã bật TCP/IP cổng tĩnh 1433 → không cần dịch vụ SQL Browser |
-| `DB_NAME`, `DB_NAME_TEST` | `QLSX_XuongGT`, `QLSX_XuongGT_Test` | Kiểm thử luôn dùng CSDL `*_Test` |
-| `DB_USER`, `DB_PASSWORD` | `qlsx_app`, *sinh ngẫu nhiên* | Do `npm run db:login` tạo, không in ra màn hình |
+| `DB_NAME`, `DB_NAME_TEST` | `SmartFactory`, `SmartFactory_Test` | Kiểm thử luôn dùng CSDL `*_Test` |
+| `DB_USER`, `DB_PASSWORD` | `smartfactory_app`, *sinh ngẫu nhiên* | Do `npm run db:login` tạo, không in ra màn hình |
 | `DB_TIMEZONE` | `+07:00` | Xem mục 6, câu 3 |
 | `JWT_SECRET` | *sinh ngẫu nhiên 48 byte* | Dùng từ MOD-1 |
 
-**Quyền của login `qlsx_app`** (quyền tối thiểu): `db_datareader` + `db_datawriter` + `GRANT EXECUTE` trên 2 CSDL.
+**Quyền của login `smartfactory_app`** (quyền tối thiểu): `db_datareader` + `db_datawriter` + `GRANT EXECUTE` trên 2 CSDL.
 Không có quyền tạo / sửa / xoá bảng, không phải `sysadmin`.
 
 ## 3. Công cụ CSDL (chạy trong thư mục `backend`)
 
 | Lệnh | Việc |
 |---|---|
-| `npm run db:login` | Tạo `backend/.env` từ `.env.example` (nếu chưa có), sinh `DB_PASSWORD` + `JWT_SECRET`, tạo / đồng bộ login `qlsx_app`, cấp quyền |
-| `npm run db:test` | Xoá và tạo lại `QLSX_XuongGT_Test` từ `schema.sql` → `bom_mrp.sql` → `sample_data.sql`, cấp lại quyền cho login |
+| `npm run db:login` | Tạo `backend/.env` từ `.env.example` (nếu chưa có), sinh `DB_PASSWORD` + `JWT_SECRET`, tạo / đồng bộ login `smartfactory_app`, cấp quyền |
+| `npm run db:test` | Xoá và tạo lại `SmartFactory_Test` từ `schema.sql` → `bom_mrp.sql` → `sample_data.sql`, cấp lại quyền cho login |
 | `npm run db:kiemthu` | Chạy `test_schema.sql` trên CSDL kiểm thử — thoát mã 1 nếu còn ca chưa đạt (lúc làm M1: 36 ca; nay 47 — xem M8) |
 | `npm test` | Tự chạy `db:test` rồi toàn bộ `tests/**/*.test.js` |
 | `npm run dev` | Backend cổng 5002 (tự khởi động lại khi sửa code) |
@@ -84,7 +84,7 @@ Controller chỉ cần `throw` — Express 5 tự chuyển lỗi của hàm `asy
    Cấu trúc do `schema.sql` quản lý và đã được kiểm thử 36/36; model chỉ **mô tả lại** bảng có sẵn, và `nen.test.js` đối chiếu model với
    `INFORMATION_SCHEMA` để phát hiện lệch.
 2. **Vì sao một login SQL riêng?** — Driver `tedious` không đăng nhập được bằng tài khoản Windows đang chạy. Dùng `sa` hay tài khoản
-   quản trị thì một lỗi SQL injection có thể xoá cả CSDL; login `qlsx_app` chỉ đọc / ghi dữ liệu và gọi hàm — nguyên tắc quyền tối thiểu.
+   quản trị thì một lỗi SQL injection có thể xoá cả CSDL; login `smartfactory_app` chỉ đọc / ghi dữ liệu và gọi hàm — nguyên tắc quyền tối thiểu.
    Mật khẩu sinh ngẫu nhiên, nằm trong `.env` (không commit).
 3. **Bẫy lệch 7 tiếng.** Cột `createdAt` mặc định `SYSDATETIME()` là **giờ địa phương** và kiểu `DATETIME2` không lưu múi giờ. Mặc định
    Sequelize ghi theo UTC, còn tedious đọc `DATETIME2` cũng coi là UTC → giờ do ứng dụng ghi và giờ CSDL tự điền lệch nhau 7 tiếng.

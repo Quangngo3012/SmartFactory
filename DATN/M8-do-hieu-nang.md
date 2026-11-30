@@ -1,7 +1,7 @@
 # M8 — Đo hiệu năng (sinh tự động, chỉ số K6)
 
 > Sinh bởi `backend/tests/hieuNang/doHieuNang.js` lúc **2026-11-04 03:34:25 (UTC)**. **Không sửa tay** — chạy lại:
-> `cd backend && npm run test:hieunang` (tạo mới CSDL `QLSX_XuongGT_HieuNang_Test`, khoảng vài phút).
+> `cd backend && npm run test:hieunang` (tạo mới CSDL `SmartFactory_HieuNang_Test`, khoảng vài phút).
 
 ## 1. Môi trường đo
 

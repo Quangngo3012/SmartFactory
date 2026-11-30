@@ -1,4 +1,4 @@
-# Đặc tả yêu cầu phần mềm (SRS) — Hệ thống quản lý sản xuất & kho Xưởng GT
+# Đặc tả yêu cầu phần mềm (SRS) — SmartFactory — Hệ thống quản lý sản xuất & kho
 
 | | |
 |---|---|
@@ -56,8 +56,8 @@ Gặp chỗ lệch thì **không tự chọn một bên**: ghi vào mục 0.4, s
 
 | # | Quyết định | Lý do |
 |---|---|---|
-| D1 | CSDL **SQL Server 2019 Express** `.\SQLEXPRESS`, database `QLSX_XuongGT`. Cấu trúc do `sql/*.sql` quản lý — **không dùng `sequelize.sync()`** hay migration tự sinh | Ràng buộc CHECK, chỉ mục lọc, hàm, thủ tục viết tay chính xác hơn; ORM tự sinh sẽ bỏ sót hoặc ghi đè |
-| D2 | ORM **Sequelize 6** + driver **`tedious`**. Kết nối bằng **login SQL riêng** chỉ có quyền trên `QLSX_XuongGT` | `tedious` không đăng nhập bằng tài khoản Windows đang chạy; login riêng đúng nguyên tắc quyền tối thiểu |
+| D1 | CSDL **SQL Server 2019 Express** `.\SQLEXPRESS`, database `SmartFactory`. Cấu trúc do `sql/*.sql` quản lý — **không dùng `sequelize.sync()`** hay migration tự sinh | Ràng buộc CHECK, chỉ mục lọc, hàm, thủ tục viết tay chính xác hơn; ORM tự sinh sẽ bỏ sót hoặc ghi đè |
+| D2 | ORM **Sequelize 6** + driver **`tedious`**. Kết nối bằng **login SQL riêng** chỉ có quyền trên `SmartFactory` | `tedious` không đăng nhập bằng tài khoản Windows đang chạy; login riêng đúng nguyên tắc quyền tối thiểu |
 | D3 | Logic tập hợp nặng nằm ở CSDL: bóc tách BOM, đã cam kết, kiểm vòng lặp = hàm trong `sql/bom_mrp.sql`; sinh mã chứng từ = `sp_SinhMa`. Node gọi bằng `sequelize.query` **có tham số** | Một chỗ duy nhất chứa thuật toán, đã kiểm thử bằng SQL; CTE đệ quy nhanh hơn nhiều vòng truy vấn từ Node |
 | D4 | Khoá chính `INT IDENTITY`; JSON trả về khoá tên **`id`** (bỏ `_id` của MongoDB); khoá ngoại tên `<doiTuong>Id`. **Đường dẫn API giữ nguyên** bản đang chạy; **tên trường JSON theo Phần 5**. Giao diện React được sửa theo từng module ở bước UI — chỉ sửa phần gọi API và tên trường, giữ bố cục / CSS | Giữ `_id` trong hệ quan hệ là vay mượn khó giải thích khi bảo vệ; quy trình của GVHD vốn làm UI ngay sau API của từng module |
 | D5 | Bản đồ án chạy **backend cổng 5002**, **frontend cổng 5175**; kết nối SQL Server qua **TCP cổng tĩnh 1433** (không cần dịch vụ SQL Browser). `backend/.env` viết mới (không copy từ app thật) bằng `npm run db:login`; `backend/.env.example` để commit | 5001 / 5173 là app thật của xưởng (chạy song song được); 5000 bị phần mềm camera chiếm. Không bao giờ chạm MongoDB Atlas của xưởng |
@@ -66,7 +66,7 @@ Gặp chỗ lệch thì **không tự chọn một bên**: ghi vào mục 0.4, s
 | D8 | **Một điểm ghi kho** `ghiBienDongKho()` (F5.0) và **một công thức giá vốn** `tinhGiaVon()` | Bản đang chạy có hai đường ghi kho — sửa một quên một là lệch số lượng với giá trị tồn |
 | D9 | Số lượng, đơn giá `DECIMAL(18,4)`; tiền `DECIMAL(18,2)`. Lượng vật tư **làm tròn theo ĐVT đúng một lần ở cuối** (`fn_LamTronTheoDVT`) | Làm tròn trong đệ quy làm phồng nhu cầu (US-QD-02 AC3) |
 | D10 | JWT hạn **30 ngày** như bản đang chạy; `protect` đọc lại tài khoản **mỗi request** nên khoá tài khoản có hiệu lực ngay. bcrypt salt 10; Helmet; CORS theo danh sách; giới hạn đăng nhập 100 lần / 15 phút; **phân quyền ở backend mọi route**; ẩn chi tiết lỗi khi `NODE_ENV=production` | Phần mềm nội bộ, một xưởng. Access token 2 giờ + refresh token (như ví dụ của GVHD) để ở hướng phát triển |
-| D11 | Kiểm thử bằng `node:test` + `supertest` trên CSDL riêng **`QLSX_XuongGT_Test`**, `npm test` tự tạo lại nó từ `sql/*.sql` (bằng `sql/chay-sql.ps1`) trước mỗi lần chạy; `config/db.js` từ chối chạy kiểm thử trên CSDL không mang đuôi `_Test`. Mỗi AC có ≥ 1 ca kiểm thử **mang mã AC** trong tên (vd `US-TK-01 AC1`) | Truy vết thẳng AC → ca kiểm thử → đo được K1; mỗi lần chạy đều bắt đầu từ cùng một dữ liệu nên kết quả lặp lại được |
+| D11 | Kiểm thử bằng `node:test` + `supertest` trên CSDL riêng **`SmartFactory_Test`**, `npm test` tự tạo lại nó từ `sql/*.sql` (bằng `sql/chay-sql.ps1`) trước mỗi lần chạy; `config/db.js` từ chối chạy kiểm thử trên CSDL không mang đuôi `_Test`. Mỗi AC có ≥ 1 ca kiểm thử **mang mã AC** trong tên (vd `US-TK-01 AC1`) | Truy vết thẳng AC → ca kiểm thử → đo được K1; mỗi lần chạy đều bắt đầu từ cùng một dữ liệu nên kết quả lặp lại được |
 
 ### 0.4 Kết quả rà soát xung đột logic
 

@@ -1,6 +1,6 @@
-# Đồ án tốt nghiệp CNTT — Hệ thống Quản lý Sản xuất & Kho Xưởng GT
+# Đồ án tốt nghiệp CNTT — SmartFactory — Hệ thống Quản lý Sản xuất & Kho
 
-> Bộ tài liệu đồ án cho hệ thống **QLSX Xưởng GT** (Công Ty TNHH Gia Thái).
+> Bộ tài liệu đồ án cho hệ thống **SmartFactory** (Công Ty TNHH Gia Thái).
 > Tổ chức theo **module M0–M9** + các file nền. Đây là **bộ khung (sườn)** — nội dung chi tiết điền dần.
 
 ---
