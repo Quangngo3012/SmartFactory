@@ -79,7 +79,9 @@ async function xuLy(ten, svgText) {
   }
 }
 
-const dsMmd = await (await fetch('/list')).json();
+// ?chi=kt-kien-truc → chỉ vẽ lại đúng sơ đồ đó (không ghi đè ảnh các sơ đồ khác, không ghi _ket-qua.json)
+const chi = new URLSearchParams(location.search).get('chi');
+const dsMmd = (await (await fetch('/list')).json()).filter((f) => !chi || f === chi + '.mmd');
 for (const f of dsMmd) {
   const ten = f.replace(/\.mmd$/, '');
   try {
@@ -90,9 +92,9 @@ for (const f of dsMmd) {
     ketQua.push({ ten, ok: false, loi: 'Mermaid: ' + String(e && e.message || e) });
   }
 }
-for (const spec of window.UC_SPECS) await xuLy(spec.name, window.veUseCase(spec));
+for (const spec of window.UC_SPECS) if (!chi || spec.name === chi) await xuLy(spec.name, window.veUseCase(spec));
 
-await luu('_ket-qua.json', JSON.stringify(ketQua, null, 2));
+if (!chi) await luu('_ket-qua.json', JSON.stringify(ketQua, null, 2));
 const hong = ketQua.filter((k) => !k.ok).length;
 document.getElementById('trangThai').innerHTML = hong
   ? `<b class="loi">Xong, ${hong} sơ đồ lỗi</b>` : `<b class="ok">Xong ${ketQua.length} sơ đồ</b>`;

@@ -1,39 +1,48 @@
 ---
-title: "Kiến trúc hệ thống — client–server 3 lớp (bản đồ án: SQL Server)"
+title: "Kiến trúc tổng thể và mô hình triển khai — SmartFactory"
 ---
 flowchart TB
   %% Nối giữa các NHÓM (không nối nút ra ngoài nhóm) để Mermaid giữ hướng LR bên trong từng lớp
-  subgraph C["Lớp trình bày — Trình duyệt"]
+  subgraph C["Lớp trình bày — Trình duyệt người dùng (Internet)"]
     direction LR
-    U(["Người dùng<br/>4 vai trò"]):::ng
+    U(["Người dùng<br/>5 vai trò"]):::ng
     R["React 19 SPA (Vite)<br/>React Router 7 · Lucide"]:::fe
     AC["AuthContext<br/>lưu JWT, tự đăng xuất khi 401"]:::fe
     U --> R --> AC
   end
 
-  subgraph S["Lớp nghiệp vụ — Node.js + Express 5 (REST API)"]
-    direction LR
-    MW["Middleware<br/>Helmet · CORS · rate-limit<br/>protect (JWT) · authorizeRoles<br/>validator"]:::be
-    RT["Routes<br/>/api/..."]:::be
-    CT["Controllers<br/>danh mục · BOM · KHSX<br/>lệnh SX · QC · kho"]:::be
-    SV["Services nghiệp vụ<br/>bóc tách MRP · giá vốn BQ<br/>ghi kho · hàng trả lại<br/>đồng bộ QC"]:::be
-    ORM["Sequelize ORM<br/>models · associations<br/>transactions"]:::be
-    LG["Winston<br/>logger"]:::be
-    MW --> RT --> CT --> SV --> ORM
-    CT -.-> LG
+  subgraph K["Máy chủ ứng dụng — Dokploy (Docker)"]
+    direction TB
+    TR["Traefik — reverse proxy<br/>HTTPS (TLS 1.3) · chứng chỉ Let's Encrypt"]:::px
+    subgraph FE["Container giao diện — smartfactory.lhutech.click"]
+      direction LR
+      ST["Tệp tĩnh React đã build<br/>HTML · JS · CSS · ảnh"]:::fe
+    end
+    subgraph S["Container API — api-smartfactory.lhutech.click<br/>Node.js 24 + Express 5"]
+      direction TB
+      MW["Middleware<br/>Helmet · CORS (chỉ tên miền giao diện)<br/>rate-limit · protect (JWT) · authorizeRoles"]:::be
+      RT["Routes<br/>/api/... (69 API)"]:::be
+      CT["Controllers<br/>danh mục · BOM · KHSX · lệnh SX · QC · kho"]:::be
+      SV["Services nghiệp vụ<br/>bóc tách MRP · giá vốn BQ · ghi kho<br/>hàng trả lại · đồng bộ QC"]:::be
+      ORM["Sequelize ORM<br/>models · associations · transactions"]:::be
+      MW --> RT --> CT --> SV --> ORM
+    end
+    TR --> FE
+    TR --> S
   end
 
-  subgraph D["Lớp dữ liệu — SQL Server 2019"]
+  subgraph D["Lớp dữ liệu — SQL Server 2025 (máy chủ CSDL dùng chung, quản trị qua CloudBeaver)"]
     direction LR
-    DB[("SmartFactory<br/>23 bảng · 37 FK · 45 CHECK")]:::db
-    FN["Hàm SQL<br/>bóc tách BOM (CTE đệ quy)<br/>tồn khả dụng"]:::db
+    DB[("CSDL SmartFactory<br/>24 bảng · 46 FK · 51 CHECK")]:::db
+    FN["Hàm & thủ tục SQL<br/>bóc tách BOM (CTE đệ quy)<br/>sinh mã chứng từ (SEQUENCE)"]:::db
     DB --- FN
   end
 
-  C == "HTTPS / JSON · Authorization: Bearer JWT" ==> S
-  S == "Truy vấn tham số hoá (chống SQL Injection) · transaction" ==> D
+  C == "HTTPS · tải giao diện + gọi API (JSON, Bearer JWT)" ==> TR
+  S == "TDS 1433 · login smartfactory_app<br/>(đọc / ghi / EXECUTE) · truy vấn tham số hoá" ==> D
 
   classDef ng fill:#0f172a,stroke:#0f172a,color:#ffffff
   classDef fe fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef px fill:#f1f5f9,stroke:#475569,color:#0f172a
   classDef be fill:#dcfce7,stroke:#16a34a,color:#0f172a
   classDef db fill:#ffedd5,stroke:#ea580c,color:#0f172a
