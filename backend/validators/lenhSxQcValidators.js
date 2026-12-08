@@ -9,8 +9,21 @@ const chuoi = (truong, ten, max) => body(truong).optional({ values: 'null' })
   .isString().withMessage(`${ten} phải là chuỗi`).trim().isLength({ max }).withMessage(`${ten} tối đa ${max} ký tự`);
 const idTuyChon = (truong, ten) => body(truong).optional({ values: 'falsy' })
   .isInt({ min: 1 }).withMessage(`${ten} không hợp lệ`).toInt();
-const soNguyen = (truong, ten, min = 0) => body(truong).optional({ values: 'null' })
-  .isInt({ min }).withMessage(`${ten} phải là số nguyên ${min === 0 ? 'không âm' : `từ ${min}`}`).toInt();
+// Số lượng trên dòng phiếu QC. Phiếu xử lý HÀNG TRẢ LẠI (F4.6) nhận SỐ LẺ (tối đa 4 chữ số thập phân, như cột DECIMAL(18,4)):
+// phiếu trả lại nhận số lẻ theo ĐVT đo lường (m, m2, kg) — bắt số nguyên thì hàng trả 0,65 m2 không bao giờ ra khỏi cách ly.
+// Các loại khác (đếm mẫu đầu vào / xuất kho, nghiệm thu lệnh) vẫn số nguyên, giữ nguyên câu báo lỗi cũ.
+const soLuongQC = (truong, ten, min = 0) => body(truong).optional({ values: 'null' })
+  .custom((v, { req }) => {
+    const so = typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? Number(v) : NaN;
+    if (req.body?.loaiKiemDinh === 'HANG_TRA_LAI') {
+      const hopLe = Number.isFinite(so) && (min > 0 ? so > 0 : so >= 0) && Math.abs(Math.round(so * 1e4) - so * 1e4) < 1e-6;
+      if (!hopLe) throw new Error(`${ten} phải là số ${min > 0 ? 'lớn hơn 0' : 'không âm'}, tối đa 4 chữ số thập phân`);
+    } else if (!Number.isInteger(so) || so < min) {
+      throw new Error(`${ten} phải là số nguyên ${min === 0 ? 'không âm' : `từ ${min}`}`);
+    }
+    return true;
+  })
+  .customSanitizer((v) => Number(v));
 
 export const taoLenhValidator = [
   idTuyChon('keHoachId', 'Kế hoạch'),
@@ -50,12 +63,13 @@ export const phieuQCValidator = [
   chuoi('ghiChu', 'Ghi chú', 1000),
   body('danhSachKiemTra').isArray({ min: 1 }).withMessage('Danh sách kiểm tra không được để trống'),
   body('danhSachKiemTra.*.hangHoaId').isInt({ min: 1 }).withMessage('Dòng kiểm tra chưa chọn hàng hoá').toInt(),
-  body('danhSachKiemTra.*.soLuongKiemTra').isInt({ min: 1 }).withMessage('Số lượng kiểm tra phải là số nguyên từ 1').toInt(),
-  soNguyen('danhSachKiemTra.*.soLuongLo', 'Cỡ lô'),
-  soNguyen('danhSachKiemTra.*.soLuongDat', 'Số lượng đạt'),
-  soNguyen('danhSachKiemTra.*.soLuongSuaLai', 'Số lượng sửa lại'),
-  soNguyen('danhSachKiemTra.*.soLuongHuy', 'Số lượng huỷ'),
-  soNguyen('danhSachKiemTra.*.soLuongTraNCC', 'Số lượng trả nhà cung cấp'),
+  body('danhSachKiemTra.*.soLuongKiemTra').exists({ values: 'null' }).withMessage('Số lượng kiểm tra phải là số nguyên từ 1'),
+  soLuongQC('danhSachKiemTra.*.soLuongKiemTra', 'Số lượng kiểm tra', 1),
+  soLuongQC('danhSachKiemTra.*.soLuongLo', 'Cỡ lô'),
+  soLuongQC('danhSachKiemTra.*.soLuongDat', 'Số lượng đạt'),
+  soLuongQC('danhSachKiemTra.*.soLuongSuaLai', 'Số lượng sửa lại'),
+  soLuongQC('danhSachKiemTra.*.soLuongHuy', 'Số lượng huỷ'),
+  soLuongQC('danhSachKiemTra.*.soLuongTraNCC', 'Số lượng trả nhà cung cấp'),
   chuoi('danhSachKiemTra.*.loaiLoi', 'Mô tả lỗi', 300),
 ];
 

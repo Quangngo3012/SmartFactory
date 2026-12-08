@@ -52,6 +52,8 @@ const emptyRow = () => ({
 });
 
 const fmt = (n) => Number(n || 0).toLocaleString('vi-VN');
+// Làm tròn 4 số lẻ (như máy chủ): hàng trả lại ghi số lẻ, 6,5 − 4,1 − 2,3 cộng trừ trong máy ra 0,0999…
+const r4 = (n) => Math.round(n * 10000) / 10000;
 
 const SO_DONG = ['soLuongLo', 'soLuongKiemTra', 'soLuongDat', 'soLuongSuaLai', 'soLuongHuy', 'soLuongTraNCC'];
 const soCuaDong = (d) => Object.fromEntries(SO_DONG.map(k => [k, Number(d[k]) || 0]));
@@ -107,6 +109,7 @@ const QAQCPage = () => {
   const [lenhSanXuat, setLenhSanXuat] = useState(''); // lệnh được gắn với phiếu này
   const [dsPhieuXuat, setDsPhieuXuat] = useState([]);     // XUAT_NVL đã duyệt / hoàn tất
   const [dsPhieuTraLai, setDsPhieuTraLai] = useState([]); // TRA_LAI_SX đã hoàn tất
+  const [choQCTheoPhieu, setChoQCTheoPhieu] = useState({}); // id phiếu trả lại → tổng số còn chờ QC
   const [dsNCC, setDsNCC] = useState([]);
   const [phieuDeNghi, setPhieuDeNghi] = useState('');
   const [nhaCungCap, setNhaCungCap] = useState('');
@@ -176,7 +179,11 @@ const QAQCPage = () => {
         fetch(`${API_BASE_URL}/api/doitac`, { headers }),
       ]);
       if (resX.ok) setDsPhieuXuat(((await resX.json()).data || []).filter(p => ['DA_DUYET', 'HOAN_THANH'].includes(p.trangThai)));
-      if (resT.ok) setDsPhieuTraLai((await resT.json()).data || []);
+      if (resT.ok) {
+        const dsT = (await resT.json()).data || [];
+        setDsPhieuTraLai(dsT);
+        demChoQC(dsT); // không chờ: ô chọn hiện ngay, phiếu đã xử lý hết được ẩn khi đếm xong
+      }
       if (resNCC.ok) {
         const d = await resNCC.json();
         const ds = Array.isArray(d) ? d : (d.data || []);
@@ -185,6 +192,20 @@ const QAQCPage = () => {
     } catch {
       // im lặng: chỉ là nguồn cho ô chọn phiếu liên kết / nhà cung cấp
     }
+  };
+
+  // Số còn chờ QC của từng phiếu trả lại — lấy từ API theo dõi (cùng cách tính máy chủ dùng để chặn khi lưu),
+  // để ẩn phiếu đã xử lý hết khỏi ô chọn. Phiếu nào lỗi thì không có số → vẫn hiện; máy chủ vẫn chặn khi lưu.
+  const demChoQC = async (ds) => {
+    const kq = await Promise.all(ds.map(async (p) => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/phieudenghi/${p.id}/theo-doi`, { headers });
+        if (!res.ok) return null;
+        const td = await res.json();
+        return [p.id, (td.theoHang || []).reduce((s, t) => s + (Number(t.choQC) || 0), 0)];
+      } catch { return null; }
+    }));
+    setChoQCTheoPhieu(Object.fromEntries(kq.filter(Boolean)));
   };
 
   useEffect(() => { fetchList(1); fetchHangHoa(); fetchLenhSX(); }, []);
@@ -273,9 +294,10 @@ const QAQCPage = () => {
           return { ...emptyRow(), hangHoa: t.hangHoaId, soLuongLo: lo, soLuongKiemTra: kiem, soLuongDat: kiem };
         }));
       } else {
-        // Hàng trả lại: mặc định dồn hết vào "sửa lại" (không động kho) — QC tự phân loại từng phần
+        // Hàng trả lại: mặc định dồn hết vào "sửa lại" (không động kho) — QC tự phân loại từng phần.
+        // Giữ nguyên số lẻ (0,65 m2…): máy chủ nhận số lẻ ở phiếu hàng trả lại; làm tròn lên 1 sẽ bị chặn "vượt số đang chờ xử lý"
         const rows = (td.theoHang || []).filter(t => t.choQC > 0).map(t => {
-          const sl = Math.round(t.choQC);
+          const sl = r4(t.choQC);
           return { ...emptyRow(), hangHoa: t.hangHoaId, soLuongLo: sl, soLuongKiemTra: sl, soLuongDat: 0, soLuongSuaLai: sl, _max: sl };
         });
         if (!rows.length) toast('Phiếu trả lại này đã được QC xử lý hết');
@@ -300,17 +322,17 @@ const QAQCPage = () => {
       // Ràng buộc: đạt + sửa lại + huỷ + trả NCC = số kiểm tra. Sửa ô lỗi nào thì ô "đạt" tự bù lại.
       if (['soLuongSuaLai', 'soLuongHuy', 'soLuongTraNCC', 'soLuongKiemTra'].includes(field)) {
         const loi = (next.soLuongSuaLai || 0) + (next.soLuongHuy || 0) + (next.soLuongTraNCC || 0);
-        next.soLuongDat = Math.max(0, next.soLuongKiemTra - loi);
+        next.soLuongDat = Math.max(0, r4(next.soLuongKiemTra - loi));
       }
       if (field === 'soLuongDat') {
         // Phần còn lại dồn vào "sửa lại" (đường xử lý mặc định), giữ số huỷ / trả NCC nếu còn chỗ
         next.soLuongDat = Math.min(val, next.soLuongKiemTra);
-        const conLai = Math.max(0, next.soLuongKiemTra - next.soLuongDat);
+        const conLai = Math.max(0, r4(next.soLuongKiemTra - next.soLuongDat));
         next.soLuongHuy = Math.min(next.soLuongHuy || 0, conLai);
-        next.soLuongTraNCC = Math.min(next.soLuongTraNCC || 0, conLai - next.soLuongHuy);
-        next.soLuongSuaLai = conLai - next.soLuongHuy - next.soLuongTraNCC;
+        next.soLuongTraNCC = Math.min(next.soLuongTraNCC || 0, r4(conLai - next.soLuongHuy));
+        next.soLuongSuaLai = r4(conLai - next.soLuongHuy - next.soLuongTraNCC);
       }
-      next.soLuongLoi = (next.soLuongSuaLai || 0) + (next.soLuongHuy || 0) + (next.soLuongTraNCC || 0);
+      next.soLuongLoi = r4((next.soLuongSuaLai || 0) + (next.soLuongHuy || 0) + (next.soLuongTraNCC || 0));
       return next;
     }));
   };
@@ -401,6 +423,8 @@ const QAQCPage = () => {
   const laTraLai = loaiKiemDinh === 'HANG_TRA_LAI';
   const chiGhiChu = !!dangSua?.daGhiKho;
   const xacSuat = hinhThucKiem === 'XAC_SUAT';
+  // Hàng trả lại gõ được số lẻ (m, m2, kg); loại khác đếm số nguyên — bước 1 mặc định làm trình duyệt chặn 0,65
+  const buocSo = laTraLai ? 'any' : 1;
   const khoaHangHoa = ['XUAT_KHO', 'HANG_TRA_LAI'].includes(loaiKiemDinh) && !!phieuDeNghi;
   // Đã chọn lệnh → chỉ cho chọn sản phẩm của lệnh đó (máy chủ cũng từ chối mặt hàng không thuộc lệnh)
   const lenhDangChon = loaiKiemDinh === 'DAU_RA' && lenhSanXuat ? lenhSXList.find(l => l.id === Number(lenhSanXuat)) : null;
@@ -408,6 +432,8 @@ const QAQCPage = () => {
     ? hangHoaList.filter(hh => lenhDangChon.danhSachSanPham.some(d => d.sanPhamId === hh.id))
     : hangHoaList;
   const coTraNCC = danhSachKiemTra.some(r => r.soLuongTraNCC > 0);
+  // Ẩn phiếu trả lại đã QC xử lý hết (chờ QC = 0); phiếu đang gắn với phiếu QC đang sửa thì luôn giữ
+  const dsTraLaiHienThi = dsPhieuTraLai.filter(p => choQCTheoPhieu[p.id] !== 0 || String(p.id) === String(phieuDeNghi));
   const lblStyle = { fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'block', marginBottom: '0.3rem', whiteSpace: 'nowrap' };
   const cotDong = ['2fr', ...(xacSuat ? ['0.8fr'] : []), '0.8fr', '0.8fr', '0.8fr', '0.8fr', ...(laTraLai ? ['0.8fr'] : []), '1.2fr', 'auto'].join(' ');
 
@@ -489,9 +515,11 @@ const QAQCPage = () => {
                 <div style={{ gridColumn: '1 / 3' }}>
                   <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '0.4rem' }}>Phiếu trả lại cần xử lý *</label>
                   <select className="form-input" value={phieuDeNghi} onChange={e => chonPhieuDeNghi(e.target.value)}>
-                    <option value="">-- Chọn phiếu trả lại (PDTL) --</option>
-                    {dsPhieuTraLai.map(p => (
-                      <option key={p.id} value={p.id}>{p.maPhieu} — từ {p.phieuXuatGoc?.maPhieu || '?'} — {p.lyDo || ''}</option>
+                    <option value="">{dsTraLaiHienThi.length ? '-- Chọn phiếu trả lại (PDTL) --' : '-- Không có phiếu trả lại nào đang chờ QC --'}</option>
+                    {dsTraLaiHienThi.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.maPhieu}{choQCTheoPhieu[p.id] > 0 ? ` (chờ QC ${fmt(choQCTheoPhieu[p.id])})` : ''} — từ {p.phieuXuatGoc?.maPhieu || '?'} — {p.lyDo || ''}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -529,30 +557,30 @@ const QAQCPage = () => {
                 {xacSuat && (
                   <div>
                     <label style={lblStyle} title="Tổng số lượng của lô hàng">Cỡ lô</label>
-                    <input type="number" className="form-input" min="1" value={item.soLuongLo} onChange={e => updateRow(item.id, 'soLuongLo', e.target.value)} />
+                    <input type="number" step={buocSo} className="form-input" min="1" value={item.soLuongLo} onChange={e => updateRow(item.id, 'soLuongLo', e.target.value)} />
                   </div>
                 )}
                 <div>
                   <label style={lblStyle}>{xacSuat ? 'SL Mẫu' : laTraLai ? 'SL Xử lý' : 'SL Kiểm'}</label>
-                  <input type="number" className="form-input" min="1" max={item._max} value={item.soLuongKiemTra} onChange={e => updateRow(item.id, 'soLuongKiemTra', e.target.value)} />
+                  <input type="number" step={buocSo} className="form-input" min={laTraLai ? 0 : 1} max={item._max} value={item.soLuongKiemTra} onChange={e => updateRow(item.id, 'soLuongKiemTra', e.target.value)} />
                   {item._max !== undefined && <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>chờ xử lý {fmt(item._max)}</div>}
                 </div>
                 <div>
                   <label style={{ ...lblStyle, color: '#059669' }} title={laTraLai ? 'Không lỗi — chuyển về tồn thường' : ''}>SL Đạt</label>
-                  <input type="number" className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongDat} onChange={e => updateRow(item.id, 'soLuongDat', e.target.value)} />
+                  <input type="number" step={buocSo} className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongDat} onChange={e => updateRow(item.id, 'soLuongDat', e.target.value)} />
                 </div>
                 <div>
                   <label style={{ ...lblStyle, color: '#d97706' }} title={laTraLai ? 'Vẫn nằm cách ly — sửa xong lập phiếu kiểm lại' : 'Lỗi nhưng sửa được — trả về tổ SX làm lại, sau đó kiểm lần nữa'}>SL Sửa Lại</label>
-                  <input type="number" className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongSuaLai} onChange={e => updateRow(item.id, 'soLuongSuaLai', e.target.value)} />
+                  <input type="number" step={buocSo} className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongSuaLai} onChange={e => updateRow(item.id, 'soLuongSuaLai', e.target.value)} />
                 </div>
                 <div>
                   <label style={{ ...lblStyle, color: '#ef4444' }} title="Lỗi bỏ hẳn, không làm lại">SL Huỷ</label>
-                  <input type="number" className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongHuy} onChange={e => updateRow(item.id, 'soLuongHuy', e.target.value)} />
+                  <input type="number" step={buocSo} className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongHuy} onChange={e => updateRow(item.id, 'soLuongHuy', e.target.value)} />
                 </div>
                 {laTraLai && (
                   <div>
                     <label style={{ ...lblStyle, color: '#a855f7' }} title="Lỗi do nhà cung cấp — xuất trả NCC">SL Trả NCC</label>
-                    <input type="number" className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongTraNCC} onChange={e => updateRow(item.id, 'soLuongTraNCC', e.target.value)} />
+                    <input type="number" step={buocSo} className="form-input" min="0" max={item.soLuongKiemTra} value={item.soLuongTraNCC} onChange={e => updateRow(item.id, 'soLuongTraNCC', e.target.value)} />
                   </div>
                 )}
                 <div>

@@ -28,6 +28,7 @@ const TonKhoPage = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('ALL');
+  const [chiCachLy, setChiCachLy] = useState(false); // chỉ hiện hàng đang nằm ở tồn cách ly (hàng lỗi chờ QC)
 
   // States cho Báo cáo N-X-T
   const [reportData, setReportData] = useState([]);
@@ -191,8 +192,10 @@ const TonKhoPage = () => {
     const term = searchTerm.toLowerCase();
     const matchSearch = tenHh.toLowerCase().includes(term) || maHh.toLowerCase().includes(term);
     const matchType = filterType === 'ALL' || loaiHh === filterType;
-    return matchSearch && matchType;
+    const matchCachLy = !chiCachLy || item.soLuongCachLy > 0;
+    return matchSearch && matchType && matchCachLy;
   });
+  const soMaCachLy = tonKhoList.filter(item => item.soLuongCachLy > 0).length;
 
   const applyReportFilters = (list) => {
     let result = list;
@@ -343,6 +346,21 @@ const TonKhoPage = () => {
                     <option value="THANH_PHAM" style={{ background: '#fff' }}>Chỉ Thành Phẩm</option>
                   </select>
                 </div>
+                <button
+                  type="button"
+                  className="btn"
+                  aria-pressed={chiCachLy}
+                  onClick={() => setChiCachLy(v => !v)}
+                  title="Hàng SX trả lại đang cách ly chờ QC — không xuất được, không tính vào tồn khả dụng"
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap', fontWeight: 600,
+                    color: chiCachLy ? '#fff' : '#c2410c',
+                    background: chiCachLy ? '#ea580c' : 'rgba(249,115,22,0.12)',
+                    border: '1px solid rgba(249,115,22,0.35)',
+                  }}
+                >
+                  <AlertTriangle size={16} /> Hàng đang cách ly ({soMaCachLy})
+                </button>
               </div>
 
               <div style={{ display: 'flex', gap: '0.75rem' }}>
@@ -358,7 +376,7 @@ const TonKhoPage = () => {
           </div>
 
           <div className="print-only" style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <h1 style={{ margin: 0 }}>TỔNG KHO HIỆN TẠI</h1>
+            <h1 style={{ margin: 0 }}>{chiCachLy ? 'HÀNG ĐANG CÁCH LY CHỜ QC' : 'TỔNG KHO HIỆN TẠI'}</h1>
             <p>CÔNG TY TNHH GIA THÁI DOCTORLOAN</p>
             <p>Ngày in: {new Date().toLocaleDateString('vi-VN')} {new Date().toLocaleTimeString('vi-VN')}</p>
             <hr />
@@ -382,7 +400,7 @@ const TonKhoPage = () => {
                   {loading ? (
                     <tr><td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Đang tải dữ liệu kho...</td></tr>
                   ) : filteredList.length === 0 ? (
-                    <tr><td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}><PackageOpen size={48} opacity={0.5} style={{ margin: '0 auto 1rem' }} />Không tìm thấy hàng hóa nào phù hợp.</td></tr>
+                    <tr><td colSpan="6" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}><PackageOpen size={48} opacity={0.5} style={{ margin: '0 auto 1rem' }} />{chiCachLy && !soMaCachLy ? 'Không có hàng nào đang cách ly — hàng trả lại đã được QC xử lý hết.' : 'Không tìm thấy hàng hóa nào phù hợp.'}</td></tr>
                   ) : (
                     filteredList.map(item => {
                       const isLowStock = item.duoiToiThieu;

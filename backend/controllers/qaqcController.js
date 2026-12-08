@@ -122,7 +122,8 @@ async function kiemPhieu(body, transaction, { boQuaQCId } = {}) {
     const lo = hinhThucKiem === 'TOAN_BO' ? kiem : (d.soLuongLo ?? 0);
     if (lo < kiem) throw new LoiNghiepVu(400, `Dòng ${n}: cỡ lô (${lo}) phải lớn hơn hoặc bằng số mẫu kiểm (${kiem})`);
     // Phiếu ĐÃ KẾT LUẬN: mỗi sản phẩm được kiểm phải có đúng một kết luận; phiếu nháp được để trống (US-QC-01 AC2, AC3)
-    if (DA_KET_LUAN(ketQua) && dat + sua + huy + traNCC !== kiem) {
+    // So sau khi làm tròn 4 số lẻ: hàng trả lại được ghi số lẻ (0,1 + 0,2 cộng máy ra 0,30000000000000004)
+    if (DA_KET_LUAN(ketQua) && r4(dat + sua + huy + traNCC) !== r4(kiem)) {
       throw new LoiNghiepVu(400, traLai
         ? `Dòng ${n}: đạt (${dat}) + sửa lại (${sua}) + huỷ (${huy}) + trả NCC (${traNCC}) phải bằng số kiểm tra (${kiem})`
         : `Dòng ${n}: đạt (${dat}) + sửa lại (${sua}) + huỷ (${huy}) phải bằng số kiểm tra (${kiem})`);
@@ -130,7 +131,7 @@ async function kiemPhieu(body, transaction, { boQuaQCId } = {}) {
     return {
       hangHoaId: hh.id, maHang: hh.maHangHoa, tenHang: hh.tenHangHoa,
       soLuongLo: lo, soLuongKiemTra: kiem, soLuongDat: dat, soLuongSuaLai: sua, soLuongHuy: huy, soLuongTraNCC: traNCC,
-      soLuongLoi: sua + huy + traNCC, // số lỗi tự tính, không nhận số trình duyệt gửi (CK_QCCT_soLuongLoi)
+      soLuongLoi: r4(sua + huy + traNCC), // số lỗi tự tính, không nhận số trình duyệt gửi (CK_QCCT_soLuongLoi)
       loaiLoi: d.loaiLoi || null,
     };
   });

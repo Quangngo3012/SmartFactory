@@ -99,19 +99,30 @@ describe('US-QC-04 · Xử lý NVL lỗi trả lại', () => {
   });
 
   it('US-QC-04 AC2 · dồn hết vào "sửa lại" → KHÔNG sinh phiếu kho, hàng nằm lại cách ly; kiểm lại sau thì mới về tồn thường', async () => {
-    const h2 = await hangTrongCachLy('VT-QC04-SUA', 6);
-    const res = await lapQC(xuLy(h2.tl, h2.vt, { kiem: 6, sua: 6 }, { ketQua: 'KHONG_DAT' }));
+    // Số LẺ 6,5 m (ĐVT đo lường): phiếu QC hàng trả lại phải ghi được đúng số lẻ — nếu chỉ nhận số nguyên thì hàng kẹt mãi trong cách ly
+    const h2 = await hangTrongCachLy('VT-QC04-SUA', 6.5);
+    const res = await lapQC(xuLy(h2.tl, h2.vt, { kiem: 6.5, sua: 6.5 }, { ketQua: 'KHONG_DAT' }));
     assert.equal(res.status, 201, res.body.message);
     assert.deepEqual(res.body.phieuKhoSinhRa, []);
     assert.equal(res.body.daGhiKho, true, 'đã kết luận thì khoá — kiểm lại bằng phiếu mới');
-    assert.equal((await ton(h2.vt)).soLuongCachLy, 6);
-    assert.equal((await theoDoi(h2.tl)).theoHang[0].choQC, 6, '"sửa lại" vẫn là chờ QC');
+    assert.equal((await ton(h2.vt)).soLuongCachLy, 6.5);
+    assert.equal((await theoDoi(h2.tl)).theoHang[0].choQC, 6.5, '"sửa lại" vẫn là chờ QC');
 
-    const lai = await lapQC(xuLy(h2.tl, h2.vt, { kiem: 6, dat: 6 }, { ketQua: 'DAT' }));
+    // Quá 4 chữ số thập phân → từ chối. Số lẻ cộng không tròn trong máy (0,1 + 4,1 + 2,3 = 6,499999999999999) vẫn phải khớp số kiểm 6,5
+    const leQua = await lapQC(xuLy(h2.tl, h2.vt, { kiem: 6.5, dat: 6.49999 }, { ketQua: 'DAT' }));
+    assert.equal(leQua.status, 400);
+    assert.match(leQua.body.message, /tối đa 4 chữ số thập phân/);
+    const lai = await lapQC(xuLy(h2.tl, h2.vt, { kiem: 6.5, dat: 0.1, sua: 4.1, huy: 2.3 }, { ketQua: 'DUYET_MOT_PHAN' }));
     assert.equal(lai.status, 201, lai.body.message);
-    assert.deepEqual(lai.body.phieuKhoSinhRa.map((p) => p.loaiPhieu), ['GIAI_PHONG_CACH_LY']);
-    const t = await ton(h2.vt);
-    assert.deepEqual([t.soLuong, t.soLuongCachLy], [106, 0]);
+    assert.deepEqual(lai.body.phieuKhoSinhRa.map((p) => p.loaiPhieu).sort(), ['GIAI_PHONG_CACH_LY', 'XUAT_HUY']);
+    let t = await ton(h2.vt);
+    assert.deepEqual([t.soLuong, t.soLuongCachLy], [100.1, 4.1]);
+    assert.equal((await theoDoi(h2.tl)).theoHang[0].choQC, 4.1);
+
+    const lan3 = await lapQC(xuLy(h2.tl, h2.vt, { kiem: 4.1, dat: 4.1 }, { ketQua: 'DAT' }));
+    assert.equal(lan3.status, 201, lan3.body.message);
+    t = await ton(h2.vt);
+    assert.deepEqual([t.soLuong, t.soLuongCachLy], [104.2, 0]);
   });
 
   it('US-QC-04 AC3 · có trả NCC mà chưa chọn nhà cung cấp → đúng câu; chọn đối tác không phải NCC → 400', async () => {
