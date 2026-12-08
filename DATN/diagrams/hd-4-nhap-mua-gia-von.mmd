@@ -6,7 +6,7 @@ flowchart TD
   A1 --> A2{"Mua theo đơn vị khác<br/>đơn vị tồn? (Cuộn → Met)"}:::tk
   A2 -- "Có" --> A3["Quy đổi: SL tồn = SL mua × hệ số<br/>Đơn giá tồn = đơn giá mua ÷ hệ số"]:::ht
   A2 -- "Không" --> B1
-  A3 --> B1{"Mọi dòng có đơn giá > 0?"}:::ht
+  A3 --> B1{"Mọi dòng có đơn giá lớn hơn 0?"}:::ht
   B1 -- "Không" --> B2["Từ chối phiếu:<br/>không có giá thì không tính được giá vốn"]:::ht
   B1 -- "Có" --> C1["BẮT ĐẦU GIAO DỊCH"]:::ht
   C1 --> C2["Đơn giá BQ mới = (Giá trị tồn cũ + SL nhập × Đơn giá)<br/>÷ (Tồn cũ + SL nhập)"]:::ht
