@@ -1,53 +1,53 @@
-# Đồ án tốt nghiệp CNTT — SmartFactory — Hệ thống Quản lý Sản xuất & Kho
+# Hồ sơ đồ án — SmartFactory
 
-> Bộ tài liệu đồ án cho hệ thống **SmartFactory** (Công Ty TNHH Gia Thái).
-> Tổ chức theo **module M0–M9** + các file nền. Đây là **bộ khung (sườn)** — nội dung chi tiết điền dần.
+Tài liệu phân tích, thiết kế, kiểm thử và triển khai của đồ án. Giới thiệu dự án và cách chạy nhanh: [README ở thư mục gốc](../README.md).
 
----
+## Phân tích theo 6 bước
 
-## Trạng thái công nghệ
-
-| Hạng mục | Hiện tại (bản đang chạy) | Bản đồ án (mục tiêu) |
-|---|---|---|
-| CSDL | MongoDB (Mongoose) | **SQL Server** (chuẩn quan hệ) |
-| Truy cập DB | Mongoose ODM | Sequelize ORM (+ câu SQL minh hoạ) |
-| Backend | Node.js + Express 5 | Giữ nguyên |
-| Frontend | React 19 + Vite | Giữ nguyên |
-
-> ⚠️ Việc chuyển MongoDB → SQL là một phần công việc của đồ án (xem `PLAN.md`).
-
----
-
-## Cấu trúc thư mục tài liệu
-
-| File | Nội dung |
+| Tài liệu | Nội dung |
 |---|---|
-| `OVERVIEW.md` | Tổng quan bài toán, mục tiêu, phạm vi, đối tượng sử dụng |
-| `TECH_STACK.md` | Công nghệ sử dụng + lý do chọn |
-| `DATABASE.md` | Thiết kế CSDL quan hệ (bảng, khoá, ERD) — bản SQL |
-| `PLAN.md` | Lộ trình thực hiện + kế hoạch chuyển Mongo→SQL |
-| `TASKS.md` | Danh sách công việc chi tiết (checklist) |
+| [B1](B1-y-tuong-kha-thi.md) | Ý tưởng và đánh giá khả thi |
+| [B2](B2-actor-behavior.md) | Tác nhân và hành vi |
+| [B3](B3-user-stories.md) | User story và tiêu chí chấp nhận |
+| [B4](B4-user-flow.md) | Sơ đồ luồng người dùng |
+| [B5](B5-module-ipo.md) | Thiết kế module, đặc tả Input – Processing – Output |
+| [SYSTEM-PROMPT](SYSTEM-PROMPT.md) | Bước 6: quy tắc giao cho AI khi hỗ trợ lập trình |
+| [SRS](SRS.md) | Đặc tả yêu cầu, gộp từ B1–B5 |
 
-## Các module chức năng (M0–M9)
+## Các module
 
-| Module | Tên | Nội dung chính (theo QLSX) |
-|---|---|---|
-| **M0** | Phân tích & thiết kế | Use-case, ERD, sơ đồ luồng, kiến trúc, thiết kế CSDL |
-| **M1** | Nền tảng dự án | Cấu trúc mã nguồn, kết nối SQL, cấu hình, seed dữ liệu |
-| **M2** | Xác thực & phân quyền | JWT + bcrypt, 4 vai trò (ADMIN/THU_KHO/QUAN_DOC/QA_QC) |
-| **M3** | Quản lý danh mục | Hàng hoá, Đối tác, Kho, Tổ sản xuất, Cấu hình công ty |
-| **M4** | BOM & Kế hoạch sản xuất | Định mức BOM đa cấp, bóc tách nhu cầu (MRP), tồn khả dụng |
-| **M5** | Lệnh sản xuất & QC | Lệnh SX, vòng nghiệm thu QC, sửa lại/huỷ |
-| **M6** | Kho, Nhập–Xuất & Báo cáo | Nhập/xuất, thẻ kho, giá vốn bình quân, tồn cách ly, phiếu đề nghị, báo cáo NXT, dashboard |
-| **M7** | Ứng dụng AI | Trợ lý tra cứu / gợi ý đặt mua / dự báo (đề xuất & hướng phát triển) |
-| **M8** | Kiểm thử & triển khai | Test, hoàn thiện, đóng gói, triển khai |
-| **M9** | Báo cáo & bảo vệ | Thuyết minh, slide, câu hỏi phản biện |
+| Tài liệu | Nội dung |
+|---|---|
+| [M0](M0-phan-tich-thiet-ke.md) · [từ điển dữ liệu](M0-tu-dien-du-lieu.md) | Use case, phân quyền, ERD, kiến trúc |
+| [M1](M1-nen-tang-du-an.md) | Nền tảng dự án, kết nối SQL Server |
+| [M2](M2-xac-thuc-phan-quyen.md) | Xác thực và phân quyền |
+| [M3](M3-ho-so-danh-muc-tai-lieu.md) | Quản lý danh mục |
+| [M4](M4-vong-doi-thoi-han-phi.md) | Định mức BOM và kế hoạch sản xuất |
+| [M5](M5-nhac-han-thong-bao.md) | Lệnh sản xuất và kiểm soát chất lượng |
+| [M6](M6-tra-cuu-bao-cao-nhap-xuat.md) | Kho, nhập – xuất, giá vốn, báo cáo |
+| [M7](M7-tri-thuc-ai.md) | Ý tưởng ứng dụng AI (tuỳ chọn) |
+| [M8](M8-kiem-thu-hoan-thien-trien-khai.md) · [bảng ca kiểm thử](M8-bang-ca-kiem-thu.md) · [hiệu năng](M8-do-hieu-nang.md) | Kiểm thử, hoàn thiện, triển khai |
+| [M9](M9-bao-cao-bao-ve.md) | Báo cáo và bảo vệ |
 
----
+## Cài đặt và triển khai
 
-## Cách dùng bộ tài liệu
+| Tài liệu | Nội dung |
+|---|---|
+| [HUONG-DAN-CAI-DAT](HUONG-DAN-CAI-DAT.md) | Cài đặt và chạy trên máy Windows |
+| [TRIEN-KHAI-DOKPLOY](TRIEN-KHAI-DOKPLOY.md) | Triển khai bằng Docker / Dokploy |
 
-1. Đọc `OVERVIEW.md` → nắm bài toán.
-2. Đọc `DATABASE.md` + `M0` → nắm thiết kế.
-3. Theo `PLAN.md` / `TASKS.md` để thực hiện tuần tự.
-4. Mỗi module M0–M9 là 1 chương/phần trong báo cáo `M9`.
+## Thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `sql/` | Lược đồ, hàm bóc tách, dữ liệu mẫu, kiểm thử ràng buộc |
+| `diagrams/` | Nguồn và ảnh sơ đồ ([cách xuất lại](diagrams/README.md)) |
+| `anh-giao-dien/` | [Ảnh chụp giao diện](anh-giao-dien/README.md) |
+| `kiem-thu/` | Công cụ sinh bảng ca kiểm thử, chụp giao diện và kết quả đã chạy |
+| `chuyen-du-lieu/` | Script chuyển dữ liệu của xưởng vào CSDL demo (dữ liệu không kèm trong repo) |
+| `srs/` | Nguồn để dựng file SRS |
+
+## Tài liệu làm việc ban đầu
+
+[OVERVIEW](OVERVIEW.md), [TECH_STACK](TECH_STACK.md), [DATABASE](DATABASE.md), [PLAN](PLAN.md), [TASKS](TASKS.md) và
+[TONG-KET-PHIEN](TONG-KET-PHIEN.md) ghi lại quá trình thực hiện. Chỗ nào khác với SRS hoặc mã nguồn thì theo SRS và mã nguồn.

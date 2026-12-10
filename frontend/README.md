@@ -1,16 +1,26 @@
-# React + Vite
+# SmartFactory — Giao diện web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Giao diện React 19 + Vite của [SmartFactory](../README.md), chạy ở cổng 5175. Cần backend chạy ở cổng 5002.
 
-Currently, two official plugins are available:
+```powershell
+npm install
+npm run dev      # http://localhost:5175
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Lệnh | Việc làm |
+|---|---|
+| `npm run dev` | Chạy chế độ phát triển |
+| `npm run build` | Build ra `dist/` |
+| `npm run preview` | Chạy thử bản build ở cổng 5175 |
+| `npm run lint` | Kiểm tra mã bằng ESLint |
 
-## React Compiler
+Địa chỉ API lấy từ `VITE_API_URL` trong `.env` (mẫu: `.env.example`). Không đặt thì chế độ phát triển gọi
+`http://localhost:5002`, bản build gọi `/api` cùng nguồn.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Thư mục trong `src/` | Nội dung |
+|---|---|
+| `pages/` | Các trang chức năng |
+| `components/` | Khung trang, menu, hộp thoại dùng chung |
+| `context/` | Phiên đăng nhập |
+| `services/` | Địa chỉ API và header xác thực |
+| `utils/` | Đọc file CSV / Excel khi import |
